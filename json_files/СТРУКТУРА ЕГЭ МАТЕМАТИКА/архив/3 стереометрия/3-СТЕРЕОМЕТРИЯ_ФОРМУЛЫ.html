@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Стереометрия · формулы по шагам</title>
+<style>
+:root{
+  --ink:#2b2440; --muted:#7a7288; --border:#e8e0d4;
+  --purple:#8b5cf6; --sky:#0ea5e9; --orange:#f97316; --green:#10b981; --rose:#f43f5e;
+  --ok:#16a34a; --bad:#ef4444; --warn:#f59e0b;
+  --bg:#fdf6ec;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; color:var(--ink); font:16px/1.55 'Segoe UI',system-ui,Arial,sans-serif;
+  background:
+    radial-gradient(#00000008 1.2px, transparent 1.2px) 0 0/24px 24px,
+    var(--bg);
+}
+.app{max-width:1120px; margin:0 auto; padding:16px 16px 40px}
+.topbar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px}
+.logo{font-size:28px}
+h1{font-size:clamp(19px,2.6vw,25px); margin:0}
+.stats{margin-left:auto; display:flex; gap:8px; flex-wrap:wrap}
+.stat{background:#fff; border:1px solid var(--border); border-radius:999px; padding:6px 12px; font-size:13px; font-weight:700; white-space:nowrap}
+.stat.warn{border-color:#f59e0b55; background:#fff7ed; color:#b45309}
+.stat.ok{border-color:#16a34a44; background:#f0fdf4; color:#166534}
+
+.topics{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px}
+.topic{
+  border:2px solid var(--border); background:#fff; border-radius:999px;
+  padding:8px 14px; font:inherit; font-size:13px; font-weight:800; cursor:pointer;
+  transition:.15s;
+}
+.topic:hover{border-color:#c9bda8}
+.topic.on{background:var(--ink); color:#fff; border-color:var(--ink)}
+.topic .dot{display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; vertical-align:middle}
+
+.tabs{display:flex; gap:8px; margin-bottom:14px}
+.tab{border:2px solid var(--border); background:#fff; border-radius:999px; padding:8px 16px; font:inherit; font-size:14px; font-weight:800; cursor:pointer}
+.tab.on{background:var(--ink); color:#fff; border-color:var(--ink)}
+
+.sticker{
+  background:#fff; border:1px solid var(--border); border-radius:18px;
+  padding:22px 22px 18px; box-shadow:0 6px 18px rgba(60,40,10,.08);
+  position:relative; margin-bottom:16px;
+}
+.tape{position:absolute; top:-9px; left:20px; width:88px; height:20px; border-radius:4px; transform:rotate(-2.5deg); opacity:.92}
+.cV .tape{background:var(--purple)}.cS .tape{background:var(--sky)}.cL .tape{background:var(--orange)}.cX .tape{background:var(--green)}.cR .tape{background:var(--rose)}
+.qhead{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+.qemoji{font-size:34px}
+.qlabel{border-radius:999px; padding:5px 14px; color:#fff; font-weight:800; font-size:12px; letter-spacing:.02em}
+.cV .qlabel{background:var(--purple)}.cS .qlabel{background:var(--sky)}.cL .qlabel{background:var(--orange)}.cX .qlabel{background:var(--green)}.cR .qlabel{background:var(--rose)}
+.qtext{font-size:clamp(20px,3vw,27px); font-weight:800; margin-top:10px}
+.qsub{color:var(--muted); font-size:13px; margin-top:6px}
+
+/* Карточка с рисунком и вариантами */
+.qbody{display:grid; grid-template-columns:200px 1fr; gap:18px; margin-top:16px; align-items:start}
+@media(max-width:640px){.qbody{grid-template-columns:1fr}}
+.qfig{background:#f8f7f3; border:1px solid var(--border); border-radius:14px; padding:10px}
+.qfig svg{width:100%; height:auto; display:block}
+
+.grid{display:grid; grid-template-columns:1fr; gap:12px}
+.opt{
+  background:#fff; border:2px solid #ece5d8; border-radius:14px; padding:16px 18px;
+  cursor:pointer; transition:.15s; font:inherit; display:flex; align-items:center; justify-content:flex-start;
+  position:relative; text-align:left;
+}
+.opt:hover{border-color:#c9bda8; box-shadow:0 6px 12px rgba(60,40,10,.11)}
+.opt .f{font-family:"Cambria Math","Times New Roman",Georgia,serif; font-size:20px; font-weight:700; line-height:1.3}
+.opt.ok{border-color:var(--ok); background:#f0fdf4}
+.opt.bad{border-color:var(--bad); background:#fef2f2; animation:shake .3s}
+.opt.dim{opacity:.42}
+.opt .stamp{position:absolute; top:8px; right:12px; font-size:22px; font-weight:900}
+.opt.ok .stamp{color:var(--ok)}.opt.bad .stamp{color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+.fb{border-radius:14px; padding:14px 16px; font-size:15px; margin-top:16px; display:none; line-height:1.55}
+.fb.good{background:#f0fdf4; border:1px solid #bbe7c8; display:block}
+.fb.err{background:#fef2f2; border:1px solid #f5c2c2; display:block}
+.btnrow{display:flex; gap:10px; margin-top:14px; flex-wrap:wrap}
+.btn{border:2px solid var(--ink); background:#fff; border-radius:999px; padding:10px 22px; font:inherit; font-size:15px; font-weight:800; cursor:pointer}
+.btn.pri{background:var(--ink); color:#fff}
+.btn.hide{display:none}
+
+/* Модальная памятка */
+.overlay{
+  position:fixed; inset:0; z-index:90; background:#11151fa8; backdrop-filter:blur(4px);
+  display:flex; align-items:center; justify-content:center; padding:20px; overflow:auto;
+}
+.overlay.hidden{display:none}
+.memo{
+  background:#fff; border-radius:22px; max-width:620px; width:100%;
+  box-shadow:0 20px 60px #0008; position:relative; padding:26px 26px 22px;
+  animation:pop .25s;
+}
+@keyframes pop{from{transform:scale(.92); opacity:0}}
+.memo .tape{position:absolute; top:-10px; left:50%; transform:translateX(-50%) rotate(-1.5deg); width:110px; height:22px; background:#fbbf24; border-radius:4px; opacity:.92}
+.memo h3{margin:8px 0 2px; font-size:22px; text-align:center}
+.memo .sub{text-align:center; color:var(--muted); font-size:13px; margin-bottom:12px}
+.memo .body{display:grid; grid-template-columns:200px 1fr; gap:14px; align-items:center; margin:12px 0}
+@media(max-width:560px){.memo .body{grid-template-columns:1fr}}
+.memo .fig{background:#f8f7f3; border:1px solid var(--border); border-radius:14px; padding:8px}
+.memo .fig svg{width:100%; height:auto; display:block}
+.memo .formula{font-family:"Cambria Math","Times New Roman",Georgia,serif; font-size:24px; font-weight:800; text-align:center; background:#fff7ed; border:1px dashed #f59e0b; border-radius:14px; padding:14px}
+.memo .expl{font-size:14px; color:var(--muted); margin-top:10px; text-align:center}
+.memo .close{display:block; margin:16px auto 0}
+.memo .chain{margin-top:14px; background:#f8f7f3; border-radius:12px; padding:12px 14px; font-size:13px; color:var(--muted)}
+.memo .chain b{color:var(--ink)}
+.memo .chain ol{margin:6px 0 0 18px; padding:0}
+.memo .chain li{margin:3px 0}
+.memo .chain li.now{color:var(--ink); font-weight:800}
+
+.frac{display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; margin:0 2px; line-height:1.1}
+.frac>span:first-child{border-bottom:2px solid currentColor; padding:0 4px}
+.frac>span:last-child{padding:0 4px}
+sub,sup{font-size:.7em}
+
+/* Шпаргалка */
+.cheat .grp{margin-bottom:22px}
+.grp h3{margin:0 0 12px; font-size:19px; display:flex; align-items:center; gap:8px}
+.chips{display:flex; gap:12px; flex-wrap:wrap}
+.fcard{background:#fff; border:1px solid var(--border); border-radius:14px; padding:16px 16px 12px; position:relative; box-shadow:0 3px 8px rgba(60,40,10,.06); min-width:180px}
+.fcard .chip{position:absolute; top:-9px; left:12px; border-radius:999px; padding:2px 10px; color:#fff; font-size:11px; font-weight:800; white-space:nowrap}
+.cV{background:var(--purple)}.cS{background:var(--sky)}.cL{background:var(--orange)}.cX{background:var(--green)}
+.fcard .formula{font-family:"Cambria Math","Times New Roman",Georgia,serif; font-size:17px; font-weight:700}
+.fcard .stepno{font-size:11px; color:var(--muted); margin-bottom:4px}
+.foot{color:var(--muted); font-size:12px; margin-top:24px; text-align:center}
+.empty{color:var(--muted); text-align:center; padding:24px; border:1px dashed var(--border); border-radius:14px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <span class="logo">🧊</span>
+    <h1>Стереометрия · формулы по шагам</h1>
+    <div class="stats">
+      <span class="stat ok" id="stScore">✔ 0 из 0</span>
+      <span class="stat warn" id="stQueue">🔁 в отработке: 0</span>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button type="button" class="tab on" id="tabTrain">🎯 Тренажёр</button>
+    <button type="button" class="tab" id="tabCheat">📐 Шпаргалка</button>
+  </div>
+
+  <div id="pageTrain">
+    <div class="topics" id="topics"></div>
+    <div id="stage"></div>
+    <div class="foot">Формулы выдаются по шагам — от общего вида к вынесению за скобку. При ошибке шаг уходит в конец очереди на отработку.</div>
+  </div>
+
+  <div id="pageCheat" class="cheat" style="display:none"></div>
+</div>
+
+<div class="overlay hidden" id="memoOverlay">
+  <div class="memo" id="memoBox"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ========= SVG-рисунки тел с подписями элементов ========= */
+const FIG = {
+  cube: `<svg viewBox="0 0 200 150"><g stroke="#1b2233" stroke-width="1.7" fill="none" stroke-linejoin="round">
+    <polygon points="40,120 120,120 150,95 70,95" fill="#8b5cf614"/>
+    <polygon points="70,95 150,95 150,30 70,30" fill="#8b5cf610"/>
+    <line x1="40" y1="120" x2="70" y2="95"/><line x1="120" y1="120" x2="150" y2="95"/>
+    <line x1="70" y1="95" x2="70" y2="30" stroke-dasharray="5 4"/>
+    <line x1="40" y1="120" x2="40" y2="55" stroke-dasharray="5 4"/>
+    <line x1="40" y1="55" x2="70" y2="30" stroke-dasharray="5 4"/>
+    <line x1="40" y1="55" x2="120" y2="55" stroke-dasharray="5 4"/>
+    <line x1="120" y1="55" x2="150" y2="30" stroke-dasharray="5 4"/>
+  </g>
+  <text x="55" y="135" font-size="11" fill="#7a7288">a</text>
+  <text x="152" y="70" font-size="11" fill="#7a7288">a</text>
+  <text x="32" y="90" font-size="11" fill="#7a7288">a</text></svg>`,
+
+  box: `<svg viewBox="0 0 200 150"><g stroke="#1b2233" stroke-width="1.7" fill="none" stroke-linejoin="round">
+    <polygon points="35,120 130,120 160,92 65,92" fill="#0ea5e914"/>
+    <polygon points="65,92 160,92 160,35 65,35" fill="#0ea5e910"/>
+    <line x1="35" y1="120" x2="65" y2="92"/><line x1="130" y1="120" x2="160" y2="92"/>
+    <line x1="65" y1="92" x2="65" y2="35" stroke-dasharray="5 4"/>
+    <line x1="35" y1="120" x2="35" y2="63" stroke-dasharray="5 4"/>
+    <line x1="35" y1="63" x2="65" y2="35" stroke-dasharray="5 4"/>
+    <line x1="35" y1="63" x2="130" y2="63" stroke-dasharray="5 4"/>
+    <line x1="130" y1="63" x2="160" y2="35" stroke-dasharray="5 4"/>
+  </g>
+  <text x="75" y="135" font-size="11" fill="#7a7288">a</text>
+  <text x="163" y="70" font-size="11" fill="#7a7288">h</text>
+  <text x="28" y="92" font-size="11" fill="#7a7288">c</text>
+  <text x="100" y="58" font-size="11" fill="#7a7288">b</text></svg>`,
+
+  prism: `<svg viewBox="0 0 200 150"><g stroke="#1b2233" stroke-width="1.7" fill="none" stroke-linejoin="round">
+    <polygon points="55,125 105,125 135,100 85,100" fill="#10b98114"/>
+    <polygon points="85,100 135,100 135,35 85,35" fill="#10b98110"/>
+    <line x1="55" y1="125" x2="85" y2="100"/><line x1="105" y1="125" x2="135" y2="100"/>
+    <line x1="85" y1="100" x2="85" y2="35" stroke-dasharray="5 4"/>
+    <line x1="55" y1="125" x2="55" y2="60" stroke-dasharray="5 4"/>
+    <line x1="55" y1="60" x2="85" y2="35" stroke-dasharray="5 4"/>
+    <line x1="55" y1="60" x2="105" y2="60" stroke-dasharray="5 4"/>
+    <line x1="105" y1="60" x2="135" y2="35" stroke-dasharray="5 4"/>
+    <line x1="85" y1="35" x2="135" y2="35" stroke-dasharray="5 4"/>
+    <line x1="85" y1="100" x2="135" y2="100"/>
+  </g>
+  <text x="65" y="138" font-size="11" fill="#7a7288">a</text>
+  <text x="138" y="70" font-size="11" fill="#7a7288">h</text></svg>`,
+
+  cyl: `<svg viewBox="0 0 200 150"><g stroke="#1b2233" stroke-width="1.7" fill="none">
+    <ellipse cx="100" cy="118" rx="58" ry="17" fill="#0ea5e914"/>
+    <ellipse cx="100" cy="40" rx="58" ry="17" fill="#0ea5e910"/>
+    <line x1="42" y1="40" x2="42" y2="118"/><line x1="158" y1="40" x2="158" y2="118"/>
+    <line x1="42" y1="40" x2="100" y2="40" stroke-dasharray="5 4"/>
+    <line x1="100" y1="40" x2="158" y2="40" stroke-dasharray="5 4"/>
+    <line x1="42" y1="40" x2="42" y2="118" stroke="#f43f5e" stroke-width="1.4" stroke-dasharray="3 3"/>
+  </g>
+  <text x="100" y="36" font-size="11" fill="#7a7288" text-anchor="middle">R</text>
+  <text x="30" y="80" font-size="11" fill="#f43f5e">h</text>
+  <text x="90" y="146" font-size="11" fill="#7a7288" text-anchor="middle">2πR</text></svg>`,
+
+  pyr: `<svg viewBox="0 0 200 150"><g stroke="#1b2233" stroke-width="1.7" fill="none" stroke-linejoin="round">
+    <polygon points="40,125 160,125 130,100 70,100" fill="#8b5cf614"/>
+    <line x1="40" y1="125" x2="100" y2="30"/><line x1="160" y1="125" x2="100" y2="30"/>
+    <line x1="130" y1="100" x2="100" y2="30"/>
+    <line x1="70" y1="100" x2="100" y2="30" stroke-dasharray="5 4"/>
+    <line x1="70" y1="100" x2="130" y2="100" stroke-dasharray="5 4"/>
+    <line x1="100" y1="30" x2="100" y2="112" stroke="#f43f5e" stroke-width="1.4" stroke-dasharray="3 3"/>
+    <line x1="100" y1="112" x2="130" y2="100" stroke="#0ea5e9" stroke-width="1.4"/>
+    <circle cx="100" cy="30" r="2.5" fill="#1b2233"/>
+  </g>
+  <text x="100" y="22" font-size="11" fill="#7a7288" text-anchor="middle">S</text>
+  <text x="104" y="80" font-size="11" fill="#f43f5e">h</text>
+  <text x="118" y="118" font-size="11" fill="#0ea5e9">ℓ</text>
+  <text x="88" y="138" font-size="11" fill="#7a7288">a</text></svg>`,
+
+  cone: `<svg viewBox="0 0 200 150"><g stroke="#1b2233" stroke-width="1.7" fill="none">
+    <ellipse cx="100" cy="118" rx="58" ry="17" fill="#f9731614"/>
+    <line x1="42" y1="118" x2="100" y2="30"/><line x1="158" y1="118" x2="100" y2="30"/>
+    <line x1="100" y1="30" x2="100" y2="118" stroke="#f43f5e" stroke-width="1.4" stroke-dasharray="3 3"/>
+    <line x1="42" y1="118" x2="100" y2="118" stroke-dasharray="5 4"/>
+  </g>
+  <text x="100" y="22" font-size="11" fill="#7a7288" text-anchor="middle">S</text>
+  <text x="104" y="80" font-size="11" fill="#f43f5e">h</text>
+  <text x="70" y="80" font-size="11" fill="#f97316">ℓ</text>
+  <text x="66" y="134" font-size="11" fill="#7a7288">R</text></svg>`,
+
+  sph: `<svg viewBox="0 0 200 150"><g stroke="#1b2233" stroke-width="1.7" fill="none">
+    <circle cx="100" cy="80" r="55" fill="#f43f5e14"/>
+    <ellipse cx="100" cy="80" rx="55" ry="17" stroke-dasharray="5 4"/>
+    <line x1="100" y1="80" x2="155" y2="80" stroke-dasharray="5 4"/>
+    <circle cx="100" cy="80" r="2.5" fill="#1b2233"/>
+  </g>
+  <text x="138" y="74" font-size="11" fill="#7a7288">R</text></svg>`,
+
+  frust: `<svg viewBox="0 0 200 150"><g stroke="#1b2233" stroke-width="1.7" fill="none">
+    <ellipse cx="100" cy="120" rx="58" ry="16" fill="#f43f5e14"/>
+    <ellipse cx="100" cy="45" rx="32" ry="10" fill="#f43f5e10"/>
+    <line x1="42" y1="120" x2="68" y2="45"/><line x1="158" y1="120" x2="132" y2="45"/>
+    <line x1="68" y1="45" x2="132" y2="45" stroke-dasharray="5 4"/>
+    <line x1="100" y1="45" x2="100" y2="120" stroke="#f43f5e" stroke-width="1.4" stroke-dasharray="3 3"/>
+  </g>
+  <text x="100" y="144" font-size="11" fill="#7a7288" text-anchor="middle">R, r</text>
+  <text x="104" y="85" font-size="11" fill="#f43f5e">h</text></svg>`,
+
+  pyr4: `<svg viewBox="0 0 200 150"><g stroke="#1b2233" stroke-width="1.7" fill="none" stroke-linejoin="round">
+    <polygon points="40,125 160,125 130,100 70,100" fill="#8b5cf614"/>
+    <line x1="40" y1="125" x2="100" y2="30"/><line x1="160" y1="125" x2="100" y2="30"/>
+    <line x1="130" y1="100" x2="100" y2="30"/>
+    <line x1="70" y1="100" x2="100" y2="30" stroke-dasharray="5 4"/>
+    <line x1="70" y1="100" x2="130" y2="100" stroke-dasharray="5 4"/>
+    <line x1="100" y1="30" x2="100" y2="112" stroke="#f43f5e" stroke-width="1.4" stroke-dasharray="3 3"/>
+    <line x1="100" y1="112" x2="130" y2="100" stroke="#0ea5e9" stroke-width="1.4"/>
+    <circle cx="100" cy="30" r="2.5" fill="#1b2233"/>
+  </g>
+  <text x="100" y="22" font-size="11" fill="#7a7288" text-anchor="middle">S</text>
+  <text x="104" y="80" font-size="11" fill="#f43f5e">h</text>
+  <text x="118" y="118" font-size="11" fill="#0ea5e9">ℓ</text>
+  <text x="88" y="138" font-size="11" fill="#7a7288">a</text></svg>`,
+
+  pyr3: `<svg viewBox="0 0 200 150"><g stroke="#1b2233" stroke-width="1.7" fill="none" stroke-linejoin="round">
+    <polygon points="55,125 145,125 100,105" fill="#8b5cf614"/>
+    <line x1="55" y1="125" x2="100" y2="30"/><line x1="145" y1="125" x2="100" y2="30"/>
+    <line x1="100" y1="105" x2="100" y2="30" stroke-dasharray="5 4"/>
+    <line x1="55" y1="125" x2="100" y2="105" stroke-dasharray="5 4"/>
+    <line x1="145" y1="125" x2="100" y2="105" stroke-dasharray="5 4"/>
+    <line x1="100" y1="30" x2="100" y2="115" stroke="#f43f5e" stroke-width="1.4" stroke-dasharray="3 3"/>
+  </g>
+  <text x="100" y="22" font-size="11" fill="#7a7288" text-anchor="middle">S</text>
+  <text x="104" y="85" font-size="11" fill="#f43f5e">h</text>
+  <text x="88" y="138" font-size="11" fill="#7a7288">a</text></svg>`,
+
+  pyr6: `<svg viewBox="0 0 200 150"><g stroke="#1b2233" stroke-width="1.7" fill="none" stroke-linejoin="round">
+    <polygon points="45,120 90,110 135,125 155,110 130,95 70,95 40,110" fill="#8b5cf614"/>
+    <line x1="45" y1="120" x2="100" y2="30"/><line x1="90" y1="110" x2="100" y2="30"/>
+    <line x1="135" y1="125" x2="100" y2="30"/><line x1="155" y1="110" x2="100" y2="30"/>
+    <line x1="130" y1="95" x2="100" y2="30" stroke-dasharray="5 4"/>
+    <line x1="70" y1="95" x2="100" y2="30" stroke-dasharray="5 4"/>
+    <line x1="40" y1="110" x2="100" y2="30" stroke-dasharray="5 4"/>
+    <line x1="100" y1="30" x2="100" y2="108" stroke="#f43f5e" stroke-width="1.4" stroke-dasharray="3 3"/>
+  </g>
+  <text x="100" y="22" font-size="11" fill="#7a7288" text-anchor="middle">S</text>
+  <text x="104" y="80" font-size="11" fill="#f43f5e">h</text></svg>`
+};
+
+/* ========= Данные: темы и цепочки шагов ========= */
+// Каждый шаг: cat (тип), name, f (правильная формула), wrong (неверные), hint, expl, show (что подписано на рис.)
+const TOPICS = [
+  { id:"cube", name:"Куб", emoji:"🧊", color:"#8b5cf6", fig:"cube",
+    steps:[
+      { cat:"V", name:"Объём куба", f:'V = a³',
+        wrong:['V = a²','V = 6a²','V = ⅓a³'],
+        hint:'a — ребро куба.', expl:'Ребро возводим в куб.' },
+      { cat:"S", name:"Поверхность куба — общий вид", f:'S = S<sub>осн</sub> + S<sub>бок</sub>',
+        wrong:['S = S<sub>осн</sub> · S<sub>бок</sub>','S = 2S<sub>осн</sub> − S<sub>бок</sub>','S = S<sub>бок</sub>'],
+        hint:'Полная поверхность = основание + бок.', expl:'Сначала пишем в общем виде, без раскрытия.' },
+      { cat:"S", name:"Подставляем площадь основания", f:'S = a² + S<sub>бок</sub>',
+        wrong:['S = 6a² + S<sub>бок</sub>','S = 4a² + S<sub>бок</sub>','S = 2a² + S<sub>бок</sub>'],
+        hint:'Основание куба — квадрат со стороной a, его площадь a².', expl:'Одно основание — квадрат a².' },
+      { cat:"L", name:"Боковая — сумма четырёх граней", f:'S<sub>бок</sub> = a·a + a·a + a·a + a·a',
+        wrong:['S<sub>бок</sub> = a·a + a·a','S<sub>бок</sub> = a·a + a·a + a·a','S<sub>бок</sub> = 6·a·a'],
+        hint:'Четыре боковые грани, каждая — квадрат a×a.', expl:'У куба 4 боковые грани.' },
+      { cat:"L", name:"Через периметр основания", f:'S<sub>бок</sub> = ½ P<sub>осн</sub> · h · 2',
+        wrong:['S<sub>бок</sub> = ½ P<sub>осн</sub> · h','S<sub>бок</sub> = P<sub>осн</sub> · h','S<sub>бок</sub> = 2 P<sub>осн</sub> · h'],
+        hint:'P = 4a, h = a.', expl:'Боковая = 4·(a·a); через P=4a и h=a получим ½·4a·a·2 = 4a².' },
+      { cat:"S", name:"С вынесением за скобку", f:'S = 2a² + 4a² = 6a²',
+        wrong:['S = a² + 4a² = 5a²','S = 2a² + 2a² = 4a²','S = 4a² + 4a² = 8a²'],
+        hint:'2 основания + 4 боковые грани.', expl:'2a² + 4a² = 6a².' },
+      { cat:"X", name:"Диагональ куба", f:'d = a√3',
+        wrong:['d = a√2','d = 3a','d = a²√3'],
+        hint:'d² = a² + a² + a² = 3a².', expl:'Корень из трёх квадратов ребра.' }
+    ]},
+
+  { id:"box", name:"Параллелепипед", emoji:"📦", color:"#0ea5e9", fig:"box",
+    steps:[
+      { cat:"V", name:"Объём", f:'V = abc',
+        wrong:['V = a + b + c','V = ⅓abc','V = ab + bc + ac'],
+        hint:'a, b, c — три измерения.', expl:'Произведение трёх измерений.' },
+      { cat:"S", name:"Поверхность — общий вид", f:'S = 2S<sub>осн</sub> + S<sub>бок</sub>',
+        wrong:['S = S<sub>осн</sub> + S<sub>бок</sub>','S = 2S<sub>осн</sub> − S<sub>бок</sub>','S = S<sub>бок</sub>'],
+        hint:'Два равных основания + боковая.', expl:'У параллелепипеда два основания.' },
+      { cat:"S", name:"Подставляем площадь основания", f:'S = 2ab + S<sub>бок</sub>',
+        wrong:['S = 2ac + S<sub>бок</sub>','S = ab + S<sub>бок</sub>','S = 4ab + S<sub>бок</sub>'],
+        hint:'Основание — прямоугольник a×b.', expl:'Площадь основания ab, оснований два: 2ab.' },
+      { cat:"L", name:"Боковая — сумма четырёх граней", f:'S<sub>бок</sub> = bc + bc + ac + ac',
+        wrong:['S<sub>бок</sub> = ab + ab + ac + ac','S<sub>бок</sub> = bc + ac','S<sub>бок</sub> = 4abc'],
+        hint:'Противоположные грани равны: две bc и две ac.', expl:'Площади граней: bc, bc, ac, ac.' },
+      { cat:"L", name:"Через периметр основания", f:'S<sub>бок</sub> = P<sub>осн</sub> · h',
+        wrong:['S<sub>бок</sub> = ½ P<sub>осн</sub> · h','S<sub>бок</sub> = 2 P<sub>осн</sub> · h','S<sub>бок</sub> = P<sub>осн</sub> · a'],
+        hint:'P = 2(a+b), h = c.', expl:'Боковая = (2a+2b)·c = 2ac+2bc.' },
+      { cat:"S", name:"С вынесением за скобку", f:'S = 2(ab + bc + ac)',
+        wrong:['S = 2(ab + bc)','S = 2(ab + ac)','S = ab + bc + ac'],
+        hint:'Два основания и две пары боковых граней.', expl:'2ab + 2bc + 2ac = 2(ab + bc + ac).' },
+      { cat:"X", name:"Диагональ", f:'d = √(a² + b² + c²)',
+        wrong:['d = √(a² + b²)','d = a + b + c','d = √(ab + bc + ac)'],
+        hint:'Три ребра под корнем.', expl:'d² = a² + b² + c².' }
+    ]},
+
+  { id:"prism", name:"Прямая призма", emoji:"🏛️", color:"#10b981", fig:"prism",
+    steps:[
+      { cat:"V", name:"Объём", f:'V = S<sub>осн</sub> · h',
+        wrong:['V = ⅓ S<sub>осн</sub> · h','V = P<sub>осн</sub> · h','V = ½ S<sub>осн</sub> · h'],
+        hint:'Площадь основания × высота.', expl:'У призмы нет ⅓ — это не пирамида.' },
+      { cat:"S", name:"Поверхность — общий вид", f:'S = 2S<sub>осн</sub> + S<sub>бок</sub>',
+        wrong:['S = S<sub>осн</sub> + S<sub>бок</sub>','S = S<sub>бок</sub>','S = 2S<sub>осн</sub> − S<sub>бок</sub>'],
+        hint:'Два основания + боковая.', expl:'Оснований два.' },
+      { cat:"S", name:"Подставляем S основания (прав. треугольник)", f:'S = 2 · (√3/4 · a²) + S<sub>бок</sub>',
+        wrong:['S = 2 · (a²) + S<sub>бок</sub>','S = 2 · (√3/2 · a²) + S<sub>бок</sub>','S = 2 · (3√3/2 · a²) + S<sub>бок</sub>'],
+        hint:'Правильный треугольник: S = √3/4 · a².', expl:'Оснований два, каждое √3/4 · a².' },
+      { cat:"L", name:"Боковая — сумма трёх граней", f:'S<sub>бок</sub> = a·h + a·h + a·h',
+        wrong:['S<sub>бок</sub> = a·h + a·h','S<sub>бок</sub> = a·a + a·a + a·a','S<sub>бок</sub> = 3a²'],
+        hint:'Три боковые грани — прямоугольники a×h.', expl:'У треугольной призмы 3 боковые грани.' },
+      { cat:"L", name:"Через периметр основания", f:'S<sub>бок</sub> = P<sub>осн</sub> · h',
+        wrong:['S<sub>бок</sub> = ½ P<sub>осн</sub> · h','S<sub>бок</sub> = 2 P<sub>осн</sub> · h','S<sub>бок</sub> = P<sub>осн</sub> · a'],
+        hint:'P = 3a.', expl:'a·h + a·h + a·h = 3a·h = P·h.' },
+      { cat:"S", name:"С вынесением за скобку", f:'S = 2S<sub>осн</sub> + P<sub>осн</sub> · h',
+        wrong:['S = S<sub>осн</sub> + P<sub>осн</sub> · h','S = 2S<sub>осн</sub> + ½ P<sub>осн</sub> · h','S = 2S<sub>осн</sub> + 2P<sub>осн</sub> · h'],
+        hint:'Два основания + боковая через периметр.', expl:'2S<sub>осн</sub> + P·h.' }
+    ]},
+
+  { id:"cyl", name:"Цилиндр", emoji:"🥫", color:"#0ea5e9", fig:"cyl",
+    steps:[
+      { cat:"V", name:"Объём", f:'V = πR²h',
+        wrong:['V = ⅓ πR²h','V = 2πRh','V = πRh'],
+        hint:'Площадь круга на высоту.', expl:'πR² — площадь основания.' },
+      { cat:"S", name:"Поверхность — общий вид", f:'S = 2S<sub>осн</sub> + S<sub>бок</sub>',
+        wrong:['S = S<sub>осн</sub> + S<sub>бок</sub>','S = S<sub>бок</sub>','S = 2S<sub>осн</sub> − S<sub>бок</sub>'],
+        hint:'Два круга + боковая.', expl:'Оснований два.' },
+      { cat:"S", name:"Подставляем площадь круга", f:'S = 2πR² + S<sub>бок</sub>',
+        wrong:['S = πR² + S<sub>бок</sub>','S = 4πR² + S<sub>бок</sub>','S = 2πR + S<sub>бок</sub>'],
+        hint:'S круга = πR², два круга: 2πR².', expl:'Оснований два.' },
+      { cat:"L", name:"Боковая — развёртка", f:'S<sub>бок</sub> = 2πR · h',
+        wrong:['S<sub>бок</sub> = πR · h','S<sub>бок</sub> = πR² · h','S<sub>бок</sub> = ½ · 2πR · h'],
+        hint:'Развёртка — прямоугольник 2πR × h.', expl:'Длина окружности 2πR.' },
+      { cat:"L", name:"Через периметр (длину окружности)", f:'S<sub>бок</sub> = P<sub>осн</sub> · h',
+        wrong:['S<sub>бок</sub> = ½ P<sub>осн</sub> · h','S<sub>бок</sub> = 2P<sub>осн</sub> · h','S<sub>бок</sub> = P<sub>осн</sub> · R'],
+        hint:'P = 2πR.', expl:'То же самое: 2πR · h.' },
+      { cat:"S", name:"С вынесением за скобку", f:'S = 2πR(R + h)',
+        wrong:['S = πR(R + h)','S = 2πRh','S = 2πR(R + 2h)'],
+        hint:'2πR² + 2πRh = 2πR(R + h).', expl:'Вынесли 2πR.' }
+    ]},
+
+  { id:"pyr", name:"Пирамида (треугольная)", emoji:"🔺", color:"#8b5cf6", fig:"pyr3",
+    steps:[
+      { cat:"V", name:"Объём", f:'V = ⅓ S<sub>осн</sub> · h',
+        wrong:['V = S<sub>осн</sub> · h','V = ½ S<sub>осн</sub> · h','V = ⅔ S<sub>осн</sub> · h'],
+        hint:'У пирамиды всегда ⅓.', expl:'⅓ — отличительный множитель пирамиды.' },
+      { cat:"S", name:"Поверхность — общий вид", f:'S = S<sub>осн</sub> + S<sub>бок</sub>',
+        wrong:['S = 2S<sub>осн</sub> + S<sub>бок</sub>','S = S<sub>бок</sub>','S = S<sub>осн</sub> − S<sub>бок</sub>'],
+        hint:'У пирамиды одно основание.', expl:'Одно основание + бок.' },
+      { cat:"S", name:"Подставляем S основания (прав. треугольник)", f:'S = √3/4 · a² + S<sub>бок</sub>',
+        wrong:['S = a² + S<sub>бок</sub>','S = √3/2 · a² + S<sub>бок</sub>','S = 3√3/2 · a² + S<sub>бок</sub>'],
+        hint:'Правильный треугольник: S = √3/4 · a².', expl:'Одно основание.' },
+      { cat:"L", name:"Боковая — сумма трёх граней", f:'S<sub>бок</sub> = a·ℓ/2 + a·ℓ/2 + a·ℓ/2',
+        wrong:['S<sub>бок</sub> = a·ℓ + a·ℓ + a·ℓ','S<sub>бок</sub> = a·h/2 + a·h/2 + a·h/2','S<sub>бок</sub> = 3a²/2'],
+        hint:'Три равных треугольника: ½ · a · ℓ.', expl:'ℓ — апофема, высота боковой грани.' },
+      { cat:"L", name:"Через периметр основания", f:'S<sub>бок</sub> = ½ P<sub>осн</sub> · ℓ',
+        wrong:['S<sub>бок</sub> = P<sub>осн</sub> · ℓ','S<sub>бок</sub> = ½ P<sub>осн</sub> · h','S<sub>бок</sub> = 2 P<sub>осн</sub> · ℓ'],
+        hint:'P = 3a, ℓ — апофема.', expl:'a·ℓ/2 × 3 = ½ · 3a · ℓ = ½ P · ℓ.' },
+      { cat:"S", name:"С вынесением за скобку", f:'S = S<sub>осн</sub> + ½ P<sub>осн</sub> · ℓ',
+        wrong:['S = S<sub>осн</sub> + P<sub>осн</sub> · ℓ','S = 2S<sub>осн</sub> + ½ P<sub>осн</sub> · ℓ','S = S<sub>осн</sub> + ¼ P<sub>осн</sub> · ℓ'],
+        hint:'Основание + боковая через периметр.', expl:'S<sub>осн</sub> + ½ P·ℓ.' }
+    ]},
+
+  { id:"pyr4", name:"Пирамида (четырёхугольная)", emoji:"⛺", color:"#8b5cf6", fig:"pyr4",
+    steps:[
+      { cat:"V", name:"Объём", f:'V = ⅓ S<sub>осн</sub> · h',
+        wrong:['V = S<sub>осн</sub> · h','V = ½ S<sub>осн</sub> · h','V = ⅔ S<sub>осн</sub> · h'],
+        hint:'Всегда ⅓.', expl:'⅓ — множитель пирамиды.' },
+      { cat:"S", name:"Поверхность — общий вид", f:'S = S<sub>осн</sub> + S<sub>бок</sub>',
+        wrong:['S = 2S<sub>осн</sub> + S<sub>бок</sub>','S = S<sub>бок</sub>','S = S<sub>осн</sub> − S<sub>бок</sub>'],
+        hint:'Одно основание.', expl:'Одно основание + бок.' },
+      { cat:"S", name:"Подставляем S основания (квадрат)", f:'S = a² + S<sub>бок</sub>',
+        wrong:['S = 2a² + S<sub>бок</sub>','S = 4a² + S<sub>бок</sub>','S = ab + S<sub>бок</sub>'],
+        hint:'Основание — квадрат a×a.', expl:'Площадь a².' },
+      { cat:"L", name:"Боковая — сумма четырёх граней", f:'S<sub>бок</sub> = a·ℓ/2 + a·ℓ/2 + a·ℓ/2 + a·ℓ/2',
+        wrong:['S<sub>бок</sub> = a·ℓ + a·ℓ + a·ℓ + a·ℓ','S<sub>бок</sub> = a·h/2 + a·h/2 + a·h/2 + a·h/2','S<sub>бок</sub> = 4a²'],
+        hint:'Четыре равных треугольника.', expl:'ℓ — апофема.' },
+      { cat:"L", name:"Через периметр основания", f:'S<sub>бок</sub> = ½ P<sub>осн</sub> · ℓ',
+        wrong:['S<sub>бок</sub> = P<sub>осн</sub> · ℓ','S<sub>бок</sub> = ½ P<sub>осн</sub> · h','S<sub>бок</sub> = 2P<sub>осн</sub> · ℓ'],
+        hint:'P = 4a.', expl:'½ · 4a · ℓ = 2aℓ.' },
+      { cat:"S", name:"С вынесением за скобку", f:'S = S<sub>осн</sub> + ½ P<sub>осн</sub> · ℓ',
+        wrong:['S = 2S<sub>осн</sub> + P<sub>осн</sub> · ℓ','S = S<sub>осн</sub> + P<sub>осн</sub> · ℓ','S = S<sub>осн</sub> + ¼ P<sub>осн</sub> · ℓ'],
+        hint:'Основание + бок.', expl:'S<sub>осн</sub> + ½ P·ℓ.' }
+    ]},
+
+  { id:"pyr6", name:"Пирамида (шестиугольная)", emoji:"⬡", color:"#8b5cf6", fig:"pyr6",
+    steps:[
+      { cat:"V", name:"Объём", f:'V = ⅓ S<sub>осн</sub> · h',
+        wrong:['V = S<sub>осн</sub> · h','V = ½ S<sub>осн</sub> · h','V = ⅔ S<sub>осн</sub> · h'],
+        hint:'Всегда ⅓.', expl:'Множитель пирамиды.' },
+      { cat:"S", name:"Поверхность — общий вид", f:'S = S<sub>осн</sub> + S<sub>бок</sub>',
+        wrong:['S = 2S<sub>осн</sub> + S<sub>бок</sub>','S = S<sub>бок</sub>','S = S<sub>осн</sub> − S<sub>бок</sub>'],
+        hint:'Одно основание.', expl:'Одно основание + бок.' },
+      { cat:"S", name:"Подставляем S основания (прав. шестиугольник)", f:'S = 3√3/2 · a² + S<sub>бок</sub>',
+        wrong:['S = √3/4 · a² + S<sub>бок</sub>','S = 6a² + S<sub>бок</sub>','S = 3√3 · a² + S<sub>бок</sub>'],
+        hint:'Правильный шестиугольник: S = 3√3/2 · a².', expl:'Шесть правильных треугольников.' },
+      { cat:"L", name:"Боковая — сумма шести граней", f:'S<sub>бок</sub> = 6 · (a·ℓ/2)',
+        wrong:['S<sub>бок</sub> = 3 · (a·ℓ/2)','S<sub>бок</sub> = 6 · (a·ℓ)','S<sub>бок</sub> = 6 · (a·h/2)'],
+        hint:'Шесть равных треугольников.', expl:'Площадь каждого a·ℓ/2.' },
+      { cat:"L", name:"Через периметр основания", f:'S<sub>бок</sub> = ½ P<sub>осн</sub> · ℓ',
+        wrong:['S<sub>бок</sub> = P<sub>осн</sub> · ℓ','S<sub>бок</sub> = ½ P<sub>осн</sub> · h','S<sub>бок</sub> = 2P<sub>осн</sub> · ℓ'],
+        hint:'P = 6a.', expl:'6 · a·ℓ/2 = ½ · 6a · ℓ.' },
+      { cat:"S", name:"С вынесением за скобку", f:'S = S<sub>осн</sub> + ½ P<sub>осн</sub> · ℓ',
+        wrong:['S = 2S<sub>осн</sub> + P<sub>осн</sub> · ℓ','S = S<sub>осн</sub> + P<sub>осн</sub> · ℓ','S = S<sub>осн</sub> + ¼ P<sub>осн</sub> · ℓ'],
+        hint:'Основание + бок.', expl:'S<sub>осн</sub> + ½ P·ℓ.' }
+    ]},
+
+  { id:"cone", name:"Конус", emoji:"🍦", color:"#f97316", fig:"cone",
+    steps:[
+      { cat:"V", name:"Объём", f:'V = ⅓ πR²h',
+        wrong:['V = πR²h','V = ½ πR²h','V = ⅓ πRh'],
+        hint:'⅓ · площадь круга · высота.', expl:'Аналог пирамиды.' },
+      { cat:"S", name:"Поверхность — общий вид", f:'S = S<sub>осн</sub> + S<sub>бок</sub>',
+        wrong:['S = 2S<sub>осн</sub> + S<sub>бок</sub>','S = S<sub>бок</sub>','S = S<sub>осн</sub> − S<sub>бок</sub>'],
+        hint:'Одно основание (круг).', expl:'Круг + бок.' },
+      { cat:"S", name:"Подставляем площадь круга", f:'S = πR² + S<sub>бок</sub>',
+        wrong:['S = 2πR² + S<sub>бок</sub>','S = πR + S<sub>бок</sub>','S = 4πR² + S<sub>бок</sub>'],
+        hint:'S круга = πR².', expl:'Одно основание.' },
+      { cat:"L", name:"Боковая — через образующую", f:'S<sub>бок</sub> = πRℓ',
+        wrong:['S<sub>бок</sub> = 2πRℓ','S<sub>бок</sub> = ½ πRℓ','S<sub>бок</sub> = πR²ℓ'],
+        hint:'ℓ — образующая.', expl:'Развёртка — сектор радиуса ℓ.' },
+      { cat:"L", name:"Через периметр (длину окружности)", f:'S<sub>бок</sub> = ½ P<sub>осн</sub> · ℓ',
+        wrong:['S<sub>бок</sub> = P<sub>осн</sub> · ℓ','S<sub>бок</sub> = ½ P<sub>осн</sub> · h','S<sub>бок</sub> = 2P<sub>осн</sub> · ℓ'],
+        hint:'P = 2πR.', expl:'½ · 2πR · ℓ = πRℓ.' },
+      { cat:"S", name:"С вынесением за скобку", f:'S = πR(R + ℓ)',
+        wrong:['S = πR(R + h)','S = 2πR(R + ℓ)','S = πRℓ'],
+        hint:'πR² + πRℓ = πR(R + ℓ).', expl:'Вынесли πR.' },
+      { cat:"X", name:"Образующая", f:'ℓ = √(R² + h²)',
+        wrong:['ℓ = R + h','ℓ = √(R² − h²)','ℓ = R² + h²'],
+        hint:'Теорема Пифагора в осевом сечении.', expl:'Прямоугольный треугольник R, h, ℓ.' }
+    ]},
+
+  { id:"sph", name:"Шар и сфера", emoji:"⚽", color:"#f43f5e", fig:"sph",
+    steps:[
+      { cat:"V", name:"Объём шара", f:'V = <span class="frac"><span>4</span><span>3</span></span> πR³',
+        wrong:['V = 4πR³','V = ⅓ πR²','V = 4πR²'],
+        hint:'Куб у радиуса.', expl:'Объём — «трёхмерный» — R³.' },
+      { cat:"S", name:"Площадь сферы", f:'S = 4πR²',
+        wrong:['S = 2πR²','S = 4πR³','S = ⅓ πR²'],
+        hint:'Квадрат у радиуса.', expl:'Площадь — «двумерная» — R².' }
+    ]},
+
+  { id:"frust", name:"Усечённые тела", emoji:"🪣", color:"#f43f5e", fig:"frust",
+    steps:[
+      { cat:"V", name:"Усечённый конус", f:'V = ⅓ πh(R² + Rr + r²)',
+        wrong:['V = ⅓ πh(R² + r²)','V = πh(R² + Rr + r²)','V = ⅓ πh(R + r)²'],
+        hint:'Три слагаемых в скобке.', expl:'Среднее слагаемое Rr обязательно.' },
+      { cat:"V", name:"Усечённая пирамида", f:'V = ⅓ h(S₁ + √(S₁S₂) + S₂)',
+        wrong:['V = ⅓ h(S₁ + S₂)','V = h(S₁ + √(S₁S₂) + S₂)','V = ⅓ h(S₁ + S₁S₂ + S₂)'],
+        hint:'Среднее слагаемое — корень.', expl:'√(S₁S₂) — «среднее геометрическое».' }
+    ]}
+];
+const CAT_LABEL = {V:"объём", S:"площадь", L:"боковая", X:"элемент"};
+const CAT_CLS   = {V:"cV", S:"cS", L:"cL", X:"cX"};
+
+/* ========= Состояние ========= */
+const LS = "stereo_steps_v2";
+let state = {
+  topic:"cube",
+  queue:{},
+  solved:{},
+  wrongCount:{},
+  current:null,
+  answered:false
+};
+function load(){
+  try{ const raw = localStorage.getItem(LS); if(raw) state = Object.assign(state, JSON.parse(raw)); }catch(e){}
+  TOPICS.forEach(t=>{
+    if(!state.queue[t.id]) state.queue[t.id] = [];
+    if(!state.solved[t.id]) state.solved[t.id] = {};
+    if(!state.wrongCount[t.id]) state.wrongCount[t.id] = 0;
+  });
+}
+function save(){ localStorage.setItem(LS, JSON.stringify(state)); }
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function esc(s){ return s.replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function currentTopic(){ return TOPICS.find(t=>t.id===state.topic) || TOPICS[0]; }
+
+/* ========= Темы ========= */
+function renderTopics(){
+  const box = $("#topics");
+  box.innerHTML = TOPICS.map(t=>{
+    const total = t.steps.length;
+    const done = Object.keys(state.solved[t.id]).length;
+    const q = state.queue[t.id].length;
+    return `<button type="button" class="topic ${state.topic===t.id?'on':''}" data-id="${t.id}">
+      <span class="dot" style="background:${t.color}"></span>${t.emoji} ${esc(t.name)}
+      <small style="opacity:.7; margin-left:6px">${done}/${total}${q?` · 🔁${q}`:''}</small>
+    </button>`;
+  }).join("");
+  box.querySelectorAll(".topic").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      state.topic = b.dataset.id;
+      state.current = null;
+      save();
+      renderTopics();
+      nextQuestion();
+    });
+  });
+}
+
+/* ========= Выбор вопроса ========= */
+function nextQuestion(){
+  const t = currentTopic();
+  if(state.queue[t.id].length){
+    state.current = state.queue[t.id].shift();
+    state.answered = false;
+    save();
+    renderTopics();
+    renderQuestion();
+    return;
+  }
+  const remaining = [];
+  t.steps.forEach((it,i)=>{ if(!state.solved[t.id][i]) remaining.push(i); });
+  if(remaining.length){
+    state.current = remaining[0];
+    state.answered = false;
+    renderQuestion();
+    return;
+  }
+  state.current = null;
+  renderQuestion();
+}
+
+/* ========= Рендер вопроса ========= */
+function renderQuestion(){
+  const stage = $("#stage");
+  const t = currentTopic();
+  const total = t.steps.length;
+  const done = Object.keys(state.solved[t.id]).length;
+  const qlen = state.queue[t.id].length;
+  $("#stScore").textContent = `✔ ${done} из ${total}`;
+  $("#stQueue").textContent = `🔁 в отработке: ${qlen}`;
+
+  if(state.current === null){
+    stage.innerHTML = `<div class="sticker cS" style="text-align:center">
+      <div class="tape"></div>
+      <div style="font-size:40px">🎉</div>
+      <h2 style="margin:6px 0">Тема «${esc(t.name)}» пройдена!</h2>
+      <p style="color:var(--muted)">Шагов в теме: ${total}, все решены верно.</p>
+      <button type="button" class="btn pri" id="restartTopic">Пройти ещё раз</button>
+    </div>`;
+    $("#restartTopic").addEventListener("click", ()=>{
+      state.solved[t.id] = {};
+      state.queue[t.id] = [];
+      state.wrongCount[t.id] = 0;
+      save(); renderTopics(); nextQuestion();
+    });
+    return;
+  }
+
+  const idx = state.current;
+  const item = t.steps[idx];
+  const correct = item.f;
+  const wrong = shuffle((item.wrong || []).slice());
+  const options = shuffle([{ok:true, f:correct}].concat(wrong.slice(0,3).map(f=>({ok:false, f}))));
+
+  const head = `<div class="tape"></div>
+    <div class="qhead">
+      <span class="qemoji">${t.emoji}</span>
+      <span class="qlabel">${CAT_LABEL[item.cat]}</span>
+      <span style="margin-left:auto; font-size:13px; color:var(--muted)">${esc(t.name)} · шаг ${idx+1} из ${total}</span>
+    </div>
+    <div class="qtext">${esc(item.name)}: выбери верную формулу</div>
+    <div class="qsub">Шаг ${idx+1} из ${total} · решено ${done}</div>`;
+
+  stage.innerHTML = `<div class="sticker ${CAT_CLS[item.cat]}">
+      ${head}
+      <div class="qbody">
+        <div class="qfig">${FIG[t.fig] || ""}</div>
+        <div class="grid" id="opts"></div>
+      </div>
+      <div class="fb" id="fb"></div>
+      <div class="btnrow"><button type="button" class="btn pri hide" id="nextBtn">Далее →</button></div>
+    </div>`;
+
+  const grid = $("#opts");
+  options.forEach((o,i)=>{
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "opt " + item.cat.toLowerCase();
+    b.innerHTML = `<span class="f">${o.f}</span>`;
+    b.addEventListener("click", ()=>answer(i, options));
+    grid.appendChild(b);
+  });
+  state.answered = false;
+  $("#nextBtn").addEventListener("click", nextQuestion);
+}
+
+/* ========= Ответ ========= */
+function answer(picked, options){
+  if(state.answered) return;
+  state.answered = true;
+  const t = currentTopic();
+  const idx = state.current;
+  const item = t.steps[idx];
+  const chosen = options[picked];
+  const cards = $$("#opts .opt");
+  cards.forEach((c,i)=>{
+    const o = options[i];
+    if(o.ok){ c.classList.add("ok"); c.insertAdjacentHTML("beforeend",'<span class="stamp">✓</span>'); }
+    else if(i===picked){ c.classList.add("bad"); c.insertAdjacentHTML("beforeend",'<span class="stamp">✗</span>'); }
+    else c.classList.add("dim");
+  });
+
+  const fb = $("#fb");
+  if(chosen.ok){
+    state.solved[t.id][idx] = true;
+    fb.className = "fb good";
+    fb.innerHTML = `✅ Верно! <b>${item.f}</b> — это ${esc(item.name.toLowerCase())}.`;
+    save();
+    renderTopics();
+    const total = t.steps.length;
+    const done = Object.keys(state.solved[t.id]).length;
+    $("#stScore").textContent = `✔ ${done} из ${total}`;
+  } else {
+    state.wrongCount[t.id]++;
+    if(!state.queue[t.id].includes(idx)) state.queue[t.id].push(idx);
+    save();
+    renderTopics();
+    fb.className = "fb err";
+    fb.innerHTML = `❌ Неверно. Шаг добавлен в отработку.<br>Правильный ответ: <b>${item.f}</b>.`;
+    showMemo(t, item, idx);
+  }
+  $("#nextBtn").classList.remove("hide");
+  $("#nextBtn").focus();
+  $("#stQueue").textContent = `🔁 в отработке: ${state.queue[t.id].length}`;
+}
+
+/* ========= Памятка ========= */
+function showMemo(t, item, idx){
+  const ov = $("#memoOverlay");
+  const box = $("#memoBox");
+  const chain = t.steps.map((s,i)=>{
+    const cls = i===idx ? ' class="now"' : "";
+    return `<li${cls}>${esc(s.name)}: <b>${s.f}</b></li>`;
+  }).join("");
+  box.innerHTML = `
+    <div class="tape"></div>
+    <h3>${t.emoji} ${esc(t.name)}</h3>
+    <div class="sub">${CAT_LABEL[item.cat]} · ${esc(item.name)}</div>
+    <div class="body">
+      <div class="fig">${FIG[t.fig] || ""}</div>
+      <div class="formula">${item.f}</div>
+    </div>
+    <div class="expl">${esc(item.hint)}<br>${esc(item.expl)}</div>
+    <div class="chain"><b>Вся цепочка:</b><ol>${chain}</ol></div>
+    <button type="button" class="btn pri close" id="memoClose">Понятно</button>
+  `;
+  ov.classList.remove("hidden");
+  $("#memoClose").addEventListener("click", ()=>ov.classList.add("hidden"));
+  ov.addEventListener("click", e=>{ if(e.target === ov) ov.classList.add("hidden"); });
+}
+
+/* ========= Шпаргалка ========= */
+function renderCheat(){
+  const root = $("#pageCheat");
+  root.innerHTML = TOPICS.map(t=>`
+    <div class="grp">
+      <h3>${t.emoji} ${esc(t.name)}</h3>
+      <div class="chips">
+        ${t.steps.map((it,i)=>`
+          <div class="fcard">
+            <span class="chip ${CAT_CLS[it.cat]}">${CAT_LABEL[it.cat]}</span>
+            <div class="stepno">шаг ${i+1}</div>
+            <div class="formula">${it.f}</div>
+          </div>`).join("")}
+      </div>
+    </div>
+  `).join("") + `<div class="empty">Подобие тел: длины ×k, площади ×k², объёмы ×k³</div>`;
+}
+
+/* ========= Вкладки ========= */
+function switchTab(name){
+  $("#tabTrain").classList.toggle("on", name==="train");
+  $("#tabCheat").classList.toggle("on", name==="cheat");
+  $("#pageTrain").style.display = name==="train" ? "" : "none";
+  $("#pageCheat").style.display = name==="cheat" ? "" : "none";
+  if(name==="cheat") renderCheat();
+}
+
+/* ========= Инициализация ========= */
+document.addEventListener("DOMContentLoaded", ()=>{
+  load();
+  renderTopics();
+  nextQuestion();
+  $("#tabTrain").addEventListener("click", ()=>switchTab("train"));
+  $("#tabCheat").addEventListener("click", ()=>switchTab("cheat"));
+});
+})();
+</script>
+</body>
+</html>
