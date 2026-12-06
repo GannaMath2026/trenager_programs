@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ОГЭ 12 — Поиск файлов</title>
+<style>
+:root {
+  --bg: #f4f6fb; --card: #fff; --ink: #1d2640; --mut: #6b7491; --line: #e3e7f1;
+  --pri: #4f6bff; --pri2: #7b5cff; --ok: #16a36a; --okl: #dff6ea; --warn: #f0a400;
+  --warnl: #fff2cc; --bad: #e5484d; --badl: #ffe3e3; --sol: #f07a2a; --soll: #ffe8d6;
+  --sh: 0 6px 24px rgba(30,40,80,.08); --r: 16px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: 'Nunito', 'Segoe UI', Roboto, Arial, sans-serif; font-size: 16px;
+}
+button, input, select { font: inherit; }
+.btn {
+  border: 0; border-radius: 12px; padding: 10px 16px; background: var(--line);
+  color: var(--ink); font-weight: 700; display: inline-flex; align-items: center;
+  gap: 6px; transition: .15s; white-space: nowrap; cursor: pointer;
+}
+.btn:hover { filter: brightness(.96); transform: translateY(-1px); }
+.btn.pri { background: linear-gradient(135deg, var(--pri), var(--pri2)); color: #fff; box-shadow: 0 4px 14px rgba(79,107,255,.35); }
+.btn.ok { background: var(--ok); color: #fff; }
+.btn.ghost { background: transparent; border: 1.5px solid var(--line); }
+.btn.sm { padding: 7px 11px; font-size: 14px; border-radius: 10px; }
+.btn:disabled { opacity: .45; pointer-events: none; }
+
+/* Login */
+.login {
+  min-height: 100vh; display: grid; place-items: center; padding: 20px;
+  background: radial-gradient(circle at 15% 20%, #dfe6ff 0, transparent 40%),
+              radial-gradient(circle at 85% 80%, #ffe1ec 0, transparent 40%), var(--bg);
+}
+.lcard {
+  background: var(--card); border-radius: 24px; box-shadow: var(--sh);
+  padding: 32px; max-width: 460px; width: 100%; text-align: center;
+}
+.lcard h1 { margin: 6px 0 2px; font-size: 26px; }
+.lcard .sub { color: var(--mut); margin-bottom: 22px; }
+.logo { font-size: 44px; line-height: 1; }
+.lcard input {
+  width: 100%; padding: 14px 16px; border-radius: 14px; border: 2px solid var(--line);
+  background: var(--bg); color: var(--ink); font-size: 18px; text-align: center; margin-bottom: 12px;
+}
+.lcard input:focus { outline: none; border-color: var(--pri); }
+.prof { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 14px 0; }
+.prof button { border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 8px 14px; font-weight: 700; }
+
+/* Layout */
+.top {
+  position: sticky; top: 0; z-index: 20; background: var(--card); border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; gap: 10px; padding: 10px 16px; flex-wrap: wrap;
+}
+.top .ttl { font-weight: 800; font-size: 17px; display: flex; align-items: center; gap: 8px; }
+.top .who { background: var(--bg); border-radius: 999px; padding: 6px 12px; font-weight: 700; }
+.pbar { flex: 1; min-width: 120px; height: 10px; background: var(--line); border-radius: 99px; overflow: hidden; position: relative; }
+.pbar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, var(--ok), #5ad19b); border-radius: 99px; }
+.ptxt { font-weight: 800; font-size: 14px; color: var(--mut); }
+.tbtns { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.wrap { display: grid; grid-template-columns: 290px 1fr; gap: 18px; padding: 18px; max-width: 1300px; margin: 0 auto; }
+.side { background: var(--card); border-radius: var(--r); box-shadow: var(--sh); padding: 12px; align-self: start; position: sticky; top: 76px; max-height: calc(100vh - 96px); overflow: auto; }
+.tp { border-radius: 12px; padding: 8px 8px 10px; margin-bottom: 6px; }
+.tp.cur { background: var(--bg); }
+.tph { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; cursor: pointer; }
+.tph .ic { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: linear-gradient(135deg, var(--pri), var(--pri2)); color: #fff; font-size: 12px; flex: none; }
+.tph .done { margin-left: auto; font-size: 12px; color: var(--mut); }
+.tp.fin .tph .ic { background: var(--ok); }
+.mini { height: 5px; background: var(--line); border-radius: 9px; margin: 7px 0 7px 38px; overflow: hidden; }
+.mini i { display: block; height: 100%; background: var(--ok); }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; margin-left: 38px; }
+.chip { width: 34px; height: 30px; border-radius: 9px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font-size: 13px; font-weight: 800; display: grid; place-items: center; position: relative; }
+.chip.ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+.chip.err { background: #7bd3a7; border-color: #7bd3a7; color: #08321f; }
+.chip.hint { background: #ffd666; border-color: #ffd666; color: #4a3500; }
+.chip.sol { background: #ffb27a; border-color: #ffb27a; color: #4a2000; }
+.chip.skip { border-style: dashed; border-color: var(--mut); }
+.chip.cur { outline: 3px solid var(--pri); outline-offset: 1px; }
+.chip.an::after { content: ''; position: absolute; top: 2px; right: 3px; width: 5px; height: 5px; border-radius: 50%; background: var(--pri2); }
+.legend { font-size: 12px; color: var(--mut); display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 4px 2px; }
+.legend span { display: inline-flex; align-items: center; gap: 4px; }
+.legend b { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+
+.main { min-width: 0; }
+.card { background: var(--card); border-radius: 22px; box-shadow: var(--sh); padding: 22px 24px; position: relative; overflow: hidden; }
+.qtext { font-size: 20px; line-height: 1.55; font-weight: 600; margin: 4px 0 12px; }
+.ans-box {
+  background: #eef4ff; border: 2px solid #b9cef0; border-radius: 12px;
+  padding: 16px; margin-top: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  display: flex; flex-direction: column; gap: 12px;
+}
+.ans-box .ans-title { font-weight: 800; color: #18344e; font-size: 1.1em; }
+.ans-box .ans-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.ans-box input {
+  width: 180px; padding: 12px 14px; border-radius: 14px; border: 2.5px solid var(--line);
+  font-size: 22px; font-weight: 800; text-align: center; background: var(--bg); color: var(--ink);
+}
+.ans-box input:focus { outline: none; border-color: var(--pri); }
+
+.fb { margin-top: 12px; padding: 12px 14px; border-radius: 14px; font-weight: 700; display: none; }
+.fb.bad { background: var(--badl); color: var(--bad); display: block; }
+.fb.good { background: var(--okl); color: var(--ok); display: block; }
+
+/* Explorer */
+.win { border: 1px solid #9baabd; border-radius: 9px; overflow: hidden; background: #fff; color: #17283c; position: relative; }
+.bar { background: #e7edf5; padding: 10px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.bar input { flex: 1; min-width: 120px; background: #fff; color: #17283c; border: 1px solid #9aacc0; border-radius: 8px; padding: 9px 13px; }
+.expl { display: grid; grid-template-columns: 150px 1fr; min-height: 270px; }
+.tree { background: #f3f5f8; padding: 12px; font-size: 14px; }
+.tree div { padding: 7px; cursor: pointer; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+td, th { padding: 9px; text-align: left; border-bottom: 1px solid #e6ebf0; }
+th { cursor: pointer; background: #f5f8fc; }
+tr.sel { background: #b9dcff; }
+tr.target { outline: 2px solid #e69b23; outline-offset: -2px; }
+.status { padding: 8px; background: #edf2f8; font-size: 14px; color: #17283c; }
+
+/* Instruction */
+.steps { counter-reset: s; display: flex; flex-direction: column; gap: 8px; }
+.step { background: var(--bg); border-left: 4px solid var(--pri); border-radius: 10px; padding: 10px 12px; line-height: 1.6; animation: pop .3s; }
+.step b.k { color: var(--pri); margin-right: 6px; }
+.tnote { font-size: 13px; color: var(--mut); background: var(--warnl); border-radius: 10px; padding: 8px 10px; margin-top: 10px; }
+@keyframes pop { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+.taskSuccess { animation: taskSuccess 1.15s ease-out both; outline: 2px solid transparent; outline-offset: -2px; }
+@keyframes taskSuccess { 0% { box-shadow: inset 0 0 0 3px #24c879, 0 0 18px #24c87988; background: #d1f9df; } 35% { box-shadow: inset 0 0 0 3px #24c879, 0 0 12px #24c87955; } 100% { box-shadow: none; background: var(--card); } }
+
+@media (max-width: 860px) {
+  .wrap { grid-template-columns: 1fr; padding: 10px; }
+  .side { position: static; max-height: none; }
+  .qtext { font-size: 18px; }
+  .card { padding: 16px; }
+  .top .ttl span { display: none; }
+}
+</style>
+</head>
+<body>
+<header id="topbar">
+  <b>ОГЭ • №12 Поиск файлов</b>
+  <button onclick="openAux(()=>lesson(0))">📘 Инструкция</button>
+  <button onclick="practice()">📝 Практика</button>
+  <button id="returnTask" hidden onclick="returnToTask()">↩ К задаче</button>
+  <button onclick="openAux(()=>report())">📊 Отчёт</button>
+  <button onclick="theme()">◐</button>
+  <button onclick="logout()">Выход</button>
+  <span id="who"></span>
+  <div class="pbar topprogress"><i id="progress"></i></div>
+  <span id="count"></span>
+  <button onclick="scale(1)">А+</button>
+  <button onclick="scale(-1)">А−</button>
+  <button onclick="save()">💾 Сохранить</button>
+</header>
+<main id="main"></main>
+
+<script id="saved" type="application/json">{}</script>
+<script>
+const Q = [
+  ["Сколько файлов с расширением .txt содержится в каталоге DEMO-12 и его подкаталогах?", 23],
+  ["Сколько файлов с расширением .pdf содержится в каталоге DEMO-12 и его подкаталогах?", 21],
+  ["Сколько файлов с расширением .rtf содержится в каталоге DEMO-12 и его подкаталогах?", 18],
+  ["Сколько файлов с расширением .pdf содержится в каталоге DEMO-12/Поэзия/Есенин и его подкаталогах?", 7],
+  ["Сколько файлов с расширением .jpeg содержится в каталоге DEMO-12/Проза/Лермонтов и его подкаталогах?", 6],
+  ["Сколько файлов с расширением .htm содержится в подкаталогах каталога DEMO-12?", 26],
+  ["Сколько файлов с расширением .doc содержится в каталоге DEMO-12 и его подкаталогах?", 2],
+  ["Сколько файлов с расширением .html содержится в каталоге DEMO-12 и его подкаталогах?", 3],
+  ["Сколько файлов с расширением .docx содержится в каталоге DEMO-12 и его подкаталогах?", 2],
+  ["Сколько файлов с расширением .htm содержится в подкаталогах Есенин и Лермонтов каталога DEMO-12/Поэзия?", 6]
+];
+
+let state = JSON.parse(document.getElementById('saved').textContent);
+state.results ??= {};
+state.name ??= '';
+state.attempts ??= {};
+let i = 0, step = 0, mode = 'lesson', timer = null, fs = 17, filter = 'all';
+let main = document.getElementById('main');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const steps = [
+  ['Распакуй архив', 'Нажми правой кнопкой мыши на архив DEMO-12.zip и выбери «Извлечь всё». Открой распакованную папку DEMO-12.'],
+  ['Выбери папку', 'Если в условии названы конкретные авторы, открой нужную папку. Поиск охватывает и вложенные папки.'],
+  ['Введи образец поиска', 'Для всех файлов введи *.*. Для текстовых файлов — *.txt. Нажми Enter и дождись окончания поиска.'],
+  ['Уточни расширение', 'Поиск *.htm может показать также .html. Попробуй "*.htm" и проверь расширения в результатах.'],
+  ['Включи таблицу', 'В меню «Вид» выбери «Таблица». В Windows 11 этот пункт может называться «Подробности».'],
+  ['Отсортируй по размеру', 'Нажми заголовок столбца «Размер». Повторный клик меняет направление сортировки.'],
+  ['Проверь точный размер', 'Нажми правой кнопкой на граничный файл → Свойства. Смотри поле «Размер», а не «На диске».'],
+  ['Выдели нужные файлы', 'Кликни первый подходящий файл, затем Shift + клик по последнему. Ctrl + клик добавляет или исключает отдельный файл.'],
+  ['Прочитай количество', 'В нижней строке Проводника показано количество выделенных элементов. Если папок среди них нет, это и есть ответ.']
+];
+
+const demo = [
+  ["Материал_001", "htm", 5120, "DEMO-12/Поэзия/Есенин"],
+  ["Материал_002", "htm", 20480, "DEMO-12/Поэзия/Лермонтов"],
+  ["Материал_003", "htm", 6000, "DEMO-12/Поэзия/Лермонтов"],
+  ["Материал_004", "htm", 8000, "DEMO-12/Поэзия/Лермонтов"],
+  ["Материал_005", "htm", 10000, "DEMO-12/Поэзия/Лермонтов"],
+  ["Материал_006", "htm", 12000, "DEMO-12/Поэзия/Лермонтов"],
+  ["Материал_007", "htm", 15000, "DEMO-12/Проза/Пушкин"],
+  ["Материал_008", "htm", 18000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_009", "htm", 143360, "DEMO-12/Проза/Пушкин"],
+  ["Материал_010", "htm", 614400, "DEMO-12/Проза/Гоголь"],
+  ["Материал_011", "htm", 200000, "DEMO-12/Проза/Пушкин"],
+  ["Материал_012", "htm", 250000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_013", "htm", 300000, "DEMO-12/Проза/Пушкин"],
+  ["Материал_014", "htm", 400000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_015", "htm", 500000, "DEMO-12/Проза/Пушкин"],
+  ["Материал_016", "htm", 550000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_017", "htm", 1100000, "DEMO-12/Проза/Пушкин"],
+  ["Материал_018", "htm", 1200000, "DEMO-12/Проза/Пушкин"],
+  ["Материал_019", "htm", 1300000, "DEMO-12/Проза/Пушкин"],
+  ["Материал_020", "htm", 700000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_021", "htm", 700000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_022", "htm", 700000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_023", "htm", 700000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_024", "htm", 700000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_025", "htm", 700000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_026", "htm", 700000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_027", "txt", 1500, "DEMO-12/Поэзия/Блок"],
+  ["Материал_028", "txt", 100, "DEMO-12/Поэзия/Лермонтов"],
+  ["Материал_029", "txt", 200, "DEMO-12/Поэзия/Пушкин"],
+  ["Материал_030", "txt", 300, "DEMO-12/Поэзия/Блок"],
+  ["Материал_031", "txt", 400, "DEMO-12/Поэзия/Лермонтов"],
+  ["Материал_032", "txt", 500, "DEMO-12/Поэзия/Пушкин"],
+  ["Материал_033", "txt", 600, "DEMO-12/Проза/Гоголь"],
+  ["Материал_034", "txt", 700, "DEMO-12/Проза/Гоголь"],
+  ["Материал_035", "txt", 800, "DEMO-12/Проза/Гоголь"],
+  ["Материал_036", "txt", 5120, "DEMO-12/Проза/Гоголь"],
+  ["Материал_037", "txt", 15360, "DEMO-12/Проза/Гоголь"],
+  ["Материал_038", "txt", 9000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_039", "txt", 9000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_040", "txt", 9000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_041", "txt", 9000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_042", "txt", 9000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_043", "txt", 9000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_044", "txt", 9000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_045", "txt", 9000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_046", "txt", 9000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_047", "txt", 9000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_048", "txt", 9000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_049", "txt", 9000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_050", "tiff", 200000, "DEMO-12/Живопись/Айвазовский"],
+  ["Материал_051", "tiff", 200000, "DEMO-12/Живопись/Перов"],
+  ["Материал_052", "tiff", 300000, "DEMO-12/Живопись/Верещагин"],
+  ["Материал_053", "tiff", 300000, "DEMO-12/Живопись/Малевич"],
+  ["Материал_054", "tiff", 300000, "DEMO-12/Живопись/Верещагин"],
+  ["Материал_055", "jpeg", 200000, "DEMO-12/Проза/Лермонтов"],
+  ["Материал_056", "jpeg", 200000, "DEMO-12/Проза/Лермонтов"],
+  ["Материал_057", "jpeg", 200000, "DEMO-12/Проза/Лермонтов"],
+  ["Материал_058", "jpeg", 200000, "DEMO-12/Проза/Лермонтов"],
+  ["Материал_059", "jpeg", 200000, "DEMO-12/Проза/Лермонтов"],
+  ["Материал_060", "jpeg", 200000, "DEMO-12/Проза/Лермонтов"],
+  ["Материал_061", "pdf", 300000, "DEMO-12/Поэзия/Есенин"],
+  ["Материал_062", "pdf", 300000, "DEMO-12/Поэзия/Есенин"],
+  ["Материал_063", "pdf", 300000, "DEMO-12/Поэзия/Есенин"],
+  ["Материал_064", "pdf", 300000, "DEMO-12/Поэзия/Есенин"],
+  ["Материал_065", "pdf", 300000, "DEMO-12/Поэзия/Есенин"],
+  ["Материал_066", "pdf", 300000, "DEMO-12/Поэзия/Есенин"],
+  ["Материал_067", "pdf", 300000, "DEMO-12/Поэзия/Есенин"],
+  ["Материал_068", "pdf", 400000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_069", "pdf", 400000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_070", "pdf", 400000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_071", "pdf", 400000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_072", "pdf", 400000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_073", "pdf", 400000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_074", "pdf", 400000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_075", "pdf", 400000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_076", "pdf", 400000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_077", "pdf", 400000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_078", "pdf", 400000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_079", "pdf", 400000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_080", "pdf", 400000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_081", "pdf", 400000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_082", "rtf", 4200000, "DEMO-12/Проза/Пушкин"],
+  ["Материал_083", "rtf", 4200000, "DEMO-12/Проза/Пушкин"],
+  ["Материал_084", "rtf", 4200000, "DEMO-12/Проза/Пушкин"],
+  ["Материал_085", "rtf", 4200000, "DEMO-12/Проза/Пушкин"],
+  ["Материал_086", "rtf", 1048576, "DEMO-12/Проза/Пушкин"],
+  ["Материал_087", "rtf", 1500000, "DEMO-12/Проза/Пушкин"],
+  ["Материал_088", "rtf", 2097152, "DEMO-12/Проза/Пушкин"],
+  ["Материал_089", "rtf", 300000, "DEMO-12/Проза/Пушкин"],
+  ["Материал_090", "rtf", 300000, "DEMO-12/Проза/Пушкин"],
+  ["Материал_091", "rtf", 300000, "DEMO-12/Проза/Пушкин"],
+  ["Материал_092", "rtf", 300000, "DEMO-12/Проза/Пушкин"],
+  ["Материал_093", "rtf", 300000, "DEMO-12/Проза/Пушкин"],
+  ["Материал_094", "rtf", 300000, "DEMO-12/Проза/Пушкин"],
+  ["Материал_095", "rtf", 300000, "DEMO-12/Проза/Пушкин"],
+  ["Материал_096", "rtf", 300000, "DEMO-12/Проза/Пушкин"],
+  ["Материал_097", "rtf", 300000, "DEMO-12/Проза/Пушкин"],
+  ["Материал_098", "rtf", 300000, "DEMO-12/Проза/Пушкин"],
+  ["Материал_099", "rtf", 300000, "DEMO-12/Проза/Пушкин"],
+  ["Материал_100", "html", 80000, "DEMO-12/Поэзия/Есенин"],
+  ["Материал_101", "html", 80000, "DEMO-12/Поэзия/Есенин"],
+  ["Материал_102", "html", 80000, "DEMO-12/Поэзия/Есенин"],
+  ["Материал_103", "docx", 100001, "DEMO-12/Проза/Гоголь"],
+  ["Материал_104", "docx", 102400, "DEMO-12/Проза/Гоголь"],
+  ["Материал_105", "doc", 100000, "DEMO-12/Проза/Гоголь"],
+  ["Материал_106", "doc", 71680, "DEMO-12/Проза/Гоголь"]
+];
+
+let selected = new Set(), last = -1, sort = 0, pattern = '', details = false, folder = 'DEMO-12', props = -1;
+let extracted = false, archiveStage = 0;
+
+function scale(d) { fs = Math.max(14, Math.min(25, fs + d * 2)); document.body.style.fontSize = fs + 'px'; }
+function stop() { clearInterval(timer); timer = null; }
+
+function lesson(n) {
+  stop();
+  mode = 'lesson';
+  step = Math.max(0, Math.min(8, n));
+  pattern = step === 2 ? '*.txt' : step >= 3 ? '"*.htm"' : '';
+  if (step >= 4) pattern = '*.*';
+  details = step >= 4;
+  sort = step >= 5 ? 1 : 0;
+  props = step === 6 ? 2 : -1;
+  selected = new Set(step >= 7 ? [0, 1, 2] : []);
+  folder = step === 1 ? 'DEMO-12/Поэзия' : 'DEMO-12';
+  extracted = step > 0;
+  archiveStage = 0;
+  renderLesson();
+}
+
+function renderLesson() {
+  main.innerHTML = `<div class="panel">
+    <div class="row">
+      <span class="muted">Шаг ${step + 1} из 9</span>
+      <button onclick="lesson(${step - 1})">⬅ Назад</button>
+      <button class="primary" onclick="step === 8 ? backAux() : lesson(${step + 1})">Далее ➜</button>
+      <button onclick="backAux()">Пропустить</button>
+      <button onclick="play()">▶ Автопоказ</button>
+      <button onclick="stop()">⏸</button>
+    </div>
+    <h2>${steps[step][0]}</h2>
+    <p>${esc(steps[step][1])}</p>
+    <div id="window"></div>
+  </div>
+  <div class="panel">
+    <h3>Границы размера</h3>
+    <div class="row"><span>менее: &lt;</span><span>не более: ≤</span><span>более: &gt;</span><span>не менее: ≥</span></div>
+    <p>1 Кбайт = 1024 байт; 1 Мбайт = 1024 Кбайт.</p>
+    <label>Перевод в байты: <input id="num" type="number" value="200" oninput="convert()"><select id="unit" onchange="convert()"><option>Кбайт</option><option>Мбайт</option><option>байт</option></select></label> <b id="converted"></b>
+  </div>`;
+  draw();
+  convert();
+}
+
+function convert() {
+  let n = document.getElementById('num'), u = document.getElementById('unit');
+  document.getElementById('converted').textContent = Number(n.value) * ({Кбайт: 1024, Мбайт: 1048576, байт: 1}[u.value]) + ' байт';
+}
+
+function play() {
+  stop();
+  timer = setInterval(() => {
+    if (step === 8) { stop(); return; }
+    lesson(step + 1);
+    play();
+  }, 4500);
+}
+
+function openFolder(f) {
+  let input = document.getElementById('search');
+  if (input) pattern = input.value;
+  folder = f;
+  selected.clear();
+  last = -1;
+  props = -1;
+  draw();
+}
+
+function archiveAction(n) { archiveStage = n; draw(); }
+function unpack() { archiveStage = 3; draw(); }
+function openUnpacked() { extracted = true; folder = 'DEMO-12'; archiveStage = 0; draw(); }
+
+function archiveView(w) {
+  w.innerHTML = `<div class="win">
+    <div class="bar"><b>📁 Проводник — Загрузки</b></div>
+    <div class="bar">Загрузки</div>
+    <div class="expl">
+      <div class="tree">
+        <div style="padding:12px;cursor:pointer" onclick="archiveAction(1)" oncontextmenu="event.preventDefault();archiveAction(1)">📦 DEMO-12.zip</div>
+        ${archiveStage === 3 ? '<div onclick="openUnpacked()">📁 DEMO-12</div>' : ''}
+      </div>
+      <div style="min-height:250px;padding:20px;position:relative">
+        <button title="Нажми правой кнопкой мыши на архив" oncontextmenu="event.preventDefault();archiveAction(1)" onclick="archiveAction(1)">📦 DEMO-12.zip (Открыть ссылку)</button>
+        ${archiveStage === 1 ? '<div class="prop"><b>Контекстное меню</b><p><a href="https://inf-oge.sdamgia.ru/get_file?id=48458" target="_blank"><button style="width:100%">Извлечь всё (Скачать)</button></a></p><button onclick="archiveAction(0)">Отмена</button></div>' : 
+          archiveStage === 2 ? '<div class="prop"><b>Извлечение сжатых ZIP-папок</b><p>Папка назначения: Загрузки / DEMO-12</p><button onclick="unpack()">Извлечь</button> <button onclick="archiveAction(0)">Отмена</button></div>' :
+          archiveStage === 3 ? '<p style="color:green">✓ Архив распакован</p><button onclick="openUnpacked()" ondblclick="openUnpacked()">📁 DEMO-12 — открыть</button>' :
+          '<p>Нажми правой кнопкой мыши на архив.</p>'}
+      </div>
+    </div>
+    <div class="status">${archiveStage === 3 ? '2 элемента' : '1 элемент'}</div>
+  </div>`;
+  lessonTips();
+}
+
+function lessonTips() {
+  if (mode !== 'lesson') return;
+  const tips = [
+    [/Назад/, 'Вернуться к предыдущему шагу инструкции.'],
+    [/Далее/, 'Перейти к следующему шагу.'],
+    [/Пропустить/, 'Закончить обучение и перейти к задачам.'],
+    [/Автопоказ/, 'Автоматически показывать шаги инструкции.'],
+    [/⏸/, 'Остановить автоматический показ.'],
+    [/Извлечь всё/, 'Открыть окно распаковки ZIP-архива.'],
+    [/^Извлечь$/, 'Распаковать архив в указанную папку.'],
+    [/открыть/, 'Открыть распакованную папку.'],
+    [/^↑$/, 'Перейти на один уровень выше.'],
+    [/^🔍$/, 'Выполнить поиск во всех вложенных папках.'],
+    [/Вид/, 'Переключить вид файлов: значки или таблица.'],
+    [/Свойства/, 'Показать точный размер выделенного файла в байтах.'],
+    [/Выделить все/, 'Выделить все найденные файлы, без папок.'],
+    [/^ОК$/, 'Закрыть свойства файла.'],
+    [/Отмена/, 'Закрыть окно без распаковки.']
+  ];
+  main.querySelectorAll('button').forEach(b => {
+    let t = tips.find(([r]) => r.test(b.textContent.trim()));
+    if (t) b.title = t[1];
+  });
+  let fields = { search: 'Введи *.* для всех файлов или *.txt для текстовых. Enter запускает поиск.' };
+  Object.entries(fields).forEach(([id, t]) => {
+    let e = document.getElementById(id);
+    if (e) e.title = t;
+  });
+  main.querySelectorAll('.tree div[onclick]').forEach(e => e.title = 'Открыть выбранную папку или архив.');
+  main.querySelectorAll('th[onclick]').forEach(e => e.title = 'Сортировать по размеру; повторный клик меняет направление.');
+}
+
+function manualSearch(value) {
+  pattern = value;
+  selected.clear();
+  last = -1;
+  draw();
+}
+
+function extensionMatch(value, query) {
+  return query.trim().split(/\s+OR\s+/i).some(term => {
+    let p = term.trim().toLowerCase();
+    if (!p || p === '*.*') return true;
+    let exact = p.includes('"') || p.startsWith('ext:');
+    let ext = p.replace(/"/g, '').replace(/^\*\./, '').replace(/^ext:/, '');
+    return exact ? value === ext : value.startsWith(ext);
+  });
+}
+
+function draw() {
+  let w = document.getElementById('window');
+  if (!w) return;
+  if (mode === 'lesson' && !extracted) { archiveView(w); return; }
+
+  let p = pattern.trim().toLowerCase();
+  let rows = demo.map((r, j) => ({ r, j })).filter(({ r }) => 
+    (r[3] === folder || (p && r[3].startsWith(folder + '/'))) &&
+    extensionMatch(r[1], p)
+  );
+
+  if (Math.abs(sort) === 2) rows.sort((a, b) => Math.sign(sort) * a.r[1].localeCompare(b.r[1]) || a.r[0].localeCompare(b.r[0]));
+  else if (sort) rows.sort((a, b) => sort * (a.r[2] - b.r[2]));
+
+  let dirs = [...new Set(demo.filter(r => r[3].startsWith(folder + '/')).map(r => folder + '/' + r[3].slice(folder.length + 1).split('/')[0]))];
+
+  w.innerHTML = `<div class="win">
+    <div class="bar"><b>📁 Проводник</b><span>— □ ×</span></div>
+    <div class="bar">
+      <span>${esc(folder)}</span>
+      <input id="search" oninput="pattern=this.value" placeholder="Поиск: *.txt, *.pdf OR *.jpeg" value="${esc(pattern).replace(/"/g, '&quot;')}" onkeydown="if(event.key === 'Enter'){manualSearch(this.value)}">
+      <button onclick="manualSearch(document.getElementById('search').value)">🔍</button>
+    </div>
+    <div class="bar">
+      <select aria-label="Сортировка" onchange="sort=Number(this.value); last=-1; draw()">
+        ${[[0, 'Без сортировки'], [1, 'Размер ↑ по возрастанию'], [-1, 'Размер ↓ по убыванию'], [2, 'Тип ↑ группами'], [-2, 'Тип ↓ группами']].map(([v, t]) => `<option value="${v}" ${sort === v ? 'selected' : ''}>${t}</option>`).join('')}
+      </select>
+      <button onclick="details=!details; draw()">Вид ▾ ${details ? 'Таблица' : 'Значки'}</button>
+      <button onclick="if(selected.size){props=[...selected][0]; draw()}">Свойства</button>
+      <button onclick="selected=new Set([${rows.map(x => x.j)}]); draw()">Выделить все файлы</button>
+    </div>
+    <div class="expl">
+      <div class="tree">
+        ${folder !== 'DEMO-12' ? `<div onclick="openFolder('DEMO-12')">🏠 DEMO-12</div><div onclick="openFolder(folder.slice(0, folder.lastIndexOf('/')))">↑ На уровень выше</div>` : ''}
+        <div style="font-weight:bold;background:#dcecff;color:#17375e;padding:8px">📂 ${esc(folder.split('/').pop())}</div>
+        ${dirs.map(f => `<div style="padding-left:16px" onclick="openFolder('${f}')">📁 ${esc(f.split('/').pop())}</div>`).join('')}
+      </div>
+      <div style="max-height:430px;overflow:auto" id="filelist">
+        ${!extracted ? '<p>🗜 DEMO-12.zip <button onclick="extracted=true; draw()">Извлечь всё</button></p>' : `
+          <table>
+            <thead><tr><th>Имя</th><th onclick="sort=sort===2?-2:2; last=-1; draw()">Тип ${sort === 2 ? '↑' : sort === -2 ? '↓' : ''}</th><th onclick="sort=sort===1?-1:1; last=-1; draw()">Размер ${sort === 1 ? '↑' : sort === -1 ? '↓' : ''}</th></tr></thead>
+            <tbody>
+              ${!p ? dirs.map(f => `<tr ondblclick="openFolder('${f}')" onclick="openFolder('${f}')"><td>📁 ${f.split('/').pop()}</td><td>Папка</td><td></td></tr>`).join('') : ''}
+              ${rows.map(({ r, j }, k) => `
+                ${Math.abs(sort) === 2 && (k === 0 || rows[k - 1].r[1] !== r[1]) ? `<tr class="typeGroup"><td colspan="3">📂 ${r[1].toUpperCase()} (${rows.filter(x => x.r[1] === r[1]).length})</td></tr>` : ''}
+                <tr class="${selected.has(j) ? 'sel' : ''}" onclick="pick(event, ${j}, ${k}, [${rows.map(x => x.j)}])" oncontextmenu="event.preventDefault();props=${j}; draw()">
+                  <td>📄 ${r[0]}.${r[1]}${p ? '<small style="display:block">' + esc(r[3]) + '</small>' : ''}</td>
+                  <td>${r[1].toUpperCase()}</td>
+                  <td>${Math.ceil(r[2] / 1024)} КБ</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        `}
+      </div>
+    </div>
+    <div class="status">Файлов: ${rows.length} | Выбрано: ${[...selected].filter(j => rows.some(x => x.j === j)).length}</div>
+    ${props >= 0 ? `<div class="prop"><b>Свойства: ${demo[props][0]}.${demo[props][1]}</b><p><mark>Размер: ${demo[props][2].toLocaleString('ru')} байт</mark></p><p>На диске: ${Math.ceil(demo[props][2] / 4096) * 4096} байт</p><button onclick="props=-1; draw()">ОК</button></div>` : ''}
+  </div>`;
+
+  if (!details) w.querySelectorAll('th:nth-child(2), td:nth-child(2), th:nth-child(3), td:nth-child(3)').forEach(e => e.style.display = 'none');
+  lessonTips();
+}
+
+function pick(e, j, k, ids) {
+  if (e.shiftKey && last >= 0) {
+    for (let x = Math.min(last, k); x <= Math.max(last, k); x++) selected.add(ids[x]);
+  } else if (e.ctrlKey || e.metaKey) {
+    selected.has(j) ? selected.delete(j) : selected.add(j);
+  } else {
+    selected.clear();
+    selected.add(j);
+  }
+  last = k;
+  let y = document.getElementById("filelist").scrollTop;
+  draw();
+  document.getElementById("filelist").scrollTop = y;
+}
+
+function practice() {
+  if (!state.name) { login(); return; }
+  stop();
+  mode = 'practice';
+  filter = 'all';
+  extracted = true;
+  folder = 'DEMO-12';
+  pattern = '';
+  selected.clear();
+  renderPractice();
+}
+
+function indices() { return Q.map((_, j) => j); }
+function go(j) { i = j; state.cur = j; persist(); renderPractice(); }
+function next(d) {
+  let a = indices(), k = a.indexOf(i);
+  if (a[k + d] !== undefined) go(a[k + d]);
+  else if (!a.length) report();
+}
+
+function renderPractice() {
+  updateTop();
+  let a = indices();
+  if (!a.includes(i) && a.length) i = a[0];
+
+  main.innerHTML = `<div class="layout">
+    <div class="panel">
+      <nav id="taskNav" style="max-height: calc(100vh - 200px); overflow-y: auto;">
+        ${a.map(j => `<button id="nav-${j}" class="${state.results[j] || ''} ${j === i ? 'active' : ''}" onclick="go(${j})">№ ${j + 1} · ${Q[j][0].slice(0, 20)}...</button>`).join('')}
+      </nav>
+    </div>
+    <div class="panel" id="taskPanel">
+      ${!a.length ? '<h2>Нет задач</h2>' : `
+        <div class="row"><button onclick="next(-1)">⬅ Назад</button><button class="primary" onclick="next(1)">Далее ➜</button></div>
+        <h2>Задание ${i + 1} из ${Q.length}</h2>
+        <p style="font-size:1.2em">${esc(Q[i][0]).replace(/(\.[a-z]+|не более|не менее|менее|более|от [\d ]+ до [\d ]+)/g, '<b>$1</b>')}</p>
+        <p class="muted">Решай в симуляторе или в настоящем Проводнике. <a href="https://inf-oge.sdamgia.ru/get_file?id=48458" target="_blank">Скачать оригинальный архив (DEMO-12.zip)</a></p>
+        
+        <div class="ans-box">
+          <div class="ans-title">✍️ Ввод ответа</div>
+          <div class="ans-row">
+            <input id="answer" inputmode="numeric" placeholder="Количество файлов" onkeydown="if(event.key === 'Enter')check()">
+            <button class="primary" onclick="check()" style="padding:12px 24px; font-size:1.1em;">✅ Проверить</button>
+            <button onclick="solution()">🎬 Показать решение</button>
+          </div>
+        </div>
+
+        <div id="window" style="margin-top:16px;"></div>
+        <div id="feedback"></div>
+        <div id="solutionZone"></div>
+      `}
+    </div>
+  </div>`;
+
+  draw();
+
+  setTimeout(() => {
+    const curBtn = document.getElementById('nav-' + i);
+    if (curBtn) curBtn.scrollIntoView({ block: 'nearest' });
+  }, 50);
+}
+
+function solution() {
+  const zone = document.getElementById('solutionZone');
+  zone.innerHTML = `
+    <div class="panel" style="margin-top:12px; background:#fff0b0; border:1px solid #e8a000;">
+      <b>Правильный ответ: ${Q[i][1]}</b>
+      <p style="margin-top:8px; font-size:0.9em; color:#555;">Чтобы найти ответ, выполните поиск в указанной папке по заданному расширению. Отсортируйте файлы по размеру, если это требуется в условии, и выделите подходящие файлы. Количество выделенных файлов будет вашим ответом.</p>
+    </div>
+  `;
+}
+
+function check() {
+  let x = document.getElementById('answer'), f = document.getElementById('feedback');
+  if (!/^\d+$/.test(x.value.trim())) { f.textContent = 'Введи целое неотрицательное число.'; f.className = 'fb bad'; return; }
+  if (x.disabled) return;
+
+  let j = i, order = indices().slice();
+  state.attempts[j] ??= [];
+  state.attempts[j].push({ answer: Number(x.value), correct: Number(x.value) === Q[j][1], at: Date.now() });
+
+  if (Number(x.value) !== Q[j][1]) {
+    state.results[j] = 'bad';
+    f.textContent = '❌ Неверно.';
+    f.className = 'fb bad';
+    persist();
+    x.select();
+    return;
+  }
+
+  state.results[j] = 'good';
+  f.textContent = '✅ Верно!';
+  f.className = 'fb good';
+  x.disabled = true;
+  document.getElementById("taskPanel")?.classList.add("taskSuccess");
+  persist();
+
+  setTimeout(() => {
+    if (document.getElementById('answer') !== x) return;
+    if (order.slice(order.indexOf(j) + 1).some(k => indices().includes(k))) go(order.slice(order.indexOf(j) + 1).find(k => indices().includes(k)));
+    else if (indices().length && !indices().includes(j)) go(indices()[0]);
+    else if (order.some(k => state.results[k] !== 'good')) go(order.find(k => state.results[k] !== 'good'));
+    else { report(); }
+  }, 1150);
+}
+
+function report(name = state.name) {
+  stop();
+  let st = db.students[name];
+  if (!st) return;
+  let rows = Q.map((q, j) => {
+    let attempts = st.attempts?.[j] || [];
+    return { attempts, errors: attempts.filter(a => !a.correct).length };
+  });
+  let sum = k => rows.reduce((n, r) => n + r[k], 0);
+
+  main.innerHTML = `<div class="panel">
+    <h2>📄 Отчёт: ${esc(name)}</h2>
+    <div class="stats">
+      ${[[rows.filter((r, j) => st.results[j] === 'good' && !r.errors).length, 'Без ошибок'], [sum('errors'), 'Ошибок']].map(([n, t]) => `<div class="stat"><b>${n}</b>${t}</div>`).join('')}
+    </div>
+    <table>
+      <tr><th>№</th><th>Задание</th><th>Статус</th><th>Ошибки</th><th>Попытки</th><th>Ответ</th></tr>
+      ${Q.map((q, j) => {
+        let r = rows[j];
+        return `<tr>
+          <td>${j + 1}</td>
+          <td>${esc(q[0])}</td>
+          <td>${({ good: '✅ Верно', bad: '❌ Ошибка' })[st.results[j]] || 'Не решено'}</td>
+          <td>${r.errors || '—'}</td>
+          <td>${r.attempts.length}${r.attempts.length ? '<br>' + r.attempts.map(a => (a.correct ? '✅' : '❌') + ' ' + esc(String(a.answer))).join('<br>') : ''}</td>
+          <td>${q[1]}</td>
+        </tr>`;
+      }).join('')}
+    </table>
+    <button onclick="window.print()">🖨 Печать / PDF</button>
+    <button onclick="practice()">Назад</button>
+  </div>`;
+}
+
+const SOURCE = '<!doctype html>' + document.documentElement.outerHTML;
+let db;
+try {
+  db = JSON.parse(document.getElementById('saved').textContent);
+  if (!db.students) db = JSON.parse(localStorage.getItem('oge12-bank-v1') || 'null') || { students: {}, theme: 'light' };
+} catch (e) {
+  db = { students: {}, theme: 'light' };
+}
+
+function persist() {
+  if (state.name) { state.cur = i; db.students[state.name] = state; }
+  try { localStorage.setItem('oge12-bank-v1', JSON.stringify(db)); } catch (e) {}
+  updateTop();
+}
+
+function updateTop() {
+  document.getElementById('who').textContent = state.name || '';
+  let a = state.name ? indices() : [], n = a.filter(j => ['good', 'hinted'].includes(state.results[j])).length;
+  document.getElementById('progress').style.width = (a.length ? n / a.length * 100 : 0) + '%';
+  document.getElementById('count').textContent = n + ' из ' + a.length;
+  document.getElementById('count').title = 'Решено задач';
+}
+
+function theme() {
+  db.theme = db.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = db.theme;
+  persist();
+}
+document.documentElement.dataset.theme = db.theme;
+
+function login() {
+  stop();
+  document.getElementById('topbar').style.display = 'none';
+  main.innerHTML = `<div class="login">
+    <div class="lcard">
+      <div class="logo">📁</div>
+      <h1>ОГЭ №12</h1>
+      <p class="sub">Поиск файлов</p>
+      <input id="studentName" placeholder="Имя ученика" onkeydown="if(event.key === 'Enter')enter(this.value)">
+      <button class="btn pri" onclick="enter(document.getElementById('studentName').value)">Начать</button>
+      <div class="prof">${Object.keys(db.students).map((n, k) => `<button onclick="enter(Object.keys(db.students)[${k}])">${esc(n)}</button>`).join('')}</div>
+    </div>
+  </div>`;
+}
+
+function enter(n) {
+  n = n.trim();
+  if (!n) return;
+  state = db.students[n] || { name: n, results: {}, attempts: {}, cur: 0 };
+  i = state.cur || 0;
+  document.getElementById('topbar').style.display = 'flex';
+  persist();
+  if (!state.intro) {
+    main.innerHTML = '<div class="panel"><h2>📘 Это инструкция</h2><p>Сначала научись искать файлы в виртуальном Проводнике. Можно пропустить обучение и сразу перейти к задачам. Инструкция всегда доступна в верхнем меню.</p><button class="primary" onclick="state.intro=true; persist(); lesson(0)">Начать инструкцию</button> <button onclick="state.intro=true; persist(); practice()">Пропустить</button></div>';
+  } else practice();
+}
+
+function logout() {
+  if (state.name && confirm('Сохранить HTML с прогрессом перед выходом?')) save();
+  persist();
+  state = { name: '', results: {} };
+  login();
+}
+
+function save() {
+  persist();
+  let tag = '<script id="saved" type="application/json">';
+  let a = SOURCE.indexOf(tag) + tag.length;
+  let b = SOURCE.indexOf('</scr' + 'ipt>', a);
+  let blob = new Blob([SOURCE.slice(0, a) + JSON.stringify(db).replace(/</g, '\\u003c') + SOURCE.slice(b)], { type: 'text/html' });
+  let link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'ОГЭ12_' + (state.name || 'ученик') + '.html';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+</script>
+</body>
+</html>
