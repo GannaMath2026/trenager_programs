@@ -1,6 +1,7 @@
 (() => {
 'use strict';
 const api=window.PlatformAPI;
+const nativeAssetRevision=new URL(document.currentScript.src).searchParams.get('v')||'';
 const {status,count,week,dateInput,fmtDate,evaluate}=window.PlatformCalendar;
 const apps=window.PlatformRegistry;
 const $=selector=>document.querySelector(selector);
@@ -8,11 +9,11 @@ const h=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt
 const fromHash=()=>new URLSearchParams(location.hash.slice(1));
 let identity=null, profiles=[], info=null, studentId='', record=null, summary={}, tasks=[];
 let num=0, tab='cards', workId='', itemId='', practiceId='', current=null, help='', feedback='', helpWasSolution=false;
-let filter={query:'',topic:'',kind:'',scope:'',limit:32};
+let filter={query:'',topic:'',kind:'',source:'',home:'',favorite:'',solved:'',limit:32};
 let working=false;
 let stopWatching=()=>{};
 let nativeExpanded=false, nativeFrame=null, nativeSession=null, bankArchive=[], bankMode=false;
-let trainerFilter={kind:'',source:''}, trainerTask='', nativeTools=[];
+let trainerFilter={kind:'',source:''}, trainerTask='', nativeTools=[], lessonTask=null;
 const assignmentDrafts=new Map();
 const teacher=()=>identity?.role==='teacher';
 const app=()=>apps.find(entry=>entry.num===num);
@@ -46,6 +47,27 @@ function tag(label) {
     || (/^ДЗ · [1-9]/.test(label)?'assigned':'slate');
   return '<span class="tag '+tone+'">'+h(label)+'</span>';
 }
+const sourceGroups=[['fipi','ФИПИ'],['yashchenko','Ященко'],['other','Разное']];
+function sourceKeys(t){
+  const source=String(t.source||'');
+  const keys=[];
+  if(/фипи/i.test(source))keys.push('fipi');
+  if(/ященко/i.test(source))keys.push('yashchenko');
+  return keys.length?keys:['other'];
+}
+const matchesSource=(t,source)=>!source||sourceKeys(t).includes(source);
+function sourceOptions(active){
+  return '<option value="">Все источники</option>'+sourceGroups.map(([key,label])=>
+    '<option value="'+key+'"'+(active===key?' selected':'')+'>'+label+'</option>').join('');
+}
+function taskTags(t){
+  if(!t)return '';
+  const keys=sourceKeys(t);
+  return tag(t.kind==='a'?'Аналог':'Прототип')
+    +sourceGroups.filter(([key])=>keys.includes(key)).map(([key,label])=>
+      '<span class="tag source-'+key+'">'+label+'</span>').join('')
+    +(keys.includes('other')&&t.source&&t.source!=='Разное'?tag(t.source):'');
+}
 function shell(content) {
   const root=$('#main');
   root.setAttribute('aria-busy','false');
@@ -64,7 +86,7 @@ function route({keep=false}={}) {
   const target=location.pathname+location.search+(q.size?'#'+q:'');
   if(keep) history.replaceState(null,'',target); else history.pushState(null,'',target);
 }
-function resetExercise() {workId='';itemId='';practiceId='';current=null;feedback='';help='';helpWasSolution=false;nativeExpanded=false;trainerTask='';nativeTools=[];}
+function resetExercise() {workId='';itemId='';practiceId='';current=null;feedback='';help='';helpWasSolution=false;nativeExpanded=false;trainerTask='';nativeTools=[];lessonTask=null;}
 const dataFor=extra=>({num,studentId,...extra});
 const get=(name,extra)=>api.call(name,dataFor(extra));
 async function change(name,extra) {
@@ -109,7 +131,7 @@ async function restoreRoute() {
 }
 function renderHeader() {
   const title=app() ? '<span class="brand-mark">'+String(num).padStart(2,'0')+'</span><span><b>'+h(app().name)+'</b><small>Профильная математика</small></span>'
-    : '<span class="brand-mark">∑</span><span><b>ЕГЭ-ПРОФИЛЬ (1 часть)</b></span>';
+    : '<span class="brand-mark">∑</span><span><b>ЕГЭ-ПРОФИЛЬ</b></span>';
   let nav='';
   if(identity?.role){
     if(num) {
@@ -145,12 +167,12 @@ function renderLogin() {
     return;
   }
   if(api.pages){
-    shell('<div class="login-layout"><section class="login-intro"><h1>ЕГЭ-ПРОФИЛЬ (1 часть)</h1><p>Войдите, чтобы увидеть свои домашние задания.</p></section>'
+    shell('<div class="login-layout"><section class="login-intro"><h1>ЕГЭ-ПРОФИЛЬ</h1><p>Войдите, чтобы увидеть свои домашние задания.</p></section>'
       +'<section class="panel login"><h2>Вход ученика</h2><form id="pupil-login"><label>Код для входа<input name="login" required autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" placeholder="Код, который выдал учитель"></label>'
       +'<button class="primary">Войти</button></form></section></div>');
     return;
   }
-  shell('<div class="login-layout"><section class="login-intro"><h1>ЕГЭ-ПРОФИЛЬ (1 часть)</h1><p>Откройте нужный номер задания. В каждом тренажёре — свои домашние работы и прогресс.</p></section>'
+  shell('<div class="login-layout"><section class="login-intro"><h1>ЕГЭ-ПРОФИЛЬ</h1><p>Откройте нужный номер задания. В каждом тренажёре — свои домашние работы и прогресс.</p></section>'
     +'<section class="panel login"><h2>Вход ученика</h2><form id="pupil-login"><label>Имя для входа<input name="login" required autocomplete="username" maxlength="45" placeholder="Как сказал учитель"></label>'
     +(api.local?'<p class="note">Для пробы введите <b>Маша-17</b>.</p>':'<label class="inline"><input name="shared" type="checkbox"> Чужое устройство</label>')
     +'<button class="primary">Войти</button></form><hr><h2>Вход учителя</h2><div class="actions">'
@@ -168,7 +190,7 @@ function renderHome() {
   const due=Object.values(summary).reduce((n,r)=>n+(r.count||0),0);
   shell('<div class="hero"><div>'+title('Выберите номер задания', teacher()?'Откройте тренажёр и назначьте ДЗ на карточках.':'Внутри каждого номера доступны тренировка и отдельное ДЗ.')+'</div>'
     +(due?'<span class="tag assigned">Назначено работ · '+due+'</span>':'')+'</div>'+pupilSelect()
-    +'<section class="number-grid" aria-label="Номера заданий ЕГЭ">'+apps.map(entry=>{
+    +[1,2].map(part=>'<section class="catalog-part"><h2>Часть '+part+'</h2><div class="number-grid">'+apps.filter(entry=>(entry.num<=12?1:2)===part).map(entry=>{
       const s=summary[entry.num];
       const label=s?.current || (s?.complete?'Решено':'');
       const assigned=Boolean(s?.homeworkCount || label==='Текущее ДЗ' || label==='Предстоящее ДЗ' || label==='Долг');
@@ -177,13 +199,35 @@ function renderHome() {
         +'<span class="number-mark">'+String(entry.num).padStart(2,'0')+'</span><h2>'+h(entry.name)+'</h2>'
         +'<span class="number-foot">'+(!entry.file?'Тренажёра пока нет':label?tag(label)+(s.count?' <span>Работ: '+s.count+'</span>':''):entry.count+' задач')+'</span>'
         +(entry.file?'</a>':'</div>')+'</article>';
-    }).join('')+'</section>');
+    }).join('')+'</div></section>').join(''));
+}
+const statusPairs=[['home','ДЗ','Не ДЗ'],['favorite','Избранное','Не избранное'],['solved','Решено','Не решено']];
+const matchesStatus=(value,flag)=>!value||(value==='yes')===Boolean(flag);
+function cardHomework(t){
+  const draft=teacher()&&api.local?assignmentDrafts.get(draftKey(t)):null;
+  const weekWork=weekly();
+  return draft?.marked||record.works.some(w=>assignedHomework(w)&&(w!==weekWork||draft?.marked!==false)&&w.items.some(i=>matchesCard(i,t)&&!i.done));
+}
+function cardStatus(t){
+  return {hw:Boolean(cardHomework(t)),fav:Boolean(record.favorites[favoriteKey(t)]),done:historyRows(t).some(row=>row.done)};
+}
+function taskStatusTags(mark,{home=true,favorite=true}={}){
+  return (home&&mark.hw?'<span class="tag assigned">ДЗ назначено</span>':'')
+    +(favorite&&mark.fav?'<span class="tag orange">Избранное</span>':'')
+    +(mark.done?'<span class="tag green">Решено</span>':'');
+}
+function statusSwitches(){
+  return '<div class="status-switches">'+statusPairs.map(([key,yes,no])=>'<div class="actions status-pair" role="group" aria-label="'+h(yes+' / '+no)+'">'
+    +[['yes',yes],['no',no]].map(([value,label])=>action(label,'card-status',key+'|'+value,filter[key]===value?'primary':'quiet','aria-pressed="'+(filter[key]===value)+'"')).join('')+'</div>').join('')+'</div>';
 }
 function filterTasks() {
   const q=filter.query.toLocaleLowerCase('ru').trim();
   return tasks.filter(t=>(!q || [t.number,t.title,t.topic,t.source,t.question.replace(/<[^>]*>/g,' ')].join(' ').toLocaleLowerCase('ru').includes(q))
     && (!filter.topic||t.topic===filter.topic) && (!filter.kind||t.kind===filter.kind)
-    && (!filter.scope || (filter.scope==='favorites'?record.favorites[favoriteKey(t)]:selectedForHomework(t))));
+    && matchesSource(t,filter.source)
+    && matchesStatus(filter.home,filter.home&&cardHomework(t))
+    && matchesStatus(filter.favorite,record.favorites[favoriteKey(t)])
+    && matchesStatus(filter.solved,filter.solved&&historyRows(t).some(row=>row.done)));
 }
 function renderCards() {
   const pending=record.works.filter(outstanding).sort((a,b)=>Number(openable(b))-Number(openable(a)));
@@ -195,8 +239,8 @@ function renderCards() {
     +'<section class="panel toolbar"><div class="filters"><label>Поиск<input id="card-query" type="search" value="'+h(filter.query)+'" placeholder="Номер, тема или условие"></label>'
     +'<label>Тема<select id="card-topic"><option value="">Все темы</option>'+[...new Set(tasks.map(t=>t.topic))].map(topic=>'<option '+(topic===filter.topic?'selected':'')+'>'+h(topic)+'</option>').join('')+'</select></label>'
     +'<label>Вариант<select id="card-kind"><option value="">Все</option><option value="p" '+(filter.kind==='p'?'selected':'')+'>Прототипы</option><option value="a" '+(filter.kind==='a'?'selected':'')+'>Аналоги</option></select></label>'
-    +'<label>Показать<select id="card-scope"><option value="">Все задачи</option>'+(teacher()?'<option value="weekly" '+(filter.scope==='weekly'?'selected':'')+'>В недельном ДЗ</option>':'')
-    +'<option value="favorites" '+(filter.scope==='favorites'?'selected':'')+'>Избранное</option></select></label></div>'
+    +'<label>Источник<select id="card-source">'+sourceOptions(filter.source)+'</select></label>'
+    +'</div>'+statusSwitches()+'<p class="note" id="card-filter-count" role="status"></p>'
     +(teacher()?'<div class="actions toolbar-actions">'+tag('ДЗ · '+tasks.filter(t=>selectedForHomework(t)&&!inWeekly(t)?.done).length)+action('Отметить отфильтрованные','mark-many')+action('Снять у отфильтрованных','remove-many')
       +action(bankMode?'Закрыть банк задач':'Банк задач','bank-toggle')
       +(bankMode?action('Добавить из JSON','bank-json')+action('Архив задач · '+bankArchive.length,'bank-archive-list'):'')+'</div>':'')
@@ -209,7 +253,7 @@ function historyRows(t) {
     ...record.works.flatMap(w=>w.items.filter(exact).map(i=>({...i,title:w.title}))),
     ...Object.values(record.practice).filter(exact),
     ...record.removed.filter(exact),
-  ].filter(i=>i.done||i.wrong||i.hints);
+  ].filter(i=>i.done||i.wrong||i.hints||i.legacyStep);
 }
 function card(t) {
   const entry=inWeekly(t);
@@ -217,25 +261,31 @@ function card(t) {
   const stats=historyRows(t);
   const fav=Boolean(record.favorites[favoriteKey(t)]);
   const marked=selected&&!entry?.done || record.works.some(work=>work!==weekly()&&assignedHomework(work)&&work.items.some(i=>matchesCard(i,t)&&!i.done));
-  const clean=stats.filter(i=>i.done&&!i.wrong&&!i.hints).length;
   const completed=stats.filter(i=>i.done).length;
+  const scored=stats.filter(i=>i.done&&(!i.imported||i.attemptsKnown));
+  const clean=scored.filter(i=>!i.wrong&&!i.hints).length;
+  const assisted=scored.length-clean;
+  const archived=completed-scored.length;
   const flag=teacher()?action(entry?.done?'Решено':selected?(assignmentDrafts.has(draftKey(t))?'ДЗ · черновик':'ДЗ назначено'):'ДЗ',
     'mark',t.cardId,selected&&!entry?.done?'primary assigned flag-button':'quiet flag-button','aria-pressed="'+selected+'" '+(entry?.done?'disabled':'')):'';
   return '<article class="panel task-card '+(marked?'marked':'')+'"><div class="card-controls">'+flag
     +'<span class="task-code">'+h(t.number)+'</span>'
     +action(fav?'★':'☆','favorite',t.cardId,'icon-button'+(fav?' starred':''),'aria-label="'+(fav?'Убрать из избранного':'В избранное')+'" aria-pressed="'+fav+'"')+'</div>'
     +'<div class="card-title"><strong>'+h(t.title)+'</strong></div>'
-    +'<div class="chips">'+(marked&&(!teacher()||!selected||entry?.done)?'<span class="tag assigned">ДЗ назначено</span>':'')+tag(t.kind==='a'?'Аналог':'Прототип')+(t.source?tag(t.source):'')+'</div>'
-    +'<div class="condition">'+t.question+'</div>'+(t.figure?'<div class="figure">'+t.figure+'</div>':'')
+    +'<div class="chips">'+(marked&&(!teacher()||!selected||entry?.done)?'<span class="tag assigned">ДЗ назначено</span>':'')+taskStatusTags(cardStatus(t),{home:false})+taskTags(t)+'</div>'
+    +'<div class="condition">'+t.question+'</div>'+(t.figure?'<div class="figure">'
+      +([14,17].includes(num)?'<div class="note">Итоговый чертёж</div>':'')+t.figure+'</div>':'')
     +'<div class="card-bottom"><div class="actions">'+(teacher()?'':action('Открыть','practice',t.cardId,'primary'))
     +(teacher()&&t.answer!==null?'<span class="answer-key">Ответ '+h(String(t.answer).replace('.',','))+'</span>':'')+'</div>'
     +(teacher()&&bankMode?'<div class="actions task-stats">'+action('Изменить JSON','bank-json',t.cardId)+action('В архив','bank-confirm','archive|'+t.id)+action('Удалить','bank-confirm','delete|'+t.id)+'</div>':'')
-    +(teacher()?'<div class="task-stats"><span class="tag green">С первого раза · '+clean+'</span><span class="tag orange">С ошибками или подсказкой · '+(completed-clean)+'</span></div><details><summary>История · '+completed+' решено</summary><p class="note">Попыток '+stats.length+'</p>'+stats.slice(0,8).map(i=>'<p class="note">'+h(i.title||'Тренировка')+' · '+(i.done?'решено':'начато')+' · ошибок '+i.wrong+(i.hints?' · с подсказкой':'')+'</p>').join('')+'</details>':'')+'</div></article>';
+    +(teacher()?'<div class="task-stats"><span class="tag green">С первого раза · '+clean+'</span><span class="tag orange">С ошибками или подсказкой · '+assisted+'</span>'+(archived?'<span class="tag slate">Старые решения · '+archived+'</span>':'')+'</div><details><summary>История · '+completed+' решено</summary><p class="note">Попыток '+stats.length+'</p>'+stats.slice(0,8).map(i=>'<p class="note">'+h(i.title||(i.imported?'Старый прогресс':'Тренировка'))+' · '+(i.done?'решено':'начато')+(i.imported&&!i.attemptsKnown?'':' · ошибок '+i.wrong)+(i.hints?' · с подсказкой':'')+(i.partsTotal?' · частей '+i.partsSolved+'/'+i.partsTotal:'')+'</p>').join('')+'</details>':'')+'</div></article>';
 }
 function renderCardList() {
   const list=$('#card-list');
   if(!list) return;
   const visible=filterTasks(),shown=visible.slice(0,filter.limit),topics=[...new Set(shown.map(t=>t.topic))];
+  const total=$('#card-filter-count');
+  if(total)total.textContent='Найдено задач: '+visible.length;
   list.innerHTML=topics.map(topic=>'<section class="task-section"><h2>'+h(topic)+' <span>'+shown.filter(t=>t.topic===topic).length+'</span></h2><div class="card-grid">'
     +shown.filter(t=>t.topic===topic).map(card).join('')+'</div></section>').join('')
     +(shown.length<visible.length?'<div class="load-more">'+action('Показать ещё · '+(visible.length-shown.length),'more')+'</div>':'')
@@ -278,7 +328,7 @@ function downloadReport(w){
   w.items.forEach((item,index)=>{
     const task=tasks.find(t=>t.id===item.taskId&&t.variant===item.variant);
     const answer=item.answers.findLast(a=>a.ok)?.answer;
-    const result=item.done?'решено':item.wrong||item.hints?'начато':'не решено';
+    const result=item.selfReviewed?'выполнено по отметке ученика':item.done?'решено':item.wrong||item.hints?'начато':'не решено';
     lines.push((index+1)+'. '+(task?'№ '+task.number+' · '+task.title+' · ':'')+result+
       ' · ошибок: '+item.wrong+' · подсказок: '+item.hints+(answer?' · ответ: '+answer:''));
   });
@@ -288,7 +338,7 @@ function downloadReport(w){
   link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
 async function selectItem(id) {
-  itemId=id;feedback=help='';helpWasSolution=false;nativeExpanded=false;
+  itemId=id;feedback=help='';helpWasSolution=false;
   const w=work();
   if(!w) return;
   const i=w.items.find(x=>x.id===id);
@@ -306,15 +356,75 @@ async function firstPractice(){
   const first=tasks.find(t=>!record.practice[favoriteKey(t)]?.done)||tasks[0];
   if(first)await openPractice(first);else tab='native';
 }
+function visibleTrainerTasks(){
+  return tasks.filter(t=>(!trainerFilter.kind||t.kind===trainerFilter.kind)&&matchesSource(t,trainerFilter.source));
+}
+function activeTrainerCard(){
+  return teacher()&&tab==='native'?(lessonChoice()?.task.cardId||trainerTask||tasks[0]?.cardId):trainerTask;
+}
+function taskNavigation(){
+  const w=work();
+  const list=w?.items||visibleTrainerTasks();
+  const active=w?itemId:activeTrainerCard();
+  const key=w?'id':'cardId';
+  const actionName=w?'item':'trainer-task';
+  const index=list.findIndex(row=>row[key]===active);
+  const previous=index>0?list[index-1]:null;
+  const next=list[index+1];
+  return '<nav class="actions task-navigation" aria-label="Переход между задачами">'
+    +action('← Назад',actionName,previous?.[key]||'','quiet',previous?'':'disabled')
+    +action('Далее →',actionName,next?.[key]||'','primary',next?'':'disabled')+'</nav>';
+}
+function activeTaskTags(){
+  const row=work()?.items.find(item=>item.id===itemId);
+  const task=row?tasks.find(t=>t.id===row.taskId&&t.variant===row.variant):tasks.find(t=>t.cardId===activeTrainerCard());
+  const metadata=task||current;
+  const tags=taskTags(metadata&&teacher()&&tab==='native'&&lessonChoice()?.fallback?{...metadata,kind:'a'}:metadata);
+  if(!task)return tags;
+  const mark=cardStatus(task);
+  if(row){mark.hw=assignedHomework(work())&&!row.done;mark.done=row.done;}
+  return taskStatusTags(mark)+tags;
+}
+function updateTaskTags(){
+  const target=$('#task-meta');
+  if(target)target.innerHTML=activeTaskTags();
+}
+function updateTaskNavigation(){
+  const target=$('#task-navigation');
+  if(target)target.innerHTML=taskNavigation();
+}
+function taskStepLabel(number,dz,done){
+  return h(number)+(dz?' <span class="task-dz-badge" aria-hidden="true">ДЗ</span>':'')
+    +(done?' <span aria-hidden="true">✓</span>':'');
+}
+function renderWorkSteps(w){
+  const topicFor=row=>tasks.find(t=>t.id===row.taskId)?.topic;
+  const topics=[...new Set(w.items.map(topicFor))];
+  const progress=Math.round(count(w)/Math.max(w.items.length,1)*100);
+  return '<nav class="step-numbers" aria-label="Задачи этой работы">'+w.items.map((row,index)=>{
+    const tone=Math.max(topics.indexOf(topicFor(row)),0)%5;
+    const dz=assignedHomework(w)&&!row.done&&!row.penaltyOf;
+    const label=(row.penaltyOf?'Штрафная задача ':'Задача ')+(index+1)+(dz?', назначено ДЗ':'')+(row.done?', решено':'');
+    return action(taskStepLabel(String(index+1)+(row.penaltyOf?' · Ш':''),dz,row.done),'item',row.id,
+      'step step-'+tone+(row.penaltyOf?' penalty':'')+(dz?' has-dz':'')+(row.id===itemId?' active':'')+(row.done?' done':''),
+      'aria-label="'+label+'"'+(row.id===itemId?' aria-current="step"':''));
+  }).join('')+'</nav>'+(w.items.some(row=>row.penaltyOf)?'<p class="note">Ш — штрафная задача для отработки</p>':'')
+    +'<div class="work-progress" role="progressbar" aria-label="Выполнено" aria-valuenow="'+progress
+    +'"><span style="width:'+progress+'%"></span></div>';
+}
 function nextPractice(){
   const index=tasks.findIndex(t=>t.cardId===trainerTask);
   return [...tasks.slice(index+1),...tasks.slice(0,Math.max(index,0))].find(t=>!record.practice[favoriteKey(t)]?.done
-    &&(!trainerFilter.source||t.source===trainerFilter.source)&&(!trainerFilter.kind||t.kind===trainerFilter.kind));
+    &&matchesSource(t,trainerFilter.source)&&(!trainerFilter.kind||t.kind===trainerFilter.kind));
 }
 function postNative(type,data={}) {
   const frame=$('#native-frame');
   if(frame?.contentWindow) frame.contentWindow.postMessage({type,...data},location.origin);
 }
+function nativeTaskFlags(){
+  return Object.fromEntries(tasks.filter(t=>t.variant==='original').map(t=>[t.id,cardStatus(t)]));
+}
+function syncNativeFlags(){if(num>=13)postNative('cabinet-flags',{flags:nativeTaskFlags()});}
 function sendNative() {
   const frame=$('#native-frame');
   if(!frame || !nativeSession || frame.dataset.token!==nativeSession.token)return;
@@ -328,6 +438,7 @@ function sendNative() {
     preview:!managed&&Boolean(selected?.vars&&selected.variant!=='original'),
     autoCalc:teacher()||record.permissions?.autoCalc!==false,
     title:w?.title||'Тренировка',managed,locked,focus:managed&&!nativeExpanded,
+    ...(num>=13?{flags:nativeTaskFlags()}:{}),
     state:i?{wrong:i.wrong,hints:i.hints,done:i.done,answer:i.answers.findLast(a=>a.ok)?.answer||'',
       bad:i.answers.filter(a=>!a.ok).slice(-10).map(a=>a.answer)}:null,
   });
@@ -336,10 +447,12 @@ function renderNativeSidebar(){
   const panel=$('#trainer-side');
   if(!panel)return;
   const grouped=[...new Set(tasks.map(t=>t.topic))];
-  const sources=[...new Set(tasks.map(t=>t.source).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru'));
   const seen=new Set([...record.works.flatMap(w=>w.items),...Object.values(record.practice),...record.removed]
     .filter(row=>row.done).map(row=>row.taskId+'|'+row.variant));
-  const matching=tasks.filter(t=>(!trainerFilter.kind||t.kind===trainerFilter.kind)&&(!trainerFilter.source||t.source===trainerFilter.source));
+  const matching=visibleTrainerTasks();
+  const activeWork=work();
+  const activeCard=activeTrainerCard();
+  const currentWeek=weekly();
   const theoryTools=nativeTools.filter(tool=>/теори|памят|сцен|визуал/i.test(tool.label));
   const theory='<details class="trainer-theory"><summary>Теория · карточки и сцены</summary><div class="actions">'
     +(theoryTools.length?theoryTools.map(tool=>action(h(tool.label),'native-tool',tool.id)).join(''):action('Теория тренажёра','native-theory'))+'</div></details>';
@@ -348,52 +461,93 @@ function renderNativeSidebar(){
   if(panel.hidden)return;
   panel.innerHTML='<header class="trainer-side-head"><strong>Решено '+tasks.filter(t=>seen.has(t.id+'|'+t.variant)).length+' из '+tasks.length+'</strong></header>'
     +'<div class="trainer-filters"><label>Вариант<select id="trainer-kind"><option value="">Все</option><option value="p" '+(trainerFilter.kind==='p'?'selected':'')+'>Прототипы</option><option value="a" '+(trainerFilter.kind==='a'?'selected':'')+'>Аналоги</option></select></label>'
-    +'<label>Источник<select id="trainer-source"><option value="">Все источники</option>'+sources.map(source=>'<option '+(source===trainerFilter.source?'selected':'')+'>'+h(source)+'</option>').join('')+'</select></label></div>'
+    +'<label>Источник<select id="trainer-source">'+sourceOptions(trainerFilter.source)+'</select></label></div>'
+    +(!matching.length?'<p class="note">Задачи по этим фильтрам не найдены.</p>':'')
     +grouped.map((topic,index)=>{
       const entries=matching.filter(t=>t.topic===topic);
       if(!entries.length)return '';
       return '<section class="trainer-group step-'+index%5+'"><h2>'+h(topic)+'</h2>'+theory+'<div class="step-numbers">'+entries.map(t=>{
-        const done=seen.has(t.id+'|'+t.variant), assigned=record.works.some(w=>assignedHomework(w)&&w.items.some(i=>matchesCard(i,t)&&!i.done));
-        return action(h(t.number)+(t.kind==='a'?'а':'')+(done?' ✓':''),'trainer-task',t.cardId,'step step-'+index%5+(trainerTask===t.cardId?' active':'')+(assigned?' assigned primary':''),
-          'title="'+h(t.title+(assigned?' · ДЗ назначено':''))+'" aria-label="'+h(t.number+' '+t.title+(assigned?' · ДЗ назначено':''))+'"');
+        const row=activeWork?.items.find(i=>matchesCard(i,t));
+        const done=row?row.done:seen.has(t.id+'|'+t.variant);
+        const draft=teacher()&&api.local?assignmentDrafts.get(draftKey(t)):null;
+        const assigned=record.works.some(w=>assignedHomework(w)&&(w!==currentWeek||draft?.marked!==false)
+          &&w.items.some(i=>matchesCard(i,t)&&!i.done));
+        const dz=assigned||draft?.marked;
+        const detail=assigned?' · ДЗ назначено':draft?.marked?' · ДЗ в черновике':'';
+        const active=activeWork?row?.id===itemId:activeCard===t.cardId;
+        const number=String(t.number)+(t.kind==='a'&&!/[аa]$/i.test(t.number)?'а':'');
+        return action(taskStepLabel(number,dz,done),row?'item':'trainer-task',row?.id||t.cardId,
+          'step step-'+index%5+(active?' active':'')+(dz?' has-dz':''),
+          'title="'+h(t.title+detail)+'" aria-label="'+h(number+' '+t.title+detail)+'"'+(active?' aria-current="step"':''));
       }).join('')+'</div></section>';
     }).join('');
 }
 function nativeToolbar(){
+  if(num>=13)return '';
   return '<details class="native-tools"><summary>Помощники</summary><div id="native-tools-list" class="actions">'
     +action('Теория','native-theory')+action('Инструменты тренажёра','native-original-tools')
     +(teacher()||record.permissions?.autoCalc!==false?action('Калькулятор','calculator'):'')
     +nativeTools.map(tool=>action(h(tool.label),'native-tool',tool.id)).join('')+'</div></details>';
+}
+function lessonChoice(){
+  if(!lessonTask)return null;
+  const candidates=tasks.filter(t=>t.id===lessonTask.id);
+  const original=candidates.find(t=>t.variant==='original');
+  if(lessonTask.prototype||!lessonTask.vars)return original?{task:original,fallback:false}:null;
+  const key=vars=>JSON.stringify(Object.entries(vars).sort(([a],[b])=>a.localeCompare(b)));
+  const exact=candidates.find(t=>t.vars&&key(t.vars)===key(lessonTask.vars));
+  if(exact)return {task:exact,fallback:false};
+  return original?{task:original,fallback:true}:null;
+}
+function toggleLessonHomework(task){
+  if(!task||inWeekly(task)?.done)return;
+  const marked=!selectedForHomework(task);
+  draftMark(task,marked);renderHeader();updateLessonButton();updateTaskTags();renderNativeSidebar();syncNativeFlags();
+  flash(marked?'Задача добавлена в черновик ДЗ.':'Отметка ДЗ снята.');
+}
+function updateLessonButton(){
+  const target=$('#lesson-homework');
+  if(!target)return;
+  const choice=lessonChoice();
+  if(!choice){
+    target.innerHTML=action('Добавить в ДЗ','lesson-homework','','quiet','disabled')+'<span class="note">Откройте задачу</span>';
+    return;
+  }
+  const {task,fallback}=choice;
+  const selected=selectedForHomework(task);
+  const label=selected?'Снять отметку ДЗ':fallback?'Добавить прототип в ДЗ':'Добавить в ДЗ';
+  target.innerHTML=action(label,'lesson-homework',task.cardId,selected?'primary assigned':'primary',
+    inWeekly(task)?.done?'disabled':'aria-pressed="'+selected+'"')
+    +'<span class="note">ДЗ для '+h(info.name)+' · № '+h(task.number)+'</span>';
+}
+function reviewControl(){
+  return !teacher()&&current?.reviewMode&&!exerciseItem()?.done
+    ?action('Отметить выполненной','review-complete','','primary'):'';
 }
 function updateNativeBar(){
   const top=$('#native-controls');
   if(!top)return;
   const w=work();
   if(!w){
-    top.innerHTML='<div class="strip-head"><div class="actions">'+action('На доску','board')+nativeToolbar()+'</div>'
-      +action(teacher()?'К карточкам':'Моё ДЗ',teacher()?'cards':'works')+'</div>';
+    top.innerHTML='<div class="strip-head"><div class="actions">'+action('На доску','board')+nativeToolbar()+reviewControl()
+      +(teacher()&&api.local?'<div class="actions" id="lesson-homework"></div>':'')+'</div>'
+      +action(teacher()?'К карточкам':'Моё ДЗ',teacher()?'cards':'works')+'</div>'
+      +'<div class="task-strip-tools"><div id="task-meta" class="chips">'+activeTaskTags()+'</div><div id="task-navigation">'+taskNavigation()+'</div></div>';
+    updateLessonButton();
     return;
   }
-  const topics=[...new Set(w.items.map(x=>tasks.find(t=>t.id===x.taskId)?.topic))];
   top.classList.toggle('has-assignment',assignedHomework(w));
   const allDone=w.items.length>0&&count(w)===w.items.length;
-  const penalties=w.items.filter(row=>row.penaltyOf);
-  const progress=Math.round(count(w)/Math.max(w.items.length,1)*100);
-  top.innerHTML=(!teacher()&&allDone?'<p class="work-complete" role="status">'+(penalties.length?'ДЗ завершено. Все основные и штрафные задачи решены.':'Работа завершена. Все задачи решены.')+'</p>':'')
+  const penalties=w.items.some(row=>row.penaltyOf);
+  top.innerHTML=(!teacher()&&allDone?'<p class="work-complete" role="status">'+(penalties?'ДЗ завершено. Все основные и штрафные задачи решены.':'Работа завершена. Все задачи решены.')+'</p>':'')
     +'<div class="strip-head"><div><strong>'+h(w.title)+'</strong> <span class="note">'+count(w)+' / '+w.items.length+(w.due?' · Срок '+h(fmtDate(w.due)):'')+'</span> '+tag(status(w))+'</div><div class="actions">'
     +action(nativeExpanded?'Свернуть меню и инструменты':'Показать весь тренажёр','native-toggle')
     +action('На доску','board')+nativeToolbar()
+    +reviewControl()
     +(api.pages?action('Скачать отчёт','download-report',w.id):'')
     +(nativeExpanded?action('Вернуться к заданию','native-return'):'')
-    +action('К списку работ','works')+'</div></div><nav class="step-numbers" aria-label="Задачи этой работы">'
-    +w.items.map((row,index)=>{
-      const tone=Math.max(topics.indexOf(tasks.find(t=>t.id===row.taskId)?.topic),0)%5;
-      return action(String(index+1)+(row.penaltyOf?' · Ш':'')+(row.done?' <span aria-hidden="true">✓</span>':''),'item',row.id,
-        'step step-'+tone+(row.penaltyOf?' penalty':'')+(row.id===itemId?' active':'')+(row.done?' done':''),
-        'aria-label="'+(row.penaltyOf?'Штрафная задача ':'Задача ')+(index+1)+(row.done?', решено':'')+'"'+(row.id===itemId?' aria-current="step"':''));
-    }).join('')+'</nav>'+(penalties.length?'<p class="note">Ш — штрафная задача для отработки</p>':'')
-    +'<div class="work-progress" role="progressbar" aria-label="Выполнено" aria-valuenow="'+progress
-    +'"><span style="width:'+progress+'%"></span></div>';
+    +action('К списку работ','works')+'</div></div>'+renderWorkSteps(w)
+    +'<div class="task-strip-tools"><div id="task-meta" class="chips">'+activeTaskTags()+'</div><div id="task-navigation">'+taskNavigation()+'</div></div>';
 }
 function renderNative(){
   const managed=Boolean(tab==='exercise'&&current&&exerciseItem());
@@ -411,7 +565,7 @@ function renderNative(){
     shell('<section id="native-controls" class="panel work-strip"></section><div id="native-notice" role="status"></div>'
       +'<div class="trainer-layout"><aside id="trainer-side" class="panel" aria-label="Темы и задачи" hidden></aside>'
       +'<iframe id="native-frame" title="'+h(app().name)+' · исходный тренажёр" data-token="'+token+'" class="native-frame"'
-      +' src="native/'+num+'.html?'+(api.pages?'ephemeral=1':'profile='+encodeURIComponent((teacher()?'teacher-':'')+studentId))+'"></iframe></div>');
+      +' src="native/'+num+'.html?'+(api.pages?'ephemeral=1':'profile='+encodeURIComponent((teacher()?'teacher-':'')+studentId))+(nativeAssetRevision?'&v='+encodeURIComponent(nativeAssetRevision):'')+'"></iframe></div>');
     nativeFrame=$('#native-frame');
     nativeSession.practiceTask=managed&&!workId?current.id:'';
     nativeSession.practiceVariant=managed&&!workId?current.variant:'';
@@ -421,6 +575,7 @@ function renderNative(){
   if(existing===frame){
     if(managed)postNative('cabinet-lock',{locked:Boolean(exerciseItem()?.done||(work()&&work().state!=='assigned'))});
     postNative('cabinet-permissions',{autoCalc:teacher()||record.permissions?.autoCalc!==false});
+    syncNativeFlags();
   }
   updateNativeBar();
   renderNativeSidebar();
@@ -466,6 +621,14 @@ window.addEventListener('message',event=>{
     $('#native-notice').textContent='Не удалось открыть задачу в тренажёре. '+msg.message;
   }else if(msg.type==='native-progress'&&!teacher()&&nativeSession.managed&&!exerciseItem()?.done){
     nativeSession.pending=msg.progress;void saveNative(nativeSession);
+  }else if(msg.type==='native-homework'&&teacher()&&api.local&&num>=13&&tab==='native'){
+    toggleLessonHomework(tasks.find(t=>t.id===msg.taskId&&t.variant==='original'));
+  }else if(msg.type==='native-lesson-task'&&teacher()&&api.local){
+    lessonTask=msg.task;
+    updateLessonButton();
+    updateTaskTags();
+    updateTaskNavigation();
+    renderNativeSidebar();
   }else if(msg.type==='native-tools'&&Array.isArray(msg.tools)){
     const changed=JSON.stringify(nativeTools)!==JSON.stringify(msg.tools);
     nativeTools=msg.tools;
@@ -482,21 +645,15 @@ function renderExercise() {
   const editable=!teacher()&&!i.done&&(!w||w.state==='assigned');
   const calc=teacher()||record.permissions?.autoCalc!==false;
   const items=w?.items||[];
-  const idx=items.findIndex(i=>i.id===itemId);
   const caption=w?.title||'Тренировка';
-  const themes=w?[...new Set(items.map(x=>tasks.find(t=>t.id===x.taskId)?.topic))]:[];
   shell('<section class="panel work-strip'+(w&&assignedHomework(w)?' has-assignment':'')+'"><div class="strip-head"><div><strong>'+h(caption)+'</strong> <span class="note">'+(w?count(w)+' / '+items.length+(w.due?' · Срок '+h(fmtDate(w.due)):''):'')+'</span>'
     +(w?' '+tag(status(w)):'')+'</div><div class="actions">'+action('На доску','board')
     +(calc?'<details class="native-tools"><summary>Помощники</summary><div class="actions">'+action('Калькулятор','calculator')+'</div></details>':'')
     +(api.pages&&w?action('Скачать отчёт','download-report',w.id):'')
     +action(w?'К списку работ':'К задачам',w?'works':'cards')+'</div></div>'
-    +(w?'<nav class="step-numbers" aria-label="Задачи этой работы">'+items.map((entry,j)=>{
-      const topic=tasks.find(t=>t.id===entry.taskId)?.topic;
-      const tone=Math.max(themes.indexOf(topic),0)%5;
-      return action(String(j+1)+(entry.penaltyOf?' · Ш':'')+(entry.done?' <span aria-hidden="true">✓</span>':''),'item',entry.id,'step step-'+tone+(entry.penaltyOf?' penalty':'')+(j===idx?' active':'')+(entry.done?' done':''),'aria-label="'+(entry.penaltyOf?'Штрафная задача ':'Задача ')+(j+1)+(entry.done?', решено':'')+'"'+(j===idx?' aria-current="step"':''));
-    }).join('')+'</nav><div class="work-progress" role="progressbar" aria-label="Выполнено" aria-valuenow="'+Math.round(count(w)/items.length*100)+'"><span style="width:'+Math.round(count(w)/items.length*100)+'%"></span></div>':'')
+    +(w?renderWorkSteps(w):'')
     +'</section><section class="panel exercise"><div class="exercise-title"><div><span class="number-mark tiny">'+h(current.number)+'</span></div>'
-    +'<div class="chips">'+tag(current.topic)+tag(current.kind==='a'?'Аналог':'Прототип')+'</div></div>'
+    +'<div class="chips">'+tag(current.topic)+activeTaskTags()+'</div></div>'
     +'<div class="condition">'+current.question+'</div>'+(current.figure?'<div class="figure">'+current.figure+'</div>':'')
     + (editable?'<form id="answer-form"><label>Ответ<input id="answer" name="answer" placeholder="Число или выражение" autocomplete="off" required maxlength="120"></label><button class="primary" type="submit">Проверить</button>'
       +(current.steps?action('Подсказка','hint'): '')+(current.hasSolution?action('Разбор','solution'):'')+'</form>':'')
@@ -506,8 +663,7 @@ function renderExercise() {
     +'<p class="note">Ошибок: '+i.wrong+(i.hints?' · была подсказка':'')+'</p>'
     +(feedback?'<div id="feedback" role="status" class="feedback '+(i.done?'good':'bad')+'">'+h(feedback)+'</div>':'')
     +(help?'<div class="help"><b>'+(helpWasSolution?'Разбор':'Подсказка')+'</b><div>'+help+'</div></div>':'')
-    +'<div class="exercise-footer">'+(w&&idx>0?action('Предыдущая','item',items[idx-1].id):'')
-    +(w&&idx<items.length-1?action('Следующая','item',items[idx+1].id,'primary'):'')+'</div></section>');
+    +'<div class="exercise-footer">'+taskNavigation()+'</div></section>');
   if(feedback&&editable) $('#answer')?.focus();
 }
 function dialog(title,content) {
@@ -520,8 +676,8 @@ const boardImages=new Map();
 function board(){
   const key=[studentId,num,workId,itemId,trainerTask].join('/');
   dialog('Доска','<canvas id="work-board" width="1000" height="580" aria-label="Поле для записи" tabindex="0"></canvas><div class="actions">'
-    +action('Очистить доску','board-clear',key)+(work()?.items.some(i=>i.id!==itemId&&!i.done)?action('Следующая задача','board-next'):'')
-    +action('Помощники','board-tools')+action('К задаче','close')+'</div>');
+    +action('Очистить доску','board-clear',key)
+    +action('Помощники','board-tools')+action('К задаче','close')+'</div>'+taskNavigation());
   const canvas=$('#work-board'),ctx=canvas.getContext('2d');
   ctx.lineWidth=3.5;ctx.lineCap='round';ctx.strokeStyle='#1b2941';
   if(boardImages.has(key))ctx.putImageData(boardImages.get(key),0,0);
@@ -560,7 +716,7 @@ function profileForm(p={}) {
 }
 function profilesPanel() {
   dialog('Ученики','<div class="profiles">'+profiles.map(p=>'<div class="profile-row"><div><strong>'+h(p.name)+'</strong><p class="note">'+h(p.group)+' · Вход: '+h(p.login)+'</p></div>'
-    +action('Выбрать','select-profile',p.id)+action('Изменить','profile-by-id',p.id)+'</div>').join('')+'</div>'+action('Добавить ученика','new-profile','','primary'));
+    +action('Выбрать','select-profile',p.id)+action('Изменить','profile-by-id',p.id)+'</div>').join('')+'</div><div class="actions">'+action('Добавить ученика','new-profile','','primary')+(api.local?action('Перенести старый прогресс','import-legacy'):'')+'</div>');
 }
 async function selectProfile(id) {
   if(!profiles.some(p=>p.id===id)) return;
@@ -574,7 +730,7 @@ async function openTrainer(id) {
   const target=apps.find(a=>a.num===Number(id)&&a.file);
   if(!target) return;
   num=target.num;resetExercise();await loadTrainer();
-  filter={query:'',topic:'',kind:'',scope:'',limit:32};
+  filter={query:'',topic:'',kind:'',source:'',home:'',favorite:'',solved:'',limit:32};
   tab=teacher()?'cards':record?.works.some(outstanding)?'works':'native';
   if(tab==='native')await firstPractice();
   else if(tab==='works')await showAssignments(false);
@@ -615,17 +771,20 @@ async function handle(name,value) {
   else if(name==='trainer-task'){
     const selected=tasks.find(t=>t.cardId===value);
     if(!selected)return;
+    if($('#work-board'))$('#dialog').close();
     if(!teacher()){
       await openPractice(selected);route({keep:true});render();return;
     }
     if(selected.json){
-      resetExercise();practiceId=selected.id;tab='exercise';
-      if(teacher()){current=selected;render();return;}
-      current=(await change('open',{taskId:practiceId})).question;
-    }else{
-      if(workId){resetExercise();tab='native';route({keep:true});render();}
-      trainerTask=value;sendNative();renderNativeSidebar();return;
+      resetExercise();trainerTask=selected.cardId;practiceId=selected.id;tab='exercise';current=selected;
+      route({keep:true});render();return;
     }
+    const switching=tab!=='native';
+    if(switching)resetExercise();
+    tab='native';trainerTask=value;lessonTask=null;
+    if(switching){route({keep:true});render();}
+    else{sendNative();updateLessonButton();updateTaskTags();updateTaskNavigation();renderNativeSidebar();}
+    return;
   }
   else if(name==='native-theory'||name==='native-tool'||name==='native-original-tools'){
     if(name==='native-original-tools'&&workId&&!nativeExpanded){
@@ -645,9 +804,14 @@ async function handle(name,value) {
     $('#dialog').close();
     const details=$('.native-tools');if(details)details.open=true;else $('#answer-form')?.querySelector('[data-action]')?.focus();return;
   }
-  else if(name==='board-next'){
-    $('#dialog').close();const next=work()?.items.find(i=>i.id!==itemId&&!i.done);
-    if(next)await selectItem(next.id);
+  else if(name==='review-complete'&&!teacher()&&current?.reviewMode){
+    await change('review-complete',workId?{workId,itemId}:{taskId:current.id,variant:current.variant});
+    const w=work();
+    const next=w?w.items.slice(w.items.findIndex(i=>i.id===itemId)+1).find(i=>!i.done):nextPractice();
+    if(next){
+      if(w)await selectItem(next.id);
+      else await openPractice(next);
+    }
   }
   else if(name==='permissions'&&teacher()){
     const p=record.permissions||{};
@@ -671,6 +835,11 @@ async function handle(name,value) {
   else if(['bank-archive','bank-delete','bank-restore'].includes(name)&&teacher()){
     await change(name,{taskId:value});await loadTrainer();$('#dialog').close();
   }
+  else if(name==='import-legacy'&&teacher()&&api.local){
+    dialog('Перенести старый прогресс','<form id="legacy-progress-form"><label>Файл переноса<input name="snapshot" type="file" accept="application/json,.json" required></label>'
+      +'<p class="note">Если профиль уже есть, его код и ДЗ сохранятся. Публикация произойдёт после отдельного сохранения ДЗ.</p><button class="primary">Перенести</button></form>');
+    return;
+  }
   else if(name==='profiles'){profilesPanel();return;}
   else if(name==='close'){$('#dialog').close();return;}
   else if(name==='new-profile'){profileForm();return;}
@@ -686,10 +855,27 @@ async function handle(name,value) {
   else if(name==='google') await initialize(await api.google());
   else if(name==='email'){dialog('Вход по почте','<form id="email-form"><label>Email учителя<input name="email" type="email" required></label><button class="primary">Отправить ссылку</button></form>');return;}
   else if(name==='exit'){assignmentDrafts.clear();await api.signout();await initialize(null);}
+  else if(name==='card-status'){
+    const [key,choice]=value.split('|');
+    if(!statusPairs.some(([k])=>k===key)||!['yes','no'].includes(choice))return;
+    filter[key]=filter[key]===choice?'':choice;
+    filter.limit=32;
+    for(const button of document.querySelectorAll('.status-switches [data-action="card-status"]')){
+      const [k,v]=button.dataset.value.split('|'),active=filter[k]===v;
+      button.classList.toggle('primary',active);button.classList.toggle('quiet',!active);
+      button.setAttribute('aria-pressed',String(active));
+    }
+    renderCardList();return;
+  }
   else if(name==='favorite'){
     const t=tasks.find(card=>card.cardId===value);
     if(!t)return;
     await change('favorite',{taskId:t.id,variant:t.variant,on:!record.favorites[favoriteKey(t)]});renderCardList();return;
+  }
+  else if(name==='lesson-homework'&&teacher()&&api.local){
+    const choice=lessonChoice();
+    if(choice?.task.cardId===value)toggleLessonHomework(choice.task);
+    return;
   }
   else if(name==='mark'){
     const t=tasks.find(card=>card.cardId===value);
@@ -725,7 +911,10 @@ async function handle(name,value) {
     if(remaining) await selectItem((remaining.items.find(i=>!i.done)||remaining.items[0]).id);
     else {resetExercise();tab='works';route({keep:true});}
   }
-  else if(name==='item') await selectItem(value);
+  else if(name==='item'){
+    if($('#work-board'))$('#dialog').close();
+    await selectItem(value);
+  }
   else if(name==='practice'){
     const t=tasks.find(card=>card.cardId===value);
     if(t)await openPractice(t);
@@ -763,6 +952,18 @@ async function submit(form) {
   if(form.id==='pupil-login') await initialize(await api.pupil(data.get('login'),data.has('shared')));
   else if(form.id==='email-form'){await api.sendEmail(data.get('email'));$('#dialog').close();flash('Ссылка отправлена. Проверьте почту.');}
   else if(form.id==='confirm-email') await initialize(await api.finishEmail(data.get('email')));
+  else if(form.id==='legacy-progress-form'&&teacher()&&api.local){
+    const file=data.get('snapshot');
+    if(!file?.size||file.size>4000000)throw new Error('Выберите файл переноса размером до 4 МБ.');
+    let payload;
+    try{payload=JSON.parse(await file.text());}catch{throw new Error('Не удалось прочитать файл переноса.');}
+    const result=await api.call('import-legacy',{payload});
+    profiles=(await api.call('list')).profiles.sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+    if(!studentId)await selectProfile(profiles[0]?.id);
+    else if(num)await loadTrainer();else await loadOverview();
+    dialog('Перенос старого прогресса','<ul>'+result.totals.map(row=>'<li>'+h(row.name)+' — '+(row.conflict?'есть два разных профиля, перенос пропущен':
+      'добавлено '+row.added+', уже есть '+row.existing+', отсутствуют задачи '+row.missing)+'</li>').join('')+'</ul>');
+  }
   else if(form.id==='profile-form'){
     const result=await api.call('profile',{studentId:form.dataset.id||undefined,name:data.get('name'),group:data.get('group'),login:data.get('login'),auto:data.has('auto')});
     profiles=(await api.call('list')).profiles.sort((a,b)=>a.name.localeCompare(b.name,'ru'));
@@ -820,7 +1021,7 @@ document.addEventListener('submit',event=>{
   event.preventDefault();
   run(()=>submit(event.target),event.target.querySelector('button[type="submit"],button:not([type])'));
 });
-const filters={'card-query':'query','card-topic':'topic','card-kind':'kind','card-scope':'scope'};
+const filters={'card-query':'query','card-topic':'topic','card-kind':'kind','card-source':'source'};
 document.addEventListener('input',event=>{
   const key=filters[event.target.id];
   if(key){filter[key]=event.target.value;filter.limit=32;renderCardList();}
@@ -828,7 +1029,9 @@ document.addEventListener('input',event=>{
 document.addEventListener('change',event=>{
   if(event.target.id==='pupil-select')run(async()=>{await selectProfile(event.target.value);render();});
   if(event.target.id==='trainer-kind'||event.target.id==='trainer-source'){
-    trainerFilter[event.target.id==='trainer-kind'?'kind':'source']=event.target.value;renderNativeSidebar();
+    trainerFilter[event.target.id==='trainer-kind'?'kind':'source']=event.target.value;
+    renderNativeSidebar();
+    updateTaskNavigation();
   }
 });
 function syncAssignments() {

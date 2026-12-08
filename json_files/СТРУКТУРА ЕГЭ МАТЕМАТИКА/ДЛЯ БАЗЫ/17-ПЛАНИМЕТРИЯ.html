@@ -90,7 +90,9 @@ body.task-focus .workspace>.panel:not(.diagram){overflow:auto}
 #diagram.trial{touch-action:none}
 .taskVertex{fill:#3564ed18;stroke:#3564ed;stroke-width:1.8;cursor:grab;pointer-events:all;vector-effect:non-scaling-stroke}
 .taskVertex:active{cursor:grabbing;fill:#3564ed55}
-.fipiBadge{display:inline-block;padding:1px 6px;border-radius:5px;background:#3564ed22;color:inherit;font-size:.75em;font-weight:650;vertical-align:middle}
+.sourceBadge{display:inline-block;padding:1px 6px;border-radius:5px;background:var(--bg);color:var(--muted);font-size:.75em;font-weight:650;vertical-align:middle}
+.sourceBadge[data-source=fipi]{background:var(--blue2);color:var(--ink)}
+.sourceBadge[data-source=yash]{background:var(--gold);color:var(--ink)}
 #fipiSource{margin:.15em 0 .6em}
 #restoreVertices[hidden],#trialNotice[hidden],#studentCancel[hidden]{display:none}
 
@@ -363,10 +365,15 @@ mjx-container[jax="SVG"] path[data-c], mjx-container[jax="SVG"] use[data-c] {
 .classroomFields details{padding:5px 0}
 .classroomFields summary{cursor:pointer;font-weight:650}
 #teacherContents .taskChoices{max-height:44dvh;overflow:auto}
-#teacherContents input:not([type=checkbox]),#teacherLogin input,#studentName,.taskFilters select{padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
-.taskFilters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;font-size:13px}
-.taskFilters select{display:block;width:100%;margin-top:3px}
-.taskFilters .favFilter{grid-column:1/-1}
+#teacherContents input:not([type=checkbox]),#teacherLogin input,#studentName{padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.taskFilters{display:grid;gap:5px;margin-bottom:12px;font-size:13px}
+.filterGroup{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.filterGroup button{border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;min-height:30px;padding:4px;cursor:pointer}
+.filterGroup button:hover{border-color:var(--blue)}
+.filterGroup button[aria-pressed=true]{background:var(--blue2);border-color:var(--blue);font-weight:700}
+.filterGroup button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.sourceFilter{grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);margin-top:3px;padding-top:7px}
+.sourceFilter button[data-value=fipi]{grid-column:1/-1}
 .taskMode{display:flex;justify-content:flex-end;margin-bottom:8px}
 .focusBtn{font-weight:750;box-shadow:0 2px 6px #243e7740}
 body.task-focus .taskMode{position:sticky;top:0;z-index:5;flex:none;margin:0;pointer-events:none}
@@ -375,15 +382,29 @@ body.task-focus .taskMode button{pointer-events:auto}
 .hwBadge{padding:2px 6px;border-radius:4px;background:var(--gold);font-weight:700}
 .taskname[data-open]{display:block;width:100%;padding:0;text-align:left;background:none;border:0;color:inherit;font:inherit;font-weight:650}
 @media print{.taskMode,#homeworkBar,#teacherDialog{display:none!important}}
-.taskFilters[hidden]{display:none}
 </style></head>
 <body class="">
 <header><strong>Планиметрия ЕГЭ №17 · разбор по темам</strong><button class="btn" id="vizOpen">Визуализатор фактов</button><button class="btn" id="printOpen">Печать</button><button class="btn" id="studentSwitch">Вход ученика</button><button class="btn" id="teacherOpen">Кабинет учителя</button><button class="btn" id="exportApp">Сохранить приложение</button><button class="btn" id="theme">☾</button></header>
 <div class="app" id="app">
 <aside><select id="topicSel" aria-label="Раздел"></select><div id="tabs" class="taskFilters">
- <label>Статус <select id="solvedFilter"><option value="all">Все задачи</option><option value="done">Решено</option><option value="todo">Не решено</option></select></label>
- <label>Назначение <select id="homeworkFilter"><option value="all">Все задачи</option><option value="hw">ДЗ</option><option value="other">Не ДЗ</option></select></label>
- <label class="favFilter"><input id="favoriteFilter" type="checkbox"> Только избранные</label>
+ <div class="filterGroup" role="group" aria-label="Домашнее задание">
+  <button type="button" data-filter="homework" data-value="hw" aria-pressed="false">ДЗ</button>
+  <button type="button" data-filter="homework" data-value="other" aria-pressed="false">Не ДЗ</button>
+ </div>
+ <div class="filterGroup" role="group" aria-label="Статус решения">
+  <button type="button" data-filter="solved" data-value="done" aria-pressed="false">Решено</button>
+  <button type="button" data-filter="solved" data-value="todo" aria-pressed="false">Не решено</button>
+ </div>
+ <div class="filterGroup" role="group" aria-label="Избранное">
+  <button type="button" data-filter="favorite" data-value="yes" aria-pressed="false">Избранное</button>
+  <button type="button" data-filter="favorite" data-value="no" aria-pressed="false">Не избранное</button>
+ </div>
+ <div class="filterGroup sourceFilter" role="group" aria-label="Источник задач">
+  <button type="button" data-filter="source" data-value="fipi" aria-pressed="false">ФИПИ + реальные экзамены</button>
+  <button type="button" data-filter="source" data-value="all" aria-pressed="true">Все источники</button>
+  <button type="button" data-filter="source" data-value="yash" aria-pressed="false">Ященко</button>
+  <button type="button" data-filter="source" data-value="other" aria-pressed="false">Разное</button>
+ </div>
 </div><div class="tasklist" id="taskList"></div></aside>
 <section class="content scaledTaskText" id="content" style="--task-text-scale: 1;"><div class="taskMode" id="taskMode" hidden=""><button class="btn primary focusBtn" id="taskFocusToggle" type="button" aria-pressed="false">⛶ На весь экран</button></div>
 <div class="classroomActions" id="homeworkBar" hidden=""></div>
@@ -3419,7 +3440,7 @@ const LEGACY_STUDENT_STORAGE='plan17_students_v2';
 let studentStorage=LEGACY_STUDENT_STORAGE,teacherStorage='plan17_teacher_v1';
 let students=Object.create(null),student=null,legacyProgress=null,appTemplate;
 let classroom={pin:'1234',works:[],flags:[]},activeHomework=null;
-let filters={solved:'all',homework:'all',favorite:false};
+let filters=restoreFilters();
 const profileKey=name=>name.normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase('ru');
 const tasksById=new Map(ALL_TASKS.map(t=>[t.id,t]));
 const topicsById=new Map(TOPICS.map(t=>[t.id,t]));
@@ -3478,7 +3499,8 @@ function restoreFilters(last){
  return {
   solved:['all','done','todo'].includes(saved.solved)?saved.solved:(last?.filter==='done'?'done':'all'),
   homework:['all','hw','other'].includes(saved.homework)?saved.homework:(last?.filter==='hw'?'hw':'all'),
-  favorite:!!saved.favorite||last?.filter==='fav'
+  favorite:['all','yes','no'].includes(saved.favorite)?saved.favorite:(saved.favorite===true||last?.filter==='fav'?'yes':'all'),
+  source:['all','fipi','yash','other'].includes(saved.source)?saved.source:'all'
  };
 }
 function goToTask(task,last){
@@ -3676,28 +3698,30 @@ function homeworkIds(){
  return new Set(getHomeworks(student.key,{status}).flatMap(w=>w.tasks));
 }
 function visibleTasks(){
- if(activeHomework)return activeHomework.tasks.map(id=>tasksById.get(id)).filter(Boolean);
- const assigned=homeworkIds();
- return topicTasks().filter(t=>{
+ const scope=activeHomework?activeHomework.tasks.map(id=>tasksById.get(id)).filter(Boolean):topicTasks();
+ const assigned=activeHomework?new Set(activeHomework.tasks):homeworkIds();
+ return scope.filter(t=>{
   const current=status[t.id];
   if(filters.solved==='done'&&!current?.done||filters.solved==='todo'&&current?.done)return false;
   if(filters.homework==='hw'&&!assigned.has(t.id)||filters.homework==='other'&&assigned.has(t.id))return false;
-  return !filters.favorite||!!current?.fav;
+  if(filters.favorite==='yes'&&!current?.fav||filters.favorite==='no'&&current?.fav)return false;
+  return filters.source==='all'||taskSources(t).includes(filters.source);
  });
 }
 function renderMode(){
- $('solvedFilter').value=filters.solved;
- $('homeworkFilter').value=filters.homework;
- $('favoriteFilter').checked=filters.favorite;
- $('tabs').hidden=!!activeHomework;
+ for(const button of $('tabs').querySelectorAll('[data-filter]')){
+  button.setAttribute('aria-pressed',String(filters[button.dataset.filter]===button.dataset.value));
+ }
  $('topicSel').disabled=!!activeHomework;
  const banner=$('homeworkBar');
  banner.hidden=!activeHomework;
  if(!activeHomework){banner.replaceChildren();return}
  const tasks=activeHomework.tasks,idx=tasks.indexOf(curId);
+ const visible=visibleTasks();
+ const hasNext=visible.findIndex(t=>t.id===curId)<visible.length-1;
  const done=tasks.filter(id=>status[id]?.done).length;
  banner.innerHTML=`<div><b>${esc(activeHomework.title)}</b><div class="small">${done} из ${tasks.length} решено${idx>=0?` · задача ${idx+1} из ${tasks.length}`:''}</div></div>
-  <div class="classroomActions push"><button class="btn" type="button" id="homeworkNext" ${idx+1>=tasks.length?'disabled':''}>Следующая задача</button><button class="btn" type="button" id="leaveHomework">Все задачи</button></div>`;
+  <div class="classroomActions push"><button class="btn" type="button" id="homeworkNext" ${hasNext?'':'disabled'}>Следующая задача</button><button class="btn" type="button" id="leaveHomework">Все задачи</button></div>`;
 }
 function refreshView(){
  const tasks=visibleTasks();
@@ -3973,19 +3997,187 @@ const FIPI_TAGS={
   ]
  }
 };
-function fipiBadge(t){
- const found=FIPI_TAGS[t.id];
- if(!found)return '';
- const label=found.full.length?'ФИПИ':'ФИПИ · близкий вариант';
- const ids=[...found.full,...found.related].join(', ');
- return ` <span class="fipiBadge" title="ID ФИПИ: ${esc(ids)}">${label}</span>`;
+const EXAM_REFERENCES={
+ "c68": {
+  "label": "ЕГЭ 2024 · № 174",
+  "url": "https://mathus.ru/math/ege18.pdf"
+ },
+ "c69": {
+  "label": "Вариант задачи ЕГЭ 2024",
+  "url": "https://rcpohv.minobr63.ru/wp-content/uploads/2024/09/%D0%A1%D0%92%D0%9E-2024-%D0%9F-%D0%9C%D0%90%D0%A2%D0%95%D0%9C%D0%90%D0%A2%D0%98%D0%9A%D0%90.pdf#page=38",
+  "variant": true
+ },
+ "iA100": {
+  "label": "ЕГЭ 2024",
+  "url": "https://rcpohv.minobr63.ru/wp-content/uploads/2024/09/%D0%A1%D0%92%D0%9E-2024-%D0%9F-%D0%9C%D0%90%D0%A2%D0%95%D0%9C%D0%90%D0%A2%D0%98%D0%9A%D0%90.pdf#page=38"
+ },
+ "iA108": {
+  "label": "Вариант задачи ЕГЭ 2024 · № 173",
+  "url": "https://mathus.ru/math/ege18.pdf",
+  "variant": true
+ },
+ "h50": {
+  "label": "ЕГЭ 2016 · № 17.19",
+  "url": "https://trushinbv.ru/images/bookege.pdf#page=83"
+ },
+ "h56": {
+  "label": "ЕГЭ 2023 · № 169",
+  "url": "https://mathus.ru/math/ege18.pdf"
+ },
+ "iA112": {
+  "label": "ЕГЭ 2022 · № 162",
+  "url": "https://mathus.ru/math/ege18.pdf"
+ },
+ "b34": {
+  "label": "ЕГЭ 2022 · № 161",
+  "url": "https://mathus.ru/math/ege18.pdf"
+ },
+ "b44": {
+  "label": "ЕГЭ 2022 · № 160",
+  "url": "https://mathus.ru/math/ege18.pdf"
+ },
+ "iA109": {
+  "label": "Вариант задачи ЕГЭ 2022 · № 159",
+  "url": "https://mathus.ru/math/ege18.pdf",
+  "variant": true
+ },
+ "c852": {
+  "label": "ЕГЭ 2022 · № 157",
+  "url": "https://mathus.ru/math/ege18.pdf"
+ },
+ "c88": {
+  "label": "Вариант задачи ЕГЭ 2021 · № 155",
+  "url": "https://mathus.ru/math/ege18.pdf",
+  "variant": true
+ },
+ "h57_1": {
+  "label": "Вариант задачи ЕГЭ 2021 · № 151",
+  "url": "https://mathus.ru/math/ege18.pdf",
+  "variant": true
+ },
+ "h57_2": {
+  "label": "Вариант задачи ЕГЭ 2020 · № 150",
+  "url": "https://mathus.ru/math/ege18.pdf",
+  "variant": true
+ },
+ "h47": {
+  "label": "Вариант задачи ЕГЭ 2020 · № 149",
+  "url": "https://mathus.ru/math/ege18.pdf",
+  "variant": true
+ },
+ "h55": {
+  "label": "Вариант задачи ЕГЭ 2020 · № 148",
+  "url": "https://mathus.ru/math/ege18.pdf",
+  "variant": true
+ },
+ "tA120": {
+  "label": "Вариант задачи ЕГЭ 2019 · № 142",
+  "url": "https://mathus.ru/math/ege18.pdf",
+  "variant": true
+ },
+ "b41": {
+  "label": "Вариант задачи ЕГЭ 2019 · № 17.11",
+  "url": "https://trushinbv.ru/images/bookege.pdf#page=83",
+  "variant": true
+ },
+ "m20779": {
+  "label": "ЕГЭ 2019 · № 138",
+  "url": "https://mathus.ru/math/ege18.pdf"
+ },
+ "m013": {
+  "label": "ЕГЭ 2017 · № 127",
+  "url": "https://mathus.ru/math/ege18.pdf"
+ },
+ "m011": {
+  "label": "Вариант задачи ЕГЭ 2016 · № 103",
+  "url": "https://mathus.ru/math/ege18.pdf",
+  "variant": true
+ },
+ "tA121": {
+  "label": "Вариант задачи ЕГЭ 2015 · № 94",
+  "url": "https://mathus.ru/math/ege18.pdf",
+  "variant": true
+ },
+ "iA110": {
+  "label": "Вариант задачи ЕГЭ 2015 · № 89",
+  "url": "https://mathus.ru/math/ege18.pdf",
+  "variant": true
+ },
+ "qA138": {
+  "label": "ЕГЭ 2021 · № 17.7",
+  "url": "https://trushinbv.ru/images/bookege.pdf#page=83"
+ },
+ "c90": {
+  "label": "Вариант задачи ЕГЭ 2019 · № 17.10",
+  "url": "https://trushinbv.ru/images/bookege.pdf#page=83",
+  "variant": true
+ },
+ "qA133": {
+  "label": "Вариант задачи ЕГЭ 2025 · № 17.1",
+  "url": "https://100ballnik.com/wp-content/uploads/2025/06/Sbornik_realnykh_variatov_osnovnoy_volny_EGE_2025_2_chast.pdf#page=9",
+  "variant": true
+ },
+ "i96": {
+  "label": "ЕГЭ 2025 · № 1017-79",
+  "url": "https://www.mathm.ru/zad/ege/zad17eget.html"
+ },
+ "b43": {
+  "label": "ЕГЭ 2025 · № 17.3",
+  "url": "https://100ballnik.com/wp-content/uploads/2025/06/Sbornik_realnykh_variatov_osnovnoy_volny_EGE_2025_2_chast.pdf#page=9"
+ },
+ "m012": {
+  "label": "ЕГЭ 2025 · № 17.4",
+  "url": "https://100ballnik.com/wp-content/uploads/2025/06/Sbornik_realnykh_variatov_osnovnoy_volny_EGE_2025_2_chast.pdf#page=9"
+ },
+ "b27": {
+  "label": "ЕГЭ 2025 · № 17.4",
+  "url": "https://100ballnik.com/wp-content/uploads/2025/06/Sbornik_realnykh_variatov_osnovnoy_volny_EGE_2025_2_chast.pdf#page=9"
+ },
+ "m125947": {
+  "label": "Вариант задачи ЕГЭ 2025 · № 17.5",
+  "url": "https://100ballnik.com/wp-content/uploads/2025/06/Sbornik_realnykh_variatov_osnovnoy_volny_EGE_2025_2_chast.pdf#page=9",
+  "variant": true
+ },
+ "iA102": {
+  "label": "ЕГЭ 2026",
+  "url": "https://mathcourse.ru/wp-content/uploads/2026/04/dosrochnyj-ege-rezerv-16.04.26-dlya-uchitelya.pdf#page=10"
+ },
+ "c81": {
+  "label": "ЕГЭ 2024 · № 1017-74",
+  "url": "https://www.mathm.ru/zad/ege/zad17eget.html"
+ },
+ "h59": {
+  "label": "Вариант задачи ЕГЭ 2024 · № 1017-73",
+  "url": "https://www.mathm.ru/zad/ege/zad17eget.html",
+  "variant": true
+ }
+};
+const YASH_REFERENCES={"m011":[21,22],"c81":[26,27]};
+const SOURCE_LABELS={yash:'Ященко',other:'Разное'};
+function taskSources(t){
+ const sources=[];
+ if(FIPI_TAGS[t.id]?.full.length||EXAM_REFERENCES[t.id])sources.push('fipi');
+ if(YASH_REFERENCES[t.id])sources.push('yash');
+ return sources.length?sources:['other'];
 }
-function fipiSource(t){
- const found=FIPI_TAGS[t.id];
- if(!found)return '';
- const full=found.full.length?'Аналоги ФИПИ · '+found.full.join(', '):'';
- const related=found.related.length?'Близкие варианты с отличиями · '+found.related.join(', '):'';
- return `<p class="small" id="fipiSource">${esc([full,related].filter(Boolean).join('. '))}</p>`;
+function sourceBadges(t){
+ return taskSources(t).map(source=>{
+  const exam=EXAM_REFERENCES[t.id];
+  const label=source==='fipi'?(FIPI_TAGS[t.id]?.full.length?'ФИПИ':(exam.variant?'Вариант ЕГЭ':'Реальный ЕГЭ')):SOURCE_LABELS[source];
+  return ` <span class="sourceBadge" data-source="${source}">${label}</span>`;
+ }).join('');
+}
+function sourceDetails(t){
+ const details=[];
+ const fipi=FIPI_TAGS[t.id];
+ if(fipi?.full.length)details.push('Задачи и числовые варианты ФИПИ · '+fipi.full.join(', '));
+ if(fipi?.related.length)details.push('Близкие задачи ФИПИ с отличиями · '+fipi.related.join(', '));
+ const yash=YASH_REFERENCES[t.id];
+ if(yash)details.push('Числовые варианты в сборнике Ященко 2027 · варианты '+yash.join(', ')+' · задание 18');
+ const exam=EXAM_REFERENCES[t.id];
+ const references=details.map(esc);
+ if(exam)references.push(`<a href="${esc(exam.url)}" target="_blank" rel="noopener noreferrer">${esc(exam.label)}</a>`);
+ return references.length?`<p class="small" id="taskSources">${references.join(' · ')}</p>`:'';
 }
 const TRIAL_HANDLES = {
  "m001": [
@@ -4992,7 +5184,7 @@ function renderList(){
   }
   const x=status[t.id]||{};
   html+=`<div class="task${t.id===curId?' active':''}${x.done?' completed':''}">
-   <button class="taskname" type="button" data-open="${esc(t.id)}">№ ${esc(t.num)} <span class="small">· ${esc(t.code)}</span>${fipiBadge(t)}</button>
+   <button class="taskname" type="button" data-open="${esc(t.id)}">№ ${esc(t.num)} <span class="small">· ${esc(t.code)}</span>${sourceBadges(t)}</button>
    ${topic==='all'?`<div class="small">${esc(topicsById.get(t.topic)?.name)}</div>`:''}
    <div class="taskmeta"><label><input type="checkbox" data-status="done" data-id="${esc(t.id)}" ${x.done?'checked':''}>Решено</label>
    ${assigned.has(t.id)?'<span class="hwBadge">ДЗ</span>':''}<button class="star" type="button" data-status="fav" data-id="${esc(t.id)}" title="Избранное" aria-pressed="${!!x.fav}">${x.fav?'★':'☆'}</button></div></div>`;
@@ -5019,7 +5211,7 @@ function renderTask(){const T=topicsById.get(topic),t=tasksById.get(curId);
  // ссылки на SVG-глифы из уже удалённых блоков.
  try{window.MathJax?.typesetClear?.([$('condition'),$('solution')].filter(Boolean))}catch(e){}
  if(T?.ready===false||!t){$('condition').innerHTML=T?.ready!==false?'<h2>Выберите задачу</h2>':`<h2>${esc(T.name)}</h2><p>Задачи ${esc(T.range)} — ${T.count} шт. Разбор этой темы будет добавлен следующей частью на том же движке: пошаговые чертежи и свой визуализатор фактов со сценами.</p>`;$('diagram').innerHTML='';$('solution').innerHTML='';return}
- $('condition').innerHTML=`<div class="taskTop"><h2>№ ${esc(t.num)} <span class="small">· ${esc(t.code)} · ур. ${t.level}</span>${fipiBadge(t)}</h2><div class="facts">${factChips(t)}</div><div class="topActions"><button class="btn commentBtn" id="commentOpen" type="button" title="Открыть комментарий к задаче">✎ Комментарий</button><button class="btn textSizeBtn" id="textSizeBtn" type="button" title="Изменить размер букв">А ×${textSizeLevel}</button></div></div>${fipiSource(t)}<div class="taskCondition">${t.cond}</div>`;applyTextSize();
+ $('condition').innerHTML=`<div class="taskTop"><h2>№ ${esc(t.num)} <span class="small">· ${esc(t.code)} · ур. ${t.level}</span>${sourceBadges(t)}</h2><div class="facts">${factChips(t)}</div><div class="topActions"><button class="btn commentBtn" id="commentOpen" type="button" title="Открыть комментарий к задаче">✎ Комментарий</button><button class="btn textSizeBtn" id="textSizeBtn" type="button" title="Изменить размер букв">А ×${textSizeLevel}</button></div></div>${sourceDetails(t)}<div class="taskCondition">${t.cond}</div>`;applyTextSize();
  $('diagram').innerHTML=`<div class="diagramStage">${diagramSVG(t,showAll?t.steps.length:step,showAll?'done':phase,trialActive(t)?trial:null)}</div>`;document.querySelector('.workspace > .diagram')?.classList.toggle('is-done',!!st(t.id).done);applyDiag();
  const n=t.steps.length;let nav=`<div class="stepsnav"><div class="stepsnav-left">`;let lastPart=null;t.steps.forEach((s,i)=>{if(s.part&&s.part!==lastPart){lastPart=s.part;nav+=`<span class="part">${s.part})</span>`}const cls=i+1<step||(i+1===step&&phase==='done')?'done':i+1===step?'cur':'';nav+=`<button class="dot ${cls}" data-go="${i+1}" title="${esc(s.t)}">${i+1}</button>`});nav+=`</div></div>`;
  nav=nav.replace('</div></div>',`</div><div class="answerDock"><button class="btn" id="ansBtn">Ответ</button><span id="ans" hidden>\(${t.ans}\)</span></div></div>`);
@@ -5057,15 +5249,19 @@ $('taskList').addEventListener('change',e=>{
  const c=e.target.closest('input[data-status="done"]');
  if(c){st(c.dataset.id).done=c.checked;refreshView()}
 });
-$('tabs').addEventListener('change',()=>{
- filters={solved:$('solvedFilter').value,homework:$('homeworkFilter').value,favorite:$('favoriteFilter').checked};
+$('tabs').addEventListener('click',event=>{
+ const button=event.target.closest('button[data-filter]');
+ if(!button)return;
+ const {filter,value}=button.dataset;
+ filters[filter]=filters[filter]===value?'all':value;
  refreshView();
 });
 $('homeworkBar').onclick=e=>{
  if(e.target.id==='leaveHomework'){showAllTasks(null,true);return}
  if(e.target.id==='homeworkNext'&&activeHomework){
-  const next=activeHomework.tasks[activeHomework.tasks.indexOf(curId)+1];
-  if(next)openTask(next);
+  const visible=visibleTasks();
+  const next=visible[visible.findIndex(t=>t.id===curId)+1];
+  if(next)goToTask(next);
  }
 };
 $('taskFocusToggle').onclick=()=>setTaskFocus(!document.body.classList.contains('task-focus'));

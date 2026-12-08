@@ -135,16 +135,17 @@ function question(num, item, teacher = false, bankState) {
   const t=item.bankVersion||task(num,item.taskId)||visibleTask(num,item.taskId,bankState);
   const v=resolveVariant(t,item);
   if(!v) fail('Задача недоступна.');
-  const safe={...metadata(t),question:v.question,figure:v.figure,steps:v.hints.length,hasSolution:Boolean(v.solution),variant:item.variant,vars:v.vars||null,legacy:v.legacy===true,json:v.json===true};
+  const safe={...metadata(t),question:v.question,figure:v.figure,steps:v.hints.length,hasSolution:Boolean(v.solution),variant:item.variant,vars:v.vars||null,legacy:v.legacy===true,json:v.json===true,...(v.reviewMode?{reviewMode:true}:{})};
   if(teacher){
     safe.answer=v.answer;
     if(v.json) safe.edit={hints:v.hints,solution:v.solution};
   }
   return safe;
 }
+const assignable=v=>Boolean(v&&!v.legacy&&(v.reviewMode||Number.isFinite(v.answer)));
 function catalog(num, teacher, bankState) {
   return activeBank(num,bankState).flatMap(t=>{
-    const options=Object.keys(t.variants).filter(k=>!t.variants[k].legacy&&Number.isFinite(t.variants[k].answer));
+    const options=Object.keys(t.variants).filter(k=>assignable(t.variants[k]));
     return options.map((variant,index)=>({
       ...question(num,{taskId:t.id,variant,nativeRevision:1,bankVersion:bankState?.[t.id]?.task},teacher,bankState),
       cardId:index===0?t.id:t.id+'|'+variant,
@@ -157,7 +158,7 @@ function catalog(num, teacher, bankState) {
 function itemFor(num, tid, choice, origin=tid, now=Date.now(), bankState) {
   const t=visibleTask(num,tid,bankState);
   if(!t) fail('Задача не найдена.');
-  const valid=Object.keys(t.variants).filter(k=>!t.variants[k].legacy && Number.isFinite(t.variants[k].answer));
+  const valid=Object.keys(t.variants).filter(k=>assignable(t.variants[k]));
   const variant=choice && valid.includes(choice)?choice:valid.includes('home')?'home':valid[0];
   if(!variant) fail('В задании пока нет проверки ответа.');
   return {id:id(),taskId:tid,origin,variant,nativeRevision:1,wrong:0,hints:0,done:false,answers:[],markedAt:now,
@@ -299,6 +300,12 @@ function apply(rec, role, num, action, data, info, now=Date.now()) {
   if(action==='open') return {question:question(num,item,false,info.bankState)};
   if(action==='solution' && item.done && v.solution) return {help:v.solution};
   if((w && w.state!=='assigned')||item.done) fail('Задача завершена.');
+  if(v.reviewMode){
+    if(action!=='review-complete')fail('Эту задачу можно отметить выполненной после разбора.');
+    item.done=true;item.selfReviewed=true;item.solvedAt=now;item.touchedAt=now;
+    if(w)finishItem(rec,w,num,item,info,now);
+    return {correct:true};
+  }
   if(action==='native-progress'){
     const wrong=data.wrong, hints=data.hints;
     if(!Number.isSafeInteger(wrong)||wrong<0||wrong>10000||!Number.isSafeInteger(hints)||hints<0||hints>10000)fail('Некорректный счётчик попыток.');

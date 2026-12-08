@@ -162,9 +162,58 @@
       return {...displayed,permissions:rules};
     };
     if(action==='read')return {info,record:project()};
-    if(!['open','answer','hint','solution','native-progress'].includes(action))throw new Error('Доступно решение задач и скачивание отчёта.');
+    if(!['open','answer','hint','solution','native-progress','review-complete'].includes(action))throw new Error('Доступно решение задач и скачивание отчёта.');
     const result=model.apply(record,'student',num,action,data,{...info,...rules,bankState,reportOnly:true});
     return {...result,record:project()};
+  }
+  function importLegacy(db,payload){
+    if(payload?.format!=='ege-history-v1'||!Array.isArray(payload.profiles)||payload.profiles.length>100)
+      throw new Error('Выберите файл переноса старого прогресса.');
+    const counter=v=>Number.isSafeInteger(v)&&v>=0&&v<=10000?v:null;
+    const lookup=name=>Object.values(db.profiles).filter(p=>model.loginKey(p.name)===model.loginKey(name));
+    const totals=[];
+    for(const entry of payload.profiles){
+      const name=typeof entry.name==='string'?entry.name.trim():'';
+      if(!name||name.length>80||typeof entry.old!=='string'||!entry.apps||typeof entry.apps!=='object')
+        throw new Error('В файле есть некорректный профиль.');
+      const same=[...new Map([...lookup(name),...lookup(entry.old)].map(p=>[p.id,p])).values()];
+      if(same.length>1){totals.push({name,conflict:true});continue;}
+      const profile=same[0]||model.profile({name,login:name.slice(0,30)+'-'+crypto.randomUUID().slice(0,8)},crypto.randomUUID());
+      profile.name=name;
+      db.profiles[profile.id]=profile;
+      const totalsRow={name,added:0,existing:0,missing:0};
+      const bucket=(db.apps[profile.id] ||= {});
+      for(const [key,rows] of Object.entries(entry.apps)){
+        const num=Number(key);
+        if(!model.registry.some(item=>item.num===num&&item.file)||!Array.isArray(rows)||rows.length>3000)
+          throw new Error('В файле указан некорректный банк.');
+        const allowed=new Map(model.catalog(num,false,db.bank?.[num]).filter(t=>t.variant==='original').map(t=>[t.id,t]));
+        const record=(bucket[num] ||= model.empty());
+        const homework=[];
+        for(const row of rows){
+          if(!row||!allowed.has(row.taskId)||(row.question!==undefined&&row.question!==allowed.get(row.taskId).question)){totalsRow.missing++;continue;}
+          const tid=row.taskId;
+          if(row.fav===true)record.favorites[tid]=true;
+          const old=Object.hasOwn(record.practice,tid)?record.practice[tid]:null;
+          if(row.hw===true&&!old?.legacyHomework){
+            if(!row.done&&!old?.done&&!record.works.some(w=>w.state==='assigned'&&w.items.some(item=>item.taskId===tid&&item.variant==='original'&&!item.done)))
+              homework.push({id:crypto.randomUUID(),taskId:tid,origin:tid,variant:'original',nativeRevision:1,wrong:0,hints:0,done:false,answers:[],markedAt:Date.now()});
+            if(old)old.legacyHomework=true;
+          }
+          if(old&&(old.done||old.wrong||old.hints||old.touchedAt||old.imported)){totalsRow.existing++;continue;}
+          const wrong=counter(row.wrong),hints=counter(row.hints);
+          record.practice[tid]={id:old?.id||crypto.randomUUID(),taskId:tid,origin:tid,variant:'original',nativeRevision:1,
+            wrong:wrong??0,hints:hints??0,done:row.done===true,answers:[],markedAt:Date.now(),imported:true,
+            attemptsKnown:wrong!==null&&hints!==null,legacyStep:counter(row.step)??0,
+            partsSolved:counter(row.partsSolved),partsTotal:counter(row.partsTotal),legacyHomework:row.hw===true};
+          totalsRow.added++;
+        }
+        if(homework.length)record.works.unshift({id:crypto.randomUUID(),kind:'homework',title:'ДЗ из старого тренажёра',
+          state:'assigned',visible:true,created:Date.now(),opens:0,due:0,items:homework});
+      }
+      totals.push(totalsRow);
+    }
+    return totals;
   }
   function publishedWork(db,profile){
     const apps={};
@@ -178,7 +227,10 @@
             id,taskId,origin,variant,nativeRevision,bankVersion,penaltyOf,wrong:0,hints:0,done:false,answers:[],
           })),
       })).filter(w=>w.items.length);
-      if(works.length)apps[num]={...model.empty(),works};
+      const practice=Object.fromEntries(Object.entries(rec.practice).filter(([,row])=>row.imported
+        &&!['archived','deleted'].includes(bankState?.[row.taskId]?.state)));
+      const favorites=Object.fromEntries(Object.keys(practice).filter(key=>rec.favorites[key]).map(key=>[key,true]));
+      if(works.length||Object.keys(practice).length)apps[num]={...model.empty(),works,practice,favorites};
     }
     return {info:{id:profile.id,name:profile.name},apps,bank:db.bank||{},permissions:db.permissions||{}};
   }
@@ -203,6 +255,10 @@
     const {role}=identity;
     const serverTeacher=role==='teacher';
     const save=()=>localStorage.setItem(localKey,JSON.stringify(db));
+    if(serverTeacher&&action==='import-legacy'){
+      const totals=importLegacy(db,data.payload);
+      save();return {totals};
+    }
     if(serverTeacher&&action==='pages-code'){
       if(!db.profiles[data.studentId])throw new Error('Выберите ученика.');
       db.pagesCodes ||= {};
@@ -247,14 +303,16 @@
     }
     const active=(bucket[num] ||= model.empty());
     const teacherFav=(db.teacherFavorites[num] ||= {});
-    const project=()=>({...model.view(active,role,num,bankState),permissions,favorites:serverTeacher?teacherFav:active.favorites});
+    const scopedFavorites=Object.values(active.practice).some(row=>row.imported);
+    const favorites=serverTeacher&&!scopedFavorites?teacherFav:active.favorites;
+    const project=()=>({...model.view(active,role,num,bankState),permissions,favorites});
     if(action==='read') return {info,record:project()};
     if(action==='teacher-question' && serverTeacher){
       const item=active.works.find(w=>w.id===data.workId)?.items.find(i=>i.id===data.itemId);
       if(!item) throw new Error('Задача недоступна.');
       return {question:model.question(num,item,true,bankState)};
     }
-    const result=model.apply(serverTeacher && action==='favorite'?{...active,favorites:teacherFav}:active,role,num,action,data,{...info,...permissions,bankState});
+    const result=model.apply(serverTeacher && action==='favorite'?{...active,favorites}:active,role,num,action,data,{...info,...permissions,bankState});
     save();
     return {...result,record:project()};
   }

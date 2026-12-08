@@ -5,7 +5,7 @@ const num=Number(document.currentScript.dataset.num);
 if(window.parent===window) return;
 const core=[1,2,3,4,5,8,12].includes(num);
 const word=num===9||num===10;
-let payload=null,sent='',queued=false,measurePending=false,listening=false,toolNodes=[],toolSignature='';
+let payload=null,sent='',queued=false,measurePending=false,listening=false,toolNodes=[],toolSignature='',lessonSignature='';
 const workKey='__cabinet_work__';
 const localProfile='__cabinet_user__';
 const tell=(type,data={})=>parent.postMessage({type,...data},hereOrigin);
@@ -45,6 +45,11 @@ function openCore(p){
 function openWord(p){
   const t=BYID[p.taskId]||TASKS[0];
   if(!t)throw new Error('В тренажёре не найдена задача.');
+  if(num===10&&typeof modelPermission==='function'){
+    const permissions=me().permissions ||= {};
+    permissions.expressions=p.role==='teacher'||p.autoCalc!==false;
+    if(p.role==='teacher')permissions.obvious=true;
+  }
   if(p.managed){
     const s=p.state||{};
     me().t[t.id]={seen:1,hint:s.hints||0,err:s.wrong||0,solved:s.done?1:0,clean:s.done&&!s.hints?1:0,stk:{},tries:s.done?1:0};
@@ -93,6 +98,7 @@ function open(p){
   document.documentElement.classList.toggle('ege-native-no-calc',p.autoCalc===false);
   document.documentElement.classList.remove('ege-native-original');
   toolSignature='';
+  lessonSignature='';
   focusMode(p.focus);
   lock(p.locked);
   ensureProfile(p.name);
@@ -104,6 +110,7 @@ function open(p){
   const state=progress();
   sent=state?signature(state):'';
   tell('native-opened',{token:p.token,num});
+  scanLessonTask();
   scanTools();
   measure();
 }
@@ -223,13 +230,35 @@ function openTool(id){
   const control=id==='theory'?document.querySelector('#thB,[data-action="theory"],[data-thview],[data-topth]'):toolNodes[Number(id)];
   if(control){control.click();measure();}
 }
-function schedule(){persistSoon();measure();scanTools();}
+function currentLessonTask(){
+  if(core){
+    const entry=inst();
+    return entry?{id:entry.it?.tid||cur.tid||entry.task.id,vars:entry.vars||null,prototype:entry.label==='прототип'}:null;
+  }
+  if(word)return view==='task'&&BYID[curId]?{id:curId,prototype:true}:null;
+  if(num===11){
+    const task=ui.view==='app'&&['topic','work'].includes(ui.mode)?curEntries()[ui.idx]:null;
+    return task?{id:task.id,prototype:true}:null;
+  }
+  const task=active.page==='practice'&&!active.intro&&active.pair?here().rec:null;
+  return task?{id:task.id,prototype:true}:null;
+}
+function scanLessonTask(){
+  if(!listening||payload?.role!=='teacher'||payload.managed)return;
+  const task=currentLessonTask();
+  const signature=JSON.stringify(task);
+  if(signature!==lessonSignature){
+    lessonSignature=signature;
+    tell('native-lesson-task',{token:payload.token,task});
+  }
+}
+function schedule(){persistSoon();measure();scanLessonTask();scanTools();}
 new MutationObserver(schedule).observe(document.body,{subtree:true,childList:true});
 document.addEventListener('click',schedule,true);
 document.addEventListener('submit',schedule,true);
 document.addEventListener('keydown',schedule,true);
 document.addEventListener('submit',event=>{
-  if(payload?.locked && event.target.matches('#ansForm,[data-form="answer"]')){
+  if(payload?.locked && event.target.matches('#ansForm,#answerForm,[data-form="answer"]')){
     event.preventDefault();event.stopImmediatePropagation();
   }
 },true);
