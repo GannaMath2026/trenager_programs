@@ -16,7 +16,7 @@ let nativeExpanded=false, nativeFrame=null, nativeSession=null, bankArchive=[], 
 let trainerFilter={kind:'',source:''}, trainerTask='', nativeTools=[], lessonTask=null;
 const assignmentDrafts=new Map();
 let reviewMaterials={};
-let lesson=false,reviewReport=null,activeReport=null,focusView=false,equationChoice=false,catalogIndex=0;
+let lesson=false,reviewReport=null,activeReport=null,focusView=false,catalogIndex=0;
 const teacher=()=>identity?.role==='teacher';
 const app=()=>apps.find(entry=>entry.num===num);
 const work=()=>record?.works.find(entry=>entry.id===workId);
@@ -60,10 +60,11 @@ function tag(label) {
     || (/^ДЗ · [1-9]/.test(label)?'assigned':'slate');
   return '<span class="tag '+tone+'">'+h(label)+'</span>';
 }
-const sourceGroups=[['fipi','ФИПИ'],['yashchenko','Ященко'],['other','Разное']];
+const sourceGroups=[['real-ege','Реальный ЕГЭ'],['fipi','ФИПИ'],['yashchenko','Ященко'],['other','Разное']];
 function sourceKeys(t){
   const source=String(t.source||'');
   const keys=[];
+  if(t.realEge||/реальный\s+егэ/i.test(source)||t.sourceMeta?.sources?.some(ref=>ref.type==='exam'&&ref.relation==='exact'))keys.push('real-ege');
   if(t.sourceMeta?.official||/фипи/i.test(source))keys.push('fipi');
   if(/ященко/i.test(source))keys.push('yashchenko');
   return keys.length?keys:['other'];
@@ -77,6 +78,7 @@ function taskNumber(t){return t.sourceMeta?t.sourceMeta.sequence+' · №'+t.sou
 function taskTags(t){
   if(!t)return '';
   const keys=sourceKeys(t);
+  const verified=keys.includes('real-ege');
   if(t.sourceMeta){
     const meta=t.sourceMeta;
     const refs=meta.sources||[];
@@ -84,6 +86,7 @@ function taskTags(t){
     const exam=refs.find(ref=>ref.type==='exam');
     const analogue=t.kind==='a'||refs.some(ref=>ref.relation!=='exact');
     return tag(analogue?'Аналог':'Прототип')
+      +(verified&&(!exam||exam.relation!=='exact')?tag('Реальный ЕГЭ'):'')
       +(fipi?'<span class="tag source-fipi" title="'+h(fipi.reference)+'">ФИПИ · '+h(fipi.reference)+'</span>':'')
       +(exam?'<span class="tag source-fipi">'+h((exam.relation==='exact'?'':'Аналог ')+exam.label)+'</span>':'')
       +(!refs.length&&meta.sourceDisplay?tag(meta.sourceDisplay):'');
@@ -167,7 +170,7 @@ function renderHeader() {
     if(num && record){
       const size=record.works.filter(outstanding).length;
       nav+=action((teacher()?'Работы':'ДЗ')+(size?' · '+size:''),'works','','primary'
-        +(record.works.some(assignedHomework)?' assigned':'')+(tab==='works'||workId?' current':''));
+        +(record.works.some(assignedHomework)?' assigned':'')+(tab==='works'||workId?' current':''))+reportShortcut();
     }
     if(teacher()) nav+=(api.local&&studentId?action('Принять отчёт','report-receive'):'')+action('Ученики','profiles')+(api.local?action('Сохранить прогресс'+(assignmentDrafts.size?' · '+assignmentDrafts.size:''),'save-pages','','primary'):'');
     nav+='<span class="identity">'+h(teacher()?(lesson?'Занятие · '+info.name:'Учитель'):info?.name||'Ученик')+'</span>'+action('Выйти','exit','','quiet');
@@ -226,7 +229,10 @@ function renderHome() {
         + (entry.file?'<a href="#n='+entry.num+'" data-action="trainer" data-value="'+entry.num+'">':'<div aria-disabled="true">')
         +'<span class="number-mark">'+String(entry.num).padStart(2,'0')+'</span><h2>'+h(entry.name)+'</h2>'
         +'<span class="number-foot">'+(!entry.file?'Тренажёра пока нет':label?tag(label)+(s.count?' <span>Работ: '+s.count+'</span>':''):entry.count+' задач')+'</span>'
-        +(entry.file?'</a>':'</div>')+'</article>';
+        +(entry.file?'</a><div class="number-actions actions">'
+          +action(teacher()?'Работы':'ДЗ','overview-works',entry.num)
+          +action('Отчёт учителю','report-list',entry.num)
+          +'</div>':'</div>')+'</article>';
     }).join('')+'</div></section>').join(''));
 }
 const statusPairs=[['home','ДЗ','Не ДЗ'],['favorite','Избранное','Не избранное'],['solved','Решено','Не решено']];
@@ -295,6 +301,17 @@ function historyRows(t) {
     ...record.removed.filter(exact),
   ].filter(i=>i.done||i.wrong||i.hints||i.legacyStep);
 }
+function reviewLinks(t){
+  if(!t||t.variant&&t.variant!=='original')return '';
+  const materials=t.reviewLinks?.length?t.reviewLinks:reviewMaterials[t.id]?.links||[];
+  const anchors=materials.flatMap(entry=>{
+    let url;
+    try{url=new URL(entry.url);}catch{return [];}
+    if(url.protocol!=='https:')return [];
+    return ['<a class="tag" href="'+h(url.href)+'" target="_blank" rel="noopener noreferrer">'+h(entry.label)+'</a>'];
+  });
+  return anchors.length?'<nav class="chips" aria-label="Разборы задачи">'+anchors.join('')+'</nav>':'';
+}
 function card(t) {
   const entry=inWeekly(t);
   const selected=selectedForHomework(t);
@@ -316,7 +333,7 @@ function card(t) {
      +action('Решено','task-flag','solved|'+t.cardId,solvedMark(t)?'primary':'quiet','aria-pressed="'+solvedMark(t)+'"')
     +'<div class="condition">'+t.question+'</div>'+(t.figure?'<div class="figure">'
       +([14,17].includes(num)?'<div class="note">Итоговый чертёж</div>':'')+t.figure+'</div>':'')
-    +'<div class="card-bottom"><div class="actions">'+action(teacher()?'Открыть задачу':'Открыть','practice',t.cardId,'primary')
+    +reviewLinks(t)+'<div class="card-bottom"><div class="actions">'+action(teacher()?'Открыть задачу':'Открыть','practice',t.cardId,'primary')
     +(teacher()&&t.answer!==null?'<span class="answer-key">Ответ '+h(String(t.answer).replace('.',','))+'</span>':'')+'</div>'
     +(teacher()?'<div class="actions task-stats">'+(bankMode?action('Изменить JSON','bank-json',t.cardId):'')
       +action('В архив','bank-confirm','archive|'+t.id)+action('Удалить','bank-confirm','delete|'+t.id)+'</div>':'')
@@ -349,7 +366,7 @@ function workRow(w) {
   return '<article class="panel work-card'+(assigned?' has-assignment':'')+'"><div class="work-head"><div><div class="chips">'+tag(s)+'</div><h2>'+h(w.title)+'</h2><p>'
     +count(w)+' из '+w.items.length+' решено'+(w.opens&&s==='Предстоящее ДЗ'?' · Откроется '+h(fmtDate(w.opens)):'')+(w.due?' · Срок '+h(fmtDate(w.due)):'')+'</p></div>'
     +'<div class="actions">'+(open?action(teacher()||w.state!=='assigned'?'Посмотреть':count(w)?'Продолжить':'Открыть','open-work',w.id,'primary'+(assigned?' assigned':'')):'')
-    +(api.pages&&count(w)?action('Открыть отчёт','download-report',w.id):'')
+    +(w.items.length?reportButton(w):'')
     +(teacher()&&w.state==='draft'?action('Назначить','approve',w.id):'')
     +(teacher()&&w.state==='assigned'?action('Даты','dates',w.id):'')
     +(teacher()?action(w.state==='archived'?'Восстановить':api.local&&assigned?'Закрыть ДЗ':'В архив',w.state==='archived'?'restore':'archive',w.id):'')
@@ -374,30 +391,62 @@ async function showAssignments(update){
   tab='works';
   if(api.pages&&assigned.length===1&&openable(assigned[0]))await enterWork(assigned[0],update);
 }
-function reportFor(w){
+function reportButton(w){
+  return action('Отчёт учителю','download-report',w.id,count(w)===w.items.length?'primary':'');
+}
+let reportSelection=null;
+function reportShortcut(){
+  const active=work();
+  return active?.items.length?reportButton(active):action('Отчёт учителю','report-list',num);
+}
+async function reportList(reportNum){
+  if(!studentId||!apps.some(entry=>entry.num===reportNum&&entry.file))return;
+  const pupil=studentId;
+  const [results,catalog]=reportNum===num&&record
+    ?[{info,record},{tasks}]
+    :await Promise.all([api.call('read',{num:reportNum,studentId:pupil,lesson}),
+      api.call('catalog',{num:reportNum,studentId:pupil,lesson})]);
+  if(pupil!==studentId)return;
+  const works=results.record.works.filter(w=>w.items.length&&w.state!=='draft');
+  const context={reportNum,pupil,reportName:results.info.name,reportTasks:catalog.tasks};
+  if(works.length===1){reportFor(works[0],context);return;}
+  if(!works.length){dialog('Отчёт учителю','<p>Для этого номера пока нет назначенных работ.</p>');return;}
+  reportSelection={works,context};
+  dialog('Выберите работу для отчёта','<div class="work-list">'+works.map(w=>
+    '<div class="panel context"><div><strong>'+h(w.title)+'</strong><p class="note">'+h(status(w))+' · '+count(w)+' / '+w.items.length+'</p></div>'
+    +action('Открыть отчёт','report-picked',w.id)+'</div>').join('')+'</div>');
+}
+function reportFor(w,{reportNum=num,pupil=studentId,reportName=info.name,reportTasks=tasks}={}){
   if(!w)return;
-  const snapshot={format:'ege-pupil-report-v1',studentId,num,workId:w.id,
+  const snapshot={format:'ege-pupil-report-v1',studentId:pupil,num:reportNum,workId:w.id,
     items:w.items.map(i=>({id:i.id,taskId:i.taskId,variant:i.variant,nativeRevision:i.nativeRevision,
       penaltyOf:i.penaltyOf,done:i.done,wrong:i.wrong,hints:i.hints,selfReviewed:i.selfReviewed,usedFormula:i.usedFormula,usedSolution:i.usedSolution,
       answer:i.answers?.findLast(a=>a.ok)?.answer,attempts:i.answers?.filter(a=>!a.ok).slice(0,30).map(a=>a.answer)}))};
-  const lines=[info.name+' · '+app().name,w.title,'Решено '+count(w)+' из '+w.items.length,''];
+  const lines=[reportName+' · '+apps.find(entry=>entry.num===reportNum).name,w.title,'Решено '+count(w)+' из '+w.items.length,''];
   w.items.forEach((item,index)=>{
-    const task=tasks.find(t=>t.id===item.taskId&&t.variant===item.variant);
+    const task=reportTasks.find(t=>t.id===item.taskId&&t.variant===item.variant);
     const answer=snapshot.items[index].answer;
-    const result=item.teacherMarked?'отмечено учителем':item.selfReviewed?'отмечено учеником':item.done?'решено, попытка '+(item.wrong+1):item.wrong||item.hints?'начато':'не решено';
+    const helped=Boolean(item.hints||item.usedFormula||item.usedSolution);
+    const started=Boolean(item.wrong||helped||item.answers?.length);
+    const [tone,emoji,result]=item.teacherMarked?['teacher','🔵','Отмечено учителем']
+      :item.selfReviewed?['reviewed','🟣','Разобрано учеником']
+      :item.done&&helped?['assisted','🟠','Решено с помощью']
+      :item.done&&item.wrong?['assisted','🟠','Решено после ошибок']
+      :item.done?['good','🟢','Решено с первого раза']
+      :started?['started','🟡','Начато']:['pending','🔴','Не начато'];
     const parentNum=w.items.findIndex(i=>i.id===item.penaltyOf);
-    lines.push((index+1)+'. '+(task?'№ '+task.number+' · '+task.title+' · ':'')+result
-      +', ошибок '+item.wrong+', обращений к помощи '+item.hints
+    lines.push({tone,text:emoji+' '+(index+1)+'. '+(task?'№ '+task.number+' · '+task.title+' · ':'')+result
+      +', ошибок '+(item.wrong||0)+', обращений к помощи '+(item.hints||0)
       +(item.usedFormula?' · открывались формулы':'')+(item.usedSolution?' · открывался разбор':'')
-      +(answer?', ответ '+answer:'')+(parentNum>=0?' · Штрафная к задаче '+(parentNum+1):''));
+      +(answer?', ответ '+answer:'')+(parentNum>=0?' · Штрафная к задаче '+(parentNum+1):'')});
     if(snapshot.items[index].attempts?.some(Boolean))lines.push('Ответы с ошибками: '+snapshot.items[index].attempts.filter(Boolean).join(', '));
   });
   activeReport={snapshot,lines};
   dialog('Отчёт по работе','<div class="actions">'+action('Открыть PDF','report-pdf-open')+action('Скачать PDF','report-pdf')
     +action('Скопировать данные для учителя','report-copy')+'</div><div class="report-preview">'
     +lines.map(line=>{
-      const tone=window.CabinetReport.tone(line);
-      return '<p'+(tone?' class="report-result '+tone+'"':'')+'>'+h(line)+'</p>';
+      const {tone,text}=typeof line==='string'?{text:line}:line;
+      return '<p'+(tone?' class="report-result '+tone+'"':'')+'>'+h(text)+'</p>';
     }).join('')+'</div>');
 }
 async function reportAction(name){
@@ -414,7 +463,7 @@ async function reportAction(name){
   const link=document.createElement('a'),url=URL.createObjectURL(window.CabinetReport.pdf(activeReport.lines));
   link.href=url;
   if(name==='report-pdf-open'){link.target='_blank';link.rel='noopener';}
-  else link.download='Отчёт ЕГЭ № '+num+'.pdf';
+  else link.download='Отчёт ЕГЭ № '+activeReport.snapshot.num+'.pdf';
   document.body.append(link);link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(url),120000);
 }
@@ -551,7 +600,7 @@ function sendNative() {
     token:nativeSession.token,role:teacher()&&!lesson?'teacher':'student',isTeacher:teacher(),geometryFocus:focusView,materials:reviewMaterials,name:info.name,
     taskId:managed?current.id:selected?.id||'',displayNumber:managed?current.number:selected?.number,vars:managed?current.vars:selected?.vars||null,variant:managed?current.variant:selected?.variant,
     preview:!managed&&Boolean(selected?.vars&&selected.variant!=='original'),
-    autoCalc:teacher()||record.permissions?.autoCalc!==false,choice:equationChoice,size:sessionStorage.getItem('ege-inequality-size'),
+    autoCalc:teacher()||record.permissions?.autoCalc!==false,size:sessionStorage.getItem('ege-inequality-size'),
     title:w?.title||'Тренировка',managed,locked,focus:managed,
     flags:nativeTaskFlags(),
     state:i?{wrong:i.wrong,hints:i.hints,done:i.done,answer:i.answers.findLast(a=>a.ok)?.answer||'',
@@ -593,12 +642,12 @@ function renderNativeSidebar(){
   panel.innerHTML='<header class="trainer-side-head"><strong>Решено '+tasks.filter(t=>seen.has(t.id+'|'+t.variant)).length+' из '+tasks.length+'</strong><p class="note" role="status">Найдено задач: '+matching.length+'</p></header>'
     +'<div class="trainer-filters"><label>Вариант<select id="trainer-kind"><option value="">Все</option><option value="p" '+(filter.kind==='p'?'selected':'')+'>Прототипы</option><option value="a" '+(filter.kind==='a'?'selected':'')+'>Аналоги</option></select></label>'
     +'<label>Источник<select id="trainer-source">'+sourceOptions(filter.source)+'</select></label>'
-     +(num===7?'<div class="actions">'+action('Банк задач','cards')+'</div>':'')+extraFilters('trainer')+'</div>'+statusSwitches(filter,'lesson-status')+(!matching.length?'<p class="note">Задачи по этим фильтрам не найдены.</p>':'')
+     +((num===6||num===7)?'<div class="actions">'+action('Банк задач','cards')+'</div>':'')+extraFilters('trainer')+'</div>'+statusSwitches(filter,'lesson-status')+(!matching.length?'<p class="note">Задачи по этим фильтрам не найдены.</p>':'')
     +grouped.map((topic,index)=>{
       const entries=matching.filter(t=>t.topic===topic);
       if(!entries.length)return '';
       const currentTopic=tasks.find(t=>t.cardId===activeCard)?.topic===topic;
-      const theory=(num<13||num===15||currentTopic&&theoryTools.length?action('Теория','native-theory',entries[0].id):'')+(num===7?action('Тест','native-section-test',entries[0].id):'')+(num!==10&&currentTopic&&theoryTools.length?
+      const theory=(num<13||num===15||currentTopic&&theoryTools.length?action('Теория','native-theory',entries[0].id):'')+((num===6||num===7)?action('Тест','native-section-test',entries[0].id):'')+(num!==10&&currentTopic&&theoryTools.length?
         '<details class="trainer-theory"><summary>Формулы и сцены</summary><div class="actions">'
           +theoryTools.map(tool=>action(h(tool.label),'native-tool',tool.id)).join('')+'</div></details>':'');
       return '<section class="trainer-group step-'+index%5+'"><h2>'+h(topic)+'</h2>'+theory+'<div class="step-numbers">'+entries.map(t=>{
@@ -619,7 +668,6 @@ function renderNativeSidebar(){
 }
 function nativeToolbar(){
   return (num!==1&&(teacher()||record.permissions?.autoCalc!==false)?action('Калькулятор','calculator'):'')
-    +(num===13?action(equationChoice?'С выбором':'Без выбора','equation-mode','',equationChoice?'quiet':'primary','aria-pressed="'+(!equationChoice)+'"'):'')
     +(num===13&&teacher()&&api.local?action('Сибирь: доска','teacher-sibir'):'')
     +(num===15?'<label class="inline">Размер <select id="outer-native-size" aria-label="Размер шрифта">'
       +[['small','А−'],['medium','А'],['large','А+']].map(([value,label])=>'<option value="'+value+'" '+((sessionStorage.getItem('ege-inequality-size')||'medium')===value?'selected':'')+'>'+label+'</option>').join('')
@@ -667,16 +715,16 @@ function updateNativeBar(){
   postNative('cabinet-geometry',{focus:focusView});
   if(focusView&&[14,17].includes(num)){
     top.classList.add('geometry-compact-bar');
-    top.innerHTML=action('Вернуть меню','focus-view','','quiet','aria-label="Вернуть меню (Esc)"');
+    top.innerHTML=action('Вернуть меню','focus-view','','quiet','aria-label="Вернуть меню (Esc)"')+reportShortcut();
     return;
   }
   top.classList.remove('geometry-compact-bar');
   const w=work();
   if(!w){
-    top.innerHTML='<div class="strip-head"><div class="actions">'+(num===1?'':action('На доску','board'))+action(focusView?'Вернуть меню':'Без меню','focus-view')+nativeToolbar()+reviewControl()
+    top.innerHTML='<div class="strip-head"><div class="actions">'+(num===1?'':action('На доску','board'))+action(focusView?'Вернуть меню':'Без меню','focus-view')+nativeToolbar()+reviewControl()+reportShortcut()
       +(teacher()&&api.local&&!lesson?'<div class="actions" id="lesson-homework"></div>':'')+'</div>'
       +'</div>'
-      +'<div class="task-strip-tools"><div id="task-meta" class="chips">'+activeTaskTags()+'</div><div id="task-navigation">'+taskNavigation()+'</div></div>';
+      +'<div class="task-strip-tools"><div id="task-meta" class="chips">'+activeTaskTags()+'</div><div id="task-navigation">'+taskNavigation()+'</div></div>'+(num===19?reviewLinks(current||activeCard()):'');
     updateLessonButton();mountLessonCardFlags();
     return;
   }
@@ -688,10 +736,10 @@ function updateNativeBar(){
      +action(focusView?'Вернуть меню':'Без меню','focus-view')
     +(num===1?'':action('На доску','board'))+nativeToolbar()
     +reviewControl()
-    +(api.pages?action('Открыть отчёт','download-report',w.id):'')
+    +(w.items.length?reportButton(w):'')
     
     +action('К списку работ','works')+'</div></div>'+renderWorkSteps(w)
-    +'<div class="task-strip-tools"><div id="task-meta" class="chips">'+activeTaskTags()+'</div><div id="task-navigation">'+taskNavigation()+'</div></div>';
+    +'<div class="task-strip-tools"><div id="task-meta" class="chips">'+activeTaskTags()+'</div><div id="task-navigation">'+taskNavigation()+'</div></div>'+(num===19?reviewLinks(current||activeCard()):'');
   mountLessonCardFlags();
 }
 function renderNative(){
@@ -807,12 +855,12 @@ function renderExercise() {
   shell('<section class="panel work-strip'+(w&&assignedHomework(w)?' has-assignment':'')+'"><div class="strip-head"><div><strong>'+h(caption)+'</strong> <span class="note">'+(w?count(w)+' / '+items.length+(w.due?' · Срок '+h(fmtDate(w.due)):''):'')+'</span>'
     +(w?' '+tag(status(w)):'')+'</div><div class="actions">'+(num===1?'':action('На доску','board'))+action(focusView?'Вернуть меню':'Без меню','focus-view')
     +(calc?action('Калькулятор','calculator'):'')
-    +(api.pages&&w?action('Открыть отчёт','download-report',w.id):'')
+    +reportShortcut()
     +action(w?'К списку работ':'К задачам',w?'works':'cards')+'</div></div>'
     +(w?renderWorkSteps(w):'')
     +'</section><div class="trainer-layout with-sidebar"><aside id="trainer-side" class="panel" aria-label="Темы и задачи"></aside><section class="panel exercise"><div class="exercise-title"><div><span class="number-mark tiny">'+h(current.number)+'</span></div>'
     +'<div class="chips">'+tag(current.topic)+activeTaskTags()+'</div></div>'
-    +'<div class="condition">'+current.question+'</div>'+(current.figure?'<div class="figure">'+current.figure+'</div>':'')
+    +'<div class="condition">'+current.question+'</div>'+reviewLinks(current)+(current.figure?'<div class="figure">'+current.figure+'</div>':'')
     + (editable?'<form id="answer-form"><label>Ответ<input id="answer" name="answer" placeholder="Число или выражение" autocomplete="off" required maxlength="120"></label><button class="primary" type="submit">Проверить</button>'
       +(calc?action('Калькулятор','calculator'):'')+(current.steps?action(num===10?'Формулы':'Подсказка','hint'): '')+(current.hasSolution?action('Разбор','solution'):'')+'</form>':'')
     +(i.done&&!teacher()&&current.hasSolution?'<div class="actions">'+action('Посмотреть разбор','solution')+'</div>':'')
@@ -846,7 +894,7 @@ function board(){
   const t=current||activeCard();
   const editable=Boolean(current&&(!teacher()||lesson)&&!exerciseItem()?.done&&!current.reviewMode);
   const controls=(teacher()||record.permissions?.autoCalc!==false?'<form id="calc-form"><label>Калькулятор<input name="expression" maxlength="120"></label><output id="calc-result"></output><button class="primary">Вычислить</button></form>':'')
-    + (current?.reviewMode?reviewControl():action('Разбор','board-review'));
+    + (current?.reviewMode?reviewControl():action('Разбор','board-review'))+reportShortcut();
   const answer=editable?'<form id="answer-form"><label>Ответ<input name="answer" required maxlength="120" autocomplete="off"></label><button class="primary">Проверить</button></form>':'';
   dialog('Доска',(t?'<div class="board-condition">'+t.question+'</div>'+(t.figure?'<div class="board-figure">'+t.figure+'</div>':''):'')
     +'<div class="board-tools">'+answer+controls+action('Отменить шаг','board-undo') +action('Стереть всё','board-clear')+action('Добавить место','board-more')+action('К задаче','close')+'</div>'
@@ -933,6 +981,15 @@ async function openTrainer(id) {
 }
 async function handle(name,value) {
   if(name==='trainer'){catalogIndex=0;await openTrainer(value);}
+  else if(name==='overview-works'){
+    await openTrainer(value);resetExercise();tab='works';route({keep:true});
+  }
+  else if(name==='report-list'){await reportList(Number(value));return;}
+  else if(name==='report-picked'){
+    if(reportSelection?.context.pupil===studentId)
+      reportFor(reportSelection.works.find(w=>w.id===value),reportSelection.context);
+    return;
+  }
   else if(name==='study-together'&&teacher()&&api.local){
     lesson=true;resetExercise();await firstPractice();route({keep:true});
   }
@@ -954,9 +1011,6 @@ async function handle(name,value) {
   else if(['report-copy','report-pdf','report-pdf-open'].includes(name)){await reportAction(name);return;}
   else if(name==='teacher-sibir'&&teacher()&&api.local){window.open('teacher-board-sibir.html','_blank','noopener');return;}
   else if(name==='native-theme'&&num===15){postNative('cabinet-appearance',{theme:true});return;}
-  else if(name==='equation-mode'&&num===13){
-    equationChoice=!equationChoice;postNative('cabinet-choice',{choice:equationChoice});updateNativeBar();return;
-  }
   else if(name==='focus-view'){focusView=!focusView;if($('#native-frame')){updateNativeBar();renderNativeSidebar();}else render();return;}
   else if(name==='scroll-top'){window.scrollTo({top:0,behavior:'smooth'});return;}
   else if(name==='task-flag'){
@@ -996,7 +1050,7 @@ async function handle(name,value) {
   else if(name==='copy-pages-code'){
     await navigator.clipboard.writeText($('#pages-code').value);flash('Код скопирован.');return;
   }
-  else if(name==='download-report'&&api.pages){reportFor(record.works.find(w=>w.id===value));return;}
+  else if(name==='download-report'){reportFor(record.works.find(w=>w.id===value));return;}
   else if(name==='home'){lesson=false;num=0;tab='cards';resetExercise();await loadOverview();route();}
   else if(name==='works'||name==='cards'){if(name==='cards')lesson=false;tab=name;resetExercise();route({keep:true});await loadTrainer();}
   else if(name==='native-full'){

@@ -127,7 +127,7 @@ function bankArchive(num,bankState){
 }
 function metadata(t,num) {
   const topic=t.topicName||bank(num).find(row=>row.topic===t.topic)?.topicName||t.topic;
-  return {id:t.id,number:t.number,title:t.title,topic,kind:t.kind,source:t.source,type:t.type,method:t.method,difficulty:t.difficulty,sourceMeta:t.sourceMeta};
+  return {id:t.id,number:t.number,title:t.title,topic,kind:t.kind,source:t.source,type:t.type,method:t.method,difficulty:t.difficulty,sourceMeta:t.sourceMeta,realEge:t.realEge};
 }
 function resolveVariant(t,item){
   return t?.variants[(item.nativeRevision||0)<(t?.revision||1) && t?.variants['prior-'+item.variant] ? 'prior-'+item.variant : item.variant];
@@ -137,6 +137,7 @@ function question(num, item, teacher = false, bankState) {
   const v=resolveVariant(t,item);
   if(!v) fail('Задача недоступна.');
   const safe={...metadata(t,num),number:v.number||t.number,question:v.question,figure:v.figure,steps:v.hints.length,hasSolution:Boolean(v.solution),variant:item.variant,vars:v.vars||null,legacy:v.legacy===true,json:v.json===true,...(v.reviewMode?{reviewMode:true}:{})};
+  if(item.variant!=='original'||v!==t.variants.original)delete safe.realEge;
   if(teacher){
     safe.answer=v.answer;
     if(v.json) safe.edit={hints:v.hints,solution:v.solution};

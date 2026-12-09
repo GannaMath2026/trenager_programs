@@ -172,7 +172,7 @@ for(const app of reg.filter(a=>a.file&&(!selected.size||selected.has(a.num)))){
   html=html.replace(/^(\s*const SOURCE_ROSTER\s*=\s*)\[[^\r\n]*\];/m,'$1[];');
   html=html.replace('if(!DB.list.length)setTimeout(stuModal,300)','if(!window.__noLogin&&!DB.list.length)setTimeout(stuModal,300)');
   html=html.replace(/(<script\b[^>]*\bid=["']embedded-state["'][^>]*>)[\s\S]*?(<\/script>)/i,'$1{}$2');
-  html=html.replace(/const storageKey = "ege7-calculations-v1:" \+ \(seed\?\.key \|\| "main"\);/,'const storageKey = window.__nativeScope;');
+  html=html.replace(/const storageKey = "ege(?:7-calculations|6-equations)-v1:" \+ \(seed\?\.key \|\| "main"\);/,'const storageKey = window.__nativeScope;');
   const end=html.lastIndexOf('</body>');
   if(end<0) throw new Error('В исходнике нет конца страницы: '+app.file);
   const bridge=app.num>=13?'<script data-num="'+app.num+'">'+fs.readFileSync(part2Bridge,'utf8')+'</script>\n'

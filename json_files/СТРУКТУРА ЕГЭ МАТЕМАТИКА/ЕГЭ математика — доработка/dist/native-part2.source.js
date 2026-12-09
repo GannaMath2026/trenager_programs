@@ -39,7 +39,7 @@
     switch(num){
       case 13:return {number:text(t.sourcePage?t.code:'',index+1),title:text(t.title,'Задача '+(index+1)),
         topic:text(SEED.sections.find(row=>row.id===(t.section||t.sec))?.name,t.section,'Уравнения'),
-        condition:escape(t.text).replace(/\r?\n/g,'<br>'),source:source(t.source,t.sourceReferences),kind:/аналог/i.test(t.title)?'a':'p'};
+        condition:escape(t.text).replace(/\r?\n/g,'<br>'),source:[source(t.source,t.sourceReferences),...new Set((t.exam||[]).map(e=>(e.match==='exact'?'Реальный ЕГЭ ':'Близкая копия ЕГЭ ')+e.year))].filter(Boolean).join(' · '),kind:/аналог/i.test(t.title)?'a':'p'};
       case 14:
       case 17:return geometryMeta(t);
       case 15:return {number:text(t.n,t.id),title:text(t.title,t.n,'Задача '+(index+1)),topic:[t.g,t.s].filter(Boolean).join(' · '),
@@ -148,7 +148,6 @@
   function show(entry,payload){
     switch(num){
       case 13:
-        MODE=payload.choice?'pick':'show';
         if(!U){const input=document.getElementById('nm');if(input){input.value=workProfile;login();}}
         setFlags(payload.flags,g);
         openT(entry.id);
@@ -302,9 +301,6 @@
       try{open(message);}catch(error){send('native-error',{token:message.token,message:error.message});}
     }else if(message?.type==='cabinet-geometry'&&session){applyGeometry(message.focus);
     }else if(message?.type==='cabinet-appearance'&&session){applyAppearance(message);fitContent();
-    }else if(message?.type==='cabinet-choice'&&num===13&&session&&cur){
-      MODE=message.choice?'pick':'show';
-      openT(cur.id);fitContent();
     }else if(message?.type==='cabinet-tool'&&session){
       if(message.id==='theory'){const button=num===15?document.getElementById('btnTheory'):tools[0]?.node;button?.click();}
       else if(message.id==='solution'){

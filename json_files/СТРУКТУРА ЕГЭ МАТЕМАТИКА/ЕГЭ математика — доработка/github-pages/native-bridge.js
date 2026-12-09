@@ -13,7 +13,7 @@ const localProfile='__cabinet_user__';
 const tell=(type,data={})=>parent.postMessage({type,...data},hereOrigin);
 
 function ensureProfile(name){
-  if(num===7){
+  if((num===6||num===7)){
     const p=db.profiles.find(row=>row.id===localProfile)||{id:localProfile,name,marks:{},works:[],last:null,voice:{auto:false,rate:2}};
     p.name=name;db.profiles=[p];db.current=p.id;
     if(document.getElementById('modal')?.open) document.getElementById('modal').close();
@@ -86,11 +86,11 @@ function openGraphs(p){
 }
 
 function openSeven(p){
-  const pair=pairs.find(q=>q.p.id===p.taskId||q.a.id===p.taskId)||pairs[0];
-  const variant=pair.a.id===p.taskId?'a':'p';
+  const pair=pairs.find(q=>q.p.id===p.taskId||q.a?.id===p.taskId)||pairs[0];
+  const variant=pair.a?.id===p.taskId?'a':'p';
   if(!p.managed){student().works=student().works.filter(w=>w.id!==workKey);openPair(pair.id,variant,true);return;}
   const s=p.state||{};
-  const mark={...blank(),hints:Math.min(s.hints||0,pair.hints.length),done:Boolean(s.done),
+  const mark={...blank(),hints:Math.min(s.hints||0,pair.hints.length),theory:s.usedFormula?1:0,reviewed:Boolean(s.usedSolution),done:Boolean(s.done),
     attempts:[...Array.from({length:Math.min(s.wrong||0,10000)},(_,i)=>({value:(s.bad||[])[i]||'',ok:false,at:0})),...(s.done?[{value:s.answer||String(parseAnswer(pair[variant].answer)),ok:true,at:0}]:[])]};
   student().works=student().works.filter(w=>w.id!==workKey);
   student().works.push({id:workKey,title:p.title,kind:'hw',created:Date.now(),items:[{id:p.token,pair:pair.id,v:variant,mark}]});
@@ -113,7 +113,7 @@ function open(p){
   if(core)openCore(p);
   else if(word)openWord(p);
   else if(num===11)openGraphs(p);
-  else if(num===7)openSeven(p);
+  else if((num===6||num===7))openSeven(p);
   listening=true;
   const state=progress();
   sent=state?signature(state):'';
@@ -156,9 +156,9 @@ function progress(){
   if(!r)return null;
   const good=r.attempts.findLast(a=>a.ok);
   const bad=r.attempts.filter(a=>!a.ok).map(a=>a.value);
-  const pair=pairs.find(q=>q.p.id===tid||q.a.id===tid);
-  const expected=pair?.p.id===tid?pair.p.answer:pair?.a.answer;
-  return {wrong:bad.length,hints:Math.max(r.hints||0,r.reviewed?1:0),done:Boolean(r.done),answer:good?.value,bad,value:r.done?parseAnswer(expected):null};
+  const pair=pairs.find(q=>q.p.id===tid||q.a?.id===tid);
+  const expected=pair?.p.id===tid?pair.p.answer:pair?.a?.answer;
+  return {wrong:bad.length,hints:Math.max(r.hints||0,r.reviewed?1:0),done:Boolean(r.done),usedFormula:Boolean(r.theory),usedSolution:Boolean(r.reviewed),answer:good?.value,bad,value:r.done?parseAnswer(expected):null};
 }
 
 if(core){
@@ -178,7 +178,7 @@ if(word){
     return openEarlier.apply(this,arguments);
   };
 }
-if(num===7){
+if((num===6||num===7)){
   const normalAdd=addPractice;
   addPractice=function(ctx){
     if(payload?.managed && ctx.work?.id===workKey)return;
@@ -298,7 +298,7 @@ function captureWordSolution(){
 }
 function openTool(id,taskId){
   if(id==='share-solution'){captureWordSolution();return;}
-  if(num===7&&['theory','section-test'].includes(id)){
+  if((num===6||num===7)&&['theory','section-test'].includes(id)){
     const pair=pairs.find(row=>[row.p.id,row.a.id].includes(taskId||payload?.taskId));
     if(pair){inTheory=true;actions.worksection({id:pair.section,mode:id==='section-test'?'quiz':'theory'});measure();return;}
   }
