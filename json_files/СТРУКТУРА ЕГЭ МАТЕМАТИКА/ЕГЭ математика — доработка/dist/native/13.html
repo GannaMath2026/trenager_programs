@@ -1001,7 +1001,7 @@ document.querySelector('header').insertAdjacentHTML('beforeend','<button onclick
   };
   const escape=value=>String(value??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
   function geometryMeta(t){
-    return {number:text(t.num,t.code,t.id),topic:text(TOPICS.find(row=>row.id===t.topic)?.title,t.topic),
+    return {number:text(t.num,t.code,t.id),topic:text(TOPICS.find(row=>row.id===t.topic)?.name,t.topic),
       title:text(t.title,t.name,'Задача '+text(t.num,t.code,t.id)),condition:t.cond,
       source:source(t.source,t.src,t.sources,t.code),kind:/аналог/i.test(text(t.kind,t.title))?'a':'p'};
   }
@@ -1156,15 +1156,34 @@ document.querySelector('header').insertAdjacentHTML('beforeend','<button onclick
     if(num===15||num===18)return window.__egePart2Child.current();
     return cur?.id;
   }
+  function geometryHelpers(taskView){
+    let panel=document.getElementById('cabinet-geometry-helpers');
+    if(!taskView){panel?.remove();return null;}
+    const solution=document.getElementById('solution');
+    const condition=document.getElementById('condition');
+    if(!solution||!condition)return null;
+    if(!panel){
+      panel=document.createElement('section');
+      panel.id='cabinet-geometry-helpers';
+      panel.setAttribute('aria-label','Помощники');
+      panel.innerHTML='<h3>Помощники</h3><div class="geometry-task-tools"></div>';
+      solution.parentElement.prepend(panel);
+    }
+    const tools=panel.querySelector('.geometry-task-tools');
+    const incoming=condition.querySelectorAll(num===14?'.condside':'.taskTop > :is(.facts,.topActions)');
+    if(incoming.length)tools.replaceChildren(...incoming);
+    return panel;
+  }
   function renderReviewLinks(){
     if(!geometry||!session)return;
     const nativeView=num===14?view:'tasks';
-    const target=document.getElementById(nativeView==='tasks'?'condition':nativeView==='coordM'?'mainCoordM':nativeView==='orig'?'mainOrig':'condition');
-    const key=nativeView==='tasks'?String(active()||''):(nativeView==='coordM'||nativeView==='orig')?'_general':'';
+    const panel=geometryHelpers(nativeView==='tasks');
+    const target=panel||document.getElementById(nativeView==='coordM'?'mainCoordM':nativeView==='orig'?'mainOrig':'');
+    const key=panel?String(active()||''):(nativeView==='coordM'||nativeView==='orig')?'_general':'';
     const revision=target&&key?session.materials?.[key]:null;
     const current=document.querySelector('.geometry-review-links');
-    if(current&&current.previousElementSibling===target&&current.dataset.task===key&&revision?.links?.length)return;
-    if(current)current.remove();
+    if(current&&current.parentElement===target&&current.dataset.task===key&&revision?.links?.length)return;
+    current?.remove();
     if(!target||!Array.isArray(revision?.links)||!revision.links.length||target.closest('[hidden]'))return;
     const bar=document.createElement('nav');bar.className='geometry-review-links';bar.dataset.task=key;
     bar.setAttribute('aria-label','Разборы и материалы');
@@ -1175,7 +1194,17 @@ document.querySelector('header').insertAdjacentHTML('beforeend','<button onclick
       const link=document.createElement('a');link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';
       link.textContent=entry.label;bar.append(link);
     }
-    if(bar.childElementCount)target.after(bar);
+    if(bar.childElementCount)target.append(bar);
+  }
+  function sizeGeometry(){
+    if(!geometry||!session)return;
+    const root=document.documentElement;
+    const height=parent.innerHeight+'px';
+    if(root.style.getPropertyValue('--cabinet-screen-height')!==height)
+      root.style.setProperty('--cabinet-screen-height',height);
+    const frameTop=frameElement.getBoundingClientRect().top;
+    root.style.setProperty('--cabinet-dialog-top',Math.round(Math.max(0,-frameTop)+8)+'px');
+    root.style.setProperty('--cabinet-dialog-height',Math.max(180,Math.floor(parent.innerHeight-Math.max(0,frameTop)-20))+'px');
   }
   let lastHeight=0,measureQueued=false;
   function fitContent(){
@@ -1221,6 +1250,7 @@ document.querySelector('header').insertAdjacentHTML('beforeend','<button onclick
   }
   function applyGeometry(focus){
     if(!geometry)return;
+    sizeGeometry();
     document.documentElement.classList.toggle('cabinet-geometry-focus',Boolean(focus));
     if(num===14)document.documentElement.dataset.geometryView=view;
     fitContent();
@@ -1290,8 +1320,22 @@ document.querySelector('header').insertAdjacentHTML('beforeend','<button onclick
   },true);
   function start(){
     ready=true;
+    if(geometry){
+      let scrollFrame;
+      const resizeOrScroll=()=>{
+        if(scrollFrame)return;
+        scrollFrame=requestAnimationFrame(()=>{scrollFrame=null;sizeGeometry();});
+      };
+      parent.addEventListener('scroll',resizeOrScroll,{passive:true});
+      parent.addEventListener('resize',resizeOrScroll);
+      window.addEventListener('pagehide',()=>{
+        parent.removeEventListener('scroll',resizeOrScroll);
+        parent.removeEventListener('resize',resizeOrScroll);
+      },{once:true});
+      document.addEventListener('pointerdown',sizeGeometry,true);
+    }
     new MutationObserver(()=>{reportSelection();observeTools();renderReviewLinks();fitContent();}).observe(document.body,{subtree:true,childList:true});
-    window.addEventListener('resize',()=>{if(session)observeTools();});
+    window.addEventListener('resize',()=>{if(session){sizeGeometry();observeTools();fitContent();}});
     send('native-ready');
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();

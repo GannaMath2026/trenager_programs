@@ -64,18 +64,30 @@ const sourceGroups=[['fipi','ФИПИ'],['yashchenko','Ященко'],['other','
 function sourceKeys(t){
   const source=String(t.source||'');
   const keys=[];
-  if(/фипи/i.test(source))keys.push('fipi');
+  if(t.sourceMeta?.official||/фипи/i.test(source))keys.push('fipi');
   if(/ященко/i.test(source))keys.push('yashchenko');
   return keys.length?keys:['other'];
 }
 const matchesSource=(t,source)=>!source||sourceKeys(t).includes(source);
 function sourceOptions(active){
   return '<option value="">Все источники</option>'+sourceGroups.map(([key,label])=>
-    '<option value="'+key+'"'+(active===key?' selected':'')+'>'+label+'</option>').join('');
+    '<option value="'+key+'"'+(active===key?' selected':'')+'>'+(key==='fipi'&&num===18?'ФИПИ и реальные экзамены':label)+'</option>').join('');
 }
+function taskNumber(t){return t.sourceMeta?t.sourceMeta.sequence+' · №'+t.sourceMeta.originalNumber:t.number;}
 function taskTags(t){
   if(!t)return '';
   const keys=sourceKeys(t);
+  if(t.sourceMeta){
+    const meta=t.sourceMeta;
+    const refs=meta.sources||[];
+    const fipi=refs.find(ref=>ref.type==='fipi');
+    const exam=refs.find(ref=>ref.type==='exam');
+    const analogue=t.kind==='a'||refs.some(ref=>ref.relation!=='exact');
+    return tag(analogue?'Аналог':'Прототип')
+      +(fipi?'<span class="tag source-fipi" title="'+h(fipi.reference)+'">ФИПИ · '+h(fipi.reference)+'</span>':'')
+      +(exam?'<span class="tag source-fipi">'+h((exam.relation==='exact'?'':'Аналог ')+exam.label)+'</span>':'')
+      +(!refs.length&&meta.sourceDisplay?tag(meta.sourceDisplay):'');
+  }
   return tag(t.kind==='a'?'Аналог':'Прототип')
     +sourceGroups.filter(([key])=>keys.includes(key)).map(([key,label])=>
       '<span class="tag source-'+key+'">'+label+'</span>').join('')
@@ -297,7 +309,7 @@ function card(t) {
   const flag=teacher()?action(marked?(assignmentDrafts.get(draftKey(t))?.marked?'ДЗ · черновик':'ДЗ назначено'):'ДЗ',
     'task-flag','home|'+t.cardId,marked?'primary assigned flag-button':'quiet flag-button','aria-pressed="'+Boolean(marked)+'"'):'';
   return '<article class="panel task-card '+(marked?'marked':'')+'"><div class="card-controls">'+flag
-    +'<span class="task-code">'+h(t.number)+'</span>'
+    +'<span class="task-code">'+h(taskNumber(t))+'</span>'
     +action(fav?'★':'☆','favorite',t.cardId,'icon-button'+(fav?' starred':''),'aria-label="'+(fav?'Убрать из избранного':'В избранное')+'" aria-pressed="'+fav+'"')+'</div>'
     +'<div class="card-title"><strong>'+h(t.title)+'</strong></div>'
     +'<div class="chips">'+(marked&&(!teacher()||!selected||entry?.done)?'<span class="tag assigned">ДЗ назначено</span>':'')+taskTags(t)+'</div>'
@@ -598,7 +610,7 @@ function renderNativeSidebar(){
         const dz=assigned||draft?.marked||(!teacher()&&personalMark(t));
         const detail=assigned?' · ДЗ назначено':draft?.marked?' · ДЗ в черновике':'';
         const active=activeWork?row?.id===itemId:activeCard===t.cardId;
-        const number=String(t.number)+(t.kind==='a'&&!/[аa]$/i.test(t.number)?'а':'');
+        const number=String(t.sourceMeta?.sequence??t.number)+(t.kind==='a'&&!/[аa]$/i.test(t.number)?'а':'');
         return action(taskStepLabel(number,dz,done,record.favorites[favoriteKey(t)]),row?'item':'trainer-task',row?.id||t.cardId,
           'step step-'+index%5+(active?' active':'')+(dz?' has-dz':''),
           'title="'+h(t.title+detail)+'" aria-label="'+h(number+' '+t.title+detail)+'"'+(active?' aria-current="step"':''));

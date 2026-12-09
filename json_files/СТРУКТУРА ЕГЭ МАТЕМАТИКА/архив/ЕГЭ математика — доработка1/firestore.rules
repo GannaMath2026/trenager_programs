@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // The pupil can watch one small own-homework notification document.
+    match /part1Pupils/{studentId}/updates/flags {
+      allow get: if request.auth != null && request.auth.uid == "ege-part1:" + studentId;
+    }
+    match /part1TeacherPreferences/{owner} {
+      allow get: if request.auth != null
+        && request.auth.uid.matches('ege-part1:[a-f0-9-]{36}')
+        && request.auth.token.part1Owner == owner;
+    }
+    // Records, aliases, and all writes use the callable backend.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

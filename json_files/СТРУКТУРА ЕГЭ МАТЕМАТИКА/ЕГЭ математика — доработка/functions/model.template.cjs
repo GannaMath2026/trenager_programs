@@ -123,10 +123,11 @@ function editBank(num,bankState,action,data){
 }
 function bankArchive(num,bankState){
   return Object.entries(bankState||{}).filter(([,entry])=>entry.state==='archived')
-    .map(([tid,entry])=>metadata(entry.task||task(num,tid)));
+    .map(([tid,entry])=>metadata(entry.task||task(num,tid),num));
 }
-function metadata(t) {
-  return {id:t.id,number:t.number,title:t.title,topic:t.topic,kind:t.kind,source:t.source,type:t.type,method:t.method,difficulty:t.difficulty};
+function metadata(t,num) {
+  const topic=t.topicName||bank(num).find(row=>row.topic===t.topic)?.topicName||t.topic;
+  return {id:t.id,number:t.number,title:t.title,topic,kind:t.kind,source:t.source,type:t.type,method:t.method,difficulty:t.difficulty,sourceMeta:t.sourceMeta};
 }
 function resolveVariant(t,item){
   return t?.variants[(item.nativeRevision||0)<(t?.revision||1) && t?.variants['prior-'+item.variant] ? 'prior-'+item.variant : item.variant];
@@ -135,7 +136,7 @@ function question(num, item, teacher = false, bankState) {
   const t=item.bankVersion||task(num,item.taskId)||visibleTask(num,item.taskId,bankState);
   const v=resolveVariant(t,item);
   if(!v) fail('Задача недоступна.');
-  const safe={...metadata(t),number:v.number||t.number,question:v.question,figure:v.figure,steps:v.hints.length,hasSolution:Boolean(v.solution),variant:item.variant,vars:v.vars||null,legacy:v.legacy===true,json:v.json===true,...(v.reviewMode?{reviewMode:true}:{})};
+  const safe={...metadata(t,num),number:v.number||t.number,question:v.question,figure:v.figure,steps:v.hints.length,hasSolution:Boolean(v.solution),variant:item.variant,vars:v.vars||null,legacy:v.legacy===true,json:v.json===true,...(v.reviewMode?{reviewMode:true}:{})};
   if(teacher){
     safe.answer=v.answer;
     if(v.json) safe.edit={hints:v.hints,solution:v.solution};
