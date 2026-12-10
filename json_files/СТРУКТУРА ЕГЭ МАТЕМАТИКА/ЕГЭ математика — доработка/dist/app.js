@@ -66,7 +66,11 @@ function sourceKeys(t){
   const keys=[];
   if(t.realEge||/реальный\s+егэ/i.test(source)||t.sourceMeta?.sources?.some(ref=>ref.type==='exam'&&ref.relation==='exact'))keys.push('real-ege');
   if(t.sourceMeta?.official||/фипи/i.test(source))keys.push('fipi');
-  if(/ященко/i.test(source))keys.push('yashchenko');
+  for(const key of ['real-ege','fipi','yashchenko']){
+    if(t.provenance?.[key]&&!keys.includes(key))keys.push(key);
+  }
+  if(keys.includes('real-ege')||keys.includes('fipi'))return keys.filter(key=>key!=='yashchenko');
+  if(!keys.length&&/ященко/i.test(source))keys.push('yashchenko');
   return keys.length?keys:['other'];
 }
 const matchesSource=(t,source)=>!source||sourceKeys(t).includes(source);
@@ -91,11 +95,18 @@ function taskTags(t){
       +(exam?'<span class="tag source-fipi">'+h((exam.relation==='exact'?'':'Аналог ')+exam.label)+'</span>':'')
       +(!refs.length&&meta.sourceDisplay?tag(meta.sourceDisplay):'');
   }
-  return tag(t.kind==='a'?'Аналог':'Прототип')
-    +sourceGroups.filter(([key])=>keys.includes(key)).map(([key,label])=>
-      '<span class="tag source-'+key+'">'+label+'</span>').join('')
+  return tag(t.kind==='a'?'Аналог':'Прототип')+sourceBadges(t)
     +(keys.includes('other')&&t.source&&t.source!=='Разное'?tag(t.source):'');
 }
+function sourceBadges(t){
+  const keys=sourceKeys(t);
+  return sourceGroups.filter(([key])=>keys.includes(key)).map(([key,label])=>{
+    const ref=t.provenance?.[key];
+    const title=(ref?.reference||'')+(ref?.relation==='analogue'?' · близкий вариант':'');
+    return '<span class="tag source-'+key+'"'+(ref?.reference?' title="'+h(title)+'"':'')+'>'+label+'</span>';
+  }).join('');
+}
+const inlineSourceTrainers=new Set([2,3,6,8,9,10,11,12,16,17]);
 function shell(content) {
   const root=$('#main');
   root.setAttribute('aria-busy','false');
@@ -257,7 +268,7 @@ function statusSwitches(state=filter,control='card-status'){
 function filterTasks(activeWork=null) {
   const q=filter.query.toLocaleLowerCase('ru').trim();
   const inWork=t=>activeWork?.items.some(i=>i.taskId===t.id&&i.variant===t.variant);
-  return tasks.filter(t=>(!activeWork||inWork(t))&&(!q || [t.number,t.title,t.topic,t.source,t.question.replace(/<[^>]*>/g,' ')].join(' ').toLocaleLowerCase('ru').includes(q))
+  return tasks.filter(t=>(!activeWork||inWork(t))&&(!q || [t.number,t.title,t.topic,t.source,...Object.values(t.provenance||{}).map(ref=>ref.reference),t.question.replace(/<[^>]*>/g,' ')].join(' ').toLocaleLowerCase('ru').includes(q))
     && (!filter.topic||t.topic===filter.topic) && (!filter.kind||t.kind===filter.kind)
     && matchesSource(t,filter.source)
     && ['type','method','difficulty'].every(key=>!filter[key]||String(t[key])===filter[key])
@@ -517,28 +528,34 @@ function activeTaskTags(){
 }
 function mountLessonCardFlags(){
   const frame=$('#native-frame'),container=$('#task-meta');
-  if(!teacher()||!lesson||!frame||!container)return;
-  const doc=frame.contentDocument,task=activeCard();
+  const showFlags=teacher()&&lesson;
+  const showSources=inlineSourceTrainers.has(num)&&!focusView;
+  if((!showFlags&&!showSources)||!frame||!container||!nativeSession||nativeSession.opened!==nativeSession.opening)return;
+  const doc=frame.contentDocument;
+  const card=tab==='exercise'&&current?tasks.find(t=>t.id===current.id&&t.variant===current.variant):activeCard();
+  const task=tab==='exercise'&&current?current:card;
   const workArea=doc?.querySelector('#work')||doc?.querySelector('#app')||doc?.querySelector('#main');
   if(!task||!workArea)return;
   const condition=[14,17].includes(num)?workArea.querySelector('#condition'):null;
-  const match=condition||workArea.querySelector('.statement-card,.taskcard,.task-head,.card.cond,.card.review,.card:has(.task)')||workArea.firstElementChild;
+  const match=condition||workArea.querySelector('.statement-card,.taskcard,.task-head,.card.cond,.card.review,.card:has(.task)')||workArea.querySelector(':scope > :not(.cabinet-lesson-flags)');
   if(!match||!workArea.getClientRects().length)return;
-  let element=match.querySelector(':scope > .cabinet-lesson-flags');
+  let element=match.previousElementSibling?.classList.contains('cabinet-lesson-flags')?match.previousElementSibling:null;
   if(!element){
-    element=doc.createElement('div');element.className='cabinet-lesson-flags';match.prepend(element);
+    element=doc.createElement('div');element.className='cabinet-lesson-flags';match.before(element);
     element.addEventListener('click',event=>{
       const control=event.target.closest('button[data-action="task-flag"]');
       if(!control)return;
       event.preventDefault();run(()=>handle('task-flag',control.dataset.value),control);
     });
   }
-  const markup=taskFlagButtons(task);
+  const markup=(showFlags?taskFlagButtons(card):'')+
+    (showSources?'<div class="cabinet-task-sources" aria-label="Источник задания">'+sourceBadges(task)+'</div>':'');
   if(element.dataset.markup!==markup){element.dataset.markup=markup;element.innerHTML=markup;}
-  container.querySelector('.flag-actions')?.setAttribute('hidden','');
+  if(showFlags)container.querySelector('.flag-actions')?.setAttribute('hidden','');
+  if(showSources)container.querySelectorAll('.tag[class*="source-"]').forEach(node=>{node.hidden=true;});
 }
 function trackLessonCardFlags(session){
-  if(!teacher()||!lesson||session?.observer)return;
+  if((!inlineSourceTrainers.has(num)&&(!teacher()||!lesson))||session?.observer)return;
   const doc=$('#native-frame')?.contentDocument;
   if(!doc?.body)return;
   session.observer=new MutationObserver(()=>{
@@ -591,13 +608,16 @@ function nativeTaskFlags(){
 function syncNativeFlags(){if(num)postNative('cabinet-flags',{flags:nativeTaskFlags()});}
 function sendNative() {
   const frame=$('#native-frame');
-  if(!frame || !nativeSession || frame.dataset.token!==nativeSession.token)return;
+  if(!frame || !nativeSession?.ready || frame.dataset.token!==nativeSession.token)return;
+  const opening=nativeSession.opening=(nativeSession.opening||0)+1;
+  frame.classList.add('native-pending');
+  $('#native-notice').textContent='';
   const w=work(),i=exerciseItem();
   const managed=Boolean(tab==='exercise'&&current&&!current.legacy&&i);
   const locked=Boolean(managed&&((teacher()&&!lesson)||i.done||w&&w.state!=='assigned'));
   const selected=tasks.find(t=>t.cardId===trainerTask);
   postNative('cabinet-open',{
-    token:nativeSession.token,role:teacher()&&!lesson?'teacher':'student',isTeacher:teacher(),geometryFocus:focusView,materials:reviewMaterials,name:info.name,
+    token:nativeSession.token,opening,role:teacher()&&!lesson?'teacher':'student',isTeacher:teacher(),geometryFocus:focusView,materials:reviewMaterials,name:info.name,
     taskId:managed?current.id:selected?.id||'',displayNumber:managed?current.number:selected?.number,vars:managed?current.vars:selected?.vars||null,variant:managed?current.variant:selected?.variant,
     preview:!managed&&Boolean(selected?.vars&&selected.variant!=='original'),
     autoCalc:teacher()||record.permissions?.autoCalc!==false,size:sessionStorage.getItem('ege-inequality-size'),
@@ -715,7 +735,8 @@ function updateNativeBar(){
   postNative('cabinet-geometry',{focus:focusView});
   if(focusView&&[14,17].includes(num)){
     top.classList.add('geometry-compact-bar');
-    top.innerHTML=action('Вернуть меню','focus-view','','quiet','aria-label="Вернуть меню (Esc)"')+reportShortcut();
+    top.innerHTML=action('Вернуть меню','focus-view','','quiet','aria-label="Вернуть меню (Esc)"')+reportShortcut()
+      +'<div class="chips">'+taskTags(current||activeCard())+'</div>';
     return;
   }
   top.classList.remove('geometry-compact-bar');
@@ -758,7 +779,7 @@ function renderNative(){
       practiceId:managed?practiceId:'',managed,busy:false,pending:null};
     shell('<section id="native-controls" class="panel work-strip"></section><div id="native-notice" role="status"></div>'
       +'<div class="trainer-layout"><aside id="trainer-side" class="panel" aria-label="Темы и задачи" hidden></aside>'
-      +'<iframe id="native-frame" title="'+h(app().name)+' · исходный тренажёр" data-token="'+token+'" class="native-frame"'
+      +'<iframe id="native-frame" title="'+h(app().name)+' · исходный тренажёр" data-token="'+token+'" class="native-frame native-pending"'
       +' src="native/'+num+'.html?'+(api.pages?'ephemeral=1':'profile='+encodeURIComponent((teacher()?'teacher-':'')+studentId))+(nativeAssetRevision?'&v='+encodeURIComponent(nativeAssetRevision):'')+'"></iframe></div>');
     nativeFrame=$('#native-frame');
     nativeSession.practiceTask=managed&&!workId?current.id:'';
@@ -808,10 +829,15 @@ window.addEventListener('message',event=>{
   const frame=$('#native-frame');
   if(!frame||event.source!==frame.contentWindow||event.origin!==location.origin||!nativeSession)return;
   const msg=event.data;
-  if(msg?.type==='native-ready'&&msg.num===num){sendNative();return;}
+  if(msg?.type==='native-ready'&&msg.num===num){nativeSession.ready=true;sendNative();return;}
   if(msg?.token!==nativeSession.token)return;
   if(msg.type==='native-geometry-focus'){focusView=Boolean(msg.on);updateNativeBar();renderNativeSidebar();
-  }else if(msg.type==='native-opened'){trackLessonCardFlags(nativeSession);
+  }else if(msg.type==='native-opened'){
+    if(msg.opening!==nativeSession.opening)return;
+    nativeSession.opened=msg.opening;
+    trackLessonCardFlags(nativeSession);
+    mountLessonCardFlags();
+    frame.classList.remove('native-pending');
   }else if(msg.type==='native-height'&&Number.isFinite(msg.height)){
     frame.style.height=Math.max(360,msg.height)+'px';
   }else if(msg.type==='native-board'){board();
@@ -824,6 +850,7 @@ window.addEventListener('message',event=>{
     else if(!msg.menuOnly){sendNative();updateNativeBar();}
     else if(focusView){focusView=false;updateNativeBar();renderNativeSidebar();}
   }else if(msg.type==='native-error'){
+    if(msg.opening!==nativeSession.opening)return;
     $('#native-notice').textContent='Не удалось открыть задачу в тренажёре. '+msg.message;
   }else if(msg.type==='native-progress'&&(!teacher()||lesson)&&nativeSession.managed&&!exerciseItem()?.done){
     nativeSession.pending=msg.progress;void saveNative(nativeSession);
@@ -861,9 +888,10 @@ function renderExercise() {
     +'</section><div class="trainer-layout with-sidebar"><aside id="trainer-side" class="panel" aria-label="Темы и задачи"></aside><section class="panel exercise"><div class="exercise-title"><div><span class="number-mark tiny">'+h(current.number)+'</span></div>'
     +'<div class="chips">'+tag(current.topic)+activeTaskTags()+'</div></div>'
     +'<div class="condition">'+current.question+'</div>'+reviewLinks(current)+(current.figure?'<div class="figure">'+current.figure+'</div>':'')
-    + (editable?'<form id="answer-form"><label>Ответ<input id="answer" name="answer" placeholder="Число или выражение" autocomplete="off" required maxlength="120"></label><button class="primary" type="submit">Проверить</button>'
+    + (editable&&!current.reviewMode?'<form id="answer-form"><label>Ответ<input id="answer" name="answer" placeholder="Число или выражение" autocomplete="off" required maxlength="120"></label><button class="primary" type="submit">Проверить</button>'
       +(calc?action('Калькулятор','calculator'):'')+(current.steps?action(num===10?'Формулы':'Подсказка','hint'): '')+(current.hasSolution?action('Разбор','solution'):'')+'</form>':'')
-    +(i.done&&!teacher()&&current.hasSolution?'<div class="actions">'+action('Посмотреть разбор','solution')+'</div>':'')
+    +(current.reviewMode?'<div class="actions">'+(current.hasSolution?action('Разбор','solution'):'')+reviewControl()+'</div>':'')
+    +(i.done&&!teacher()&&!current.reviewMode&&current.hasSolution?'<div class="actions">'+action('Посмотреть разбор','solution')+'</div>':'')
     +(teacher()?'<div class="actions">'+(Number.isFinite(current.answer)&&!lesson?'<span class="note">Ответ '+h(String(current.answer).replace('.',','))+'</span>':'')
       +(w?.kind==='homework'&&w.state==='assigned'&&!i.done?action('Снять ДЗ','unmark-work',i.id):'')+'</div>':'')
     +'<p class="note">Ошибок: '+i.wrong+(i.hints?' · была подсказка':'')+'</p>'

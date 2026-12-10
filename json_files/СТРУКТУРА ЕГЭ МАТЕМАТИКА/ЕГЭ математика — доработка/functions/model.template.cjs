@@ -127,7 +127,7 @@ function bankArchive(num,bankState){
 }
 function metadata(t,num) {
   const topic=t.topicName||bank(num).find(row=>row.topic===t.topic)?.topicName||t.topic;
-  return {id:t.id,number:t.number,title:t.title,topic,kind:t.kind,source:t.source,type:t.type,method:t.method,difficulty:t.difficulty,sourceMeta:t.sourceMeta,realEge:t.realEge};
+  return {id:t.id,number:t.number,title:t.title,topic,kind:t.kind,source:t.source,type:t.type,method:t.method,difficulty:t.difficulty,sourceMeta:t.sourceMeta,realEge:t.realEge,provenance:t.provenance};
 }
 function resolveVariant(t,item){
   return t?.variants[(item.nativeRevision||0)<(t?.revision||1) && t?.variants['prior-'+item.variant] ? 'prior-'+item.variant : item.variant];
@@ -137,7 +137,10 @@ function question(num, item, teacher = false, bankState) {
   const v=resolveVariant(t,item);
   if(!v) fail('Задача недоступна.');
   const safe={...metadata(t,num),number:v.number||t.number,question:v.question,figure:v.figure,steps:v.hints.length,hasSolution:Boolean(v.solution),variant:item.variant,vars:v.vars||null,legacy:v.legacy===true,json:v.json===true,...(v.reviewMode?{reviewMode:true}:{})};
-  if(item.variant!=='original'||v!==t.variants.original)delete safe.realEge;
+  if(item.variant!=='original'||v!==t.variants.original){
+    delete safe.realEge;
+    delete safe.provenance;
+  }
   if(teacher){
     safe.answer=v.answer;
     if(v.json) safe.edit={hints:v.hints,solution:v.solution};
@@ -336,6 +339,7 @@ function apply(rec, role, num, action, data, info, now=Date.now()) {
   if(action==='solution' && item.done && v.solution) return {help:v.solution};
   if((w && w.state!=='assigned')||item.done) fail('Задача завершена.');
   if(v.reviewMode){
+    if(action==='solution'&&v.solution){item.hints++;item.touchedAt=now;return {help:v.solution};}
     if(action==='assistance'){
       item.hints++;item.touchedAt=now;return {};
     }

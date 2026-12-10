@@ -283,7 +283,7 @@
     if(!entry)throw new Error('В исходном тренажёре не найдена задача '+payload.taskId+'.');
     if(num===14&&view!=='tasks')setView('tasks');
     show(entry,payload);applyAppearance(payload);applyGeometry(payload.geometryFocus);
-    send('native-opened',{token:payload.token});
+    send('native-opened',{token:payload.token,opening:payload.opening});
     reportSelection();
     toolSignature='';observeTools();renderReviewLinks();fitContent();
   }
@@ -298,7 +298,7 @@
     if(event.source!==parent||event.origin!==location.origin||!ready)return;
     const message=event.data;
     if(message?.type==='cabinet-open'){
-      try{open(message);}catch(error){send('native-error',{token:message.token,message:error.message});}
+      try{open(message);}catch(error){send('native-error',{token:message.token,opening:message.opening,message:error.message});}
     }else if(message?.type==='cabinet-geometry'&&session){applyGeometry(message.focus);
     }else if(message?.type==='cabinet-appearance'&&session){applyAppearance(message);fitContent();
     }else if(message?.type==='cabinet-tool'&&session){

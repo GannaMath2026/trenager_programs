@@ -117,7 +117,7 @@ function open(p){
   listening=true;
   const state=progress();
   sent=state?signature(state):'';
-  tell('native-opened',{token:p.token,num});
+  tell('native-opened',{token:p.token,opening:p.opening,num});
   geometryCardTools();
   scanLessonTask();
   scanTools();
@@ -409,7 +409,7 @@ window.addEventListener('message',event=>{
   if(event.origin!==hereOrigin||event.source!==parent)return;
   const data=event.data;
   if(data?.type==='cabinet-open'){
-    try{open(data);} catch(error){tell('native-error',{token:data.token,message:error.message});}
+    try{open(data);} catch(error){tell('native-error',{token:data.token,opening:data.opening,message:error.message});}
   }else if(data?.type==='cabinet-focus'){
     focusMode(data.focus);
   }else if(data?.type==='cabinet-lock'){

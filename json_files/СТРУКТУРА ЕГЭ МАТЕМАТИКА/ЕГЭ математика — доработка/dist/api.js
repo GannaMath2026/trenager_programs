@@ -8,6 +8,7 @@
   const firebaseConfigured=Boolean(config?.firebase?.apiKey&&config.firebase.projectId);
   const pageSession='ege-part1-page-code:'+location.pathname.replace(/index\.html$/,'');
   const pagesData=window.EGE_PAGES_DATA;
+  const assetsVersion=new URL(document.currentScript.src).search;
   let model, auth, sdk, invoke, firebaseDb, fsApi;
   let identity;
   let published,geometryReviews={};
@@ -57,7 +58,7 @@
       }catch{}
     }
     if(local||pages){
-      await script('platform-demo.js');
+      await script('platform-demo.js'+assetsVersion);
       model=window.PlatformModel;
       if(pages){
         const code=sessionStorage.getItem(pageSession);

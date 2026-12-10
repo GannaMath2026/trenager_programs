@@ -1,10 +1,15 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const reg=require('./functions/registry.json');
+const {createHash}=require('node:crypto');
 const originals=path.join(__dirname,'Исходные тренажёры');
 const part2Originals=path.join(__dirname,'..','ДЛЯ БАЗЫ');
 const part2Bridge=path.join(__dirname,'dist','native-part2.source.js');
-const dest=path.join(__dirname,'dist','native');
+const dist=path.join(__dirname,'dist');
+const dest=path.join(dist,'native');
+const asset=name=>name+'?v='+createHash('sha256').update(fs.readFileSync(path.join(dist,name))).digest('hex').slice(0,12);
+const focusAsset=asset('native-focus.css');
+const bridgeAsset=asset('native-bridge.js');
 const transientStorage=`if(window.__egePart2||new URLSearchParams(location.search).get("ephemeral")==="1"){
   const values=new Map();
   const storage={
@@ -175,7 +180,9 @@ for(const app of reg.filter(a=>a.file&&(!selected.size||selected.has(a.num)))){
   html=html.replace(/const storageKey = "ege(?:7-calculations|6-equations)-v1:" \+ \(seed\?\.key \|\| "main"\);/,'const storageKey = window.__nativeScope;');
   const end=html.lastIndexOf('</body>');
   if(end<0) throw new Error('В исходнике нет конца страницы: '+app.file);
-  const bridge=app.num>=13?'<script data-num="'+app.num+'">'+fs.readFileSync(part2Bridge,'utf8')+'</script>\n'
-    :'<link rel="stylesheet" href="../native-focus.css"><script src="../native-bridge.js" data-num="'+app.num+'"></script>\n';
+  const focus=app.num<13||[16,17].includes(app.num)?'<link rel="stylesheet" href="../'+focusAsset+'">':'';
+  const bridge=focus+(app.num>=13
+    ?'<script data-num="'+app.num+'">'+fs.readFileSync(part2Bridge,'utf8')+'</script>\n'
+    :'<script src="../'+bridgeAsset+'" data-num="'+app.num+'"></script>\n');
   fs.writeFileSync(path.join(dest,app.num+'.html'),html.slice(0,end)+bridge+html.slice(end));
 }
