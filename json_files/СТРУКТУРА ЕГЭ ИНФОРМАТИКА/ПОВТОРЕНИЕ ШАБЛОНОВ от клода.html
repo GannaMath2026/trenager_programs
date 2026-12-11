@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Конструктор кода · ЕГЭ Информатика</title>
+<meta name="claude:search" content="Конструктор кода для подготовки к ЕГЭ по информатике. Меню с номерами заданий, затем тренажёр: код и смысл, разбор с голосом, сборка строк, ошибки, пропуски, вопросы знать и уметь. Тёмная и светлая тема.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e1220;--card:#171d31;--ink:#e6e9f5;--mut:#8b93b8;--line:#2a3150;
+  --pri:#4f6bff;--pri2:#7b5cff;--ok:#22c55e;--okl:#123a26;--err:#ef4444;--errl:#3b1518;
+  --warn:#f59e0b;--warnl:#3a2c0d;--code:#0b0f1d;--code2:#141a2e;--cink:#dbe4ff;
+  --sh:0 8px 24px rgba(0,0,0,.35);
+}
+[data-theme=light]{
+  --bg:#eef1f9;--card:#ffffff;--ink:#1d2640;--mut:#6b7491;--line:#dfe4f0;
+  --okl:#dff6ea;--errl:#ffe3e3;--warnl:#fff3d6;--code:#10152a;--code2:#1c2444;
+  --sh:0 6px 22px rgba(30,40,80,.10);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Nunito','Segoe UI',Roboto,Arial,sans-serif}
+button{font:inherit;cursor:pointer}input{font:inherit;color:inherit}
+.mono,code,pre{font-family:'JetBrains Mono','Cascadia Code',Consolas,monospace}
+
+/* ===== Верхняя панель ===== */
+.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:8px;padding:9px 16px;background:var(--card);box-shadow:0 2px 12px rgba(0,0,0,.18);flex-wrap:wrap}
+.logo{font-weight:900;font-size:17px;display:flex;align-items:center;gap:9px;white-space:nowrap;cursor:pointer;user-select:none}
+.logo i{font-style:normal;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;font-size:13px;font-family:'JetBrains Mono',monospace}
+.logo b{background:linear-gradient(135deg,var(--pri),var(--pri2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.top .sp{flex:1}
+.stat{display:flex;align-items:center;gap:6px;background:var(--bg);border:1.5px solid var(--line);border-radius:11px;padding:5px 12px;font-weight:800;font-size:14px}
+.ib{border:0;background:var(--bg);color:var(--ink);border-radius:10px;padding:7px 11px;font-weight:700;white-space:nowrap;border:1.5px solid var(--line)}
+.ib:hover{border-color:var(--pri)}
+
+/* ===== Каркас ===== */
+.lay{display:grid;grid-template-columns:300px 1fr;gap:16px;padding:16px;margin:0;align-items:start}
+.side{position:sticky;top:66px;max-height:calc(100vh - 82px);overflow:auto;background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:12px}
+.main{min-width:0}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:16px 20px;margin-bottom:14px}
+
+/* ===== Сайдбар ===== */
+.side-head{display:flex;align-items:center;justify-content:space-between;font-weight:900;font-size:14px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px;padding:2px 6px 10px}
+.tchip{display:flex;gap:10px;align-items:center;padding:8px 9px;border-radius:12px;cursor:pointer;border:1.5px solid transparent;transition:.12s;user-select:none}
+.tchip:hover{background:var(--bg)}
+.tchip.on{border-color:var(--pri);background:rgba(79,107,255,.12)}
+.tnum{flex:none;min-width:36px;height:30px;padding:0 6px;border-radius:9px;display:grid;place-items:center;background:var(--code2);color:#9db4ff;font-weight:800;font-size:12.5px;font-family:'JetBrains Mono',monospace}
+.tchip.on .tnum{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff}
+.tmeta{min-width:0;flex:1}
+.tname{display:block;font-weight:800;font-size:13.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tsub{display:block;font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dots{display:flex;gap:3px;flex:none}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.dot.done{background:var(--ok);box-shadow:0 0 6px rgba(34,197,94,.6)}
+.tgroup{margin-bottom:2px}
+.ghead .chev{color:var(--mut);font-size:12px;flex:none;width:14px;text-align:center}
+.gitems{display:flex;flex-direction:column;gap:1px;margin:2px 0 8px}
+.tchip.sub{margin-left:20px;padding:6px 8px 6px 10px;border-left:2px solid var(--line);border-radius:0 10px 10px 0}
+.tchip.sub .tname{font-size:12.5px;font-weight:700;white-space:normal;line-height:1.3}
+.tchip.sub.on{border-left-color:var(--pri)}
+.level-box{margin-top:12px;padding:12px;border-radius:14px;background:var(--bg);border:1.5px solid var(--line)}
+.lv-name{font-weight:900;font-size:14px}
+.lv-bar{height:8px;border-radius:6px;background:var(--line);margin:8px 0 6px;overflow:hidden}
+.lv-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--pri),var(--pri2));transition:width .4s}
+.lv-sub{font-size:12px;color:var(--mut);font-weight:700}
+
+/* ===== Шапка задачи ===== */
+.task-head{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.th-num{flex:none;min-width:52px;height:44px;padding:0 10px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;font-weight:900;font-size:17px;font-family:'JetBrains Mono',monospace}
+.th-body{flex:1;min-width:220px}
+.th-title{font-weight:900;font-size:19px;line-height:1.25}
+.th-sub{color:var(--mut);font-weight:700;font-size:13px;margin-top:2px}
+details.tip{margin-top:10px;background:var(--warnl);border:1.5px solid var(--warn);border-radius:12px;padding:9px 14px;font-size:13.5px}
+details.tip summary{cursor:pointer;font-weight:800;color:var(--warn);user-select:none}
+details.tip[open] summary{margin-bottom:5px}
+.stmt{margin-top:12px;background:rgba(245,158,11,.14);border:1.5px solid var(--warn);border-left:6px solid var(--warn);border-radius:12px;padding:12px 16px;font-size:15.5px;line-height:1.6;white-space:pre-line;font-weight:600}
+.stmt b.sh{display:block;color:var(--warn);font-size:12.5px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.need{margin-top:10px;padding-top:8px;border-top:1px dashed var(--warn);white-space:normal;font-size:14px}.need ul{margin:4px 0 0;padding-left:20px}
+#menu{min-height:calc(100vh - 56px);padding:28px 20px;display:flex;flex-direction:column;align-items:center}
+.m-title{font-weight:900;font-size:28px;margin:6px 0 4px;text-align:center}.m-sub{color:var(--mut);font-weight:700;margin-bottom:22px;text-align:center}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;width:100%;max-width:1100px}
+.tile{background:var(--card);border:2px solid var(--line);border-radius:20px;box-shadow:var(--sh);padding:18px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;transition:.13s;min-height:150px}
+.tile:hover{border-color:var(--pri);transform:translateY(-3px)}
+.tile .big{font:900 38px/1 'JetBrains Mono',monospace;background:linear-gradient(135deg,var(--pri),var(--pri2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tile .tt{font-weight:800;font-size:13.5px}.tile.stub{opacity:.5}
+.mv{display:flex;gap:4px;flex:none}.cl.cur{background:rgba(79,107,255,.22)}
+.qb{margin-bottom:18px}.qq{font-weight:800;margin:4px 0 8px}
+.op{display:block;width:100%;text-align:left;margin:6px 0;padding:9px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 13.5px 'JetBrains Mono',monospace;white-space:pre-wrap}
+.op:hover{border-color:var(--pri)}.op.ok{border-color:var(--ok);background:var(--okl)}.op.bad{border-color:var(--err);background:var(--errl)}.fb{color:var(--mut);font-weight:700;margin-top:4px}
+
+/* ===== Вкладки ===== */
+.tabs{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
+.tabs button{border:1.5px solid var(--line);padding:8px 15px;border-radius:11px;background:var(--card);color:var(--ink);font-weight:800;font-size:13.5px;transition:.13s}
+.tabs button:hover{border-color:var(--pri)}
+.tabs button.on{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;border-color:transparent;box-shadow:0 5px 14px rgba(79,107,255,.35)}
+.tabs button .bdg{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--ok);color:#fff;font-size:11px;margin-left:6px}
+
+/* ===== Кнопки ===== */
+.btn{border:0;border-radius:11px;padding:8px 15px;font-weight:800;background:var(--card);color:var(--ink);box-shadow:0 0 0 1.5px var(--line) inset;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;transition:.15s;font-size:14px}
+.btn:hover{box-shadow:0 0 0 1.5px var(--pri) inset}
+.btn.pri{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;box-shadow:0 6px 16px rgba(79,107,255,.3)}
+.btn.ok{background:var(--ok);color:#fff;box-shadow:none}
+.btn.sm{padding:5px 10px;font-size:13px;border-radius:9px}
+.btn.on{background:rgba(79,107,255,.15);box-shadow:0 0 0 1.5px var(--pri) inset;color:#8fa4ff}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hint{color:var(--mut);font-size:13px;font-weight:600}
+
+/* ===== Панель кода (IDE) ===== */
+.codep{background:var(--code);border-radius:14px;padding:10px 0;overflow:auto;border:1px solid rgba(255,255,255,.06);box-shadow:inset 0 2px 12px rgba(0,0,0,.35)}
+.cl{display:flex;font:13.5px/1.6 'JetBrains Mono',Consolas,monospace;white-space:pre;color:var(--cink);width:max-content;min-width:100%}
+.cl .ln{flex:none;width:40px;text-align:right;padding-right:14px;color:#46507a;user-select:none}
+.cl .lc{flex:1;padding-right:14px;min-width:0}
+.cl.click{cursor:pointer;transition:background .1s}
+.cl.click:hover{background:rgba(79,107,255,.12)}
+.cl.good{background:rgba(34,197,94,.16)}
+.cl.good .ln{color:var(--ok)}
+.cl.bad{animation:shake .4s;background:rgba(239,68,68,.18)}
+.tok-kw{color:#c792ea;font-weight:700}.tok-fn{color:#82aaff}.tok-num{color:#f78c6c}.tok-str{color:#c3e88d}.tok-com{color:#5b6480;font-style:italic}.tok-op{color:#89ddff}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* ===== Консоль интерпретатора ===== */
+.consp{background:#05070f;border:1px solid rgba(255,255,255,.08);border-radius:14px;margin-top:12px;overflow:hidden}
+.cons-head{display:flex;align-items:center;gap:8px;padding:7px 14px;background:#0d1120;color:#8b93b8;font:700 12px 'Nunito',sans-serif;border-bottom:1px solid rgba(255,255,255,.06)}
+.cons-head .cdot{width:10px;height:10px;border-radius:50%}
+.cons-body{padding:11px 14px;font:13px/1.55 'JetBrains Mono',Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+.cons-body .cp{color:#7ee787;font-weight:700}
+.cons-body .ce{color:#ff7b72}
+.cons-body .co{color:#d5e0ff}
+.cons-body .cw{color:#fbbf24;font-weight:700}
+
+/* ===== Сборка (Parson's) ===== */
+.builder-lay{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:6px}
+@media(max-width:820px){.builder-lay{grid-template-columns:1fr}}
+.zone-title{font-weight:900;font-size:14px;margin:0 0 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+.pool-area{background:var(--code);border-radius:14px;padding:12px;min-height:180px;display:flex;flex-direction:column;gap:7px;border:1px solid rgba(255,255,255,.06);overflow-x:auto}
+.drop-area{background:var(--bg);border:2px dashed var(--line);border-radius:14px;padding:12px;min-height:180px;display:flex;flex-direction:column;gap:7px;overflow-x:auto}
+.drop-area.full{border-color:var(--pri);border-style:solid}
+.pool-item{background:var(--code2);color:var(--cink);font:13px/1.5 'JetBrains Mono',Consolas,monospace;padding:8px 11px;border-radius:9px;cursor:pointer;border:1px solid transparent;display:flex;justify-content:space-between;align-items:center;gap:8px;transition:.12s;white-space:pre;width:max-content;min-width:100%}
+.pool-item:hover{border-color:var(--pri);transform:translateY(-1px)}
+.pool-item .plus{color:#7ee787;font-weight:900;font-size:17px;flex:none}
+.drop-area .pool-item{background:var(--code)}
+.drop-area .pool-item:hover{border-color:var(--err)}
+.drop-area .pool-item .minus{color:#ff7b72;font-weight:900;flex:none}
+.pi-desc{display:block;font:600 11.5px 'Nunito',sans-serif;color:var(--mut);margin-top:3px;white-space:normal;max-width:70ch}
+.res-msg{margin-top:12px;font-weight:800;font-size:14.5px;min-height:22px}
+.res-msg.ok{color:var(--ok)}.res-msg.err{color:var(--err)}
+
+/* ===== Матчинг ===== */
+.match-board{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:12px}
+@media(max-width:820px){.match-board{grid-template-columns:1fr}}
+.code-line{border-radius:9px;padding:8px 12px;font:13px/1.5 'JetBrains Mono',Consolas,monospace;background:var(--code);color:var(--cink);border:1px solid rgba(255,255,255,.07);margin-bottom:7px;cursor:pointer;white-space:pre;width:max-content;min-width:100%;transition:.12s}
+#mleft,#mright{overflow-x:auto}
+.code-line:hover{border-color:var(--pri)}
+.code-line.selected{border-color:var(--pri);box-shadow:0 0 0 1.5px var(--pri)}
+.code-line.matched{opacity:.55;background:var(--okl);border-color:var(--ok);pointer-events:none}
+.desc-item{background:var(--card);padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);font-size:13.5px;font-weight:600;line-height:1.45;margin-bottom:7px;cursor:pointer;transition:.12s}
+.desc-item:hover{border-color:var(--pri)}
+.desc-item.selected{border-color:var(--pri);box-shadow:0 0 0 1.5px var(--pri);background:rgba(79,107,255,.1)}
+.desc-item.matched{opacity:.55;background:var(--okl);border-color:var(--ok);pointer-events:none}
+.match-prog{display:flex;align-items:center;gap:10px;font-weight:800;font-size:13.5px}
+.mp-bar{flex:1;height:8px;border-radius:6px;background:var(--line);overflow:hidden;max-width:260px}
+.mp-fill{height:100%;background:var(--ok);transition:width .3s}
+
+/* ===== Режим «Ошибки» ===== */
+.bug-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.bug-chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 13px;font-weight:800;font-size:13px}
+.bug-chip.on{border-color:var(--err);background:var(--errl)}
+.bug-chip.solved{border-color:var(--ok);background:var(--okl)}
+.kind{display:inline-flex;align-items:center;gap:6px;border-radius:9px;padding:4px 11px;font-weight:800;font-size:12.5px}
+.kind.logic{background:var(--warnl);color:var(--warn)}
+.kind.run{background:var(--errl);color:var(--err)}
+.kind.syn{background:rgba(199,146,234,.15);color:#c792ea}
+.fix-card{margin-top:14px;background:var(--card);border:1.5px solid var(--ok);border-radius:14px;padding:14px 16px}
+.fx-title{font-weight:900;color:var(--ok);font-size:15px;margin-bottom:8px}
+.fx-diff{font:13px/1.6 'JetBrains Mono',Consolas,monospace;border-radius:10px;overflow:hidden;margin-bottom:10px}
+.fx-bad,.fx-good{padding:7px 12px;white-space:pre-wrap;word-break:break-word}
+.fx-bad{background:var(--errl);color:#ff9b9b;text-decoration:line-through}
+.fx-good{background:var(--okl);color:#7ee787}
+.fx-expl{font-size:14px;line-height:1.55}
+
+/* ===== Пропуски ===== */
+.bl{background:#0e2a1c;border:1.5px solid #2ea86e;color:#7ee787;border-radius:7px;font:700 13px 'JetBrains Mono',Consolas,monospace;padding:2px 8px;text-align:center;outline:none;margin:0 2px}
+.bl:focus{border-color:#7ee787;box-shadow:0 0 0 2px rgba(126,231,135,.25)}
+.bl.good{background:#123a26;border-color:var(--ok)}
+.bl.bad{background:#3b1518;border-color:var(--err);color:#ff9b9b;animation:shake .4s}
+
+/* ===== Тосты и конфетти ===== */
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#1d2640;color:#fff;padding:11px 20px;border-radius:12px;z-index:300;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:90vw;font-weight:700;border:1.5px solid var(--pri);animation:tin .25s}
+@keyframes tin{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+.cf{position:fixed;top:-12px;z-index:400;pointer-events:none;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(108vh) rotate(720deg);opacity:.7}}
+
+@media(max-width:900px){
+  .lay{grid-template-columns:1fr;padding:10px}
+  .side{position:static;max-height:none}
+  #task-list{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+  .top .stat{padding:4px 9px;font-size:13px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" onclick="showMenu()"><i>{;}</i><span>Конструктор кода <b>ЕГЭ · Информатика</b></span></a>
+  <div class="sp"></div>
+  <div class="stat" id="st-points" title="Очки за решённые режимы">⭐ 0</div>
+  <div class="stat" id="st-streak" title="Серия успехов подряд">🔥 0</div>
+  <button class="ib" onclick="showMenu()">☰ Меню</button>
+  <button class="ib" id="theme-btn" title="Переключить тему">☀️</button>
+  <button class="ib" id="reset-btn" title="Сбросить весь прогресс">↺</button>
+</header>
+
+<div id="menu"></div>
+
+<div class="lay" id="lay" style="display:none">
+  <aside class="side">
+    <div class="side-head"><span>Задачи</span><button class="btn sm" id="rnd-btn" title="Случайная задача">🎲</button></div>
+    <div id="task-list"></div>
+    <div class="level-box" id="level-box"></div>
+  </aside>
+  <main class="main">
+    <div class="card task-head" id="task-head"></div>
+    <div class="tabs" id="tabs">
+      <button data-tab="m2">🔁 Код → Смысл</button>
+      <button data-tab="voice">🔊 Разбор кода</button>
+      <button data-tab="m1">🔤 Смысл → Код</button>
+      <button data-tab="build">🧩 Сборка кода</button>
+      <button data-tab="bugs">🐞 Ошибки</button>
+      <button data-tab="blanks">✏️ Пропуски</button>
+      <button data-tab="know">🎯 Знать и уметь</button>
+    </div>
+    <div id="content"></div>
+    <div id="hintbox"></div>
+  </main>
+</div>
+
+<script>
+/* =====================================================================
+   БАЗА ЗАДАЧ. Как добавить новую:
+   { id, num, title, sub, tip,
+     swappable: [[i,j,...]]  — группы строк, которые можно менять местами в «Сборке»
+     lines: [{t: 'строка кода', d: 'описание смысла'}]  — id строки = её индекс
+     bugs: [{line: индекс строки, kind: 'logic|run|syn', buggy: 'строка с ошибкой',
+             cons: 'вывод интерпретатора', hint, expl}] }
+   ===================================================================== */
+const TASKS = [
+{
+  id:'t1a', num:'№1', title:'Графы и перестановки', sub:'вариант 1 — проверка через all()',
+  st:"Даны две таблицы рёбер одного и того же графа: в первой вершины обозначены цифрами, во второй — буквами в другом порядке. Найдите перестановку букв, соответствующую цифрам (ребро АВ совпадает с ВА).",
+  tip:"Перебираем все перестановки букв и подставляем их вместо цифр. Перестановка подходит, если каждое ребро цифровой таблицы (в любую сторону) есть в буквенной. all() проверяет все рёбра сразу.",
+  swappable:[[2,3]],
+  lines:[
+    {t:"from itertools import *", d:"Импортируем itertools — нужна функция permutations"},
+    {t:"for per in permutations('АБВГДЕЖ'):", d:"Перебираем все перестановки букв — кандидатов в соответствие"},
+    {t:"    p1 = '12 14 15 16 17 24 26 35 56 57'", d:"Таблица из условия: рёбра, записанные цифрами"},
+    {t:"    p2 = 'АВ БВ БГ ВГ ВЕ ГЕ ГЖ ГД ДЖ ЕЖ'", d:"Таблица из условия: те же рёбра буквами"},
+    {t:"    for a,b in zip('1234567',per): p1=p1.replace(a,b)", d:"Заменяем каждую цифру на букву из текущей перестановки"},
+    {t:"    if all( c in p2 or c[::-1] in p2 for c in p1.split() ): print(per)", d:"Все рёбра нашлись (в любую сторону) — печатаем перестановку"}
+  ],
+  bugs:[
+    {line:5, kind:'logic', buggy:"    if all( c in p2 for c in p1.split() ): print(per)",
+     cons:">>> python main.py\n!! Программа завершилась, но ничего не вывела — хотя решение существует",
+     hint:"Ребро АВ и ребро ВА — это одно и то же. Учитывает ли это код?",
+     expl:"Без проверки c[::-1] ребро 'БА' не находится в строке 'АВ ...', хотя это то же самое ребро. Граф неориентированный — направление записи не важно, поэтому проверяют оба варианта."},
+    {line:1, kind:'run', buggy:"for per in permutation('АБВГДЕЖ'):",
+     cons:">>> python main.py\nTraceback (most recent call last):\n  File \"main.py\", line 2, in <module>\n    for per in permutation('АБВГДЕЖ'):\nNameError: name 'permutation' is not defined",
+     hint:"Точно ли так называется функция в itertools?",
+     expl:"Функция называется permutations (во множественном числе). Опечатка в имени — NameError: Python не находит такое имя. Проверяй написание по документации."}
+  ]
+},
+{
+  id:'t1b', num:'№1', title:'Графы и перестановки', sub:'вариант 2 — цикл for/else с break',
+  st:"Даны две таблицы рёбер одного и того же графа: в первой вершины обозначены цифрами, во второй — буквами в другом порядке. Найдите перестановку букв, соответствующую цифрам (ребро АВ совпадает с ВА).",
+  tip:"Та же задача, но проверка рёбер — явным циклом: если ребро не нашлось — break, а else у for срабатывает, только когда break не было. else у цикла — мощный приём для проверки «все ли элементы подошли».",
+  swappable:[[2,3]],
+  lines:[
+    {t:"from itertools import *", d:"Импортируем itertools — нужна функция permutations"},
+    {t:"for per in permutations('АБВГДЕЖ'):", d:"Перебираем все перестановки букв"},
+    {t:"    p1 = '12 14 15 16 17 24 26 35 56 57'", d:"Таблица из условия: рёбра цифрами"},
+    {t:"    p2 = 'АВ БВ БГ ВГ ВЕ ГЕ ГЖ ГД ДЖ ЕЖ'", d:"Таблица из условия: те же рёбра буквами"},
+    {t:"    for a,b in zip('1234567',per): p1=p1.replace(a,b)", d:"Заменяем цифры на буквы текущей перестановки"},
+    {t:"    for c in p1.split():", d:"Проверяем каждое ребро из цифровой таблицы"},
+    {t:"        if c not in p2 and c[::-1] not in p2: break", d:"Ребро не нашлось ни так, ни наоборот — перестановка плохая"},
+    {t:"    else: print(per)", d:"else у for: break не было — все рёбра совпали, печатаем"}
+  ],
+  bugs:[
+    {line:6, kind:'logic', buggy:"        if c not in p2 or c[::-1] not in p2: break",
+     cons:">>> python main.py\n!! Программа завершилась, но ничего не вывела — хотя решение существует",
+     hint:"Когда ребро «плохое»: когда не нашёлся хотя бы один вариант записи или оба сразу?",
+     expl:"С or цикл прерывается, если ребро не нашлось хотя бы в одном направлении — а это почти всегда так! «Плохое» ребро — то, которого нет НИ так, НИ наоборот: здесь нужен and."},
+    {line:6, kind:'logic', buggy:"        if c not in p2 and c[::-1] not in p2: continue",
+     cons:">>> python main.py\n('А', 'Б', 'В', 'Г', 'Д', 'Е', 'Ж')\n('А', 'Б', 'В', 'Г', 'Д', 'Ж', 'Е')\n... (и так далее без остановки)\n!! Выведены все 5040 перестановок подряд",
+     hint:"Что делает continue внутри for и что в этом случае происходит с else?",
+     expl:"continue просто переходит к следующему ребру — цикл всегда доходит до конца, поэтому else срабатывает для КАЖДОЙ перестановки. Чтобы отбросить плохую перестановку, нужен break."}
+  ]
+},
+{
+  id:'t2a', num:'№2', title:'Логические выражения', sub:'вариант 1 — четыре вложенных цикла',
+  st:"Дано логическое выражение (w ∨ y) ∧ (x ≤ ¬z) ∧ ¬w. Перебором найдите комбинацию переменных x, y, z, w, при которой выражение истинно.",
+  tip:"Четыре вложенных цикла перебирают все 2⁴ = 16 комбинаций переменных. not z — это «не z»: для z = 0 даёт True (1), для z = 1 — False (0).",
+  swappable:[],
+  lines:[
+    {t:"for x in 0,1:", d:"Перебираем x: 0 или 1"},
+    {t:"    for y in 0,1:", d:"Перебираем y для каждого x"},
+    {t:"        for z in 0,1:", d:"Перебираем z"},
+    {t:"            for w in 0,1:", d:"Перебираем w — всего 16 комбинаций"},
+    {t:"                f=(w or y) and (x <= (not z)) and not w", d:"Вычисляем выражение из условия"},
+    {t:"                if f==1:", d:"Если выражение истинно"},
+    {t:"                    print(x,y,z,w)", d:"Печатаем подходящую комбинацию"}
+  ],
+  bugs:[
+    {line:5, kind:'logic', buggy:"                if f==0:",
+     cons:">>> python main.py\n0 0 0 0\n0 0 0 1\n0 0 1 0\n0 0 1 1\n... (всего 13 строк вместо 3)\n!! Выведены наборы, где выражение ЛОЖНО",
+     hint:"Какие наборы просят найти в условии — где выражение истинно или ложно?",
+     expl:"По условию нужны наборы, где выражение ИСТИННО (f == 1). С f == 0 программа печатает все «плохие» наборы — 13 строк вместо 3 правильных."},
+    {line:4, kind:'logic', buggy:"                f=(w and y) and (x <= (not z)) and not w",
+     cons:">>> python main.py\n!! Программа завершилась, но ничего не вывела — хотя решения существуют",
+     hint:"Может ли w быть одновременно 1 (для w and y) и 0 (для not w)?",
+     expl:"С (w and y) нужно w = 1, но последний множитель not w требует w = 0 — противоречие, ни один набор не подходит. В условии было (w or y)."}
+  ]
+},
+{
+  id:'t2b', num:'№2', title:'Логические выражения', sub:'вариант 2 — product вместо вложенных циклов',
+  st:"Дано логическое выражение (w ∨ y) ∧ (x ≤ ¬z) ∧ ¬w. Перебором найдите комбинацию переменных x, y, z, w, при которой выражение истинно.",
+  tip:"product([0,1], repeat=4) заменяет четыре вложенных цикла — сразу выдаёт все 16 наборов (x, y, z, w). Тот же перебор, но в одну строку.",
+  swappable:[],
+  lines:[
+    {t:"from itertools import *", d:"Импортируем itertools — нужен product"},
+    {t:"for x,y,z,w in product([0,1], repeat=4):", d:"Перебираем все 16 комбинаций из 0 и 1"},
+    {t:"    f=(w or y) and (x <= (not z)) and not w", d:"Вычисляем выражение из условия"},
+    {t:"    if f==1:", d:"Если выражение истинно"},
+    {t:"        print(x,y,z,w)", d:"Печатаем подходящую комбинацию"}
+  ],
+  bugs:[
+    {line:1, kind:'run', buggy:"for x,y,z,w in product([0,1], repeat=3):",
+     cons:">>> python main.py\nTraceback (most recent call last):\n  File \"main.py\", line 2, in <module>\n    for x,y,z,w in product([0,1], repeat=3):\nValueError: not enough values to unpack (expected 4, got 3)",
+     hint:"Сколько значений выдаёт product и сколько переменных их ждут?",
+     expl:"repeat=3 выдаёт тройки, а распаковать нужно четыре переменные x, y, z, w. repeat должен равняться числу переменных: repeat=4."},
+    {line:2, kind:'logic', buggy:"    f=(w or y) and (x <= z) and not w",
+     cons:">>> python main.py\n0 1 0 0\n0 1 1 0\n1 1 1 0\n!! Последний набор неверный: 1 1 1 0 не удовлетворяет условию",
+     hint:"Чем отличаются x <= z и x <= (not z) при z = 1?",
+     expl:"Потерялся not: x <= z при z = 1 разрешает x = 1, а по условию x ≤ ¬z требует x = 0. Два набора совпали случайно, а последний — нет: такие ошибки коварны, проверяй каждый набор."}
+  ]
+},
+{
+  id:'t2c', num:'№2', title:'Таблицы истинности', sub:'вариант 3 — перестановка столбцов + пропуски',
+  st:"Логическая функция fun(x, y, z, w) задана выражением. В таблице истинности — 3 строки с пропусками a, b, c, d, e, результаты строк должны быть [1, 0, 0]. Найдите, какой столбец таблицы какой переменной соответствует, и чему равны пропуски.",
+  tip:"Перебираем перестановку переменных (какой столбец кому соответствует) и все неизвестные ячейки. dict(zip(per, t)) сопоставляет переменные значениям строки, а ** распаковывает словарь в аргументы fun. len(set(tab)) == 3 отсекает таблицы с одинаковыми строками.",
+  swappable:[[0,1],[5,6]],
+  lines:[
+    {t:"from itertools import *", d:"Импортируем itertools: нужны permutations и product"},
+    {t:"def fun(x, y, z, w):", d:"Логическая функция из условия задачи"},
+    {t:"    return not( (x<= (not w)) and z ) and not(w <= z) and (x <= (not z))", d:"Выражение: результат для набора (x, y, z, w)"},
+    {t:"for per in permutations('xyzw'):", d:"Перебираем, какой столбец таблицы — какая переменная"},
+    {t:"    for a, b, c, d, e in product([0, 1], repeat=5):", d:"Перебираем неизвестные ячейки таблицы (пропуски)"},
+    {t:"        tab = [(1, 0, a, 0, 1), (1, 0, b, c, 0), (d, 1, e, 1, 0)]", d:"Таблица из условия: 3 строки по 5 значений"},
+    {t:"        rez = []", d:"Список результатов fun для каждой строки"},
+    {t:"        for t in tab:", d:"Идём по строкам таблицы"},
+    {t:"            rez.append(fun(**dict(zip(per, t))))", d:"Считаем fun, сопоставив значения строки переменным"},
+    {t:"        if len(set(tab)) == 3 and rez == [1, 0, 0]:", d:"Строки различны и результаты совпали с условием"},
+    {t:"            print(*per, tab)", d:"Печатаем соответствие переменных и таблицу"},
+    {t:"            break", d:"Решение найдено — к следующей перестановке"}
+  ],
+  bugs:[
+    {line:8, kind:'run', buggy:"            rez.append(fun(dict(zip(per, t))))",
+     cons:">>> python main.py\nTraceback (most recent call last):\n  File \"main.py\", line 9, in <module>\n    rez.append(fun(dict(zip(per, t))))\nTypeError: fun() missing 3 required positional arguments: 'y', 'z', and 'w'",
+     hint:"Как передать словарь в функцию как именованные аргументы?",
+     expl:"Без ** словарь передаётся как ОДИН аргумент вместо четырёх. Двойная звёздочка ** распаковывает словарь в именованные аргументы: fun(**dict(...))."},
+    {line:9, kind:'logic', buggy:"        if rez == [1, 0, 0]:",
+     cons:">>> python main.py\nx y w z [(1, 0, 1, 0, 1), (1, 0, 0, 0, 0), (0, 1, 0, 1, 0)]\nx z w y [(1, 0, 1, 0, 1), (1, 0, 0, 0, 0), (0, 1, 0, 1, 0)]\n...\n!! Выведено 84 решения вместо 8 — в таблицах появились одинаковые строки",
+     hint:"По условию все строки таблицы различны. Кто это проверял?",
+     expl:"Проверка len(set(tab)) == 3 отсекает таблицы, где строки повторяются. Без неё условие «строки различны» не выполняется, и в ответ попадают лишние решения (84 вместо 8)."}
+  ]
+},
+{
+  id:'t5', num:'№5', title:'Системы счисления', sub:'функция перевода f(n, a)',
+  st:"Базовая функция для задания №5: переводит число n в систему счисления с основанием a и возвращает запись строкой. Алгоритмы ЕГЭ строятся вокруг неё.",
+  tip:'Алгоритм перевода в систему с основанием a: делим n на a, остатки складываем с конца. max(rez, "0") защищает от пустой строки при n = 0.',
+  swappable:[[0,1],[2,3]],
+  lines:[
+    {t:"al = sorted('0123456789qwertyuiopasdfghjklzxcvbnm')", d:"Создаём алфавит цифр и сортируем его"},
+    {t:"def f(n, a):", d:"Объявляем функцию перевода в систему с основанием a"},
+    {t:"    n = abs(n)", d:"Берём модуль числа (для отрицательных)"},
+    {t:"    rez = ''", d:"Создаём пустую строку результата"},
+    {t:"    while n > 0:", d:"Цикл: пока число больше нуля"},
+    {t:"        rez = al[n % a] + rez", d:"Добавляем остаток от деления В НАЧАЛО строки"},
+    {t:"        n //= a", d:"Уменьшаем число в a раз (целочисленно)"},
+    {t:"    return max(rez, '0')", d:"Возвращаем результат (минимум '0')"}
+  ],
+  bugs:[
+    {line:4, kind:'syn', buggy:"    while n > 0",
+     cons:">>> print(f(53, 2))\n  File \"main.py\", line 5\n    while n > 0\n               ^\nSyntaxError: invalid syntax",
+     hint:"Чего не хватает в конце строки с условием цикла?",
+     expl:"Двоеточие обязательно — оно открывает блок кода. Без него Python падает ещё до запуска. То же правило у if, for, def, else, elif."},
+    {line:5, kind:'syn', buggy:"    rez = al[n % a] + rez",
+     cons:">>> print(f(53, 2))\n  File \"main.py\", line 6\n    rez = al[n % a] + rez\n    ^\nIndentationError: expected an indented block after 'while' statement on line 5",
+     hint:"Тело цикла должно быть сдвинуто ГЛУБЖЕ, чем сам while.",
+     expl:"Строка сдвинута на уровень while — тело цикла осталось пустым, и Python ругается на отступ. Внутри while каждая строка — на один отступ глубже."},
+    {line:0, kind:'run', buggy:"al = sorted('0123456789')",
+     cons:">>> print(f(255, 16))\nTraceback (most recent call last):\n  File \"main.py\", line 6, in f\n    rez = al[n % a] + rez\nIndexError: list index out of range",
+     hint:"Какая цифра нужна для 16-й системы и есть ли она в алфавите?",
+     expl:"255 = FF₁₆: нужна цифра F (индекс 15), а в алфавите всего 10 символов. sorted возвращает список — отсюда list index out of range. Алфавит должен покрывать максимальное основание."},
+    {line:2, kind:'logic', buggy:"    # n = abs(n)",
+     cons:">>> print(f(-53, 2))\n0\n!! Для отрицательного числа программа выдала 0 — цикл while n > 0 даже не начался",
+     hint:"Что происходит с отрицательным n в условии while n > 0?",
+     expl:"Без abs отрицательное n не проходит в цикл, rez остаётся пустым, и max(rez, '0') маскирует проблему, выдавая '0'. abs нужен, чтобы переводить и отрицательные числа."},
+    {line:7, kind:'logic', buggy:"    return rez",
+     cons:">>> print(f(0, 2))\n(пустая строка)\n!! Для n = 0 вернулась пустая строка вместо '0'",
+     hint:"Чему равен rez, если цикл ни разу не выполнился?",
+     expl:"При n = 0 цикл не работает и rez пустой. max(rez, '0') подставляет '0' — без этой защиты программа возвращает пустую строку."},
+    {line:5, kind:'logic', buggy:"        rez = rez + al[n % a]",
+     cons:">>> print(f(53, 2))\n101011\n!! Программа выполнилась, но число получилось «задом наперёд»",
+     hint:"Куда добавляется очередной остаток — в начало или в конец строки?",
+     expl:"Остаток от деления — младшая цифра, её нужно дописывать В НАЧАЛО строки: al[n % a] + rez. Иначе запись переворачивается: 53 → 101011 вместо 110101."}
+  ]
+},
+{
+  id:'t6', num:'№6', title:'Черепаха', sub:'узор + сетка точек',
+  st:"Черепаха рисует узор по командам из условия, затем красными точками отмечаются все узлы сетки. Нужно определить, сколько узлов попало внутрь узора или на его границу.",
+  tip:"tracer(0) ускоряет рисование, penup() отключает след, goto() прыгает без рисования. Сетка красных точек — стандартный приём задания №6, чтобы потом посчитать клетки.",
+  swappable:[[0,1],[2,3],[5,6]],
+  lines:[
+    {t:"from turtle import *", d:"Импортируем всё из модуля turtle"},
+    {t:"from itertools import *", d:"Импортируем itertools — нужен product для обхода сетки"},
+    {t:"ma = 40", d:"Масштаб: 40 пикселей на одну клетку сетки"},
+    {t:"tracer(0)", d:"Отключаем анимацию: рисунок появится мгновенно"},
+    {t:"screensize(60*ma, ma*60)", d:"Задаём размер холста под сетку"},
+    {t:"lt(90)", d:"Поворачиваем черепаху вверх (по умолчанию она смотрит вправо)"},
+    {t:"dot(10,'black')", d:"Чёрная точка в начале координат — стартовая позиция"},
+    {t:"for i in range(4):", d:"Внешний цикл: 4 повтора узора"},
+    {t:"    for j in range(3):", d:"Внутренний цикл: 3 шага в каждом повторе"},
+    {t:"        fd(ma*3)", d:"Вперёд на 3 клетки"},
+    {t:"        rt(90)", d:"Поворот направо на 90°"},
+    {t:"    lt(180)", d:"Разворот после каждой тройки шагов"},
+    {t:"penup()", d:"Поднимаем перо — перемещения больше не рисуют"},
+    {t:"for x,y in product(range(-10,10),repeat=2):", d:"Перебираем все узлы сетки от −10 до 9"},
+    {t:"    goto(ma*x,ma*y)", d:"Переходим в узел сетки (координаты в масштабе)"},
+    {t:"    dot(5,'red')", d:"Ставим красную точку"},
+    {t:"done()", d:"Завершаем: окно остаётся открытым"}
+  ],
+  bugs:[
+    {line:1, kind:'run', buggy:"# from itertools import *",
+     cons:">>> python main.py\nTraceback (most recent call last):\n  File \"main.py\", line 14, in <module>\n    for x,y in product(range(-10,10),repeat=2):\nNameError: name 'product' is not defined",
+     hint:"product — из какого модуля? turtle его не содержит.",
+     expl:"product живёт в itertools, и turtle его не экспортирует. Закомментированный импорт — и вот NameError на строке 14."},
+    {line:12, kind:'logic', buggy:"# penup()",
+     cons:">>> python main.py\n!! Рисунок отличается от эталона: красные точки соединены линиями",
+     hint:"Что делает черепаха при goto, если перо опущено?",
+     expl:"Без penup() каждый goto тянет за собой линию — сетка точек превращается в паутину. Перо поднимают перед «прыжками»."},
+    {line:5, kind:'logic', buggy:"rt(90)",
+     cons:">>> python main.py\n!! Узор получился зеркальным: черепаха стартовала вниз, а не вверх",
+     hint:"Куда смотрит черепаха сразу после создания?",
+     expl:"По умолчанию черепаха смотрит вправо (0°). lt(90) направляет её вверх, а rt(90) — вниз: весь узор отражается."}
+  ]
+},
+{
+  id:'t8a', num:'№8', title:'Перебор слов', sub:'вариант для слов — product по алфавиту',
+  st:"Алфавит задан строкой. Сколько различных слов длины 5 из его букв (буквы можно повторять) удовлетворяют условию задания?",
+  tip:"product с repeat=5 перебирает все слова длины 5 с повторениями букв. ''.join склеивает кортеж букв в строку. Условие из задания проверяем для каждого слова.",
+  swappable:[],
+  lines:[
+    {t:"from itertools import *", d:"Импортируем itertools — нужен product"},
+    {t:"l = []", d:"Список подходящих слов"},
+    {t:"for c in product('ОТСОРТИРОВАННЫЙ АЛФАВИТ', repeat=5):", d:"Перебираем все слова из 5 букв алфавита (с повторениями)"},
+    {t:"    w = ''.join(c)", d:"Склеиваем кортеж букв в слово"},
+    {t:"    if условие(w):", d:"Проверяем условие задания"},
+    {t:"        l.append(w)", d:"Добавляем подходящее слово в список"},
+    {t:"print(len(l), l)", d:"Печатаем количество и сами слова"}
+  ],
+  bugs:[
+    {line:2, kind:'logic', buggy:"for c in product('ОТСОРТИРОВАННЫЙ АЛФАВИТ', repeat=4):",
+     cons:">>> python main.py\n!! Слова получились длины 4, а по условию нужны пятибуквенные",
+     hint:"Чему равен repeat и что он означает?",
+     expl:"repeat — это длина слова. repeat=4 перебирает четырёхбуквенные слова вместо пятибуквенных."},
+    {line:3, kind:'logic', buggy:"    w = c",
+     cons:">>> python main.py\n!! В список попали кортежи букв, а не слова: [('О', 'Т', 'С', 'О', 'Р'), ...]",
+     hint:"В каком виде product выдаёт буквы?",
+     expl:"product выдаёт кортежи. Без ''.join условие и вывод работают с кортежами — ответ не совпадёт с эталоном. Склейка: w = ''.join(c)."}
+  ]
+},
+{
+  id:'t8b', num:'№8', title:'Перебор чисел', sub:'вариант для чисел — ведущий ноль',
+  st:"Сколько пятизначных чисел можно составить из цифр заданного набора (цифры можно повторять), если выполняется условие задания? Число не может начинаться с нуля.",
+  tip:"Перебираем все строки из 5 цифр через product. Проверка n[0] != '0' отсекает «числа» с ведущим нулём — таких пятизначных чисел не существует.",
+  swappable:[],
+  lines:[
+    {t:"from itertools import *", d:"Импортируем itertools — нужен product"},
+    {t:"l = []", d:"Список подходящих чисел"},
+    {t:"for c in product('0123456789', repeat=5):", d:"Перебираем все комбинации из 5 цифр"},
+    {t:"    n = ''.join(c)", d:"Склеиваем кортеж цифр в строку-число"},
+    {t:"    if n[0] != '0' and условие(n):", d:"Первая цифра не 0 + условие задания"},
+    {t:"        l.append(n)", d:"Добавляем подходящее число"},
+    {t:"print(len(l), l)", d:"Печатаем количество и сами числа"}
+  ],
+  bugs:[
+    {line:4, kind:'logic', buggy:"    if условие(n):",
+     cons:">>> python main.py\n!! В ответе «числа» с ведущим нулём — например '01234'. Таких пятизначных чисел не существует",
+     hint:"Может ли пятизначное число начинаться с нуля?",
+     expl:"Проверка n[0] != '0' обязательна: product перебирает и комбинации с нулём впереди, но это уже не пятизначные числа."},
+    {line:3, kind:'run', buggy:"    n = int(''.join(c))",
+     cons:">>> python main.py\nTraceback (most recent call last):\n  File \"main.py\", line 4, in <module>\n    if n[0] != '0' and условие(n):\nTypeError: 'int' object is not subscriptable",
+     hint:"Можно ли взять первую «цифру» у числа типа int?",
+     expl:"У int нет индексов — n[0] падает. Работаем со строкой: n = ''.join(c). А int(...) ещё и убивает ведущие нули: '01234' превратится в 1234."},
+    {line:4, kind:'logic', buggy:"    if n[0] != 0 and условие(n):",
+     cons:">>> python main.py\n!! Условие n[0] != 0 всегда истинно — числа с ведущим нулём прошли в ответ",
+     hint:"Что лежит в n[0] — строка или число?",
+     expl:"n[0] — строка, а строка никогда не равна числу: '0' != 0 — True. Сравнивай с строкой: n[0] != '0'."}
+  ]
+},
+{
+  id:'t9', num:'№9', title:'Обработка файлов', sub:'CSV, строки-списки чисел',
+  st:"В файле — строки по 5 натуральных чисел, разделённых ';'. Найдите строки, где одно число повторяется ровно 3 раза (оно не максимальное и больше 6), а остальные два числа различны. Выведите количество и номера таких строк.",
+  tip:'Читаем CSV построчно, каждую строку превращаем в отсортированный список чисел. Дальше для каждой строки проверяем условия: максимум, повторы через count, количество уникальных значений.',
+  swappable:[[1,2],[4,5,6]],
+  lines:[
+    {t:"f = open(r'D:\\вариант 1.csv')", d:"Открываем файл для чтения"},
+    {t:"s = [sorted(list(map(int, c.split(';')))) for c in f.readlines()]", d:"Каждую строку файла разбиваем по ';', превращаем в числа и сортируем"},
+    {t:"l = []", d:"Создаём список «хороших» строк"},
+    {t:"for i, c in enumerate(s, 1):", d:"Идём по списку строк с нумерацией с 1"},
+    {t:"    maxi = c[-1]", d:"Максимум в строке (список отсортирован)"},
+    {t:"    pov = [d for d in c if c.count(d) == 3]", d:"Числа, повторяющиеся ровно 3 раза"},
+    {t:"    npov = [d for d in c if c.count(d) == 1]", d:"Числа, встречающиеся 1 раз"},
+    {t:"    if maxi not in pov and (pov and max(pov) > 6) and len(npov) == 2:", d:"Проверяем все условия задания разом"},
+    {t:"        l.append((i, c))", d:"Запоминаем номер строки и саму строку"},
+    {t:"print(len(l), l)", d:"Печатаем количество и сами строки"}
+  ],
+  bugs:[
+    {line:1, kind:'run', buggy:"s = [sorted(list(map(int, c.split()))) for c in f.readlines()]",
+     cons:">>> python main.py\nTraceback (most recent call last):\n  File \"main.py\", line 2, in <module>\n    s = [sorted(list(map(int, c.split()))) for c in f.readlines()]\nValueError: invalid literal for int() with base 10: '34;51;7;19;102'",
+     hint:"Программа не смогла превратить кусок строки в число. Какой разделитель в файле?",
+     expl:"split() без аргумента разбивает по пробелам, а в CSV числа разделены точкой с запятой. Получился кусок '34;51;7;19;102', который нельзя превратить в int. Нужно c.split(';')."},
+    {line:5, kind:'logic', buggy:"    pov = [d for d in c if c.count(d) == 2]",
+     cons:">>> python main.py\n!! Программа выполнилась без ошибок, но ответ не совпал с эталоном",
+     hint:"Перечитай условие: сколько раз должно повторяться число?",
+     expl:"По условию одно число в строке повторяется ТРИ раза, а код ищет повторяющиеся ДВА раза. Такие «тихие» ошибки опаснее всего: программа работает, но решает другую задачу."}
+  ]
+},
+{
+  id:'t13', num:'№13', title:'IP-адреса', sub:'маски и перебор битов',
+  st:"Адрес состоит из 16 бит, первые 8 зафиксированы: 11010110. Переберите все варианты оставшихся битов и посчитайте адреса, у которых старший бит равен 1.",
+  tip:"Перебираем все комбинации свободных битов через product('01', repeat=k), собираем адрес конкатенацией строк и фильтруем по условию. Длина маски = repeat.",
+  swappable:[[0,1]],
+  lines:[
+    {t:"from itertools import product", d:"Импортируем функцию для перебора комбинаций"},
+    {t:"l = []", d:"Создаём пустой список подходящих адресов"},
+    {t:"for ip in product('01', repeat=8):", d:"Перебираем все последовательности из 8 нулей и единиц"},
+    {t:"    ad = '11010110'[:8] + ''.join(ip)", d:"Собираем адрес: фиксированная часть + перебираемая"},
+    {t:"    if ad[0] == '1':", d:"Проверяем условие задания (старший бит — 1)"},
+    {t:"        l.append(ad)", d:"Добавляем подходящий адрес в список"},
+    {t:"print(len(l))", d:"Печатаем количество подходящих адресов"}
+  ],
+  bugs:[
+    {line:4, kind:'logic', buggy:"    if ad[0] == 1:",
+     cons:">>> python main.py\n0\n!! Вывод подозрительно мал — условие, похоже, всегда ложно",
+     hint:"Что лежит в ad[0] — строка или число?",
+     expl:"ad — строка, поэтому ad[0] — это строка '1', а не число 1. Сравнение '1' == 1 всегда False, список остаётся пустым. Нужно ad[0] == '1'."},
+    {line:2, kind:'logic', buggy:"for ip in product('01', repeat=7):",
+     cons:">>> python main.py\n128\n!! Ожидалось другое число — проверь, сколько битов перебираем",
+     hint:"Сколько неизвестных битов в маске адреса?",
+     expl:"В условии 8 свободных битов, а product(..., repeat=7) перебирает только 7: 2⁷ = 128 вместо 2⁸ = 256. Внимательно считай разряды маски!"}
+  ]
+},
+{
+  id:'t14a', num:'№14', title:'Системы счисления', sub:'неизвестная цифра x, сумма чисел',
+  st:"Даны числа 3LFx, 67BFCxN, 4x982D и PQ20x6 в 28-й системе счисления (x — одна и та же неизвестная цифра). Найдите наименьшее x, при котором сумма чисел делится на 18, и выведите частное от деления суммы на 18.",
+  tip:"Неизвестная цифра x перебирается по алфавиту системы. int(строка, 28) переводит запись в десятичную. break останавливает перебор после первого подходящего x.",
+  swappable:[[1,2,3,4]],
+  lines:[
+    {t:"for x in '0123456789ABCDEFGHIJKLMNOPQR':", d:"Перебираем все цифры 28-й системы (x — неизвестная цифра)"},
+    {t:"    a = int(f'3LF{x}', 28)", d:"Собираем число a из шаблона 3LFx"},
+    {t:"    b = int(f'67BFC{x}N', 28)", d:"Собираем число b из шаблона 67BFCxN"},
+    {t:"    c = int(f'4{x}982D', 28)", d:"Собираем число c из шаблона 4x982D"},
+    {t:"    d = int(f'PQ20{x}6', 28)", d:"Собираем число d из шаблона PQ20x6"},
+    {t:"    v = a + b + c + d", d:"Считаем сумму всех четырёх чисел"},
+    {t:"    if v % 18 == 0:", d:"Проверяем делимость суммы на 18"},
+    {t:"        print(v // 18)", d:"Печатаем частное от деления на 18"},
+    {t:"        break", d:"Останавливаем перебор после первого подходящего x"}
+  ],
+  bugs:[
+    {line:1, kind:'run', buggy:"    a = int(f'3LF{x}', 21)",
+     cons:">>> python main.py\nTraceback (most recent call last):\n  File \"main.py\", line 2, in <module>\n    a = int(f'3LF{x}', 21)\nValueError: invalid literal for int() with base 21: '3LF0'",
+     hint:"Какая цифра не существует в 21-й системе счисления?",
+     expl:"Буква L — это цифра 21, а в 21-й системе цифры идут только до 20. В тексте ошибки видно: base 21. Все числа должны переводиться с основанием 28."},
+    {line:7, kind:'logic', buggy:"        print(v % 18)",
+     cons:">>> python main.py\n0\n!! Ответ 0 — подозрительно: мы ведь уже проверили, что остаток равен 0",
+     hint:"Что именно просят вывести в ответе?",
+     expl:"Раз v % 18 == 0, то печатать v % 18 бессмысленно — всегда 0. По условию нужно частное: v // 18."}
+  ]
+},
+{
+  id:'t14b', num:'№14', title:'Системы счисления', sub:'развёрнутая запись, разные основания',
+  st:"Три числа заданы развёрнутой записью в системах с основаниями 112, 98 и 30 и содержат неизвестную цифру x. Среди x, при которых сумма делится на 21, найдите максимальное и выведите частное от деления суммы на 21.",
+  tip:'Число в любой системе раскрывается по разрядам: цифра × основание^степень. max(l) на парах сравнивает сначала по x, поэтому [1] берёт частное при максимальном x.',
+  swappable:[[2,3,4]],
+  lines:[
+    {t:"l = []", d:"Список подходящих пар (x, частное)"},
+    {t:"for x in range(30):", d:"Перебираем x от 0 до 29 (цифра меньше любого основания)"},
+    {t:"    a = 7*112**2 + 0*112**1 + x*112**0", d:"Раскрываем по разрядам число 70x из 112-й системы"},
+    {t:"    b = 9*98**4 + 8*98**3 + x*98**2 + 10*98**1 + 16*98**0", d:"Раскрываем число из 98-й системы (10 и 16 — «буквы»-цифры)"},
+    {t:"    c = 1*30**4 + 2*30**3 + 12*30**2 + x*30**1 + 20*30**0", d:"Раскрываем число из 30-й системы"},
+    {t:"    v = a + b + c", d:"Считаем сумму трёх чисел"},
+    {t:"    if v % 21 == 0:    l.append((x, v // 21))", d:"Если сумма делится на 21 — сохраняем пару (x, частное)"},
+    {t:"print(max(l)[1])", d:"Берём пару с максимальным x и печатаем частное — элемент [1]"}
+  ],
+  bugs:[
+    {line:7, kind:'logic', buggy:"print(max(l))",
+     cons:">>> python main.py\n(22, 39944594)\n!! Выведен кортеж, а в ответ нужно одно число",
+     hint:"max(l) — это пара (x, частное). Какой элемент пары является ответом?",
+     expl:"max(l) возвращает весь кортеж (x, v // 21). Индекс [1] берёт из пары второй элемент — частное. Без [1] в ответ уходит вся пара."},
+    {line:6, kind:'logic', buggy:"    if v % 12 == 0:    l.append((x, v // 12))",
+     cons:">>> python main.py\n69907857\n!! Число не похоже на правильный ответ — перепроверь делитель",
+     hint:"На какое число должна делиться сумма по условию?",
+     expl:"Условие задачи: сумма делится на 21, а код проверяет делимость на 12. Программа честно решает другую задачу — поэтому и ответ другой."}
+  ]
+},
+{
+  id:'t15a', num:'№15', title:'Отрезки и множества', sub:'поиск минимального отрезка',
+  st:"На числовой прямой даны отрезки P=[59;228], Q=[257;356], R=[5;600]. Найдите минимальную возможную длину отрезка A, при котором логическое выражение из условия истинно при любом x.",
+  tip:"Логические отрезки P, Q, R задаём двойными неравенствами. Скользим по x и склеиваем подходящие точки в отрезки: конец отрезка — первый «плохой» x.",
+  swappable:[[0,1],[3,4,5,6]],
+  lines:[
+    {t:"from itertools import *", d:"Подключаем модуль itertools"},
+    {t:"l = []", d:"Список текущего отрезка подходящих x"},
+    {t:"for x in [c/1 for c in range(1, 200*2)]:", d:"Перебираем точки x (деление на 1 переводит в float — так принято для отрезков)"},
+    {t:"    p = (59 <= x <= 228)", d:"Отрезок P: от 59 до 228"},
+    {t:"    r = (5 <= x <= 600)", d:"Отрезок R: от 5 до 600"},
+    {t:"    q = (257 <= x <= 356)", d:"Отрезок Q: от 257 до 356"},
+    {t:"    a = 0  # 1 — максимум, 0 — минимум", d:"Переключатель: 0 — ищем минимальный отрезок, 1 — максимальный"},
+    {t:"    f = (p <= a) or (((x % 3 == 0) <= q) <= (r <= a))", d:"Логическое выражение из условия задачи"},
+    {t:"    if (f==True)==a:", d:"Проверяем, при каком a выражение истинно"},
+    {t:"        l.append(x)", d:"x подходит — добавляем в текущий отрезок"},
+    {t:"    elif l:", d:"x не подходит, но отрезок уже начался — значит, он закончился"},
+    {t:"        print(f'левый край {l[0]}, правый {l[-1]}, длина {l[-1]-l[0]}', l)", d:"Печатаем края, длину и сам отрезок"},
+    {t:"        l=[]", d:"Обнуляем список — начинаем искать следующий отрезок"}
+  ],
+  bugs:[
+    {line:10, kind:'run', buggy:"    else:",
+     cons:">>> python main.py\nTraceback (most recent call last):\n  File \"main.py\", line 12, in <module>\n    print(f'левый край {l[0]}, правый {l[-1]}, длина {l[-1]-l[0]}', l)\nIndexError: list index out of range",
+     hint:"else срабатывает и тогда, когда l ещё пустой.",
+     expl:"elif l: печатает отрезок, только если он непустой. С else: печать случается и при пустом l — обращение l[0] к пустому списку даёт IndexError. Проверка «а список не пуст?» — стандартная защита."},
+    {line:6, kind:'logic', buggy:"    a = 1  # 1 — максимум, 0 — минимум",
+     cons:">>> python main.py\n!! Программа выполнилась, но отрезки не те — что мы ищем: минимум или максимум?",
+     hint:"Комментарий в строке 7 подсказывает, за что отвечает a.",
+     expl:"a = 0 — ищем минимальный отрезок, a = 1 — максимальный. В условии просят минимальный, а код с a = 1 решает противоположную задачу. Такие константы-переключатели проверяй первыми."}
+  ]
+},
+{
+  id:'t15b', num:'№15', title:'Логические выражения', sub:'подбор A двойным перебором',
+  st:"Найдите наименьшее натуральное A, при котором выражение (x//50 > 3) ∨ (x//13 ≤ 3) ∨ (x//a > 6) истинно при всех натуральных x.",
+  tip:'Двойной перебор: внешний цикл по A, внутренний по x. else у цикла for срабатывает, только если break не было, — это проверка «все x прошли».',
+  swappable:[],
+  lines:[
+    {t:"for a in range(1, 100):", d:"Перебираем возможные значения A от 1 до 99"},
+    {t:"    for x in range(1, 10000):", d:"Для каждого A проверяем все x из большого диапазона"},
+    {t:"        f = (x//50 > 3) or (x//13 <= 3) or (x//a > 6)", d:"Логическое выражение из условия"},
+    {t:"        if not f: break", d:"Если выражение ложно хотя бы для одного x — A не подходит, выходим"},
+    {t:"    else:", d:"else цикла for: сработает, только если break не было"},
+    {t:"        print(a)", d:"Все x прошли — печатаем подходящее A"},
+    {t:"        break", d:"Останавливаем внешний цикл после первого найденного A"}
+  ],
+  bugs:[
+    {line:0, kind:'run', buggy:"for a in range(100):",
+     cons:">>> python main.py\nTraceback (most recent call last):\n  File \"main.py\", line 3, in <module>\n    f = (x//50 > 3) or (x//13 <= 3) or (x//a > 6)\nZeroDivisionError: integer division or modulo by zero",
+     hint:"При каком a падает программа и почему?",
+     expl:"range(100) начинается с нуля, и при a = 0 выражение x // a — деление на ноль. Диапазон перебора A должен начинаться с 1: range(1, 100)."},
+    {line:3, kind:'logic', buggy:"        if f: break",
+     cons:">>> python main.py\n!! Программа завершилась, но ничего не вывела",
+     hint:"Вспомни, когда срабатывает else у цикла for.",
+     expl:"Потерялся not: теперь цикл по x прерывается сразу (на первом же истинном f), else не выполняется никогда, и программа молчит. Логика: break — при плохом x, печать — если плохих не встретилось."}
+  ]
+},
+{
+  id:'t16a', num:'№16', title:'Рекуррентные функции', sub:'1 функция через списки',
+  st:"F(n) = 1 при n < 3; F(n) = F(n−1) + 3·F(n−2) при нечётном n; F(n) = сумма F(i) для i от 1 до n−1 при чётном n. Найдите F(28).",
+  tip:"Вместо рекурсии — список: базовые значения в начало, дальше заполняем слева направо. sum(F[1:n]) — срез не включает n, это ровно сумма от 1 до n−1.",
+  swappable:[],
+  lines:[
+    {t:"F = [0] * 30", d:"Список для значений F — 30 ячеек с запасом"},
+    {t:"F[0] = F[1] = F[2] = 1", d:"Базовые значения при n < 3"},
+    {t:"for n in range(3, 29):", d:"Заполняем список с 3 до 28 (29 не включается!)"},
+    {t:"    if n % 2 == 1:", d:"n нечётное"},
+    {t:"        F[n] = F[n - 1] + 3 * F[n - 2]", d:"Рекуррентная формула для нечётных n"},
+    {t:"    else:", d:"n чётное"},
+    {t:"        F[n] = sum(F[1:n])", d:"Сумма F(1)..F(n−1) — срез не включает n"},
+    {t:"print(F[28])", d:"Выводим ответ"}
+  ],
+  bugs:[
+    {line:2, kind:'logic', buggy:"for n in range(3, 28):",
+     cons:">>> python main.py\n0\n!! F[28] остался нулём — цикл закончился на 27",
+     hint:"range не включает правую границу.",
+     expl:"Чтобы вычислить F[28], цикл должен дойти до 28 включительно: range(3, 29). С range(3, 28) ячейка F[28] так и осталась базовым нулём."},
+    {line:0, kind:'run', buggy:"F = [0] * 28",
+     cons:">>> python main.py\nTraceback (most recent call last):\n  File \"main.py\", line 5, in <module>\n    F[n] = F[n - 1] + 3 * F[n - 2]\nIndexError: list assignment index out of range",
+     hint:"Хватит ли ячеек списка для индекса 28?",
+     expl:"У списка из 28 ячеек индексы 0..27 — F[28] не существует. Размер берут с запасом: [0] * 30."},
+    {line:3, kind:'logic', buggy:"    if n % 2 == 0:",
+     cons:">>> python main.py\n642686400\n!! Ответ не совпал с эталоном (814893696) — ветки формул перепутаны",
+     hint:"Для каких n какая формула из условия?",
+     expl:"При нечётном n — F(n−1) + 3·F(n−2), при чётном — сумма. Перепутав условие, получаем 642686400 вместо 814893696."}
+  ]
+},
+{
+  id:'t16b', num:'№16', title:'Рекуррентные функции', sub:'2 функции через списки',
+  st:"G(n) = 3n при n ≤ 9; G(n) = G(n−2) + 1 при n > 9. F(n) = G(n−1). Найдите F(47995).",
+  tip:"Две функции — два списка. Сначала полностью заполняем G, потом F через готовый G. Следи за границами: у G свой диапазон, у F — свой.",
+  swappable:[],
+  lines:[
+    {t:"G = [0] * 50000", d:"Список для значений G"},
+    {t:"for n in range(0, 50000, 1):", d:"Заполняем G слева направо"},
+    {t:"    if n <= 9:", d:"База: n от 0 до 9"},
+    {t:"        G[n] = 3 * n", d:"G(n) = 3n при n ≤ 9"},
+    {t:"    else:", d:"Иначе — рекуррентная формула"},
+    {t:"        G[n] = G[n - 2] + 1", d:"G(n) = G(n−2) + 1"},
+    {t:"F = [0] * 50000", d:"Список для значений F"},
+    {t:"for n in range(1, 50000, 1):", d:"Заполняем F (с 1: G(n−1) при n=0 не нужен)"},
+    {t:"    F[n] = G[n - 1]", d:"F(n) = G(n−1)"},
+    {t:"print(F[47995])", d:"Выводим ответ"}
+  ],
+  bugs:[
+    {line:5, kind:'logic', buggy:"        G[n] = G[n - 2]",
+     cons:">>> python main.py\n24\n!! Ответ 24 — в формуле потерялось +1",
+     hint:"Что добавляется на каждом шаге формулы G?",
+     expl:"Без +1 все значения вырождаются в базовые: F(47995) = 24 вместо 24017. Одна потерянная единица — и ответ мимо."},
+    {line:0, kind:'run', buggy:"G = [0] * 47995",
+     cons:">>> python main.py\nTraceback (most recent call last):\n  File \"main.py\", line 6, in <module>\n    G[n] = G[n - 2] + 1\nIndexError: list assignment index out of range",
+     hint:"До какого n идёт цикл и каков размер списка?",
+     expl:"Цикл идёт до 49999, а ячеек только 47995 — записать G[47995] некуда. Размер списка должен покрывать максимальный индекс."},
+    {line:8, kind:'logic', buggy:"    F[n] = G[n]",
+     cons:">>> python main.py\n24020\n!! Смещение на 1: по условию F(n) = G(n−1), правильный ответ 24017",
+     hint:"Какой индекс G берётся в формуле F?",
+     expl:"F(n) = G(n−1), а не G(n): ответ 24020 вместо 24017. Индексы в таких задачах — самое частое место ошибки."}
+  ]
+},
+{
+  id:'t16c', num:'№16', title:'Рекуррентные функции', sub:'1 функция через функцию (lru_cache)',
+  st:"F(n) = n − 50 при n > 70; F(n) = F(n + 2) + 2·F(3n) при n ≤ 70. Найдите F(40).",
+  tip:"Рекурсия «вверх»: n растёт к 70, где срабатывает база. lru_cache запоминает значения, прогрев кэша малыми n ускоряет ответ. sys.setrecursionlimit — на случай глубокой рекурсии.",
+  swappable:[[0,1]],
+  lines:[
+    {t:"from functools import lru_cache", d:"Импортируем кэш lru_cache"},
+    {t:"import sys", d:"Модуль sys — для лимита рекурсии"},
+    {t:"sys.setrecursionlimit(10000)", d:"Увеличиваем глубину рекурсии"},
+    {t:"@lru_cache(10000)", d:"Декоратор кэширования результатов"},
+    {t:"def F(n):", d:"Функция F"},
+    {t:"    if n > 70:", d:"Базовый случай: n > 70"},
+    {t:"        return n - 50", d:"F(n) = n − 50"},
+    {t:"    return F(n + 2) + 2*F(3*n)", d:"Рекуррентная формула при n ≤ 70"},
+    {t:"for n in range(1, 1000, 1):", d:"Прогрев кэша: считаем F для малых n"},
+    {t:"    F(n)", d:"Значения сохраняются в кэше"},
+    {t:"print(F(40))", d:"Выводим ответ — берётся из кэша"}
+  ],
+  bugs:[
+    {line:8, kind:'run', buggy:"for n in range(0, 1000, 1):",
+     cons:">>> python main.py\nTraceback (most recent call last):\n  File \"main.py\", line 10, in <module>\n    F(n)\nRecursionError: maximum recursion depth exceeded",
+     hint:"Что вычислит F(0) по формуле F(n+2) + 2·F(3n)?",
+     expl:"F(0) = F(2) + 2·F(0) — функция вызывает сама себя с тем же аргументом: бесконечная рекурсия, кэш не спасает. Прогрев начинаем с 1."},
+    {line:7, kind:'logic', buggy:"    return F(n + 2) + F(3*n)",
+     cons:">>> python main.py\n1862\n!! Ответ не совпал с эталоном (3702) — потерян коэффициент 2",
+     hint:"Сравни формулу с условием посимвольно.",
+     expl:"По условию 2·F(3n), а не F(3n): ответ 1862 вместо 3702. Формулы переписывай посимвольно."}
+  ]
+},
+{
+  id:'t16d', num:'№16', title:'Рекуррентные функции', sub:'2 взаимозависимые функции',
+  st:"F(n) = G(n) = 1 при n = 3; F(n) = 5·F(n−1) + 6·G(n−1) − 3n + 8 при n > 3; G(n) = 6·F(n−1) + 5·G(n−1) + 3 при n > 3. Найдите F(9) + G(9).",
+  tip:"Взаимозависимые функции: F вызывает G, G вызывает F. Без кэша — экспоненциальный перебор, с lru_cache всё мгновенно. База одна на обеих: n = 3.",
+  swappable:[],
+  lines:[
+    {t:"from functools import lru_cache", d:"Импортируем кэш lru_cache"},
+    {t:"@lru_cache(None)", d:"Кэш для F (без него — экспонента)"},
+    {t:"def F(n):", d:"Функция F"},
+    {t:"    if n == 3:", d:"Базовый случай F"},
+    {t:"        return 1", d:"F(3) = 1"},
+    {t:"    return 5*F(n-1) + 6*G(n-1) - 3*n + 8", d:"F через F и G"},
+    {t:"@lru_cache(None)", d:"Кэш для G"},
+    {t:"def G(n):", d:"Функция G"},
+    {t:"    if n == 3:", d:"Базовый случай G"},
+    {t:"        return 1", d:"G(3) = 1"},
+    {t:"    return 6*F(n-1) + 5*G(n-1) + 3", d:"G через F и G"},
+    {t:"print(F(9) + G(9))", d:"Выводим ответ"}
+  ],
+  bugs:[
+    {line:3, kind:'run', buggy:"    if n == 30:",
+     cons:">>> python main.py\nTraceback (most recent call last):\n  File \"main.py\", line 12, in <module>\n    print(F(9) + G(9))\nRecursionError: maximum recursion depth exceeded",
+     hint:"Спускаясь от 9 вниз (n−1), встретим ли мы n = 30?",
+     expl:"Рекурсия идёт вниз — база должна быть НИЖЕ стартового значения. С базой n == 30 спуск бесконечен: RecursionError."},
+    {line:5, kind:'logic', buggy:"    return 5*F(n-1) + 6*F(n-1) - 3*n + 8",
+     cons:">>> python main.py\n2049851\n!! Ответ не совпал с эталоном (3312821) — в формуле F потерялась G",
+     hint:"Через какие функции выражается F по условию?",
+     expl:"Суть задачи — взаимозависимость: F считается через G, а G через F. Заменив G(n−1) на F(n−1), получаем 2049851 вместо 3312821."}
+  ]
+},
+{
+  id:'t17', num:'№17', title:'Анализ последовательности', sub:'пары соседних элементов',
+  st:"В файле — последовательность чисел. Найдите количество пар соседних элементов, удовлетворяющих двум условиям (второе — через опорное значение m5), и минимальный результат среди таких пар.",
+  tip:'Классика обработки файла: читаем числа, находим опорное значение (min/max по условию), проходим по парам соседних элементов срезом s[i:i+2], фильтруем, выводим статистику.',
+  swappable:[[2,3]],
+  lines:[
+    {t:"file = open('17all.txt')", d:"Открываем файл с данными"},
+    {t:"s = [int(c) for c in file.readlines()]", d:"Считываем все числа в список"},
+    {t:"l = []", d:"Создаём пустой список для результатов"},
+    {t:"m5 = ... # вычисляем опорное значение", d:"Находим min/max число по условию задачи"},
+    {t:"for i in range(len(s) - 1):", d:"Идём по парам соседних элементов"},
+    {t:"    a, b = s[i:i+2]", d:"Берём текущую пару соседних элементов"},
+    {t:"    if условие_1(a, b) and условие_2(a, b, m5):", d:"Проверяем оба условия задачи"},
+    {t:"        l.append(результат)", d:"Добавляем результат в список"},
+    {t:"print(len(l), min(l))", d:"Выводим количество пар и минимальный результат"}
+  ],
+  bugs:[
+    {line:5, kind:'run', buggy:"    a, b = s[i:i+1]",
+     cons:">>> python main.py\nTraceback (most recent call last):\n  File \"main.py\", line 6, in <module>\n    a, b = s[i:i+1]\nValueError: not enough values to unpack (expected 2, got 1)",
+     hint:"Сколько элементов даёт срез s[i:i+1]?",
+     expl:"Срез s[i:i+1] содержит один элемент, а распаковать в две переменные a, b нужно два. Для пары соседних элементов нужен срез s[i:i+2]."},
+    {line:8, kind:'logic', buggy:"print(len(l), max(l))",
+     cons:">>> python main.py\n!! Количество верное, но второе число — не то, что просят в задании",
+     hint:"min или max — что требует условие?",
+     expl:"Программа работает без ошибок, но выводит максимум вместо минимума. Финальную строку вывода всегда сверяй с формулировкой задания."}
+  ]
+},
+{
+  id:'t19', num:'№19–21', title:'Теория игр', sub:'рекурсия + lru_cache',
+  st:"Игра: из позиции x ходят в x+2, x+3 или 2x; победа — достичь x ≥ 2200. Ходы Пети и Вани чередуются. Функция g(x, m) определяет выигрышность позиции за m ходов — основа для вопросов 19–21.",
+  tip:'Рекурсия по дереву игры: базовый случай — достигнута целевая позиция или кончились ходы. all — «при любом ответе соперника», any — «существует ход». lru_cache спасает от экспоненциального перебора.',
+  swappable:[],
+  lines:[
+    {t:"from functools import *", d:"Импортируем functools ради lru_cache"},
+    {t:"@lru_cache(None)", d:"Декоратор кэширования: каждая позиция считается один раз"},
+    {t:"def g(x, m):", d:"Функция игры: x — позиция, m — осталось ходов"},
+    {t:"    if x >= 2200: return m % 2 == 0", d:"Базовый случай: цель достигнута, проверяем чётность хода"},
+    {t:"    if m == 0: return False", d:"Ходы кончились, а цель не достигнута — проигрыш"},
+    {t:"    h = (g(x + 2, m - 1), g(x + 3, m - 1), g(x * 2, m - 1))", d:"Рассматриваем все возможные ходы из позиции"},
+    {t:"    if m % 2 == 0: return all(h)", d:"Ход Пети: все ответы Вани должны вести к победе"},
+    {t:"    else: return any(h)", d:"Ход Вани: достаточно одного выигрышного хода"}
+  ],
+  bugs:[
+    {line:5, kind:'logic', buggy:"    h = (g(x + 2, m), g(x + 3, m - 1), g(x * 2, m - 1))",
+     cons:">>> print(sum(g(x, 4) for x in range(1, 2200)))\n0\n!! Эталон даёт 4 — где-то потерялось уменьшение счётчика ходов",
+     hint:"Что должно происходить со счётчиком m после каждого хода?",
+     expl:"После хода m не уменьшается — счётчик ходов не тратится, и дерево игры перестаёт быть похожим на настоящее. Все три вызова в строке 6 должны быть с m - 1."},
+    {line:6, kind:'logic', buggy:"    if m % 2 == 0: return any(h)",
+     cons:">>> python main.py\n!! Ответы на вопросы задания не совпадают с эталоном",
+     hint:"Чей сейчас ход — Пети или Вани? Кому нужна гарантия победы?",
+     expl:"На чётных ходах нужна гарантия: ВСЕ ответы соперника ведут к победе — это all. any — это «достаточно одного удачного хода», логика для нечётных ходов."}
+  ]
+},
+{
+  id:'t23', num:'№23', title:'Динамическое программирование', sub:'подсчёт путей с условием',
+  st:"Исполнитель из числа n получает n+2, n+3, а из нечётного — ещё и 2n (команду ×2 можно применять не более 2 раз). Сколько существует программ, переводящих начальное число в 46?",
+  tip:'Динамика «в лоб»: f(n) = сумма f(следующие позиции). Базовый случай — цель достигнута (с условием или без). Ограничение на количество особых операций — дополнительный счётчик k.',
+  swappable:[],
+  lines:[
+    {t:"def f(n, k):", d:"Функция f(n, k): n — позиция, k — счётчик особых операций"},
+    {t:"    usl = k <= 2", d:"Проверяем условие: особых операций не более 2"},
+    {t:"    if n == 46 and usl: return 1", d:"Цель достигнута и условие выполнено — успех"},
+    {t:"    if n == 46 and not usl: return 0", d:"Цель достигнута, но условие нарушено — провал"},
+    {t:"    if n > 46: return 0", d:"Перепрыгнули цель — провал"},
+    {t:"    rez = 0", d:"Счётчик успешных путей"},
+    {t:"    rez += f(n + 2, k)", d:"Рекурсивно идём в +2 (k не меняется)"},
+    {t:"    rez += f(n + 3, k)", d:"Рекурсивно идём в +3 (k не меняется)"},
+    {t:"    if n % 2 == 1: rez += f(n * 2, k + 1)", d:"Если n нечётное — ход *2, счётчик растёт"},
+    {t:"    return rez", d:"Возвращаем общее количество путей"}
+  ],
+  bugs:[
+    {line:6, kind:'run', buggy:"    rez += f(n, k)",
+     cons:">>> python main.py\nTraceback (most recent call last):\n  File \"main.py\", line 7, in f\n    rez += f(n, k)\nRecursionError: maximum recursion depth exceeded in comparison",
+     hint:"Изменяется ли n в этом вызове?",
+     expl:"f(n, k) вызывает саму себя с теми же аргументами — бесконечная рекурсия. Каждый рекурсивный вызов обязан приближать к базовому случаю: здесь n должно расти (n + 2)."},
+    {line:9, kind:'run', buggy:"    return",
+     cons:">>> python main.py\nTraceback (most recent call last):\n  File \"main.py\", line 7, in f\n    rez += f(n + 2, k)\nTypeError: unsupported operand type(s) for +=: 'int' and 'NoneType'",
+     hint:"Что возвращает функция, если после return ничего не написано?",
+     expl:"Пустой return возвращает None, и сложение rez += None падает. Функция подсчёта обязана вернуть число — rez."}
+  ]
+},
+{
+  id:'t25a', num:'№25', title:'Поиск делителей', sub:'пары делителей до корня',
+  st:"Заготовка для задач №25: функция находит все делители числа, перебирая кандидатов до корня из n и собирая пары (i, n//i).",
+  tip:'Делители идут парами: если i делит n, то и n // i делит n. Достаточно перебрать до корня из n — дальше пары повторяются в обратном порядке.',
+  swappable:[],
+  lines:[
+    {t:"def delit(n):", d:"Функция поиска всех делителей числа"},
+    {t:"    rez = []", d:"Список для пар делителей"},
+    {t:"    for i in range(2, int(n**0.5) + 1):", d:"Перебираем кандидатов до корня из n включительно"},
+    {t:"        if n % i == 0:", d:"Если i — делитель (остаток равен нулю)"},
+    {t:"            rez.append((i, n//i))", d:"Добавляем пару: делитель и его «зеркало»"},
+    {t:"    return rez", d:"Возвращаем список пар"}
+  ],
+  bugs:[
+    {line:2, kind:'logic', buggy:"    for i in range(2, int(n**0.5)):",
+     cons:">>> print(delit(36))\n[(2, 18), (3, 12), (4, 9)]\n!! Где пара с делителем 6? 36 = 6 × 6",
+     hint:"range не включает правую границу.",
+     expl:"Для n = 36 корень равен 6, но range(2, 6) заканчивается на 5 — делитель 6 теряется. Поэтому к int(n**0.5) всегда добавляют +1."},
+    {line:3, kind:'logic', buggy:"        if n / i == 0:",
+     cons:">>> print(delit(36))\n[]\n!! Даже очевидные делители не найдены",
+     hint:"% и / — разные операции.",
+     expl:"n / i — обычное деление (дробное число, никогда не 0 для положительных n и i), а остаток от деления — это n % i. Условие делимости: n % i == 0."}
+  ]
+},
+{
+  id:'t25b', num:'№25', title:'Простые множители', sub:'рекурсивное разложение',
+  st:"Заготовка для задач №25: функция рекурсивно раскладывает число на простые множители — берёт первый делитель и раскладывает остаток.",
+  tip:'Рекурсивное разложение: находим первый делитель, делим n на него и повторяем. Когда делителей не осталось — число само простое, это последний множитель.',
+  swappable:[],
+  lines:[
+    {t:"def raz(n):", d:"Функция разложения на простые множители"},
+    {t:"    for i in range(2, int(n**0.5) + 1):", d:"Ищем делитель до корня из n"},
+    {t:"        if n % i == 0:", d:"Если нашли делитель"},
+    {t:"            return [i] + raz(n//i)", d:"Делитель + рекурсивное разложение остатка"},
+    {t:"    return [n]", d:"Делителей нет — число простое, возвращаем его"}
+  ],
+  bugs:[
+    {line:4, kind:'logic', buggy:"    return []",
+     cons:">>> print(raz(12), raz(30))\n[2, 2] [2, 3]\n!! 12 = 2 × 2 × 3 — где последняя тройка?",
+     hint:"Что возвращает функция, когда делителей не нашлось?",
+     expl:"Когда делителей нет, число само простое — это последний множитель, его надо вернуть: return [n]. С return [] последний простой множитель каждый раз теряется."},
+    {line:3, kind:'logic', buggy:"            return [i] + raz(n/i)",
+     cons:">>> print(raz(12))\n[2, 2, 3.0]\n!! Множители должны быть целыми числами",
+     hint:"Что возвращает оператор / ?",
+     expl:"/ даёт дробное число (float), и дальше всё разложение превращается в дроби. Для перехода к меньшему числу нужно целочисленное деление: n // i."}
+  ]
+},
+{
+  id:'t25c', num:'№25', title:'Генерация по маске', sub:'перебор цифр маски через product',
+  st:"Числа строятся по маске 124**5**79 (вместо * — цифра или пропуск). Найдите числа не больше 10⁸, которые делятся на сумму своих нечётных цифр, и выведите их вместе с суммой всех цифр.",
+  tip:"Маска с неизвестными цифрами: перебираем product из цифр и пробелов, пробелы выкидываем через replace. set защищает от дубликатов, sorted — для вывода по порядку.",
+  swappable:[[0,1]],
+  lines:[
+    {t:"from itertools import *", d:"Импортируем все функции itertools"},
+    {t:"l = set()", d:"Создаём множество (чтобы избежать дубликатов)"},
+    {t:"for a,b,c,d in product('0123456789 ',repeat=4):", d:"Перебираем 4 позиции из цифр и пробела"},
+    {t:"    n = int(f'12{4}{a}{b}5{c}{d}79'.replace(' ', ''))", d:"Формируем число по маске, убирая пробелы"},
+    {t:"    su = sum(int(c) for c in str(n) if c in '13579')", d:"Считаем сумму нечётных цифр числа"},
+    {t:"    if n <= 10**8 and n % su == 0:", d:"Проверяем условия: не больше 10^8 и делится на сумму"},
+    {t:"        su = sum(int(c) for c in str(n))", d:"Пересчитываем сумму всех цифр"},
+    {t:"        l.add((n, su))", d:"Добавляем пару (число, сумма) в множество"},
+    {t:"for c in sorted(l): print(*c)", d:"Сортируем и выводим результаты"}
+  ],
+  bugs:[
+    {line:3, kind:'run', buggy:"    n = int(f'12{4}{a}{b}5{c}{d}79')",
+     cons:">>> python main.py\nTraceback (most recent call last):\n  File \"main.py\", line 4, in <module>\n    n = int(f'12{4}{a}{b}5{c}{d}79')\nValueError: invalid literal for int() with base 10: '1240050 79'",
+     hint:"Что попадает в int(), когда вместо цифры выбран пробел?",
+     expl:"Пробелы — тоже «значения» из product. int() не понимает строки с пробелами внутри, поэтому маску чистят: .replace(' ', '') перед превращением в число."},
+    {line:1, kind:'run', buggy:"l = []",
+     cons:">>> python main.py\nTraceback (most recent call last):\n  File \"main.py\", line 8, in <module>\n    l.add((n, su))\nAttributeError: 'list' object has no attribute 'add'",
+     hint:"Каким методом добавляют в список? а в множество?",
+     expl:"В список элементы добавляют через append, а add — метод множества (set). Если нужен set (защита от дубликатов), создавай именно его: l = set()."}
+  ]
+}
+];
+
+/* ===================== СОСТОЯНИЕ ===================== */
+/* ===================== ДОПОЛНЕНИЯ К ЗАДАЧАМ ===================== */
+const T=id=>TASKS.find(t=>t.id===id);
+const put=(id,o)=>Object.assign(T(id),o);
+const insAfter=(id,o)=>TASKS.splice(TASKS.findIndex(t=>t.id===id)+1,0,o);
+const insBefore=(id,o)=>TASKS.splice(TASKS.findIndex(t=>t.id===id),0,o);
+const clone=(id,nid,sub,o)=>Object.assign(JSON.parse(JSON.stringify(T(id))),{id:nid,sub},o||{});
+const Q=(q,o,why,code)=>({q,o,why,code});
+
+put('t2c',{
+st:`Логическая функция fun(x, y, z, w) задана выражением:
+¬((x → ¬w) ∧ z) ∧ ¬(w → z) ∧ (x → ¬z)
+Фрагмент таблицы истинности: 3 различные строки, в ячейках неизвестные пропуски a, b, c, d, e.
+Строка 1: 1 0 a 0 1
+Строка 2: 1 0 b c 0
+Строка 3: d 1 e 1 0
+Результаты fun для этих строк, по порядку: 1, 0, 0.
+Определите, какой столбец какой переменной соответствует, и чему равны пропуски.`,
+need:["Функцию переписываем как есть: → это <=, ¬ это not","Какой столбец какой переменной: перебор permutations('xyzw')","Пропуски a…e: product([0, 1], repeat=5)","Условия на таблицу: строки различны (len(set(tab)) == 3) и результаты равны [1, 0, 0]"]});
+
+put('t5',{
+st:`Функция f(n, a) переводит число n в систему счисления с основанием a и возвращает запись строкой.
+Пример: f(255, 16) должна вернуть 'ff'.
+Для шестнадцатеричной системы (a = 16) нужны цифры 0–9 и a–f, поэтому алфавит al обязан содержать не меньше a символов.
+От этой функции строятся все алгоритмы задания 5: над записью s выполняют действия из условия, затем int(s, основание) возвращает число R.`,
+need:["Основание a в f(n, a) и в int(s, a) — одно и то же","Алфавит должен покрывать основание (для 16 нужны буквы a–f)","При n = 0 нужна запись '0' — за это отвечает max(rez, '0')","Отрицательные числа обрабатываем через abs(n)"]});
+
+const K5=[
+Q('Нужно НАИМЕНЬШЕЕ N, для которого выполнено условие. Какой код?',['if r <= 180:\n    print(n)\n    break','l.append(n)\nprint(min(r))','print(n) после цикла без break','for n in range(1000, 0, -1): print(n)'],'N идёт по возрастанию, первое подходящее — минимальное. Дальше ждать не нужно: break. Для максимального: print(max(l)).'),
+Q('Вопрос: «Сколько различных значений R…?». Что хранить?',['множество: l = set(); l.add(r)','список N: l.append(n)','только последнее r','сумму всех r'],'Различные значения — это set, и добавляем именно R, а не N.'),
+Q('Вопрос: «Сколько чисел N…?». Что хранить?',['список или счётчик N: l.append(n)','множество R','строку s','максимум r'],'Считаем сами числа N, поэтому в список идёт n.'),
+Q('«К записи числа дописать справа два нуля». Какой код?',["s = s + '00'","s = '00' + s","s = s * 2","s = int(s) + 2"],'Справа — строка плюс символы; слева — символы плюс строка.'),
+Q('Как получить R из записи s в системе с основанием 4?',['r = int(s, 4)','r = int(s)','r = f(s, 4)','r = s * 4'],'int(s, основание) читает строку в нужной системе. Без основания читается как десятичная.'),
+Q('«Если запись N оканчивается на 1». Какое условие?',["if s[-1] == '1':","if s[0] == '1':","if n % 10 == 1:","if s % 1 == 0:"],'Последняя цифра записи — s[-1]. n % 10 смотрит на десятичную запись, а не на запись в системе a.')];
+
+insAfter('t5',{id:'t5b',num:'№5',title:'Системы счисления',sub:'алгоритм: перебор N, запись и R',
+st:`Алгоритм строит число R по натуральному N:
+1. Строим запись N в системе счисления с основанием 4.
+2. Если N чётное — дописываем справа последнюю цифру этой записи; иначе — слева цифру 1.
+3. Полученная запись — число R в системе с основанием 4.
+Найдите наибольшее N < 1000, для которого R ≤ 180.`,
+need:["Основание 4: f(n, 4) и int(s, 4) — одинаковое","Шаги алгоритма → ветки if / else над строкой s","Условие на R: r <= 180","N идёт по порядку: для минимума print(n) и break, для максимума max(l)","R всегда нужно хранить: в список (считаем N) или в множество (считаем различные R)"],
+tip:"Этот код использует функцию f(n, a) из предыдущего варианта. Сначала переводим N в запись s, меняем запись по условию, переводим обратно в число R и проверяем условие. Если спрашивают число различных R, вместо списка берём множество: l = set() и l.add(r).",
+swappable:[],know:K5,
+lines:[
+{t:"l = []",d:"Список для найденных чисел. Если нужно число различных R — здесь будет множество.",v:"Создаём список для найденных чисел. Если в вопросе про количество различных значений R, то здесь нужно множество: l равно set."},
+{t:"for n in range(1, 1000):",d:"Перебираем все N подряд.",v:"Перебираем все натуральные N подряд. Они идут по возрастанию, и это важно: для минимума или максимума можно просто смотреть на порядок."},
+{t:"    s = f(n, 4)",d:"Запись N в четверичной системе.",v:"Переводим N в запись с основанием четыре — первый шаг алгоритма из условия. Результат — строка s."},
+{t:"    if n % 2 == 0:",d:"Условие из задачи про чётность N.",v:"Проверяем условие из задачи. Здесь стоит именно то условие, которое в тексте записано словами: чётное N."},
+{t:"        s = s + s[-1]",d:"Чётное N: дописываем справа последнюю цифру.",v:"Дописываем справа последнюю цифру записи. Справа — значит строка плюс цифра. Последняя цифра строки — s в квадратных скобках минус один."},
+{t:"    else:",d:"Иначе — N нечётное."},
+{t:"        s = '1' + s",d:"Нечётное N: дописываем слева единицу.",v:"Дописываем слева единицу: слева — значит единица плюс строка."},
+{t:"    r = int(s, 4)",d:"Переводим запись обратно в число R.",v:"Переводим полученную запись обратно в число R. Основание то же — четыре. Если основание забыть, строка прочитается как десятичное число."},
+{t:"    if r <= 180:",d:"Проверяем условие на R."},
+{t:"        l.append(n)",d:"Запоминаем N (или R, если спрашивают про R).",v:"Запоминаем то, о чём спрашивают в задаче. Если просят число N — добавляем n. Если считаем различные R — используем множество и добавляем r."},
+{t:"print(max(l))",d:"Наибольшее N — max(l).",v:"Выводим ответ. Наибольшее N — функция max. Для наименьшего обычно пишут print n и break прямо в цикле."}],
+bugs:[
+{line:7,kind:'logic',buggy:"    r = int(s)",cons:">>> python main.py\n!! R получились огромными числами — запись в четверичной системе прочитана как десятичная",hint:"В какой системе записана строка s?",expl:"int(s) читает строку как десятичное число. Чтобы получить значение записи в системе с основанием 4, нужно int(s, 4)."},
+{line:2,kind:'logic',buggy:"    s = f(n, 10)",cons:">>> python main.py\n!! Ответ не совпал с эталоном: запись строится не в той системе",hint:"Какое основание названо в условии?",expl:"Основание в f(n, …) должно совпадать с основанием из условия и с основанием в int(s, …). Здесь это 4."},
+{line:9,kind:'logic',buggy:"        l.append(r)",cons:">>> python main.py\n!! Выведено значение R, а в ответе нужно число N",hint:"Что именно спрашивают в задаче — N или R?",expl:"В список кладём то, о чём спрашивают. Ищем N — append(n). Считаем различные R — l = set() и l.add(r)."}]});
+
+put('t6',{swappable:[[0,1],[2,3,4,5,6]],before:[[2,4]]});
+
+const K8=[
+Q("«Составляют слова длины 5, буквы можно повторять». Что взять?",["product('АКНРУ', repeat=5)","permutations('АКНРУ', 5)","combinations('АКНРУ', 5)","sorted('АКНРУ')"],'Повторы разрешены — product. Без повторов — permutations.'),
+Q("«Все перестановки букв слова ТЕКСТ, сколько РАЗЛИЧНЫХ слов?»",["множество: l = set(); l.add(w)","список: l.append(w)","только len(permutations('ТЕКСТ'))","sorted(w)"],'В слове есть одинаковые буквы, перестановки дадут повторы — убираем их множеством.'),
+Q("«Какое по счёту слово в алфавитном порядке?»",["sorted(l).index(w) + 1","l.index(w)","len(l)","max(l)"],'Нумерация с единицы, поэтому плюс один; алфавитный порядок даёт sorted.'),
+Q("Что неверно в product('АКНРУ', 5) ?",["Нужно repeat=5","Нужно permutations","Нужно sorted","Ошибки нет"],'Второй позиционный аргумент product — это ещё одна последовательность. Повтор задают через repeat=.')];
+put('t8a',{
+st:`Алфавит задан строкой (буквы по порядку).
+Составляются слова длины 5 из его букв, буквы можно повторять.
+Слово подходит, если выполнено условие задания.
+Сколько слов подходит?`,
+need:["Алфавит: строка букв, отсортированная по порядку","Буквы повторяются → product(…, repeat=длина слова)","Условие задания записываем вместо условие(w)","«Сколько слов» → len(l); «какое по счёту» → индекс + 1 в отсортированном списке"],know:K8});
+insAfter('t8a',clone('t8a','t8c','вариант с множеством — перестановки слова',{
+st:`Из букв слова ТЕКСТ составляют все возможные слова, используя каждую букву по одному разу.
+Одинаковые слова считаются один раз.
+Слово подходит, если выполнено условие задания.
+Сколько РАЗЛИЧНЫХ слов подходит?`,
+need:["Каждая буква по одному разу → permutations","Буква Т встречается дважды → слова повторяются → множество l = set()","В множество добавляем методом add, а не append","«Сколько различных» → len(l)"],
+tip:"permutations перебирает порядки букв, но буква Т встречается дважды, и разные перестановки дают одно и то же слово. Множество само отбрасывает повторы.",
+lines:[
+{t:"from itertools import *",d:"Импортируем itertools — нужен permutations"},
+{t:"l = set()",d:"Множество: одинаковые слова сольются в одно",v:"Берём множество вместо списка. Буква Т в слове ТЕКСТ повторяется, поэтому разные перестановки дают одинаковые слова, а множество оставит только одно из них."},
+{t:"for c in permutations('ТЕКСТ'):",d:"Перебираем перестановки: каждая буква используется ровно один раз"},
+{t:"    w = ''.join(c)",d:"Склеиваем кортеж букв в слово"},
+{t:"    if условие(w):",d:"Проверяем условие задания"},
+{t:"        l.add(w)",d:"У множества метод add, а не append",v:"Добавляем слово в множество. У множества нет метода append, есть add."},
+{t:"print(len(l))",d:"Количество различных слов — размер множества"}],
+bugs:[
+{line:5,kind:'run',buggy:"        l.append(w)",cons:">>> python main.py\nTraceback (most recent call last):\n  File \"main.py\", line 6, in <module>\n    l.append(w)\nAttributeError: 'set' object has no attribute 'append'",hint:"Какой метод добавляет элемент в множество?",expl:"У множества нет append — только add. Список и множество отличаются методами добавления."},
+{line:2,kind:'logic',buggy:"for c in product('ТЕКСТ', repeat=5):",cons:">>> python main.py\n!! Слов получилось намного больше: буквы могут повторяться, а в условии каждая используется один раз",hint:"Можно ли в слове использовать одну букву дважды сверх её количества?",expl:"product даёт слова с любыми повторами букв. Когда каждая буква используется ровно один раз — нужен permutations."}],
+know:K8}));
+
+const g19=T('t19');
+g19.st=`Игра двух игроков. Есть куча камней, за ход можно добавить 2, добавить 3 или увеличить кучу в 2 раза.
+Игра заканчивается, когда в куче не менее 2200 камней.
+Функция g(x, m) отвечает на вопрос: выигрывает ли нужный игрок из позиции x, если рассматриваем m ходов.
+Задание 19: S, где первым ходом выиграть нельзя, но за два хода можно.
+Задание 20: S, где первым ходом выиграть нельзя, но за три хода можно.
+Задание 21: наименьшее S, где за два хода выиграть нельзя, а за четыре можно.`;
+g19.need=["Предел игры: 2200 (в g и в range)","Ходы: x + 2, x + 3, x * 2","m — сколько ходов рассматриваем (1, 2, 3, 4)","«Что бы ни сделал соперник» → all, «достаточно одного хода» → any","Минимальное S → [0] от списка (x растёт)"];
+g19.sub='задания 20–21 — all на чётных m';
+g19.lines.push(
+{t:"print(*[x for x in range(1, 2200) if not g(x, 1) and g(x, 2)])",d:"19: за один ход выиграть нельзя, а за два можно",v:"Задание девятнадцать. Перебираем все S от одного до двух тысяч двухсот. Выводим те, где первым ходом выиграть нельзя, то есть g от x и единицы ложно, но за два хода можно."},
+{t:"print(*[x for x in range(1, 2200) if not g(x, 1) and g(x, 3)])",d:"20: за один ход нельзя, а за три можно",v:"Задание двадцать. То же, но смотрим три хода: первым ходом выиграть нельзя, а за три хода можно."},
+{t:"print([x for x in range(1, 2200) if not g(x, 2) and g(x, 4)][0])",d:"21: наименьшее S — за два хода нельзя, за четыре можно",v:"Задание двадцать один. За два хода выиграть нельзя, за четыре можно. Нужно наименьшее S, а x растёт, поэтому берём первый элемент списка — индекс ноль."});
+const a19=clone('t19','t19a','задание 19 — any в обеих ветках');
+a19.lines[6]={t:"    if m % 2 == 0: return any(h)",d:"Для 19 в обеих ветках — any: достаточно одного хода"};
+a19.bugs=a19.bugs.filter(b=>b.line!==6);
+a19.st=g19.st;a19.need=g19.need;
+insBefore('t19',a19);
+
+insBefore('t13',{id:'t13a',num:'№13',title:'IP-адреса',sub:'перевод адреса в двоичную запись',
+st:`IP-адрес записан четырьмя десятичными числами: 157.127.182.76.
+Перед перебором по маске его нужно записать в двоичной системе.
+Каждое число — это 8 бит, ведущие нули не отбрасываем.`,
+need:["bin(...) возвращает строку с префиксом '0b' — убираем срезом [2::]","zfill(8) добивает запись нулями слева до 8 бит","Адрес — 4 байта, порядок байтов сохраняем"],
+tip:"int('157') превращает строку в число, bin даёт '0b10011101', срез [2::] отбрасывает '0b', а zfill(8) возвращает потерянные ведущие нули.",
+swappable:[],
+lines:[
+{t:"print( bin(int('157'))[2::].zfill(8),",d:"Первый байт: 157 → 8 бит",v:"Переводим первое число адреса. int превращает строку в число, bin даёт двоичную запись с префиксом ноль b, срез от второго символа убирает префикс, а zfill восемь добавляет нули слева до восьми бит."},
+{t:"        bin(int('127'))[2::].zfill(8),",d:"Второй байт: 127 → 8 бит"},
+{t:"        bin(int('182'))[2::].zfill(8),",d:"Третий байт: 182 → 8 бит"},
+{t:"        bin(int('76'))[2::].zfill(8))",d:"Четвёртый байт: 76 → 8 бит (нужны ведущие нули)"}],
+bugs:[{line:3,kind:'logic',buggy:"        bin(int('76'))[2::])",cons:">>> python main.py\n10011101 01111111 10110110 1001100\n!! Последний байт состоит из 7 бит — потерян ведущий нуль",hint:"Что делает zfill(8) и где он пропал?",expl:"Число 76 в двоичной записи занимает 7 бит. Без zfill(8) нужный ведущий нуль пропадает, и адрес получается короче 32 бит."}]});
+
+const a25=T('t25a');
+a25.lines.splice(4,1,{t:"            rez.append(i)",d:"Добавляем делитель i"},{t:"            rez.append(n//i)",d:"Добавляем его «зеркало» — парный делитель n // i"});
+a25.bugs=a25.bugs.filter(b=>b.line!==4);a25.bugs.forEach(b=>{if(b.line>4)b.line++;});
+a25.sub='делитель и его зеркало — по отдельности';
+
+['24','27'].forEach(n=>TASKS.push({id:'t'+n,num:'№'+n,title:'Заготовка',sub:'скоро',st:'Заготовка: условие и код появятся позже.',tip:'—',swappable:[],lines:[],bugs:[],stub:true}));
+
+const LEVELS=[['Новичок',0],['Стажёр',60],['Практик',150],['Уверенный',300],['Эксперт',500],['Мастер ЕГЭ',800]];
+let P;
+try{P=JSON.parse(sessionStorage.getItem('egeCtor')||'{}')}catch(e){P={}}
+P.points=P.points||0;P.streak=P.streak||0;P.best=P.best||0;P.tasks=P.tasks||{};P.bs=P.bs||{};P.bv=P.bv||{};
+function save(){try{sessionStorage.setItem('egeCtor',JSON.stringify(P));}catch(e){}}
+function tp(id){if(!P.tasks[id])P.tasks[id]={build:false,m1:false,m2:false,bugs:{},blanks:false,voice:false,know:false};return P.tasks[id];}
+
+let cur=TASKS[0].id, tab='m2';
+let expandedNums=new Set([TASKS[0].num]);
+let buildSt=null, matchSt=null, bugSt=null, blanksRevealed=false;
+function task(){return TASKS.find(t=>t.id===cur);}
+function shuffle(a){const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];}return x;}
+
+/* ===================== ПОДСВЕТКА СИНТАКСИСА ===================== */
+const KW=new Set(('def return if elif else for while in not and or import from as break continue pass None True False lambda global try except finally with is del raise').split(' '));
+const FN=new Set(('print int str float len range sorted set list dict tuple map sum max min abs open enumerate zip any all type input round pow hex oct bin chr ord product combinations permutations accumulate lru_cache append add count split join replace readlines read write extend insert pop remove index items keys values get update discard union intersection startswith endswith isdigit lower upper strip randint choice sample shuffle').split(' '));
+const RX=/(#.*)|('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")|(\d+(?:\.\d+)?)|([A-Za-zА-Яа-яЁё_][A-Za-zА-Яа-яЁё0-9_]*)|(\s+)|(.)/g;
+function tok(src){
+  const out=[];let m;RX.lastIndex=0;
+  while((m=RX.exec(src))!==null){
+    if(m[1]!==undefined)out.push({k:'com',v:m[1]});
+    else if(m[2]!==undefined)out.push({k:'str',v:m[2]});
+    else if(m[3]!==undefined)out.push({k:'num',v:m[3]});
+    else if(m[4]!==undefined)out.push({k:KW.has(m[4])?'kw':(FN.has(m[4])?'fn':'id'),v:m[4]});
+    else if(m[5]!==undefined)out.push({k:'ws',v:m[5]});
+    else out.push({k:'op',v:m[6]});
+    if(m[0]==='')RX.lastIndex++;
+  }
+  return out;
+}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function tokHtml(tk,leading){
+  let v=esc(tk.v);
+  if(tk.k==='ws')return leading?v.replace(/ /g,'&nbsp;'):v;
+  const cls={kw:'tok-kw',fn:'tok-fn',num:'tok-num',str:'tok-str',com:'tok-com',op:'tok-op'}[tk.k];
+  return cls?`<span class="${cls}">${v}</span>`:v;
+}
+function hl(src){return tok(src).map((t,i)=>tokHtml(t,i===0)).join('');}
+function consHtml(cons){
+  const isTb=cons.includes('Traceback')||cons.includes('SyntaxError');
+  return cons.split('\n').map(l=>{
+    if(l.startsWith('>>>'))return `<div class="cp">${esc(l)}</div>`;
+    if(l.startsWith('!!'))return `<div class="cw">⚠ ${esc(l.slice(2).trim())}</div>`;
+    if(isTb)return `<div class="ce">${esc(l)}</div>`;
+    return `<div class="co">${esc(l)}</div>`;
+  }).join('');
+}
+
+/* ===================== ГЕЙМИФИКАЦИЯ ===================== */
+let toastTimer;
+function toast(msg){
+  const old=document.querySelector('.toast');if(old)old.remove();
+  const d=document.createElement('div');d.className='toast';d.textContent=msg;
+  document.body.appendChild(d);clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>d.remove(),2600);
+}
+function boom(){
+  const colors=['#4f6bff','#7b5cff','#22c55e','#f59e0b','#ef4444','#82aaff','#c3e88d'];
+  for(let i=0;i<46;i++){
+    const d=document.createElement('div');d.className='cf';
+    d.style.left=Math.random()*100+'vw';
+    d.style.background=colors[i%colors.length];
+    const s=6+Math.random()*8;d.style.width=s+'px';d.style.height=s*0.45+'px';
+    d.style.animationDuration=(1.2+Math.random()*1.4)+'s';
+    d.style.animationDelay=(Math.random()*0.25)+'s';
+    document.body.appendChild(d);setTimeout(()=>d.remove(),3300);
+  }
+}
+function addPoints(n){P.points+=n;P.streak++;if(P.streak>P.best)P.best=P.streak;save();renderStats();toast(`+${n} ⭐  (серия: ${P.streak})`);}
+function fail(){P.streak=0;save();renderStats();}
+
+/* ===================== РЕНДЕР КАРКАСА ===================== */
+function renderStats(){
+  document.getElementById('st-points').textContent='⭐ '+P.points;
+  document.getElementById('st-streak').textContent='🔥 '+P.streak;
+}
+function renderLevel(){setTimeout(()=>{const a=document.getElementById('level-box'),b=document.getElementById('level-box2');if(a&&b)b.innerHTML=a.innerHTML},0);
+  const pts=P.points;let li=0;
+  for(let i=0;i<LEVELS.length;i++)if(pts>=LEVELS[i][1])li=i;
+  const cl=LEVELS[li],nx=LEVELS[li+1];
+  const pct=nx?Math.min(100,Math.round((pts-cl[1])/(nx[1]-cl[1])*100)):100;
+  document.getElementById('level-box').innerHTML=
+    `<div class="lv-name">🎓 ${cl[0]}</div>
+     <div class="lv-bar"><div class="lv-fill" style="width:${pct}%"></div></div>
+     <div class="lv-sub">${nx?`До уровня «${nx[0]}»: ещё ${nx[1]-pts} ⭐`:'Максимальный уровень — так держать!'}</div>`;
+}
+function variantDone(t){
+  const p=tp(t.id);
+  return p.build&&p.m1&&p.m2&&p.blanks&&t.bugs.every((_,i)=>p.bugs[i]);
+}
+function renderSide(){
+  const groups=[];
+  TASKS.forEach(t=>{
+    let g=groups.find(g=>g.num===t.num);
+    if(!g){g={num:t.num,title:t.title,items:[]};groups.push(g);}
+    g.items.push(t);
+  });
+  document.getElementById('task-list').innerHTML=groups.filter(g=>g.items.some(t=>t.id===cur)).map(g=>{
+    const open=true;
+    const headDots=g.items.map(t=>`<span class="dot ${variantDone(t)?'done':''}"></span>`).join('');
+    const itemsHtml=open?`<div class="gitems">${g.items.map(t=>{
+      const p=tp(t.id);
+      const dots=[p.m2,p.m1,p.build,t.bugs.every((_,i)=>p.bugs[i]),p.blanks]
+        .map(d=>`<span class="dot ${d?'done':''}"></span>`).join('');
+      return `<div class="tchip sub ${t.id===cur?'on':''}" onclick="selectTask('${t.id}')">
+        <span class="tmeta"><span class="tname">${t.sub}</span></span>
+        <span class="dots">${dots}</span></div>`;
+    }).join('')}</div>`:'';
+    return `<div class="tgroup">
+      <div class="tchip ghead ${g.items.some(t=>t.id===cur)?'on':''}" onclick="showMenu()">
+        <span class="tnum">${g.num.replace('№','')}</span>
+        <span class="tmeta"><span class="tname">${g.title}</span></span>
+        <span class="dots">${headDots}</span>
+        <span class="chev">☰</span>
+      </div>${itemsHtml}</div>`;
+  }).join('');
+  renderStats();renderLevel();
+}
+function toggleGroup(num){
+  if(expandedNums.has(num)){
+    expandedNums.delete(num);renderSide();
+  }else{
+    expandedNums.add(num);
+    const first=TASKS.find(t=>t.num===num);
+    if(first&&first.id!==cur){selectTask(first.id);}
+    else{renderSide();}
+  }
+}
+function renderHead(){
+  const t=task();
+  document.getElementById('task-head').innerHTML=
+    `<div class="th-num">${t.num.replace('№','')}</div>
+     <div class="th-body">
+       <div class="th-title">${t.num} · ${t.title}</div>
+       <div class="th-sub">${t.sub}</div>
+       ${t.st?`<div class="stmt"><b class="sh">📋 Условие</b>${esc(t.st)}${t.need?`<div class="need"><b>Что взять из условия в код:</b><ul>${t.need.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}</div>`:''}
+       <details class="tip"><summary>💡 Как работает этот код</summary>${esc(t.tip)}</details>
+     </div>`;
+}
+function renderTabsBadges(){
+  const p=tp(cur),t=task();
+  const done={build:p.build,m1:p.m1,m2:p.m2,bugs:t.bugs.length>0&&t.bugs.every((_,i)=>p.bugs[i]),blanks:p.blanks,voice:p.voice,know:p.know};
+  document.querySelector('[data-tab=know]').style.display=t.know?'':'none';
+  document.querySelectorAll('#tabs button').forEach(b=>{
+    b.innerHTML=b.innerHTML.replace(/<span class="bdg">✓<\/span>/g,'');
+    if(done[b.dataset.tab])b.innerHTML+='<span class="bdg">✓</span>';
+  });
+}
+
+/* ===================== РЕЖИМ 1: СБОРКА ===================== */
+function initBuild(){
+  const t=task();let pool=t.lines.map((_,i)=>i);
+  if(pool.length>1){do{pool=shuffle(pool);}while(pool.every((v,i)=>v===i));}
+  const sv0=P.bs[cur];if(sv0&&sv0.pool.length+sv0.target.length===t.lines.length){buildSt={pool:sv0.pool,target:sv0.target,showHints:false,tries:0};return;}
+  buildSt={pool,target:[],showHints:false,tries:0};
+}
+function toggleBuildHints(){buildSt.showHints=!buildSt.showHints;renderBuild();}
+function renderBuild(){
+  document.getElementById('content').innerHTML=
+   `<div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:6px">
+        <div class="hint">Нажимай на строки справа, чтобы перенести их в программу слева. Нажатие на строку слева возвращает её обратно.</div>
+        <div class="row">
+          <button class="btn sm ${buildSt.showHints?'on':''}" onclick="toggleBuildHints()">💡 Описания</button>
+          <button class="btn sm" onclick="resetBuild()">↺ Заново</button>
+          <button class="btn sm pri" onclick="checkBuild()">Проверить</button>
+        </div>
+      </div>
+      <div class="builder-lay">
+        <div><div class="zone-title">📥 Твоя программа</div><div class="drop-area" id="drop-area"></div></div>
+        <div><div class="zone-title">🧩 Строки вперемешку</div><div class="pool-area" id="pool-area"></div></div>
+      </div>
+      <div class="res-msg" id="bres"></div>
+    </div>`;
+  updateBuildUI();
+}
+function updateBuildUI(){
+  const t=task();
+  const da=document.getElementById('drop-area'),pa=document.getElementById('pool-area');
+  if(!da||!pa)return;
+  P.bs[cur]={pool:buildSt.pool,target:buildSt.target};save();
+  da.classList.toggle('full',buildSt.target.length===t.lines.length);
+  da.innerHTML=buildSt.target.length?buildSt.target.map((li,idx)=>
+    `<div class="pool-item" onclick="removeFromTarget(${idx})">
+       <span style="color:#8b93b8;font-weight:800;flex:none">${idx+1}.</span><div style="flex:1;min-width:0">${hl(t.lines[li].t)}${buildSt.showHints?`<span class="pi-desc">${esc(t.lines[li].d)}</span>`:''}</div>
+       <span class="mv"><button class="btn sm" onclick="event.stopPropagation();moveT(${idx},-1)">↑</button><button class="btn sm" onclick="event.stopPropagation();moveT(${idx},1)">↓</button></span><span class="minus">✕</span></div>`).join('')
+    :'<div class="hint" style="padding:10px">Пока пусто. Нажимай на строки справа →</div>';
+  pa.innerHTML=buildSt.pool.map((li,idx)=>
+    `<div class="pool-item" onclick="addToTarget(${idx})">
+       <div style="flex:1;min-width:0">${hl(t.lines[li].t)}${buildSt.showHints?`<span class="pi-desc">${esc(t.lines[li].d)}</span>`:''}</div>
+       <span class="plus">+</span></div>`).join('');
+}
+function moveT(i,d){const a=buildSt.target,j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];updateBuildUI();}
+function resetBuild(){delete P.bs[cur];initBuild();renderBuild();}
+function addToTarget(idx){
+  const li=buildSt.pool[idx];if(li===undefined)return;
+  buildSt.target.push(li);buildSt.pool.splice(idx,1);updateBuildUI();
+}
+function removeFromTarget(idx){
+  const li=buildSt.target[idx];if(li===undefined)return;
+  buildSt.target.splice(idx,1);buildSt.pool.push(li);updateBuildUI();
+}
+function checkBuild(){
+  const t=task(),res=document.getElementById('bres');
+  if(buildSt.target.length!==t.lines.length){
+    res.className='res-msg err';res.textContent='⚠ Собраны не все строки — перенеси все из пула.';fail();return;
+  }
+  const user=buildSt.target,groups=t.swappable||[];
+  const inGroup=id=>groups.find(g=>g.includes(id));
+  let ok=true;
+  for(let i=0;i<user.length;i++){
+    if(user[i]===i)continue;
+    const g=inGroup(i);
+    if(g&&g.includes(user[i]))continue;
+    ok=false;break;
+  }
+  if(ok&&t.before)ok=t.before.every(([a,b])=>user.indexOf(a)<user.indexOf(b));
+  if(ok){
+    const first=buildSt.tries===0;
+    tp(cur).build=true;addPoints(first?30:20);save();renderSide();renderTabsBadges();
+    res.className='res-msg ok';
+    res.textContent=first?'✅ Абсолютно верно, и с первой попытки! Код собран в правильном порядке.':'✅ Верно! Код собран в правильном порядке.';
+    boom();
+  }else{
+    buildSt.tries++;fail();
+    res.className='res-msg err';
+    res.textContent='❌ Порядок строк неверный. Подумай, что от чего зависит, и попробуй ещё раз.';
+  }
+}
+
+/* ===================== РЕЖИМЫ 2–3: МАТЧИНГ ===================== */
+function renderMatch(dir){
+  const t=task();
+  const items=t.lines.map((ln,i)=>({id:i,code:ln.t,desc:ln.d}));
+  const shuf=shuffle(items);
+  const leftH=dir==='m1'
+    ?items.map(it=>`<div class="desc-item" onclick="mClick(this,'l',${it.id})">${it.id+1}. ${esc(it.desc)}</div>`).join('')
+    :items.map(it=>`<div class="code-line" onclick="mClick(this,'l',${it.id})">${it.id+1}&nbsp;&nbsp;${hl(it.code)}</div>`).join('');
+  const rightH=dir==='m1'
+    ?shuf.map(it=>`<div class="code-line" onclick="mClick(this,'r',${it.id})">${hl(it.code)}</div>`).join('')
+    :shuf.map(it=>`<div class="desc-item" onclick="mClick(this,'r',${it.id})">${esc(it.desc)}</div>`).join('');
+  document.getElementById('content').innerHTML=
+   `<div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div class="hint">${dir==='m1'?'Нажми на описание слева, затем на соответствующую строку кода справа.':'Нажми на строку кода слева, затем на её описание справа.'}</div>
+        <div class="match-prog"><div class="mp-bar"><div class="mp-fill" id="mpf" style="width:0%"></div></div><span id="mpt">0/${t.lines.length}</span></div>
+      </div>
+      <div class="match-board"><div id="mleft">${leftH}</div><div id="mright">${rightH}</div></div>
+      <div class="res-msg" id="mres"></div>
+    </div>`;
+  matchSt={l:null,r:null,done:0,dir};
+}
+function mClick(el,side,id){
+  if(el.classList.contains('matched'))return;
+  el.parentElement.querySelectorAll('.selected').forEach(e=>e.classList.remove('selected'));
+  el.classList.add('selected');
+  matchSt[side]={el,id};
+  if(matchSt.l&&matchSt.r){
+    const{l,r}=matchSt;matchSt.l=matchSt.r=null;
+    l.el.classList.remove('selected');r.el.classList.remove('selected');
+    if(l.id===r.id){
+      l.el.classList.add('matched');r.el.classList.add('matched');
+      matchSt.done++;
+      const total=task().lines.length;
+      document.getElementById('mpf').style.width=(matchSt.done/total*100)+'%';
+      document.getElementById('mpt').textContent=matchSt.done+'/'+total;
+      if(matchSt.done===total){
+        tp(cur)[matchSt.dir]=true;addPoints(15);save();renderSide();renderTabsBadges();
+        const res=document.getElementById('mres');
+        res.className='res-msg ok';res.textContent='🎉 Отлично! Все пары найдены верно.';
+        boom();
+      }
+    }else{
+      fail();
+      l.el.style.background='var(--errl)';r.el.style.background='var(--errl)';
+      setTimeout(()=>{l.el.style.background='';r.el.style.background='';},550);
+    }
+  }
+}
+
+/* ===================== РЕЖИМ 4: ОШИБКИ ===================== */
+function initBugs(){bugSt={idx:0,tries:0};}
+function bugGo(i){bugSt.idx=i;bugSt.tries=0;renderBugs();}
+function bugHint(){const h=document.getElementById('bhint');if(h)h.style.display='block';}
+function renderBugs(){
+  if(!task().bugs.length){document.getElementById('content').innerHTML='<div class="card hint">В этом варианте пока нет заданий с ошибками.</div>';return;}
+  const t=task(),p=tp(cur),b=t.bugs[bugSt.idx],solved=!!p.bugs[bugSt.idx];
+  const kindName={logic:'Логическая ошибка',run:'Ошибка выполнения',syn:'Синтаксическая ошибка'};
+  const kindIcon={logic:'🧠',run:'💥',syn:'✂️'};
+  const chips=t.bugs.map((bb,i)=>
+    `<button class="bug-chip ${i===bugSt.idx?'on':''} ${p.bugs[i]?'solved':''}" onclick="bugGo(${i})">${p.bugs[i]?'✅':'🐞'} Ошибка ${i+1}</button>`).join('');
+  const linesHtml=t.lines.map((ln,i)=>{
+    const isBug=i===b.line;
+    const src=isBug&&!solved?b.buggy:ln.t;
+    return `<div class="cl click ${isBug&&solved?'good':''}" onclick="bugClick(${i})"><span class="ln">${i+1}</span><span class="lc">${hl(src)}</span></div>`;
+  }).join('');
+  const nextIdx=t.bugs.findIndex((_,i)=>!p.bugs[i]);
+  document.getElementById('content').innerHTML=
+   `<div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <div class="bug-chips" style="margin:0">${chips}</div>
+        <span class="kind ${b.kind}">${kindIcon[b.kind]} ${kindName[b.kind]}</span>
+      </div>
+      <div class="hint" style="margin-bottom:10px">В программу закралась ошибка. Изучи код и консоль интерпретатора, затем <b>нажми на строку, которую нужно исправить</b>.</div>
+      <div class="codep">${linesHtml}</div>
+      <div class="consp">
+        <div class="cons-head"><span class="cdot" style="background:#ef4444"></span><span class="cdot" style="background:#f59e0b"></span><span class="cdot" style="background:#22c55e"></span><span style="margin-left:6px">Консоль интерпретатора</span></div>
+        <div class="cons-body">${consHtml(b.cons)}</div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn sm" onclick="bugHint()">💡 Подсказка</button>
+        ${solved&&nextIdx!==-1?`<button class="btn sm pri" onclick="bugGo(${nextIdx})">Следующая ошибка →</button>`:''}
+        ${solved&&nextIdx===-1?`<button class="btn sm ok" onclick="setTab('blanks')">Все ошибки найдены! К пропускам →</button>`:''}
+      </div>
+      <div class="hint" id="bhint" style="margin-top:8px;display:none">💡 ${esc(b.hint)}</div>
+      ${solved?`<div class="fix-card">
+        <div class="fx-title">✅ Ошибка найдена и исправлена!</div>
+        <div class="fx-diff">
+          <div class="fx-bad">- ${hl(b.buggy)}</div>
+          <div class="fx-good">+ ${hl(t.lines[b.line].t)}</div>
+        </div>
+        <div class="fx-expl">${esc(b.expl)}</div>
+      </div>`:''}
+    </div>`;
+}
+function bugClick(i){
+  const t=task(),b=t.bugs[bugSt.idx],p=tp(cur);
+  if(p.bugs[bugSt.idx])return;
+  if(i===b.line){
+    p.bugs[bugSt.idx]=true;
+    const first=bugSt.tries===0;
+    addPoints(first?15:10);
+    bugSt.tries=0;
+    const all=t.bugs.every((_,k)=>p.bugs[k]);
+    if(all){addPoints(5);}
+    save();renderSide();renderTabsBadges();renderBugs();boom();
+    if(all)setTimeout(()=>toast('🐞 Все ошибки этой задачи найдены! +5 ⭐'),300);
+  }else{
+    bugSt.tries++;fail();
+    const el=event.currentTarget;
+    el.classList.add('bad');setTimeout(()=>el.classList.remove('bad'),450);
+    toast('Не эта строка. Присмотрись к консоли и типу ошибки!');
+  }
+}
+
+/* ===================== РЕЖИМ 5: ПРОПУСКИ ===================== */
+function genBlanks(t){
+  const map={},OKW=new Set(['for','while','if','else','elif','not','and','or','break','continue','return']);
+  t.lines.forEach((ln,li)=>{
+    const cand=[];
+    tok(ln.t).forEach((tk,ti)=>{
+      if(tk.k==='fn')cand.push({ti,pr:0});
+      else if(tk.k==='kw'&&OKW.has(tk.v))cand.push({ti,pr:1});
+    });
+    cand.sort((a,b)=>a.pr-b.pr||a.ti-b.ti);
+    if(cand.length)map[li]=new Set([cand[0].ti]);
+  });
+  return map;
+}
+function renderBlanks(){
+  const t=task(),bm=genBlanks(t);
+  blanksRevealed=false;
+  const linesHtml=t.lines.map((ln,li)=>{
+    const toks=tok(ln.t);let inner='';
+    toks.forEach((tk,ti)=>{
+      if(bm[li]&&bm[li].has(ti)){
+        inner+=`<input class="bl" data-k="${li}.${ti}" value="${esc(P.bv[cur+'|'+li+'.'+ti]||'')}" style="width:${Math.max(6,tk.v.length+3)}ch" data-ans="${esc(tk.v)}" autocomplete="off" autocapitalize="off" spellcheck="false">`;
+      }else inner+=tokHtml(tk,ti===0);
+    });
+    return `<div class="cl"><span class="ln">${li+1}</span><span class="lc">${inner}</span></div>`;
+  }).join('');
+  document.getElementById('content').innerHTML=
+   `<div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <div class="hint">Заполни пропуски в коде — вспомни, какие слова стоят на месте и зачем они нужны (числа конкретной задачи не спрашиваем). Длина поля подсказывает длину слова. Enter — проверить.</div>
+        <div class="row">
+          <button class="btn sm" onclick="revealBlanks()">👁 Ответы (−очки)</button>
+          <button class="btn sm pri" onclick="checkBlanks()">Проверить</button>
+        </div>
+      </div>
+      <div class="codep">${linesHtml}</div>
+      <div class="res-msg" id="blres"></div>
+    </div>`;
+}
+function checkBlanks(){
+  const inputs=[...document.querySelectorAll('#content .bl')];
+  let allOk=inputs.length>0;
+  inputs.forEach(inp=>{
+    const ok=inp.value.trim()===inp.dataset.ans;
+    inp.classList.toggle('good',ok);inp.classList.toggle('bad',!ok);
+    if(!ok)allOk=false;
+  });
+  const res=document.getElementById('blres');
+  if(allOk){
+    tp(cur).blanks=true;
+    addPoints(blanksRevealed?5:15);
+    save();renderSide();renderTabsBadges();
+    res.className='res-msg ok';
+    res.textContent=blanksRevealed?'✅ Заполнено (с подсказкой — в следующий раз попробуй сам!).':'✅ Все пропуски заполнены верно!';
+    boom();
+  }else{
+    fail();
+    res.className='res-msg err';res.textContent='❌ Есть ошибки — красные поля проверь ещё раз.';
+  }
+}
+function revealBlanks(){
+  blanksRevealed=true;
+  document.querySelectorAll('#content .bl').forEach(inp=>{
+    inp.value=inp.dataset.ans;inp.classList.remove('bad');inp.classList.add('good');
+  });
+  toast('Ответы показаны — изучи их внимательно!');
+}
+
+/* ===================== МЕНЮ ===================== */
+function showMenu(){
+  stopVoice();document.getElementById('lay').style.display='none';
+  const m=document.getElementById('menu');m.style.display='flex';
+  const groups=[];
+  TASKS.forEach(t=>{let g=groups.find(g=>g.num===t.num);if(!g){g={num:t.num,title:t.title,items:[]};groups.push(g);}g.items.push(t);});
+  const n=g=>parseInt(g.num.replace('№',''));groups.sort((a,b)=>n(a)-n(b));
+  m.innerHTML=`<div class="m-title">Конструктор кода · ЕГЭ Информатика</div><div class="m-sub">Выбери номер задания</div>
+   <div class="tiles">${groups.map(g=>{const st=g.items[0].stub;
+     const dots=st?'<span class="hint">скоро</span>':g.items.map(t=>`<span class="dot ${variantDone(t)?'done':''}"></span>`).join('');
+     return `<div class="tile ${st?'stub':''}" onclick="openTask('${g.num}')"><span class="big">${g.num.replace('№','')}</span><span class="tt">${g.title}</span><span class="dots">${dots}</span></div>`}).join('')}</div>
+   <div class="level-box" id="level-box2" style="margin-top:24px;min-width:260px"></div>`;
+  renderStats();renderLevel();
+}
+function openTask(num){
+  document.getElementById('menu').style.display='none';
+  document.getElementById('lay').style.display='grid';
+  selectTask(TASKS.find(t=>t.num===num).id);window.scrollTo(0,0);
+}
+/* ===================== РАЗБОР КОДА С ГОЛОСОМ ===================== */
+let vo={tok:0,n:0};
+function stopVoice(){vo.tok++;try{speechSynthesis.cancel()}catch(e){}}
+function voDraw(hi){
+  const t=task();
+  document.getElementById('vo-code').innerHTML=t.lines.slice(0,vo.n).map((l,i)=>`<div class="cl ${i===hi?'cur':''}"><span class="ln">${i+1}</span><span class="lc">${hl(l.t)}</span></div>`).join('')||'<div class="hint" style="padding:10px 14px">Код ещё не показан.</div>';
+}
+function voEx(x){document.getElementById('vo-ex').textContent=x;}
+function renderVoice(){
+  vo={tok:vo.tok+1,n:0};
+  document.getElementById('content').innerHTML=`<div class="card">
+   <div class="row" style="justify-content:space-between;margin-bottom:10px">
+     <div class="hint">Посмотри код целиком или пройди его по строкам: строка появляется, и диктор объясняет её.</div>
+     <div class="row"><button class="btn sm" onclick="voAll()">👁 Весь код</button><button class="btn sm pri" onclick="voStart()">▶ По строкам</button><button class="btn sm" onclick="voNext()">⏭ Дальше</button></div>
+   </div>
+   <div class="row" style="margin-bottom:8px"><label class="hint"><input type="checkbox" id="vo-auto" checked> автопереход</label><label class="hint"><input type="checkbox" id="vo-snd" checked> озвучка</label><label class="hint">скорость <select id="vo-rate" onchange="voSave()"><option>1.5</option><option>2</option><option>2.5</option><option>3</option></select></label><label class="hint">голос <select id="vo-voice" onchange="voSave()"></select></label></div>
+   <div class="codep" id="vo-code"></div>
+   <div class="stmt" id="vo-ex" style="margin-top:12px">Нажми «Весь код» или «По строкам».</div></div>`;
+  voDraw(-1);voFill();try{const r=localStorage.getItem('egeRate');if(r)document.getElementById('vo-rate').value=r}catch(e){}
+}
+function voVoices(){try{return speechSynthesis.getVoices().filter(v=>/^ru/i.test(v.lang))}catch(e){return []}}
+function voFill(){const s=document.getElementById('vo-voice');if(!s)return;const vs=voVoices();let sel='';try{sel=localStorage.getItem('egeVoice')||''}catch(e){}
+  if(!sel){const p=vs.find(v=>/pavel|павел/i.test(v.name));if(p)sel=p.name;}
+  s.innerHTML=vs.length?vs.map(v=>`<option ${v.name===sel?'selected':''}>${esc(v.name)}</option>`).join(''):'<option>голос по умолчанию</option>';}
+function voRate(){const r=document.getElementById('vo-rate');return r?+r.value:1.5;}
+function voVoice(){const s=document.getElementById('vo-voice');return s?voVoices().find(v=>v.name===s.value):null;}
+function voSave(){try{localStorage.setItem('egeVoice',document.getElementById('vo-voice').value);localStorage.setItem('egeRate',document.getElementById('vo-rate').value)}catch(e){}}
+try{speechSynthesis.onvoiceschanged=voFill}catch(e){}
+function voDone(){const p=tp(cur);if(!p.voice){p.voice=true;addPoints(5);save();renderSide();renderTabsBadges();}}
+function voAll(){stopVoice();vo.n=task().lines.length;voDraw(-1);voEx('Код целиком. Теперь можно пройти его по строкам с объяснением.');voDone();}
+function voStart(){stopVoice();vo.n=0;voNext();}
+function voNext(){
+  stopVoice();const t=task(),my=vo.tok;
+  if(vo.n>=t.lines.length){voDraw(-1);voEx('Разбор закончен 🎉');voDone();return;}
+  vo.n++;voDraw(vo.n-1);
+  const ln=t.lines[vo.n-1],txt=ln.v||ln.d;voEx(`Строка ${vo.n}: `+txt);
+  const next=()=>{if(my===vo.tok&&document.getElementById('vo-auto')&&document.getElementById('vo-auto').checked)setTimeout(()=>{if(my===vo.tok)voNext()},600);};
+  if(document.getElementById('vo-snd').checked&&window.speechSynthesis){
+    const u=new SpeechSynthesisUtterance(`Строка ${vo.n}. `+txt);u.lang='ru-RU';u.rate=voRate();const vv=voVoice();if(vv)u.voice=vv;u.onend=next;speechSynthesis.speak(u);
+  }else setTimeout(next,Math.max(2500,txt.length*55));
+}
+/* ===================== ЗНАТЬ И УМЕТЬ ===================== */
+function renderKnow(){
+  const t=task();
+  if(!t.know){document.getElementById('content').innerHTML='<div class="card hint">Для этого варианта вопросов «знать и уметь» пока нет.</div>';return;}
+  document.getElementById('content').innerHTML=`<div class="card"><div class="hint" style="margin-bottom:12px">Выбери верный вариант. Здесь собраны типичные ловушки задания.</div>
+  ${t.know.map((q,qi)=>{
+    const o=q.o.map((x,i)=>({x,c:i===0})).sort(()=>Math.random()-.5);
+    return `<div class="qb" data-q="${qi}"><div class="qq">${qi+1}. ${esc(q.q)}</div>
+     ${q.code?`<div class="codep" style="margin-bottom:8px">${q.code.split('\n').map((l,i)=>`<div class="cl"><span class="ln">${i+1}</span><span class="lc">${hl(l)}</span></div>`).join('')}</div>`:''}
+     ${o.map(z=>`<button class="op" data-c="${z.c?1:0}">${esc(z.x)}</button>`).join('')}<div class="fb"></div></div>`;
+  }).join('')}</div>`;
+  document.querySelectorAll('#content .qb').forEach(b=>b.querySelectorAll('.op').forEach(x=>x.onclick=()=>{
+    if(b.dataset.done)return;
+    if(x.dataset.c==='1'){
+      x.classList.add('ok');b.dataset.done='1';b.querySelectorAll('.op').forEach(y=>y.disabled=true);
+      b.querySelector('.fb').textContent='✅ '+t.know[+b.dataset.q].why;
+      if(document.querySelectorAll('#content .qb[data-done]').length===t.know.length){tp(cur).know=true;addPoints(20);save();renderSide();renderTabsBadges();boom();}
+    }else{x.classList.add('bad');x.disabled=true;fail();b.querySelector('.fb').textContent='Не то, подумай ещё.';}
+  }));
+}
+
+/* ===================== НАВИГАЦИЯ ===================== */
+function renderContent(){
+  stopVoice();const t=task(),hb=document.getElementById('hintbox');
+  if(t.stub){document.getElementById('content').innerHTML='<div class="card hint">Заготовка: здесь пока пусто.</div>';hb.innerHTML='';return;}
+  ({build:renderBuild,m1:()=>renderMatch('m1'),m2:()=>renderMatch('m2'),bugs:renderBugs,blanks:renderBlanks,voice:renderVoice,know:renderKnow})[tab]();
+  hb.innerHTML=tab==='voice'?'':`<div class="card"><details class="tip"><summary>💡 Подсказка: весь код</summary><div class="codep" style="margin-top:8px">${t.lines.map((l,i)=>`<div class="cl"><span class="ln">${i+1}</span><span class="lc">${hl(l.t)}</span></div>`).join('')}</div></details></div>`;
+}
+function setTab(t){
+  tab=t;
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  renderContent();
+}
+function selectTask(id){
+  cur=id;initBuild();initBugs();
+  expandedNums.add(task().num);
+  renderSide();renderHead();renderTabsBadges();setTab('m2');
+}
+function setTheme(t){
+  document.documentElement.dataset.theme=t;
+  document.getElementById('theme-btn').textContent=t==='dark'?'☀️':'🌙';
+  try{localStorage.setItem('egeTheme',t)}catch(e){}
+}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+document.getElementById('theme-btn').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+document.getElementById('reset-btn').onclick=()=>{if(confirm('Сбросить весь прогресс и очки?')){sessionStorage.removeItem('egeCtor');location.reload();}};
+document.getElementById('rnd-btn').onclick=()=>{selectTask(TASKS[Math.floor(Math.random()*TASKS.length)].id);toast('🎲 Случайная задача!');};
+document.getElementById('content').addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('bl')){P.bv[cur+'|'+e.target.dataset.k]=e.target.value;save();}});
+document.getElementById('content').addEventListener('keydown',e=>{
+  if(e.target.classList&&e.target.classList.contains('bl')&&e.key==='Enter')checkBlanks();
+});
+try{const th=localStorage.getItem('egeTheme');if(th)setTheme(th)}catch(e){}
+showMenu();
+</script>
+</body>
+</html>
