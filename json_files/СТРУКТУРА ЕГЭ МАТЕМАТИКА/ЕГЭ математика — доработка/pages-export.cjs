@@ -2,8 +2,22 @@ const fs=require('node:fs/promises');
 const path=require('node:path');
 const {createHash,randomUUID}=require('node:crypto');
 const {browserModel}=require('./build.cjs');
+const registry=require('./functions/registry.json');
+async function writeFigures(output){
+  const folder=path.join(output,'figures');
+  await fs.mkdir(folder,{recursive:true});
+  await Promise.all(registry.filter(app=>app.file).map(async app=>{
+    const bank=JSON.parse(await fs.readFile(path.join(__dirname,'functions','banks',app.num+'.json'),'utf8'));
+    const figures={};
+    for(const task of bank){
+      const variants=Object.entries(task.variants).filter(([,variant])=>variant.figure);
+      if(variants.length)figures[task.id]=Object.fromEntries(variants.map(([id,variant])=>[id,variant.figure]));
+    }
+    await fs.writeFile(path.join(folder,app.num+'.json'),JSON.stringify(figures));
+  }));
+}
 const publicFiles=['app.js','api.js','pages-data.js','calendar.js','registry.js',
-  'style.css','report.js','math-config.js','mathjax.js','native-bridge.js','native-focus.css'];
+  'style.css','task-figures.css','report.js','math-config.js','mathjax.js','native-bridge.js','native-focus.css'];
 
 async function writePages(source,output,manifest) {
   if(manifest.version!==1||!manifest.pupils||Array.isArray(manifest.pupils)||typeof manifest.pupils!=='object'||
@@ -26,6 +40,7 @@ async function writePages(source,output,manifest) {
     fs.writeFile(path.join(output,'index.html'),index,'utf8'),
     fs.writeFile(path.join(output,'platform-demo.js'),browserModel({includeCardFigures:false}),'utf8'),
     fs.writeFile(path.join(output,'.nojekyll'),''),
+    writeFigures(output),
   ]);
   const oldMode=path.join(output,'firebase-config.js');
   try{

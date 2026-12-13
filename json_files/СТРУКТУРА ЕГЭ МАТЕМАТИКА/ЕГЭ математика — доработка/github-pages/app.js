@@ -293,7 +293,7 @@ function renderCards() {
       +(openable(pending[0])?action(count(pending[0])?'Продолжить ДЗ':'Выполнить ДЗ','open-work',pending[0].id,'primary'+(assignedHomework(pending[0])?' assigned':'')):tag(status(pending[0])))+'</section>':'')
     +'<section class="page-title cards-heading"><h1>'+(teacher()?'Выбор задач для ДЗ':'Тренировка')+'</h1>'
     +(teacher()?'<p>'+h(info.name)+' · '+h(week().label)+'</p>':'')+'</section>'
-    +'<div class="trainer-layout with-sidebar"><aside class="panel toolbar catalog-sidebar"><div class="filters"><label>Поиск<input id="card-query" type="search" value="'+h(filter.query)+'" placeholder="Номер, тема или условие"></label>'
+    +'<div class="trainer-layout with-sidebar"><aside class="panel toolbar catalog-sidebar"><div class="actions">'+printControl()+'</div><div class="filters"><label>Поиск<input id="card-query" type="search" value="'+h(filter.query)+'" placeholder="Номер, тема или условие"></label>'
     +'<label>Тема<select id="card-topic"><option value="">Все темы</option>'+[...new Set(tasks.map(t=>t.topic))].map(topic=>'<option '+(topic===filter.topic?'selected':'')+'>'+h(topic)+'</option>').join('')+'</select></label>'
     +'<label>Вариант<select id="card-kind"><option value="">Все</option><option value="p" '+(filter.kind==='p'?'selected':'')+'>Прототипы</option><option value="a" '+(filter.kind==='a'?'selected':'')+'>Аналоги</option></select></label>'
     +'<label>Источник<select id="card-source">'+sourceOptions(filter.source)+'</select></label>'
@@ -688,7 +688,6 @@ function renderNativeSidebar(){
 }
 function nativeToolbar(){
   return (num!==1&&(teacher()||record.permissions?.autoCalc!==false)?action('Калькулятор','calculator'):'')
-    +(num===13&&teacher()&&api.local?action('Сибирь: доска','teacher-sibir'):'')
     +(num===15?'<label class="inline">Размер <select id="outer-native-size" aria-label="Размер шрифта">'
       +[['small','А−'],['medium','А'],['large','А+']].map(([value,label])=>'<option value="'+value+'" '+((sessionStorage.getItem('ege-inequality-size')||'medium')===value?'selected':'')+'>'+label+'</option>').join('')
       +'</select></label>'+action('Тема','native-theme','','quiet','aria-label="Светлая или тёмная тема"'):'');
@@ -735,14 +734,14 @@ function updateNativeBar(){
   postNative('cabinet-geometry',{focus:focusView});
   if(focusView&&[14,17].includes(num)){
     top.classList.add('geometry-compact-bar');
-    top.innerHTML=action('Вернуть меню','focus-view','','quiet','aria-label="Вернуть меню (Esc)"')+reportShortcut()
+    top.innerHTML=action('На доску','board')+printControl()+action('Вернуть меню','focus-view','','quiet','aria-label="Вернуть меню (Esc)"')+reportShortcut()
       +'<div class="chips">'+taskTags(current||activeCard())+'</div>';
     return;
   }
   top.classList.remove('geometry-compact-bar');
   const w=work();
   if(!w){
-    top.innerHTML='<div class="strip-head"><div class="actions">'+(num===1?'':action('На доску','board'))+action(focusView?'Вернуть меню':'Без меню','focus-view')+nativeToolbar()+reviewControl()+reportShortcut()
+    top.innerHTML='<div class="strip-head"><div class="actions">'+action('На доску','board')+printControl()+action(focusView?'Вернуть меню':'Без меню','focus-view')+nativeToolbar()+reviewControl()+reportShortcut()
       +(teacher()&&api.local&&!lesson?'<div class="actions" id="lesson-homework"></div>':'')+'</div>'
       +'</div>'
       +'<div class="task-strip-tools"><div id="task-meta" class="chips">'+activeTaskTags()+'</div><div id="task-navigation">'+taskNavigation()+'</div></div>'+(num===19?reviewLinks(current||activeCard()):'');
@@ -755,7 +754,7 @@ function updateNativeBar(){
   top.innerHTML=(!teacher()&&allDone?'<p class="work-complete" role="status">'+(penalties?'ДЗ завершено. Все основные и штрафные задачи решены.':'Работа завершена. Все задачи решены.')+'</p>':'')
     +'<div class="strip-head"><div><strong>'+h(w.title)+'</strong> <span class="note">'+count(w)+' / '+w.items.length+(w.due?' · Срок '+h(fmtDate(w.due)):'')+'</span> '+tag(status(w))+'</div><div class="actions">'
      +action(focusView?'Вернуть меню':'Без меню','focus-view')
-    +(num===1?'':action('На доску','board'))+nativeToolbar()
+    +action('На доску','board')+printControl()+nativeToolbar()
     +reviewControl()
     +(w.items.length?reportButton(w):'')
     
@@ -840,7 +839,6 @@ window.addEventListener('message',event=>{
     frame.classList.remove('native-pending');
   }else if(msg.type==='native-height'&&Number.isFinite(msg.height)){
     frame.style.height=Math.max(360,msg.height)+'px';
-  }else if(msg.type==='native-board'){board();
   }else if(msg.type==='native-solution'){
     const box=$('#dialog');
     if(box.open&&box.classList.contains('board-dialog'))showBoardHelp(msg.html);
@@ -880,7 +878,7 @@ function renderExercise() {
   const items=w?.items||[];
   const caption=w?.title||'Тренировка';
   shell('<section class="panel work-strip'+(w&&assignedHomework(w)?' has-assignment':'')+'"><div class="strip-head"><div><strong>'+h(caption)+'</strong> <span class="note">'+(w?count(w)+' / '+items.length+(w.due?' · Срок '+h(fmtDate(w.due)):''):'')+'</span>'
-    +(w?' '+tag(status(w)):'')+'</div><div class="actions">'+(num===1?'':action('На доску','board'))+action(focusView?'Вернуть меню':'Без меню','focus-view')
+    +(w?' '+tag(status(w)):'')+'</div><div class="actions">'+action('На доску','board')+printControl()+action(focusView?'Вернуть меню':'Без меню','focus-view')
     +(calc?action('Калькулятор','calculator'):'')
     +reportShortcut()
     +action(w?'К списку работ':'К задачам',w?'works':'cards')+'</div></div>'
@@ -904,7 +902,7 @@ function renderExercise() {
 function dialog(title,content,mode="") {
   const box=$('#dialog');
   box.innerHTML='<header><h2>'+h(title)+'</h2>'+action('×','close','','quiet','aria-label="Закрыть"')+'</header>'+content;
-  box.classList.remove('board-dialog','reading-dialog');
+  box.classList.remove('board-dialog','reading-dialog','worksheet-dialog','sibir-dialog');
   if(mode)box.classList.add(mode);
   if(!box.open) box.showModal();
   typeset(box);
@@ -917,17 +915,149 @@ function showBoardHelp(html){
 }
 const boardStrokes=new Map(),boardSizes=new Map();
 let activeBoard=null;
-function board(){
-  const key=[studentId,num,workId,itemId,trainerTask].join('/');
-  const t=current||activeCard();
+function printControl(){return action('Печать заданий','worksheet');}
+const worksheetFigures=new Map();
+async function loadWorksheetFigures(){
+  if(!api.pages)return {};
+  if(!worksheetFigures.has(num)){
+    const filename='figures/'+num+'.json?v='+encodeURIComponent(nativeAssetRevision);
+    const pending=fetch(filename).then(response=>{
+      if(!response.ok)throw new Error('Не удалось загрузить рисунки к задачам.');
+      return response.json();
+    });
+    const section=num;
+    worksheetFigures.set(section,pending);
+    pending.catch(()=>worksheetFigures.delete(section));
+  }
+  return worksheetFigures.get(num);
+}
+function exerciseTask(){
+  if(tab==='exercise')return current;
+  if(tab==='native')return activeCard();
+  return null;
+}
+function taskContent(task,figures){
+  const figure=task.figure??figures[task.id]?.[task.variant];
+  return '<div class="task-statement">'+task.question+'</div>'
+    +(figure?'<div class="task-illustration">'+figure+'</div>':'');
+}
+async function worksheet(){
+  const currentTask=exerciseTask();
+  const filtered=filterTasks(work());
+  const topic=currentTask?.topic||filter.topic;
+  const topicTasks=topic?filtered.filter(task=>task.topic===topic):[];
+  const scopes=new Map();
+  if(currentTask)scopes.set('current',{label:'Текущая задача · '+taskNumber(currentTask),tasks:[currentTask]});
+  if(topicTasks.length)scopes.set('topic',{label:'Текущий раздел ('+topicTasks.length+')',tasks:topicTasks});
+  if(filtered.length)scopes.set('filtered',{label:'По текущим фильтрам ('+filtered.length+')',tasks:filtered});
+  if(!scopes.size){flash('По выбранным фильтрам нет задач для печати.');return;}
+  const figures=await loadWorksheetFigures();
+  dialog('Печать заданий','<div class="worksheet-settings"><label>Задания<select id="worksheet-scope">'
+    +[...scopes].map(([key,scope])=>'<option value="'+key+'">'+h(scope.label)+'</option>').join('')
+    +'</select></label><label>Заголовок<input id="worksheet-title" value="'+h('ЕГЭ · № '+num+' · '+app().name)+'"></label>'
+    +(num===8?'':'<label>Поле для решения<select id="worksheet-space"><option value="long">Для развёрнутых решений</option>'
+      +'<option value="all">Для всех задач</option><option value="none">Без поля</option></select></label>')
+    +'<label class="inline"><input id="worksheet-name" type="checkbox" checked> Строка для имени и даты</label></div>'
+    +'<details class="worksheet-picker"><summary>Выбрать отдельные задачи</summary><div id="worksheet-choices"></div></details>'
+    +'<div class="actions"><button type="button" id="worksheet-preview-button">Предпросмотр</button>'
+    +'<button type="button" id="worksheet-print-button" class="primary">Печать / PDF</button></div><div id="worksheet-preview"></div>','worksheet-dialog');
+  const dialogBox=$('#dialog');
+  const scope=$('#worksheet-scope'),choices=$('#worksheet-choices'),preview=$('#worksheet-preview');
+  let selectedTasks=[];
+  const updateChoices=()=>{
+    selectedTasks=scopes.get(scope.value).tasks;
+    choices.innerHTML=selectedTasks.map((task,index)=>'<label class="inline"><input type="checkbox" value="'+index+'" checked> '
+      +h(taskNumber(task)+' · '+task.title)+'</label>').join('');
+  };
+  const makeSheet=()=>{
+    const chosen=[...choices.querySelectorAll('input:checked')].map(input=>selectedTasks[Number(input.value)]);
+    if(!chosen.length)return '';
+    const title=$('#worksheet-title').value.trim();
+    const space=$('#worksheet-space')?.value;
+    return '<div class="worksheet-paper">'
+      +($('#worksheet-name').checked?'<div class="worksheet-name">Фамилия, имя ____________________________　 Дата ____________</div>':'')
+      +(title?'<h2>'+h(title)+'</h2>':'')
+      +chosen.map(task=>'<section class="worksheet-task"><strong>№ '+h(taskNumber(task))+'</strong>'
+        +taskContent(task,figures)+((space==='all'||space==='long'&&(num>=13||num===10||[9,12].includes(num)&&task.steps>=3))
+          ?'<div class="worksheet-grid" aria-hidden="true"></div>':'')+'</section>').join('')+'</div>';
+  };
+  const showPreview=()=>{
+    preview.innerHTML=makeSheet()||'<p>Выберите хотя бы одну задачу.</p>';
+    typeset(preview);
+  };
+  updateChoices();
+  scope.onchange=()=>{updateChoices();if(preview.firstChild)showPreview();};
+  dialogBox.querySelector('.worksheet-settings').addEventListener('input',event=>{if(event.target!==scope&&preview.firstChild)showPreview();});
+  choices.onchange=()=>{if(preview.firstChild)showPreview();};
+  $('#worksheet-preview-button').onclick=showPreview;
+  $('#worksheet-print-button').onclick=()=>run(async()=>{
+    const sheet=makeSheet();
+    if(!sheet){showPreview();return;}
+    const printable=document.createElement('div');
+    printable.id='worksheet-print';
+    printable.innerHTML=sheet;
+    document.body.append(printable);
+    try{
+      typeset(printable);
+      await typeset.queue;
+      await Promise.all([...printable.querySelectorAll('img')].map(img=>img.decode().catch(()=>{})));
+      document.body.classList.add('printing-worksheet');
+      window.print();
+    }finally{
+      document.body.classList.remove('printing-worksheet');
+      printable.remove();
+    }
+  },$('#worksheet-print-button'));
+}
+function boardTaskMarkup(content){
+  const tone=num===19?' board-number-19':[3,14].includes(num)?' board-stereometry':'';
+  return '<section class="board-task'+tone+'" aria-label="Условие и чертёж"><div class="board-task-zoom" role="group" aria-label="Масштаб условия и чертежа">'
+    +'<button type="button" data-zoom-step="-1" aria-label="Уменьшить условие и чертёж">−</button>'
+    +'<button type="button" data-zoom-step="0" aria-label="Сбросить масштаб условия и чертежа">100%</button>'
+    +'<button type="button" data-zoom-step="1" aria-label="Увеличить условие и чертёж">+</button></div>'
+    +'<div class="board-task-scroll"><div class="board-task-content">'+content+'</div></div></section>';
+}
+function enableBoardTaskZoom(root){
+  const controls=root.querySelector('.board-task-zoom');
+  const content=root.querySelector('.board-task-content');
+  if(!controls||!content)return;
+  const levels=[0.6,0.8,1,1.25,1.5,2,2.5];
+  let step=2;
+  controls.addEventListener('click',event=>{
+    const button=event.target.closest('[data-zoom-step]');
+    if(!button)return;
+    const shift=Number(button.dataset.zoomStep);
+    step=shift===0?2:Math.min(levels.length-1,Math.max(0,step+shift));
+    content.style.zoom=levels[step];
+    controls.querySelector('[data-zoom-step="0"]').textContent=Math.round(100*levels[step])+'%';
+    controls.querySelector('[data-zoom-step="-1"]').disabled=step===0;
+    controls.querySelector('[data-zoom-step="1"]').disabled=step===levels.length-1;
+  });
+}
+async function board(){
+  const t=exerciseTask();
+  if(!t){flash('Сначала откройте задачу.');return;}
+  const key=JSON.stringify([studentId,num,t.id,t.variant,workId,itemId]);
+  const content=boardTaskMarkup(taskContent(t,t.figure==null?await loadWorksheetFigures():{}));
+  if(teacher()){
+    dialog('Сибирь-доска · № '+t.number,'<iframe id="sibir-board" title="Сибирь-доска" allow="fullscreen"></iframe>','board-dialog');
+    $('#dialog').classList.add('sibir-dialog');
+    const frame=$('#sibir-board');
+    frame.addEventListener('load',()=>{
+      frame.contentWindow.setCabinetTask?.(content,()=>$('#dialog').close());
+      enableBoardTaskZoom(frame.contentDocument);
+    },{once:true});
+    frame.src='teacher-board-sibir.html?task='+encodeURIComponent(key)+'&v='+encodeURIComponent(nativeAssetRevision);
+    return;
+  }
   const editable=Boolean(current&&(!teacher()||lesson)&&!exerciseItem()?.done&&!current.reviewMode);
   const controls=(teacher()||record.permissions?.autoCalc!==false?'<form id="calc-form"><label>Калькулятор<input name="expression" maxlength="120"></label><output id="calc-result"></output><button class="primary">Вычислить</button></form>':'')
     + (current?.reviewMode?reviewControl():action('Разбор','board-review'))+reportShortcut();
   const answer=editable?'<form id="answer-form"><label>Ответ<input name="answer" required maxlength="120" autocomplete="off"></label><button class="primary">Проверить</button></form>':'';
-  dialog('Доска',(t?'<div class="board-condition">'+t.question+'</div>'+(t.figure?'<div class="board-figure">'+t.figure+'</div>':''):'')
+  dialog('Доска · № '+t.number,content
     +'<div class="board-tools">'+answer+controls+action('Отменить шаг','board-undo') +action('Стереть всё','board-clear')+action('Добавить место','board-more')+action('К задаче','close')+'</div>'
-    +'<canvas id="work-board" width="1600" height="800" aria-label="Поле для записи" tabindex="0"></canvas>'+taskNavigation());
-  $('#dialog').classList.add('board-dialog');
+    +'<canvas id="work-board" width="1600" height="800" aria-label="Поле для записи" tabindex="0"></canvas>'+taskNavigation(),'board-dialog');
+  enableBoardTaskZoom($('#dialog'));
   const canvas=$('#work-board'),ctx=canvas.getContext('2d');
   canvas.height=boardSizes.get(key)||800;
   const stylePen=()=>{ctx.lineWidth=4;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#1b2941';};stylePen();
@@ -1037,7 +1167,6 @@ async function handle(name,value) {
     flash('Результатов принято: '+result.applied+'. В черновик отработки: '+result.review+'.');
   }
   else if(['report-copy','report-pdf','report-pdf-open'].includes(name)){await reportAction(name);return;}
-  else if(name==='teacher-sibir'&&teacher()&&api.local){window.open('teacher-board-sibir.html','_blank','noopener');return;}
   else if(name==='native-theme'&&num===15){postNative('cabinet-appearance',{theme:true});return;}
   else if(name==='focus-view'){focusView=!focusView;if($('#native-frame')){updateNativeBar();renderNativeSidebar();}else render();return;}
   else if(name==='scroll-top'){window.scrollTo({top:0,behavior:'smooth'});return;}
@@ -1121,7 +1250,8 @@ async function handle(name,value) {
     if(name==='native-theory'&&$('#native-controls')&&!$('#theory-return'))$('#native-controls').insertAdjacentHTML('beforeend','<div id="theory-return" class="actions">'+action('К открытой задаче','return-exercise')+'</div>');
     postNative('cabinet-tool',{id:name==='native-theory'?'theory':name==='native-original-tools'?'original':value,taskId:name==='native-theory'?value:''});return;
   }
-  else if(name==='board'){board();return;}
+  else if(name==='board'){await board();return;}
+  else if(name==='worksheet'){await worksheet();return;}
   else if(name==='calculator'&&(teacher()||record.permissions?.autoCalc!==false)){
     dialog('Калькулятор','<form id="calc-form"><label>Числовое выражение<input name="expression" maxlength="120" placeholder="Например, 2(3+4)"></label>'
       +'<output id="calc-result" aria-live="polite"></output><button class="primary">Вычислить</button></form>');return;
@@ -1349,13 +1479,13 @@ async function submit(form) {
       const w=work(),previous=itemId,index=w.items.findIndex(i=>i.id===previous);
       const visible=new Set(visibleTrainerTasks().map(favoriteKey));
       const next=[...w.items.slice(index+1),...w.items.slice(0,index)].find(i=>!i.done&&(!lesson||visible.has(favoriteKey({id:i.taskId,variant:i.variant}))));
-      if(next)setTimeout(()=>{if(itemId===previous&&workId===w.id&&(!$('#dialog').open||onBoard&&$('#dialog').classList.contains('board-dialog')))run(async()=>{await selectItem(next.id);render();if(onBoard&&$('#dialog').open)board();});},950);
+      if(next)setTimeout(()=>{if(itemId===previous&&workId===w.id&&(!$('#dialog').open||onBoard&&$('#dialog').classList.contains('board-dialog')))run(async()=>{await selectItem(next.id);render();if(onBoard&&$('#dialog').open)await board();});},950);
       else feedback+=w.items.some(row=>row.penaltyOf)?' ДЗ завершено. Все основные и штрафные задачи решены.':' Работа завершена. Все задачи решены.';
     }else if(result.correct){
       const previous=practiceId,next=nextPractice();
       if(next)setTimeout(()=>{if(!workId&&practiceId===previous&&tab==='exercise'&&(!$('#dialog').open||onBoard&&$('#dialog').classList.contains('board-dialog')))run(async()=>{await openPractice(next);render();if(onBoard&&$('#dialog').open)board();});},950);
     }
-    if(onBoard){render();board();return;}
+    if(onBoard){render();await board();return;}
   }
   render();
 }
@@ -1378,7 +1508,7 @@ document.addEventListener('click',event=>{
   const onBoard=Boolean(control.closest('.board-dialog')&&['item','trainer-task','review-complete'].includes(control.dataset.action));
   run(async()=>{
     await handle(control.dataset.action,control.dataset.value);
-    if(onBoard)board();
+    if(onBoard)await board();
     if(position!==null&&tab==='cards')window.scrollTo({top:position,behavior:'instant'});
   },control);
 });
@@ -1418,6 +1548,10 @@ function syncAssignments() {
     if(draft && $('#answer')) $('#answer').value=draft;
   });
 }
+$('#dialog').addEventListener('cancel',event=>{
+  const review=$('#board-review:not([hidden])');
+  if(review){event.preventDefault();review.hidden=true;}
+});
 document.addEventListener('keydown',event=>{
   if(event.key!=='Escape'||$('#dialog').open)return;
   if(help){help='';render();}

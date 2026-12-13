@@ -102,6 +102,7 @@ svg.i .th{stroke-width:1}
 .status{font-size:12px;color:var(--muted);white-space:nowrap}
 .status.warn{color:var(--warn)}
 
+.cabinet-task-board #myAppsTopBtn{display:none!important}
 #stage{position:relative;flex:1;min-height:0;background:var(--paper);overflow:hidden}
 #c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 
@@ -297,6 +298,7 @@ label.sw input{position:absolute;inset:-6px;opacity:0;width:40px;height:40px;cur
 </header>
 <nav class="bar tools" aria-label="Инструменты"><div class="inner" id="tools"></div></nav>
 
+<section id="cabinet-board-task" aria-label="Условие задачи" hidden></section>
 <main id="stage">
   <canvas id="c"></canvas>
   <div id="sheen"></div>
@@ -820,9 +822,11 @@ function undo(){if(cloudReadOnly()){cloudRevert();return;}if(hi<=0)return;hi--;o
 function redo(){if(cloudReadOnly()){cloudRevert();return;}if(hi>=hist.length-1)return;hi++;objs=JSON.parse(hist[hi]);shareRestore();sel=sel.filter(function(id){return byId(id);});updateAll();scheduleSave();}
 function updateUndo(){$('#undo').disabled=hi<=0;$('#redo').disabled=hi>=hist.length-1;}
 
+var cabinetTaskKey=parent!==window?new URLSearchParams(location.search).get('task'):null;
+function boardStorageKey(key){return cabinetTaskKey?'ege-task:'+cabinetTaskKey+':'+key:key;}
 var idb={db:null,open:function(){return new Promise(function(res,rej){var r=indexedDB.open('doska',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv');};r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};});},
-  get:function(k){var self=this;return (self.db?Promise.resolve(self.db):self.open().then(function(d){self.db=d;return d;})).then(function(db){return new Promise(function(res,rej){var q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=function(){res(q.result);};q.onerror=function(){rej(q.error);};});});},
-  set:function(k,v){var self=this;return (self.db?Promise.resolve(self.db):self.open().then(function(d){self.db=d;return d;})).then(function(db){return new Promise(function(res,rej){var tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=function(){res();};tx.onerror=function(){rej(tx.error);};});});}};
+  get:function(k){var self=this;return (self.db?Promise.resolve(self.db):self.open().then(function(d){self.db=d;return d;})).then(function(db){return new Promise(function(res,rej){var q=db.transaction('kv').objectStore('kv').get(boardStorageKey(k));q.onsuccess=function(){res(q.result);};q.onerror=function(){rej(q.error);};});});},
+  set:function(k,v){var self=this;return (self.db?Promise.resolve(self.db):self.open().then(function(d){self.db=d;return d;})).then(function(db){return new Promise(function(res,rej){var tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(v,boardStorageKey(k));tx.oncomplete=function(){res();};tx.onerror=function(){rej(tx.error);};});});}};
 var saveT=null;
 function setStatus(t,warn){var s=$('#status');s.textContent=t;s.className='status'+(warn?' warn':'');}
 function scheduleSave(){if(!loaded)return;if(share.on&&!share.applying)shareFlush();setStatus('Сохраняю…');clearTimeout(saveT);saveT=setTimeout(save,3000);}
@@ -2561,6 +2565,26 @@ function toggleTemplateMenu(btn){
 document.addEventListener('pointerdown',function(e){if(templateMenu&&!templateMenu.contains(e.target)&&!e.target.closest('.imgbtn'))closeTemplateMenu();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeTemplateMenu();});
 
+if(cabinetTaskKey){
+  document.documentElement.classList.add('cabinet-task-board');
+  var boardStyle=document.createElement('link');boardStyle.rel='stylesheet';boardStyle.href='task-figures.css';document.head.append(boardStyle);
+  window.setCabinetTask=function(html,close){
+    var task=$('#cabinet-board-task');
+    task.innerHTML=html;task.hidden=false;
+    var start=function(){window.MathJax.startup.promise.then(function(){return window.MathJax.typesetPromise([task]);}).catch(function(){});};
+    var config=document.createElement('script');config.src='math-config.js';
+    config.onload=function(){
+      var math=document.createElement('script');math.src='mathjax.js';math.onload=start;document.head.append(math);
+    };
+    document.head.append(config);
+    document.addEventListener('keydown',function(event){
+      if(event.key!=='Escape'||event.defaultPrevented||editing||keyCap||keysOpen()||
+        document.querySelector('.modal:not([hidden]),#look:not([hidden])')||draft?.kind==='polyline')return;
+      if(tool==='pen'||tool==='eraser'){event.preventDefault();setTool('select');return;}
+      event.preventDefault();close();
+    },true);
+  };
+}
 function init(){
   loadKeys();loadUI();buildLook();buildTools();refreshKeyTitles();$('#keysBtn').innerHTML='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6.5" width="18" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7 10.5h.01M11 10.5h.01M15 10.5h.01M18 10.5h.01M8 14h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';$('#keysBtn').addEventListener('click',openKeys);$('#myAppsTopBtn').addEventListener('click',function(e){e.preventDefault();e.stopPropagation();openAppLibrary();});buildColors();ensureColorPopover();applyUI();updateGridIcon();applyButtonTooltips();var tipObserver=new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1){applyButtonTooltips(n);}});});});tipObserver.observe(document.body,{childList:true,subtree:true});
   new ResizeObserver(resize).observe(stage);resize();
@@ -2578,10 +2602,10 @@ function init(){
         var nm=(d.title&&d.title!=='Доска без названия')?d.title:'Доска 1';
         var b0=newBoardRec(nm);b0.objs=d.objs||[];b0.cam=d.cam||b0.cam;b0.gridMode=d.gridMode||'grid';boards=[b0];bi=0;
       }
-    }else{boards=[newBoardRec('Доска 1')];bi=0;seed();boards[0].objs=objs;}
+    }else{boards=[newBoardRec('Доска 1')];bi=0;if(!cabinetTaskKey)seed();boards[0].objs=objs;}
     var b=boards[bi];objs=b.objs;cam=b.cam;gridMode=b.gridMode||'grid';
     updateGridIcon();done();
-  }).catch(function(){boards=[newBoardRec('Доска 1')];bi=0;seed();boards[0].objs=objs;done();});
+  }).catch(function(){boards=[newBoardRec('Доска 1')];bi=0;if(!cabinetTaskKey)seed();boards[0].objs=objs;done();});
   if(document.fonts&&document.fonts.load){document.fonts.load('20px Onest').then(function(){dirty=true;});}
 }
 init();

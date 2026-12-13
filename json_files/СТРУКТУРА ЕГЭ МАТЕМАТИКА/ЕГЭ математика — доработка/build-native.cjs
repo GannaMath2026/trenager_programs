@@ -58,6 +58,18 @@ function part2Source(html,num){
       if(!html.includes(before))throw new Error('В источнике № 18 не найдено: '+before.slice(0,70));
       html=html.replace(before,()=>after);
     };
+    replace("  if(key==='Escape'){\n    if($('mdl'))",[
+      "  if(key==='Escape'){",
+      "    if(document.body.classList.contains('drawing')){",
+      "      event.preventDefault();Ink.toggle(false);return true;",
+      "    }",
+      "    if(parent!==window&&cur&&!$('mdl')){",
+      "      event.preventDefault();",
+      "      if($('app').dataset.parameterSolution==='true')renderCabinetParameter(cur,part,false);",
+      "      return true;",
+      "    }",
+      "    if($('mdl'))",
+    ].join('\n'));
     const hidden="    for(const node of [...header.querySelectorAll('.task-tags,.source-details,.need,.note,.links')])more.append(node);";
     const visible=[
       "    const links=header.querySelector('.links'), graph=document.getElementById('taskGraph');",
@@ -180,7 +192,7 @@ for(const app of reg.filter(a=>a.file&&(!selected.size||selected.has(a.num)))){
   html=html.replace(/const storageKey = "ege(?:7-calculations|6-equations)-v1:" \+ \(seed\?\.key \|\| "main"\);/,'const storageKey = window.__nativeScope;');
   const end=html.lastIndexOf('</body>');
   if(end<0) throw new Error('В исходнике нет конца страницы: '+app.file);
-  const focus=app.num<13||[16,17].includes(app.num)?'<link rel="stylesheet" href="../'+focusAsset+'">':'';
+  const focus='<link rel="stylesheet" href="../'+focusAsset+'">';
   const bridge=focus+(app.num>=13
     ?'<script data-num="'+app.num+'">'+fs.readFileSync(part2Bridge,'utf8')+'</script>\n'
     :'<script src="../'+bridgeAsset+'" data-num="'+app.num+'"></script>\n');

@@ -318,7 +318,7 @@
     }
   });
   document.addEventListener('keydown',event=>{
-    if(event.key!=='Escape'||!session)return;
+    if(event.key!=='Escape'||event.defaultPrevented||!session)return;
     if(document.querySelector('dialog[open],#ovl.on'))return;
     if(num===13&&document.querySelector('#ch button[onclick="chain()"]')){chain();fitContent();return;}
     send('native-escape',{token:session.token,menuOnly:true});

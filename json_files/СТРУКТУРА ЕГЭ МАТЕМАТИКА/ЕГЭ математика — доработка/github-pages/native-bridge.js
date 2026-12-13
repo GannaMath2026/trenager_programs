@@ -223,7 +223,7 @@ function scanTools(){
   for(const node of document.querySelectorAll('button,[role="button"],[data-thview],[data-topth],[data-scene]')){
     const raw=(node.getAttribute('aria-label')||node.textContent||'').trim().replace(/\s+/g,' ');
     if(!raw||/памятки\s+0$/i.test(raw)||raw.length>100||!helperName.test(raw)||node.closest('dialog')||node.disabled)continue;
-    const label=raw.replace(/черновик/gi,'На доску');
+    const label=raw;
     if(entries.some(entry=>entry.label===label))continue;
     entries.push({label,id:String(toolNodes.push(node)-1)});
     if(entries.length>=22)break;
@@ -356,8 +356,7 @@ function geometryCardTools(){
   const card=document.querySelector('#work .taskcard');
   if(!card||card.querySelector('.cabinet-card-tools')||!card.querySelector('#ans,#chk'))return;
   const tools=document.createElement('div');tools.className='cabinet-card-tools';
-  tools.innerHTML='<button class="btn" type="button">На доску</button><label>Калькулятор <input type="text" inputmode="text" autocomplete="off" placeholder="Например, 12/4"></label><output aria-live="polite"></output>';
-  tools.querySelector('button').onclick=()=>tell('native-board',{token:payload.token});
+  tools.innerHTML='<label>Калькулятор <input type="text" inputmode="text" autocomplete="off" placeholder="Например, 12/4"></label><output aria-live="polite"></output>';
   const input=tools.querySelector('input'),out=tools.querySelector('output');
   input.addEventListener('input',()=>{
     const result=ENG.studentValue(input.value);
