@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ЕГЭ Информатика — Задание 26: Тренажёр</title>
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #38bdf8;
+      --accent2: #a78bfa;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --danger: #f87171;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    header h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .badge {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: calc(100vh - 64px);
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { max-height: 240px; overflow-y: auto; }
+    }
+    .sidebar {
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      padding: 1rem;
+      overflow-y: auto;
+    }
+    .sidebar h2 {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin: 1rem 0 0.5rem;
+    }
+    .sidebar h2:first-child { margin-top: 0; }
+    .task-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text);
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      margin-bottom: 0.25rem;
+      transition: all 0.15s;
+    }
+    .task-btn:hover { background: #334155; }
+    .task-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .task-btn .type {
+      font-size: 0.7rem;
+      color: var(--muted);
+      display: block;
+    }
+    .main {
+      padding: 1.5rem;
+      overflow-y: auto;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .card h3 {
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .tab {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      transition: all 0.15s;
+    }
+    .tab:hover { border-color: var(--accent); color: var(--text); }
+    .tab.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .problem-text {
+      font-size: 0.9rem;
+      color: var(--text);
+      white-space: pre-wrap;
+      max-height: 220px;
+      overflow-y: auto;
+      padding: 0.75rem;
+      background: #0f172a;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .hint-box {
+      background: rgba(167, 139, 250, 0.1);
+      border: 1px solid rgba(167, 139, 250, 0.3);
+      border-radius: 8px;
+      padding: 1rem;
+      font-size: 0.9rem;
+      margin-top: 0.75rem;
+    }
+    .hint-box strong { color: var(--accent2); }
+    .btn {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.875rem;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-success { background: var(--success); color: #0f172a; }
+    .btn-warning { background: var(--warning); color: #0f172a; }
+    .controls {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin: 0.75rem 0;
+      align-items: center;
+    }
+    /* Spreadsheet simulation */
+    .sheet-wrap {
+      overflow: auto;
+      max-height: 360px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table.sheet {
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      min-width: 100%;
+    }
+    table.sheet th, table.sheet td {
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.5rem;
+      text-align: center;
+      min-width: 60px;
+    }
+    table.sheet th {
+      background: #0f172a;
+      color: var(--muted);
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    table.sheet td.header-col {
+      background: #0f172a;
+      color: var(--muted);
+      font-weight: 600;
+      position: sticky;
+      left: 0;
+    }
+    table.sheet td.highlight {
+      background: rgba(56, 189, 248, 0.25);
+      outline: 2px solid var(--accent);
+    }
+    table.sheet td.formula {
+      background: rgba(167, 139, 250, 0.2);
+    }
+    table.sheet td.result {
+      background: rgba(74, 222, 128, 0.15);
+    }
+    .step-info {
+      background: #0f172a;
+      border-left: 3px solid var(--accent);
+      padding: 0.75rem 1rem;
+      margin: 0.75rem 0;
+      font-size: 0.875rem;
+      border-radius: 0 8px 8px 0;
+    }
+    /* Code editor */
+    .code-area {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 800px) {
+      .code-area { grid-template-columns: 1fr; }
+    }
+    textarea.code {
+      width: 100%;
+      min-height: 320px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem;
+      font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+      font-size: 0.8rem;
+      line-height: 1.45;
+      resize: vertical;
+      tab-size: 4;
+    }
+    .console {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem;
+      min-height: 120px;
+      font-family: monospace;
+      font-size: 0.8rem;
+      white-space: pre-wrap;
+      color: var(--success);
+    }
+    .console .err { color: var(--danger); }
+    .data-preview {
+      font-family: monospace;
+      font-size: 0.75rem;
+      background: #0f172a;
+      padding: 0.5rem;
+      border-radius: 6px;
+      max-height: 120px;
+      overflow: auto;
+      border: 1px solid var(--border);
+    }
+    .answer-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(74, 222, 128, 0.1);
+      border: 1px solid rgba(74, 222, 128, 0.3);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      color: var(--success);
+    }
+    .hidden { display: none !important; }
+    .loading {
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+    .comment-toggle {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ЕГЭ-26 Тренажёр</h1>
+    <span class="badge">Сортировка · Пиксели · Очереди · Sweep · DP · Бинарный поиск</span>
+    <span class="badge" id="py-status">Python: загрузка…</span>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <!-- filled by JS -->
+    </aside>
+
+    <main class="main" id="main">
+      <div class="card">
+        <p style="color:var(--muted)">Выберите задачу слева. Для каждой задачи есть:</p>
+        <ul style="margin:0.5rem 0 0 1.25rem; color:var(--muted); font-size:0.9rem">
+          <li><strong style="color:var(--text)">Идея</strong> — что нужно понять, чтобы решить самому</li>
+          <li><strong style="color:var(--text)">Таблица</strong> — симуляция Excel с пошаговыми действиями на маленьких данных</li>
+          <li><strong style="color:var(--text)">Код</strong> — рабочий Python + комментарии + возможность запустить и поменять</li>
+        </ul>
+        <p style="margin-top:0.75rem; font-size:0.85rem; color:var(--muted)">
+          Данные специально маленькие и сгенерированы так, чтобы ответ совпадал с примером из условия (где он есть).
+          Цель — разобраться в логике, а не списать готовый ответ на реальный файл.
+        </p>
+      </div>
+    </main>
+  </div>
+
+<script>
+// ===================== TASK DATA =====================
+const TASKS = [
+  {
+    id: "sort-y5",
+    cat: "Сортировка",
+    title: "Яндекс 5 — скидки 20% и 10%",
+    type: "sort",
+    modes: ["table", "code"],
+    problem: `В магазине электроники раз в месяц проводится распродажа.
+Из всех товаров выбирают K товаров с самой большой ценой и делают на них скидку 20%,
+затем ещё M товаров с самой большой ценой и делают на них скидку 10%.
+
+По заданной информации о цене каждого из товаров и количестве товаров, на которые будет скидка,
+определите:
+1) цену самого дорогого товара, не участвующего в распродаже;
+2) целую часть от суммы всех скидок.
+
+Вход: N K M, затем N цен.
+Пример:
+10 3 2
+1800 3600 3700 800 2600 2500 1800 1500 1900 1200
+Ответ примера: 1800 2420`,
+    idea: `1. Отсортировать все цены по убыванию.
+2. Первые K получают скидку 20% → вклад в сумму скидок = цена × 0.2
+3. Следующие M получают скидку 10% → вклад = цена × 0.1
+4. Самый дорогой без скидки — элемент с индексом K+M (0-based: K+M).
+5. Сумму скидок взять целой частью (int).
+
+Важно: после сортировки по убыванию позиции 0…K-1 — 20%, K…K+M-1 — 10%, дальше — без скидки.`,
+    sampleInput: `10 3 2
+1800
+3600
+3700
+800
+2600
+2500
+1800
+1500
+1900
+1200`,
+    expected: "1800 2420",
+    table: {
+      headers: ["A (цена)", "B (после сорт. ↓)", "C (скидка %)", "D (сумма скидки)"],
+      initial: null, // filled dynamically
+      steps: [
+        {
+          text: "Шаг 1. Запишите все цены в столбец A (как в файле).",
+          action: "loadA"
+        },
+        {
+          text: "Шаг 2. Отсортируйте столбец A по убыванию → результат в столбец B. (В Excel: данные → сортировка по убыванию, или =БОЛЬШИЙ)",
+          action: "sortDesc"
+        },
+        {
+          text: "Шаг 3. Первым K=3 товарам поставьте скидку 20%, следующим M=2 — 10%. Остальным 0.",
+          action: "markDiscount"
+        },
+        {
+          text: "Шаг 4. В столбце D посчитайте вклад каждого: цена × (скидка/100). Сумма D — общая сумма скидок. Возьмите целую часть.",
+          action: "calcDiscount"
+        },
+        {
+          text: "Шаг 5. Самый дорогой товар БЕЗ скидки — это элемент B на позиции K+M+1 (1-based), т.е. 6-й после сортировки (индекс 5). Ответ: это число и int(сумма скидок).",
+          action: "answer"
+        }
+      ]
+    },
+    code: {
+      withComments: `# Читаем первую строку: N, K, M
+N, K, M = map(int, input().split())
+
+# Читаем все цены
+prices = [int(input()) for _ in range(N)]
+
+# Сортируем по убыванию — самые дорогие в начале
+prices.sort(reverse=True)
+
+# Сумма скидок: первые K * 20%, следующие M * 10%
+discount_sum = sum(prices[:K]) * 0.2 + sum(prices[K:K+M]) * 0.1
+
+# Самый дорогой без скидки — элемент с индексом K+M
+# (если товаров меньше — нужна защита, но по условию обычно хватает)
+no_discount = prices[K + M] if K + M < len(prices) else 0
+
+print(no_discount, int(discount_sum))`,
+      withoutComments: `N, K, M = map(int, input().split())
+prices = [int(input()) for _ in range(N)]
+prices.sort(reverse=True)
+discount_sum = sum(prices[:K]) * 0.2 + sum(prices[K:K+M]) * 0.1
+no_discount = prices[K + M] if K + M < len(prices) else 0
+print(no_discount, int(discount_sum))`
+    }
+  },
+  {
+    id: "pits-y4",
+    cat: "Сортировка / Медиана",
+    title: "Яндекс 4 — ямы и медиана",
+    type: "table",
+    modes: ["table", "code"],
+    problem: `Для уменьшения аварий на центральной дороге решили выровнять ямы.
+Новая яма будет иметь объём, равный медиане между объёмами её самой и соседних слева и справа ям до ремонта.
+Первую и последнюю ямы не меняют.
+
+Все ямы до краёв заполнены водой. Сколько литров воды выльется обратно на дорогу после ремонта?
+
+Также найдите количество ям с наименьшим объёмом после ремонта.
+
+Вход: N, затем N объёмов.
+Пример:
+8
+10 12 8 6 20 12 16 10
+После ремонта: 10, 10, 8, 8, 12, 16, 12, 10
+Ответ: 2 14`,
+    idea: `Медиана трёх чисел a,b,c = a+b+c − max(a,b,c) − min(a,b,c).
+
+Для каждой внутренней ямы i (2…N-1):
+  new[i] = медиана(old[i-1], old[i], old[i+1])
+Первая и последняя остаются как были.
+
+Вылившаяся вода из ямы i = max(0, old[i] − new[i]).
+Сумма по всем ямам — второе число ответа.
+Минимальный new[i] и сколько раз он встречается — первое число.`,
+    sampleInput: `8
+10
+12
+8
+6
+20
+12
+16
+10`,
+    expected: "2 14",
+    table: {
+      headers: ["A (старый)", "B (новый)", "C (вылилось)"],
+      steps: [
+        {
+          text: "Шаг 1. Запишите объёмы в столбец A. B1 = A1, BN = AN (края не меняем).",
+          action: "loadEdges"
+        },
+        {
+          text: "Шаг 2. Для каждой внутренней ямы (строки 2…N-1) в столбце B вычислите медиану трёх: A[i-1], A[i], A[i+1].\nФормула: =A{i-1}+A{i}+A{i+1}-МАКС(...)-МИН(...)",
+          action: "median"
+        },
+        {
+          text: "Шаг 3. В столбце C: если A > B, то A−B, иначе 0. Это вылившаяся вода из каждой ямы.",
+          action: "spill"
+        },
+        {
+          text: "Шаг 4. Сумма столбца C — общая вылившаяся вода (второе число ответа).\nКоличество ям с минимальным значением в B — первое число.",
+          action: "answer"
+        }
+      ]
+    },
+    code: {
+      withComments: `n = int(input())
+a = [int(input()) for _ in range(n)]
+
+# Новый массив объёмов
+b = a[:]  # края уже правильные
+
+for i in range(1, n-1):
+    triple = [a[i-1], a[i], a[i+1]]
+    # медиана = сумма - макс - мин
+    b[i] = sum(triple) - max(triple) - min(triple)
+
+# Вылившаяся вода
+spilled = sum(max(0, a[i] - b[i]) for i in range(n))
+
+# Количество ям с минимальным новым объёмом
+mn = min(b)
+cnt = b.count(mn)
+
+print(cnt, spilled)`,
+      withoutComments: `n = int(input())
+a = [int(input()) for _ in range(n)]
+b = a[:]
+for i in range(1, n-1):
+    t = [a[i-1], a[i], a[i+1]]
+    b[i] = sum(t) - max(t) - min(t)
+spilled = sum(max(0, a[i]-b[i]) for i in range(n))
+print(b.count(min(b)), spilled)`
+    }
+  },
+  {
+    id: "greedy-files",
+    cat: "Жадный / Файлы",
+    title: "Крылов-17 — максимум файлов на диск",
+    type: "greedy",
+    modes: ["table", "code"],
+    problem: `Илье нужно перенести файлы на внешний диск объёма S.
+Файлов N, размеры известны.
+
+Определите:
+1) максимальное число файлов, которые можно перенести за один раз;
+2) максимальный размер файла среди перенесённых при условии, что перенесено наибольшее возможное число файлов.
+Если вариантов несколько — выбрать тот, где есть самый большой файл.
+
+Пример:
+100 4
+80 30 50 40
+Ответ: 2 50`,
+    idea: `Чтобы взять КАК МОЖНО БОЛЬШЕ файлов, нужно брать самые маленькие.
+1. Отсортировать размеры по возрастанию.
+2. Жадно набирать с начала, пока сумма ≤ S. Получим max_count.
+3. Чтобы среди наборов из max_count файлов максимизировать самый большой файл:
+   - можно взять max_count самых маленьких, но потом попробовать заменить самый большой в этом наборе на ещё больший файл, который ещё влезает.
+   - Или: взять (max_count-1) самых маленьких + самый большой возможный файл, который ещё помещается в остаток.
+
+Классический приём: после нахождения max_count по самым маленьким,
+смотрим, можно ли вместо последнего (самого большого в текущем наборе) поставить файл побольше.`,
+    sampleInput: `100 4
+80
+30
+50
+40`,
+    expected: "2 50",
+    table: {
+      headers: ["A (размер)", "B (сорт. ↑)", "C (накопит. сумма)", "D (берём?)"],
+      steps: [
+        {
+          text: "Шаг 1. Запишите размеры в A, отсортируйте по возрастанию → B.",
+          action: "sortAsc"
+        },
+        {
+          text: "Шаг 2. Считайте накопительную сумму в C. Берём файлы, пока сумма ≤ S. Количество взятых = max_count.",
+          action: "prefix"
+        },
+        {
+          text: "Шаг 3. Чтобы максимизировать самый большой файл при том же количестве: из оставшихся (не взятых) попробуйте самый большой, который помещается вместо текущего последнего.",
+          action: "upgrade"
+        },
+        {
+          text: "Шаг 4. Ответ: max_count и найденный максимальный размер файла в оптимальном наборе.",
+          action: "answer"
+        }
+      ]
+    },
+    code: {
+      withComments: `S, N = map(int, input().split())
+files = [int(input()) for _ in range(N)]
+files.sort()  # по возрастанию
+
+# Жадный набор самых маленьких
+taken = []
+total = 0
+for f in files:
+    if total + f <= S:
+        taken.append(f)
+        total += f
+    else:
+        break
+
+max_count = len(taken)
+if max_count == 0:
+    print(0, 0)
+else:
+    # Максимальный файл, который можно «подставить» вместо последнего
+    # при сохранении количества max_count
+    best_max = taken[-1]
+    # Остаток, если убрать самый большой из текущего набора
+    rest = total - taken[-1]
+    for f in files:
+        if f > best_max and rest + f <= S:
+            best_max = f
+    print(max_count, best_max)`,
+      withoutComments: `S, N = map(int, input().split())
+files = sorted(int(input()) for _ in range(N))
+taken, total = [], 0
+for f in files:
+    if total + f <= S:
+        taken.append(f); total += f
+    else: break
+max_count = len(taken)
+best = taken[-1] if taken else 0
+rest = total - best if taken else 0
+for f in files:
+    if f > best and rest + f <= S:
+        best = f
+print(max_count, best)`
+    }
+  },
+  {
+    id: "pixels-chain",
+    cat: "Пиксели / Цепочки",
+    title: "Яндекс 10 — самая длинная цепочка светлых точек",
+    type: "pixels",
+    modes: ["code"],
+    problem: `Экран 640×480. В файл записываются координаты попадания частиц (строка, позиция).
+Точка, в которую попала хотя бы одна частица — светлая.
+
+Найдите наибольшую длину цепочки подряд идущих светлых точек в одной строке
+и номер этой строки (если несколько — максимальный номер строки).
+
+Пример:
+7
+1 2
+2 3
+3 6
+2 4
+1 3
+2 5
+2 4
+Цепочки: строка1 — позиции 2,3 (длина 2); строка2 — 3,4,5 (длина 3). Ответ: 3 2`,
+    idea: `1. Собрать для каждой строки множество (или отсортированный список) занятых позиций.
+2. Для каждой строки пройти по отсортированным позициям и найти максимальную длину подряд идущих чисел (разница 1).
+3. Запомнить глобальный максимум длины и соответствующий максимальный номер строки.`,
+    sampleInput: `7
+1 2
+2 3
+3 6
+2 4
+1 3
+2 5
+2 4`,
+    expected: "3 2",
+    code: {
+      withComments: `from collections import defaultdict
+
+n = int(input())
+rows = defaultdict(set)
+
+for _ in range(n):
+    r, c = map(int, input().split())
+    rows[r].add(c)
+
+best_len = 0
+best_row = 0
+
+for r in sorted(rows.keys()):
+    cols = sorted(rows[r])
+    if not cols:
+        continue
+    # ищем самую длинную цепочку подряд
+    cur = 1
+    mx = 1
+    for i in range(1, len(cols)):
+        if cols[i] == cols[i-1] + 1:
+            cur += 1
+            mx = max(mx, cur)
+        else:
+            cur = 1
+    if mx > best_len or (mx == best_len and r > best_row):
+        best_len = mx
+        best_row = r
+
+print(best_len, best_row)`,
+      withoutComments: `from collections import defaultdict
+n = int(input())
+rows = defaultdict(set)
+for _ in range(n):
+    r, c = map(int, input().split())
+    rows[r].add(c)
+best_len, best_row = 0, 0
+for r in sorted(rows):
+    cols = sorted(rows[r])
+    cur = mx = 1
+    for i in range(1, len(cols)):
+        if cols[i] == cols[i-1] + 1:
+            cur += 1
+            mx = max(mx, cur)
+        else:
+            cur = 1
+    if mx > best_len or (mx == best_len and r > best_row):
+        best_len, best_row = mx, r
+print(best_len, best_row)`
+    }
+  },
+  {
+    id: "binsearch-discount",
+    cat: "Бинарный поиск",
+    title: "6167 — каждый 6-й за полцены",
+    type: "binsearch",
+    modes: ["code"],
+    problem: `Акция: каждый шестой товар в чеке — за полцены.
+У покупателя S рублей, N товаров с ценами (чётные).
+Какое максимальное количество товаров можно купить и какой максимальный остаток денег при этом?
+
+Покупатель сам выбирает порядок в чеке (выгодно ставить дорогие на позиции со скидкой).
+
+Ответ для реального файла: 470 20 (здесь — учебный маленький набор).`,
+    idea: `Монотонность: если можно купить k товаров, то можно и меньше.
+Значит бинарный поиск по количеству товаров k.
+
+Для фиксированного k:
+- берём k самых дешёвых;
+- среди них m = k // 6 самых дорогих идут со скидкой 50%;
+- считаем стоимость. Если ≤ S — можно, пробуем больше.
+
+После нахождения max_k считаем остаток S − cost.`,
+    sampleInput: `5 140
+4
+80
+30
+50
+40`,
+    expected: "5 1",
+    code: {
+      withComments: `N, S = map(int, input().split())
+prices = sorted(int(input()) for _ in range(N))  # по возрастанию
+
+def can(k):
+    """Можно ли купить ровно k товаров?"""
+    if k == 0:
+        return True, 0
+    # k самых дешёвых
+    chosen = prices[:k]
+    m = k // 6  # сколько со скидкой
+    # m самых дорогих из chosen — со скидкой
+    if m > 0:
+        # сортируем chosen по убыванию, первые m — скидка
+        expensive = sorted(chosen, reverse=True)[:m]
+        cost = sum(chosen) - 0.5 * sum(expensive)
+    else:
+        cost = sum(chosen)
+    return cost <= S, cost
+
+left, right = 0, N
+best_k, best_cost = 0, 0
+while left <= right:
+    mid = (left + right) // 2
+    ok, cost = can(mid)
+    if ok:
+        best_k, best_cost = mid, cost
+        left = mid + 1
+    else:
+        right = mid - 1
+
+print(best_k, int(S - best_cost))`,
+      withoutComments: `N, S = map(int, input().split())
+prices = sorted(int(input()) for _ in range(N))
+def can(k):
+    if k == 0: return True, 0
+    chosen = prices[:k]
+    m = k // 6
+    if m:
+        exp = sorted(chosen, reverse=True)[:m]
+        cost = sum(chosen) - 0.5 * sum(exp)
+    else:
+        cost = sum(chosen)
+    return cost <= S, cost
+left, right, best_k, best_cost = 0, N, 0, 0
+while left <= right:
+    mid = (left + right) // 2
+    ok, cost = can(mid)
+    if ok:
+        best_k, best_cost = mid, cost
+        left = mid + 1
+    else:
+        right = mid - 1
+print(best_k, int(S - best_cost))`
+    }
+  },
+  {
+    id: "sweep-office",
+    cat: "Sweep line",
+    title: "21598 — сотрудники в офисе",
+    type: "sweep",
+    modes: ["code"],
+    problem: `Система фиксирует вход и выход сотрудников (минуты от начала суток, 0…1440).
+В момент входа и выхода сотрудник считается находящимся в офисе.
+
+Найти:
+1) минуту, когда в предпоследний раз за сутки число сотрудников поменялось;
+2) наибольшую длину отрезка времени, когда количество сотрудников не менялось.
+
+Пример (упрощённый):
+5
+10 1070
+230 1070
+240 1070
+1070 1400
+1071 1400
+Ответ: 1071 830`,
+    idea: `Классическая сканирующая прямая:
+- Создаём массив событий размера 1441 (или больше).
+- На входе +1, на выходе −1 (или на выходе+1, если «в момент выхода уже нет» — смотри условие!).
+- Префиксные суммы → количество людей в каждую минуту.
+- Проходим по массиву, находим отрезки с постоянным значением, их длины и моменты смены.`,
+    sampleInput: `5
+10 1070
+230 1070
+240 1070
+1070 1400
+1071 1400`,
+    expected: "1071 830",
+    code: {
+      withComments: `n = int(input())
+# массив изменений: +1 на входе, -1 на выходе
+# по условию в момент выхода сотрудник ещё считается? 
+# В примере выход 1070 и следующий вход 1071 — аккуратно с границами.
+delta = [0] * 1442
+for _ in range(n):
+    a, b = map(int, input().split())
+    delta[a] += 1
+    delta[b] -= 1   # в минуту b уже вышел (или +1 к b+1 — зависит от формулировки)
+
+# префиксные суммы = количество в каждую минуту
+cur = 0
+cnt = [0] * 1441
+for t in range(1441):
+    cur += delta[t]
+    cnt[t] = cur
+
+# ищем отрезки постоянного значения и моменты смены
+changes = []  # минуты, когда значение изменилось
+max_len = 1
+length = 1
+for t in range(1, 1441):
+    if cnt[t] == cnt[t-1]:
+        length += 1
+        max_len = max(max_len, length)
+    else:
+        changes.append(t)
+        length = 1
+
+# предпоследнее изменение
+if len(changes) >= 2:
+    pre_last = changes[-2]
+else:
+    pre_last = changes[-1] if changes else 0
+
+print(pre_last, max_len)`,
+      withoutComments: `n = int(input())
+delta = [0] * 1442
+for _ in range(n):
+    a, b = map(int, input().split())
+    delta[a] += 1
+    delta[b] -= 1
+cur = 0
+cnt = [0] * 1441
+for t in range(1441):
+    cur += delta[t]
+    cnt[t] = cur
+changes, max_len, length = [], 1, 1
+for t in range(1, 1441):
+    if cnt[t] == cnt[t-1]:
+        length += 1
+        max_len = max(max_len, length)
+    else:
+        changes.append(t)
+        length = 1
+pre_last = changes[-2] if len(changes) >= 2 else (changes[-1] if changes else 0)
+print(pre_last, max_len)`
+    }
+  }
+];
+
+// ===================== APP STATE =====================
+let pyodide = null;
+let currentTask = null;
+let showComments = true;
+let tableStep = 0;
+let tableData = null;
+
+// ===================== INIT =====================
+async function init() {
+  renderSidebar();
+  try {
+    pyodide = await loadPyodide();
+    document.getElementById('py-status').textContent = 'Python: готов ✓';
+    document.getElementById('py-status').style.color = 'var(--success)';
+  } catch (e) {
+    document.getElementById('py-status').textContent = 'Python: ошибка загрузки';
+    document.getElementById('py-status').style.color = 'var(--danger)';
+    console.error(e);
+  }
+}
+
+function renderSidebar() {
+  const sb = document.getElementById('sidebar');
+  const cats = {};
+  TASKS.forEach(t => {
+    if (!cats[t.cat]) cats[t.cat] = [];
+    cats[t.cat].push(t);
+  });
+  let html = '';
+  for (const [cat, list] of Object.entries(cats)) {
+    html += `<h2>${cat}</h2>`;
+    list.forEach(t => {
+      html += `<button class="task-btn" data-id="${t.id}" onclick="selectTask('${t.id}')">
+        ${t.title}
+        <span class="type">${t.modes.join(' · ')}</span>
+      </button>`;
+    });
+  }
+  sb.innerHTML = html;
+}
+
+function selectTask(id) {
+  currentTask = TASKS.find(t => t.id === id);
+  tableStep = 0;
+  document.querySelectorAll('.task-btn').forEach(b => b.classList.toggle('active', b.dataset.id === id));
+  renderTask();
+}
+
+function renderTask() {
+  const t = currentTask;
+  const main = document.getElementById('main');
+  const hasTable = t.modes.includes('table');
+  const hasCode = t.modes.includes('code');
+
+  let html = `
+    <div class="card">
+      <h3>${t.title}</h3>
+      <div class="problem-text">${escapeHtml(t.problem)}</div>
+      <div class="hint-box">
+        <strong>💡 Идея решения (чтобы разобраться самому)</strong><br>
+        ${escapeHtml(t.idea).replace(/\n/g, '<br>')}
+      </div>
+      <div class="controls" style="margin-top:1rem">
+        <span class="answer-box">Ожидаемый ответ на образце: ${t.expected}</span>
+      </div>
+    </div>
+
+    <div class="tabs">
+      ${hasTable ? `<button class="tab active" data-mode="table" onclick="switchMode('table')">📊 Таблица (пошагово)</button>` : ''}
+      ${hasCode ? `<button class="tab ${!hasTable ? 'active' : ''}" data-mode="code" onclick="switchMode('code')">🐍 Код Python</button>` : ''}
+    </div>
+    <div id="mode-content"></div>
+  `;
+  main.innerHTML = html;
+  switchMode(hasTable ? 'table' : 'code');
+}
+
+function switchMode(mode) {
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.classList.toggle('active', tab.dataset.mode === mode);
+  });
+  const box = document.getElementById('mode-content');
+  if (mode === 'table') renderTableMode(box);
+  else renderCodeMode(box);
+}
+
+// ===================== TABLE MODE =====================
+function renderTableMode(box) {
+  const t = currentTask;
+  if (!t.table) {
+    box.innerHTML = '<div class="card">Для этой задачи табличный режим не предусмотрен — используйте код.</div>';
+    return;
+  }
+  // prepare data from sample
+  const lines = t.sampleInput.trim().split('\n');
+  let nums = [];
+  if (t.id === 'sort-y5') {
+    const [N, K, M] = lines[0].split(' ').map(Number);
+    nums = lines.slice(1).map(Number);
+    tableData = { N, K, M, prices: nums, sorted: null, discounts: null, discSum: null };
+  } else if (t.id === 'pits-y4') {
+    const n = +lines[0];
+    nums = lines.slice(1).map(Number);
+    tableData = { n, old: nums, neu: null, spill: null };
+  } else if (t.id === 'greedy-files') {
+    const [S, N] = lines[0].split(' ').map(Number);
+    nums = lines.slice(1).map(Number);
+    tableData = { S, N, files: nums, sorted: null, taken: null };
+  }
+
+  box.innerHTML = `
+    <div class="card">
+      <div class="controls">
+        <button class="btn" id="prev-step" onclick="tablePrev()" ${tableStep === 0 ? 'disabled' : ''}>← Назад</button>
+        <button class="btn" id="next-step" onclick="tableNext()">Следующий шаг →</button>
+        <button class="btn btn-secondary" onclick="tableStep=0; renderTableMode(document.getElementById('mode-content'))">С начала</button>
+        <span style="color:var(--muted); font-size:0.85rem">Шаг ${tableStep + 1} / ${t.table.steps.length}</span>
+      </div>
+      <div class="step-info" id="step-text"></div>
+      <div class="sheet-wrap">
+        <table class="sheet" id="sheet"></table>
+      </div>
+      <div id="table-answer" style="margin-top:0.75rem"></div>
+    </div>
+  `;
+  applyTableStep();
+}
+
+function tableNext() {
+  if (tableStep < currentTask.table.steps.length - 1) {
+    tableStep++;
+    applyTableStep();
+  }
+}
+function tablePrev() {
+  if (tableStep > 0) {
+    tableStep--;
+    applyTableStep();
+  }
+}
+
+function applyTableStep() {
+  const t = currentTask;
+  const step = t.table.steps[tableStep];
+  document.getElementById('step-text').textContent = step.text;
+  document.getElementById('prev-step').disabled = tableStep === 0;
+  document.getElementById('next-step').disabled = tableStep === t.table.steps.length - 1;
+
+  const sheet = document.getElementById('sheet');
+  const ans = document.getElementById('table-answer');
+  ans.innerHTML = '';
+
+  if (t.id === 'sort-y5') applySortY5(step.action, sheet, ans);
+  else if (t.id === 'pits-y4') applyPits(step.action, sheet, ans);
+  else if (t.id === 'greedy-files') applyGreedy(step.action, sheet, ans);
+}
+
+function applySortY5(action, sheet, ans) {
+  const d = tableData;
+  const headers = ['№', 'A цена', 'B сорт ↓', 'C скидка %', 'D вклад скидки'];
+  let rows = d.prices.map((p, i) => [i + 1, p, '', '', '']);
+
+  if (['sortDesc', 'markDiscount', 'calcDiscount', 'answer'].includes(action)) {
+    d.sorted = [...d.prices].sort((a, b) => b - a);
+    rows = d.sorted.map((p, i) => [i + 1, d.prices[i] ?? '', p, '', '']);
+  }
+  if (['markDiscount', 'calcDiscount', 'answer'].includes(action)) {
+    d.discounts = d.sorted.map((_, i) => i < d.K ? 20 : (i < d.K + d.M ? 10 : 0));
+    rows = d.sorted.map((p, i) => [i + 1, '', p, d.discounts[i], '']);
+  }
+  if (['calcDiscount', 'answer'].includes(action)) {
+    d.discSum = d.sorted.map((p, i) => p * d.discounts[i] / 100);
+    rows = d.sorted.map((p, i) => [i + 1, '', p, d.discounts[i], d.discSum[i]]);
+  }
+
+  let html = '<tr>' + headers.map(h => `<th>${h}</th>`).join('') + '</tr>';
+  rows.forEach((r, idx) => {
+    const hl = (action === 'answer' && idx === d.K + d.M) ? 'highlight' : '';
+    html += `<tr>
+      <td class="header-col">${r[0]}</td>
+      <td>${r[1]}</td>
+      <td class="${hl}">${r[2]}</td>
+      <td class="${action === 'markDiscount' || action === 'calcDiscount' ? 'formula' : ''}">${r[3]}</td>
+      <td class="${action === 'calcDiscount' || action === 'answer' ? 'result' : ''}">${r[4] !== '' ? r[4] : ''}</td>
+    </tr>`;
+  });
+  sheet.innerHTML = html;
+
+  if (action === 'answer') {
+    const total = d.discSum.reduce((a, b) => a + b, 0);
+    const noDisc = d.sorted[d.K + d.M];
+    ans.innerHTML = `<div class="answer-box">Ответ: ${noDisc} ${Math.floor(total)}</div>
+      <p style="margin-top:0.5rem;font-size:0.85rem;color:var(--muted)">
+        Позиция K+M = ${d.K}+${d.M} = ${d.K + d.M} (0-based) → значение ${noDisc}. Сумма скидок = ${total} → int = ${Math.floor(total)}.
+      </p>`;
+  }
+}
+
+function applyPits(action, sheet, ans) {
+  const d = tableData;
+  const n = d.n;
+  if (!d.neu) {
+    d.neu = [...d.old];
+    for (let i = 1; i < n - 1; i++) {
+      const t = [d.old[i - 1], d.old[i], d.old[i + 1]];
+      d.neu[i] = t[0] + t[1] + t[2] - Math.max(...t) - Math.min(...t);
+    }
+    d.spill = d.old.map((v, i) => Math.max(0, v - d.neu[i]));
+  }
+
+  let showB = ['median', 'spill', 'answer'].includes(action);
+  let showC = ['spill', 'answer'].includes(action);
+
+  let html = '<tr><th>№</th><th>A старый</th><th>B новый</th><th>C вылилось</th></tr>';
+  for (let i = 0; i < n; i++) {
+    const isEdge = i === 0 || i === n - 1;
+    html += `<tr>
+      <td class="header-col">${i + 1}</td>
+      <td>${d.old[i]}</td>
+      <td class="${showB ? (isEdge ? '' : 'formula') : ''}">${showB ? d.neu[i] : ''}</td>
+      <td class="${showC ? 'result' : ''}">${showC ? d.spill[i] : ''}</td>
+    </tr>`;
+  }
+  sheet.innerHTML = html;
+
+  if (action === 'answer') {
+    const total = d.spill.reduce((a, b) => a + b, 0);
+    const mn = Math.min(...d.neu);
+    const cnt = d.neu.filter(x => x === mn).length;
+    ans.innerHTML = `<div class="answer-box">Ответ: ${cnt} ${total}</div>
+      <p style="margin-top:0.5rem;font-size:0.85rem;color:var(--muted)">
+        Мин. объём после = ${mn}, таких ям: ${cnt}. Сумма вылившейся воды = ${total}.
+      </p>`;
+  }
+}
+
+function applyGreedy(action, sheet, ans) {
+  const d = tableData;
+  if (!d.sorted) d.sorted = [...d.files].sort((a, b) => a - b);
+
+  let taken = [];
+  let total = 0;
+  for (const f of d.sorted) {
+    if (total + f <= d.S) { taken.push(f); total += f; }
+    else break;
+  }
+  d.taken = taken;
+  d.total = total;
+
+  let html = '<tr><th>№</th><th>A исходный</th><th>B сорт ↑</th><th>C накопит.</th><th>D берём?</th></tr>';
+  let run = 0;
+  d.sorted.forEach((p, i) => {
+    const take = i < taken.length;
+    if (take) run += p;
+    html += `<tr>
+      <td class="header-col">${i + 1}</td>
+      <td>${d.files[i] ?? ''}</td>
+      <td class="${action !== 'sortAsc' && action !== 'load' ? '' : ''}">${p}</td>
+      <td class="${['prefix','upgrade','answer'].includes(action) ? 'formula' : ''}">${['prefix','upgrade','answer'].includes(action) && take ? run : ''}</td>
+      <td class="${take && ['prefix','upgrade','answer'].includes(action) ? 'result' : ''}">${['prefix','upgrade','answer'].includes(action) ? (take ? 'да' : 'нет') : ''}</td>
+    </tr>`;
+  });
+  sheet.innerHTML = html;
+
+  if (action === 'answer' || action === 'upgrade') {
+    let bestMax = taken[taken.length - 1] || 0;
+    const rest = total - bestMax;
+    for (const f of d.sorted) {
+      if (f > bestMax && rest + f <= d.S) bestMax = f;
+    }
+    ans.innerHTML = `<div class="answer-box">Ответ: ${taken.length} ${bestMax}</div>
+      <p style="margin-top:0.5rem;font-size:0.85rem;color:var(--muted)">
+        Максимум файлов = ${taken.length} (самые маленькие). При этом количестве самый большой возможный файл = ${bestMax}.
+      </p>`;
+  }
+}
+
+// ===================== CODE MODE =====================
+function renderCodeMode(box) {
+  const t = currentTask;
+  const code = showComments ? t.code.withComments : t.code.withoutComments;
+  box.innerHTML = `
+    <div class="card">
+      <div class="controls">
+        <label class="comment-toggle">
+          <input type="checkbox" id="comments-cb" ${showComments ? 'checked' : ''} onchange="toggleComments()">
+          Показать комментарии в коде
+        </label>
+        <button class="btn" onclick="runCode()" id="run-btn">▶ Запустить</button>
+        <button class="btn btn-secondary" onclick="loadSampleToEditor()">Подставить образец данных</button>
+      </div>
+      <div class="code-area">
+        <div>
+          <p style="font-size:0.8rem;color:var(--muted);margin-bottom:0.35rem">Код (можно менять)</p>
+          <textarea class="code" id="code-editor">${escapeHtml(code)}</textarea>
+        </div>
+        <div>
+          <p style="font-size:0.8rem;color:var(--muted);margin-bottom:0.35rem">Входные данные (stdin)</p>
+          <textarea class="code" id="stdin-editor" style="min-height:140px">${escapeHtml(t.sampleInput)}</textarea>
+          <p style="font-size:0.8rem;color:var(--muted);margin:0.75rem 0 0.35rem">Вывод программы</p>
+          <div class="console" id="console">Нажмите «Запустить»</div>
+          <p style="margin-top:0.75rem;font-size:0.85rem">Ожидается: <strong style="color:var(--success)">${t.expected}</strong></p>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function toggleComments() {
+  showComments = document.getElementById('comments-cb').checked;
+  const t = currentTask;
+  document.getElementById('code-editor').value = showComments ? t.code.withComments : t.code.withoutComments;
+}
+
+function loadSampleToEditor() {
+  document.getElementById('stdin-editor').value = currentTask.sampleInput;
+}
+
+async function runCode() {
+  const cons = document.getElementById('console');
+  const btn = document.getElementById('run-btn');
+  if (!pyodide) {
+    cons.innerHTML = '<span class="err">Python ещё не загрузился. Подождите несколько секунд.</span>';
+    return;
+  }
+  btn.disabled = true;
+  cons.textContent = 'Выполнение…';
+  const code = document.getElementById('code-editor').value;
+  const stdin = document.getElementById('stdin-editor').value;
+
+  try {
+    // Redirect stdin/stdout
+    pyodide.setStdout({ batched: (s) => { cons.textContent += s; } });
+    pyodide.setStderr({ batched: (s) => { cons.innerHTML += `<span class="err">${escapeHtml(s)}</span>`; } });
+    cons.textContent = '';
+
+    // Provide input() via a queue of lines
+    await pyodide.runPythonAsync(`
+import sys
+from io import StringIO
+sys.stdin = StringIO(${JSON.stringify(stdin)})
+`);
+    await pyodide.runPythonAsync(code);
+  } catch (e) {
+    cons.innerHTML += `<span class="err">\n${escapeHtml(e.message)}</span>`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+// boot
+init();
+</script>
+</body>
+</html>

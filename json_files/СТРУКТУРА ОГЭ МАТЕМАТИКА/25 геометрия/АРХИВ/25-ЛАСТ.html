@@ -460,6 +460,33 @@ svg.fig .glow{filter:drop-shadow(0 0 3px rgba(232,89,12,.6))}
 .prev .exfig svg,#printArea .exfig svg{max-width:70mm}
 @media (max-width:900px){.solq{max-height:16vh;overflow:auto;padding:6px 10px}.solq .qt{font-size:15px;line-height:1.4}.mdl.sol .bubble{font-size:14px}.solnav .btn{min-width:0;padding:10px 12px}}
 .voice-tone{transition:opacity .35s ease;pointer-events:none}
+.semic-sol svg.fig .glow{filter:none;stroke-width:5}
+.semic-sol .hw .newstep,.semic-sol .hw .newstep .ln,.semic-sol .hw .newstep .hans{animation:none}
+.semic-sol .fig .dim-context{opacity:.24}
+.semic-sol .soltop{gap:7px}.semic-sol .soltop h2{min-width:155px}
+.semic-sol #sX{margin-left:auto;padding:7px 10px}
+.semic-sol #sFml:empty,.semic-sol #sQToggle{display:none}
+.semic-sol #sFig{min-height:0;flex:1}
+.semic-sol #sFig svg{height:100%;max-height:100%}
+.semic-ratio,.semic-calculation{display:flex;align-items:center;justify-content:center;gap:12px;padding:8px;color:#22304d;background:#fffef9;border:1.5px solid #e4e1d4;border-radius:12px;font-size:21px;font-weight:800}
+.semic-ratio .fr .nu{color:#c2410c}.semic-ratio .fr .de{color:#7137b8}
+.semic-ratio .fr .nu,.semic-ratio .fr .de{padding-inline:7px}
+@media (max-width:900px){
+  .semic-sol .soltop{gap:6px}
+  .semic-sol .soltop h2{flex:1 1 43%;min-width:0;font-size:17px}
+  .semic-sol .soltop #sX{order:-1;padding:7px 10px}
+  .semic-sol .soltop h2{order:-2}
+  .semic-sol #sQToggle{display:inline-flex}
+  .semic-sol .solq:not(.expanded){display:none}
+  .semic-sol .solbody.geo:not(.blank){grid-template-rows:max-content max-content;align-content:start}
+  .semic-sol .solbody:not(.blank) .solF,.semic-sol .solbody:not(.blank) .solL{overflow:visible}
+  .semic-sol #sFig{height:clamp(155px,26vh,230px);flex:none}
+  .semic-sol #sFig svg{height:100%}
+  .semic-sol .hw>div:not(.newstep):not(.hw-h){display:none}
+  .semic-sol .hw .hw-h{display:none}
+  .semic-sol .hw .ln{font-size:21px}
+}
+@media (prefers-reduced-motion:reduce){.semic-sol svg.fig .pen,.semic-sol svg.fig .fadein{animation:none;stroke-dasharray:none;opacity:1}}
 /* Compact exam layout: figure beside given data, text flows underneath. */
 .exam .exgrid{display:flex;align-items:flex-start;justify-content:flex-start;gap:12px;margin-bottom:0;min-height:0}
 .exam .exgrid::after{content:'';display:block;clear:both}
@@ -644,9 +671,9 @@ function figSVG(fig,st,opt){
   /* центр масс основных точек — для подписей */
   const mains=Object.keys(P).filter(k=>!fig.E.some(e=>e.t==='p'&&e.p===k&&e.c));
   let cx=0,cy=0;mains.forEach(k=>{const q=S(k);cx+=q[0];cy+=q[1];});cx/=mains.length||1;cy/=mains.length||1;
-  const vis=e=>{if(e.t==='f')return !!(e.id&&hl[e.id]);if(all||(e.id&&hl[e.id]))return true;if(!e.c)return true;return !!(e.id&&show.has(e.id));};
+  const vis=e=>{if(e.focus)return !!hl[e.id];if(e.t==='f')return !!(e.id&&hl[e.id]);if(all||(e.id&&hl[e.id]))return true;if(!e.c)return true;return !!(e.id&&show.has(e.id));};
   const f2=v=>v.toFixed(1);
-  const INK='#22304d',CIR='#2f6fe4',AUX='#6f7ba3',HL=['#e8590c','#e8590c','#8a4fe0'],FILL=['rgba(255,160,50,.28)','rgba(255,160,50,.28)','rgba(138,79,224,.2)'];
+  const INK='#22304d',CIR='#2f6fe4',AUX='#6f7ba3',HL=['#e8590c','#e8590c','#8a4fe0','#007e78'],FILL=['rgba(255,160,50,.28)','rgba(255,160,50,.28)','rgba(138,79,224,.23)','rgba(0,155,142,.25)'];
   let fills='',lines='',marks='',labels='';
   fig.E.forEach(e=>{
     if(!vis(e))return;
@@ -654,17 +681,27 @@ function figSVG(fig,st,opt){
     const col=h&& !['aT','aB','aC','arcAB'].includes(e.id)?HL[h]:(e.col||(e.t==='c'||e.t==='arc'?CIR:e.d?AUX:INK));
     const sw=h?4:(e.w||(e.d?1.8:2.4));
     const dash=e.d?' stroke-dasharray="7 6"':'';
-    const cls=(isNew?(e.d?'fadein':'pen'):'')+(h?' glow':'');
+    const dim=st.dimContext&&e.context?' dim-context':'';
+    const cls=dim+(isNew?(e.d?'fadein':'pen'):'')+(h?' glow':'');
     const pl=isNew&&!e.d?' pathLength="1"':'';
     if(e.t==='f'){fills+=`<path d="M${e.ps.map(q=>S(q).map(f2).join(',')).join(' L')}Z" fill="${FILL[h]||FILL[1]}" stroke="none" class="fadein"/>`;return;}
     if(e.t==='s'){let a=pt(e.a),b=pt(e.b);if(e.ext){const d=V.sub(b,a);a=V.sub(a,V.mul(d,e.ext[0]||0));b=V.add(b,V.mul(d,e.ext[1]||0));}
-      const A=S(a),B=S(b);lines+=`<path d="M${f2(A[0])},${f2(A[1])} L${f2(B[0])},${f2(B[1])}" stroke="${col}" stroke-width="${sw}" fill="none" stroke-linecap="round"${dash}${pl} class="${cls}"/>`;return;}
+      const A=S(a),B=S(b);
+      if(h&&e.bracketWhen&&hl[e.bracketWhen]){
+        const [dx,dy]=V.unit(V.sub(B,A));
+        const offset=[dy*10,-dx*10];
+        const base=`M${A.map(f2)} L${B.map(f2)}`;
+        const bracket=`M${A.map(f2)} L${V.add(A,offset).map(f2)} L${V.add(B,offset).map(f2)} L${B.map(f2)}`;
+        lines+=`<path d="${base}" stroke="${INK}" stroke-width="2.4" fill="none"/><path d="${bracket}" stroke="${col}" stroke-width="${sw}" fill="none" stroke-linejoin="round" class="${cls}"/>`;
+        return;
+      }
+      lines+=`<path d="M${f2(A[0])},${f2(A[1])} L${f2(B[0])},${f2(B[1])}" stroke="${col}" stroke-width="${sw}" fill="none" stroke-linecap="round"${dash}${pl} class="${cls}"/>`;return;}
     if(e.t==='c'){const o=S(e.o),r=e.r*s;lines+=`<path d="M${f2(o[0]+r)},${f2(o[1])} A${f2(r)},${f2(r)} 0 1 0 ${f2(o[0]-r)},${f2(o[1])} A${f2(r)},${f2(r)} 0 1 0 ${f2(o[0]+r)},${f2(o[1])}" stroke="${col}" stroke-width="${sw}" fill="none"${dash}${pl} class="${cls}"/>`;return;}
     if(e.t==='arc'){const o=pt(e.o);let d='';for(let g=e.a0;g<=e.a1+0.01;g+=2){const q=S(V.pol(o,e.r,Math.min(g,e.a1)));d+=(d?' L':'M')+f2(q[0])+','+f2(q[1]);}
       lines+=`<path d="${d}" stroke="${col}" stroke-width="${sw}" fill="none"${dash}${pl} class="${cls}"/>`;return;}
     if(e.t==='r'){const v=S(e.v),a=V.unit(V.sub(S(e.a),v)),b=V.unit(V.sub(S(e.b),v)),k=e.sz||13;
       const p1=V.add(v,V.mul(a,k)),p2=V.add(V.add(v,V.mul(a,k)),V.mul(b,k)),p3=V.add(v,V.mul(b,k));
-      marks+=`<path d="M${p1.map(f2)} L${p2.map(f2)} L${p3.map(f2)}" stroke="${h?HL[h]:INK}" stroke-width="${h?2.6:1.7}" fill="${h?'rgba(232,89,12,.12)':'none'}" class="${isNew?'fadein':''}"/>`;return;}
+      marks+=`<path d="M${p1.map(f2)} L${p2.map(f2)} L${p3.map(f2)}" stroke="${h?HL[h]:INK}" stroke-width="${h?2.6:1.7}" fill="${h?'rgba(232,89,12,.12)':'none'}" class="${dim}${isNew?'fadein':''}"/>`;return;}
     if(e.t==='a'){const v=S(e.v);let a1=Math.atan2(S(e.a)[1]-v[1],S(e.a)[0]-v[0]),a2=Math.atan2(S(e.b)[1]-v[1],S(e.b)[0]-v[0]);let d=a2-a1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
       const n=e.n||1;const acol=e.col||(h?HL[h]:'#c2410c');let o2='';
       for(let i=0;i<n;i++){const r=(e.r||24)+i*5;let dd='';for(let j=0;j<=20;j++){const g=a1+d*j/20;dd+=(j?' L':'M')+f2(v[0]+r*Math.cos(g))+','+f2(v[1]+r*Math.sin(g));}o2+=`<path d="${dd}" stroke="${acol}" stroke-width="${h?2.6:1.6}" fill="none"/>`;}
@@ -866,33 +903,71 @@ T_({id:'bdao',lvl:1,d:4,name:'Треугольник: прямая BD ⊥ AO',
 
 /* --- 5. Полуокружность на BC и высота AD --- */
 T_({id:'semic',lvl:2,d:1,name:'Полуокружность на стороне BC и ортоцентр',
- h:['Точка M лежит на окружности с диаметром BC. Какой угол BMC?','Проведи ещё одну высоту из B. Найди подобные прямоугольные треугольники с вершиной D.'],
+ h:['Точка M лежит на окружности с диаметром BC. Какой угол BMC?','Опусти из B высоту BK на AC. Под каким углом из K виден диаметр BC? Сравни треугольники BDH и ADC.'],
  gh:['ins','hh','sim'],
  ex:[{p:15,q:3},{p:32,q:8},{p:90,q:69}],
  gen(r){for(let i=0;i<500;i++){const p=rint(10,90,r),q=rint(2,p-3,r);if(term(q*q/p,2))return {p,q};}return {p:15,q:3};},
  sum:p=>`AD=${p.p}, MD=${p.q}`,
- build(p){const dh=p.q*p.q/p.p,ah=p.p-dh;
+ build(p){const square=p.q*p.q,dh=square/p.p,ah=p.p-dh;
   return {q:`На стороне BC остроугольного треугольника ABC (AB ≠ AC) как на диаметре построена полуокружность, пересекающая высоту AD в точке M, AD = ${p.p}, MD = ${p.q}, H — точка пересечения высот треугольника ABC. Найдите AH.`,
    given:['△ABC — остроугольный, AD ⊥ BC','полуокружность на диаметре BC, M = AD ∩ полуокружность',`AD = ${p.p}, MD = ${p.q}`,'H — точка пересечения высот'],find:'AH',
    steps:[
-    {c:'Угол BMC опирается на диаметр BC, значит, он прямой. MD — высота прямоугольного треугольника BMC.',w:['∠BMC = 90° (опирается на диаметр BC).','MD — высота прямоугольного △BMC ⇒ ⟪MD² = BD·DC⟫.'],f:['Угол, опирающийся на диаметр, — прямой','h² = a_{c}·b_{c}'],sh:['BM','MC','rM'],hl:['BM','MC','MD']},
-    {c:'Проведём вторую высоту BK. Точка H — пересечение высот — лежит на AD.',w:['Проведём высоту BK; H = AD ∩ BK.'],sh:['BK','rK','K','H'],hl:['BK']},
-    {c:'Сравним прямоугольные треугольники BDH и ADC: острые углы при B и при A оба равны 90° − ∠C.',w:['∠HBD = 90° − ∠C = ∠DAC ⇒ △BDH ~ △ADC (по двум углам).'],f:['Подобие по двум углам'],hl:['t1','t2:2']},
-    {c:'Из подобия выражаем DH.',w:['{DH/DC} = {BD/AD} ⇒ DH·AD = BD·DC = MD².'],hl:['DH']},
-    {c:'Считаем.',w:[`DH = {MD²/AD} = {${p.q}²/${p.p}} = ${N(dh)};`,`AH = AD − DH = ${p.p} − ${N(dh)} = ${N(ah)}.`],hl:['AH']}],
+    {c:'Соединим M с концами диаметра. Угол BMC опирается на диаметр BC, поэтому он прямой.',
+     w:['∠BMC = 90°, так как этот вписанный угол опирается на диаметр BC.'],
+     sh:['BM','MC','rM'],hl:['BM','MC','rM','diameter:2']},
+    {c:'Отрезок MD — высота к гипотенузе. Её квадрат равен произведению двух отрезков, на которые она делит гипотенузу. Так найдём их произведение, даже если отдельно длины неизвестны.',
+     w:['В прямоугольном △BMC отрезок MD — высота к гипотенузе BC, поскольку AD ⊥ BC.',`MD² = BD · DC = ${p.q}² = ${square}.`],
+     hl:['MD','mdValue','BD:2','DC:2','rD'],calc:true},
+    {c:'Опустим из B высоту на сторону AC. Обозначим её основание буквой K. Из K диаметр BC виден под прямым углом. Поэтому K лежит на окружности с диаметром BC. Точка K выше основания BC, значит, она на нашей полуокружности.',
+     w:['Проведём высоту BK к стороне AC. Точка K лежит между A и C, поскольку треугольник ABC остроугольный.',
+        'BK ⊥ AC ⇒ ∠BKC = 90°. По обратной теореме об угле, опирающемся на диаметр, K лежит на окружности с диаметром BC. Как и M, точка K лежит выше BC, то есть на построенной полуокружности.'],
+     sh:['BK','rK','K'],hl:['BK','K','rK','semicArc:2']},
+    {c:'Высоты BK и AD пересекаются в точке H. Бирюзовым выделен первый прямоугольный треугольник, BDH.',
+     w:['H = AD ∩ BK. Треугольник BDH прямоугольный, так как BD ⊥ DH.'],
+     sh:['H'],hl:['t1:3','rLeft:3','H:3']},
+    {c:'Фиолетовым выделен второй прямоугольный треугольник, ADC.',
+     w:['Треугольник ADC тоже прямоугольный, так как AD ⊥ DC.'],hl:['t2:2','rD:2']},
+    {c:'Угол при B в бирюзовом треугольнике дополняет угол при C до прямого в треугольнике BKC. Угол при A в фиолетовом треугольнике дополняет тот же угол при C. Значит, отмеченные острые углы равны, и треугольники подобны по двум углам.',
+     w:['∠HBD = 90° − ∠ACB (из △BKC), ∠DAC = 90° − ∠ACB (из △ADC).','∠HBD = ∠DAC, ∠BDH = ∠ADC = 90° ⇒ △BDH ∼ △ADC.'],
+     hl:['t1:3','t2:2','rLeft:3','rD:2','acuteB','acuteA','acuteC:2']},
+    {c:'Сопоставим катеты. Оранжевые лежат напротив равных острых углов. Фиолетовые прилегают к этим углам. В каждом треугольнике делим оранжевый катет на фиолетовый и получаем одинаковые отношения.',
+     w:['Катеты DH и DC лежат напротив равных острых углов, а катеты BD и AD к ним прилегают.','{DH/BD} = {DC/AD}.'],
+     hl:['BD:2','AD:2','DH','DC'],ratio:[['DH','BD'],['DC','AD']]},
+    {c:'Перемножим крест-накрест. Справа получится произведение двух частей основания. Его мы уже нашли по квадрату высоты MD.',
+     w:['DH · AD = BD · DC = MD².'],hl:['BD:2','DC:2','MD','mdValue'],calc:true},
+    {c:'Чтобы узнать длину от D до H, делим найденное произведение на длину всей высоты AD.',
+     w:[`DH = {MD²/AD} = {${square}/${p.p}} = ${N(dh)}.`],
+     hl:['AD:2','adValue:2','DH','dhValue'],calc:true},
+    {c:'Искомый отрезок находится над H. От всей высоты отнимаем её нижнюю часть, чтобы найти верхнюю.',
+     w:[`AH = AD − DH = ${p.p} − ${N(dh)} = ${N(ah)}.`],
+     hl:['AH:3','ahValue:3','DH','dhValue','adValue:2'],calc:true}],
    ans:N(ah),wr:opts3(N(ah),[N(dh),N(p.p-p.q),N(p.p+dh)],ah)};},
- fig(p){const B=[0,0],C=[10,0],A=[3.6,6.6],D=[3.6,0];const O=[5,0];const M=[3.6,Math.sqrt(25-1.4*1.4)];
-  const K=V.foot(B,A,C);const H=V.inter(B,K,A,D);
+ fig(p){
+  // Схема сохраняет порядок точек и прямые углы при любых числах варианта.
+  const B=[0,0],C=[10,0],A=[3.6,6.6],D=[3.6,0],O=[5,0];
+  const M=[D[0],Math.sqrt(25-(O[0]-D[0])**2)];
+  const K=V.foot(B,A,C),H=V.inter(B,K,A,D);
+  const dh=p.q*p.q/p.p;
   return {P:{A,B,C,D,M,K,H,O},E:[
    {t:'f',id:'t1',ps:['B','D','H']},{t:'f',id:'t2',ps:['A','D','C']},
-   {t:'arc',o:'O',r:5,a0:0,a1:180},
-   {t:'s',a:'A',b:'B'},{t:'s',a:'B',b:'C'},{t:'s',a:'A',b:'C'},
-   {t:'s',a:'A',b:'H',id:'AH'},{t:'s',a:'H',b:'M',id:'DH0'},{t:'s',a:'M',b:'D',id:'MD'},{t:'s',a:'H',b:'D',id:'DH',w:0.1},
-   {t:'r',v:'D',a:'A',b:'C'},
-   {t:'s',a:'B',b:'M',id:'BM',d:1,c:1},{t:'s',a:'M',b:'C',id:'MC',d:1,c:1},{t:'r',v:'M',a:'B',b:'C',id:'rM',c:1,sz:10},
-   {t:'s',a:'B',b:'K',id:'BK',c:1},{t:'r',v:'K',a:'B',b:'C',id:'rK',c:1},
-   {t:'p',p:'A',at:90},{t:'p',p:'B',at:200},{t:'p',p:'C',at:-20},{t:'p',p:'D',at:-90},{t:'p',p:'M',at:160},
-   {t:'p',p:'K',id:'K',c:1,at:30},{t:'p',p:'H',id:'H',c:1,at:160}]};}
+   {t:'arc',o:'O',r:5,a0:0,a1:180,id:'semicArc'},
+   {t:'s',a:'A',b:'B'},{t:'s',a:'A',b:'C'},{t:'s',a:'B',b:'C',id:'diameter'},
+   {t:'s',a:'A',b:'D',id:'AD',bracketWhen:'DH'},
+   {t:'s',a:'B',b:'M',id:'BM',c:1,context:true},{t:'s',a:'M',b:'C',id:'MC',c:1,context:true},
+   {t:'s',a:'B',b:'K',id:'BK',c:1},
+   {t:'s',a:'A',b:'H',id:'AH',focus:true},{t:'s',a:'M',b:'D',id:'MD',focus:true},
+   {t:'s',a:'H',b:'D',id:'DH',focus:true},{t:'s',a:'B',b:'D',id:'BD',focus:true},{t:'s',a:'D',b:'C',id:'DC',focus:true},
+   {t:'r',v:'D',a:'A',b:'C',id:'rD'},{t:'r',v:'D',a:'A',b:'B',id:'rLeft',focus:true},
+   {t:'r',v:'M',a:'B',b:'C',id:'rM',c:1,sz:13,context:true},{t:'r',v:'K',a:'B',b:'C',id:'rK',c:1},
+   {t:'a',v:'B',a:'D',b:'H',id:'acuteB',r:31,focus:true},
+   {t:'a',v:'A',a:'D',b:'C',id:'acuteA',r:31,focus:true},
+   {t:'a',v:'C',a:'D',b:'A',id:'acuteC',r:28,n:2,focus:true},
+   {t:'L',a:'M',b:'D',l:N(p.q),id:'mdValue',focus:true,side:-1,off:22},
+   {t:'L',a:'A',b:'D',l:N(p.p),id:'adValue',focus:true,side:-1,off:39},
+   {t:'L',a:'H',b:'D',l:N(dh),id:'dhValue',focus:true,side:1,off:28},
+   {t:'L',a:'A',b:'H',l:N(p.p-dh),id:'ahValue',focus:true,side:1,off:36},
+   {t:'p',p:'A',at:95},{t:'p',p:'B',at:210},{t:'p',p:'C',at:-25},{t:'p',p:'D',at:-90},{t:'p',p:'M',at:160},
+   {t:'p',p:'K',id:'K',c:1,at:40,dd:23},{t:'p',p:'H',id:'H',c:1,at:190,dd:21}]};}
 });
 
 /* --- 6. Биссектриса делит высоту --- */
@@ -1257,7 +1332,7 @@ const TASK=Object.fromEntries(TASKS.map(t=>[t.n,t]));
 const ICACHE={};
 function inst(n,p){const t=TASK[n];const key=n+'|'+JSON.stringify(p);if(ICACHE[key])return ICACHE[key];
   const b=t.build(p);b.p=p;b.n=n;b.t=t;b.fig=t.fig(p);b.opts=shuffleSeed([b.ans,...b.wr],hashStr(t.id+JSON.stringify(p)));
-  b.steps=b.steps.map(s=>({c:s.c,w:s.w||[],f:s.f||[],sh:s.sh||[],hl:s.hl||[]}));b.steps.push({c:'Записываем ответ.',w:[{ans:b.ans}],f:[],sh:[],hl:[]});
+  b.steps=b.steps.map(s=>({c:s.c,w:s.w||[],f:s.f||[],sh:s.sh||[],hl:s.hl||[],ratio:s.ratio,calc:s.calc}));b.steps.push({c:'Записываем ответ.',w:[{ans:b.ans}],f:[],sh:[],hl:t.id==='semic'?['AH:3','ahValue:3']:[]});
   ICACHE[key]=b;return b;}
 /* какие числа у ученика */
 function fresh(x){return !x||(!x.right&&!(x.wrong&&x.wrong.length)&&!(x.photos&&x.photos.length)&&x.st!=='sub'&&!x.own);}
@@ -1341,6 +1416,7 @@ function modeBadge(){return isClass()?'<span class="modeb" title="Режим: в
 
 /* ===== Время ===== */
 const cur={name:'',n:null,since:0,view:'train',boards:{}};
+const hiddenHints=new WeakSet();
 function tickTime(){if(cur.name&&cur.n&&cur.since&&stu()){const d=Math.min(Date.now()-cur.since,5*60000);T(cur.n).t+=d;stu().totalMs+=d;cur.since=Date.now();}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)tickTime();else cur.since=Date.now();});
 
@@ -1634,7 +1710,7 @@ function openTask(n){
   bindTop();bindSide();
   const cc=document.querySelector('.chip.cur');if(cc&&window.innerWidth>860)cc.scrollIntoView({block:'nearest'});
   renderHints();renderSubbar();bindOpts(n,'#ops');
-  $('#tH').onclick=()=>{if(x.hint<t.h.length){x.hint++;if(!solved(x))x.hintB=Math.max(x.hintB||0,x.hint);bump();}renderHints(true);};
+  $('#tH').onclick=()=>{if(hiddenHints.delete(x)){renderHints(true);return;}if(x.hint<t.h.length){x.hint++;if(!solved(x))x.hintB=Math.max(x.hintB||0,x.hint);bump();}renderHints(true);};
   $('#tSol').onclick=()=>{if(solved(x)||x.solV||isClass()){markSol(x);openSol(I(n));return;}
     confirmBox('Открыть разбор решения этой задачи?<br><small style="font-weight:600;color:var(--mut)">Учитель увидит в отчёте, что разбор смотрели до сдачи. Сначала попробуй подсказки 💡</small>',()=>{markSol(x);openSol(I(n));},'👣 Открыть разбор');};
   $('#tB').onclick=()=>openBoard(n);
@@ -1650,15 +1726,23 @@ function sameTask(n){
     if(!fresh(x)||x.right||x.photos.length)x.hist=(x.hist||[]).concat([{var:1,p:x.p,st:stTxt(x),photos:x.photos,pick:x.pick,wrong:x.wrong,score:x.score,comment:x.comment,help:helpTxt(x,t),when:x.when||Date.now()}]);
     const old=JSON.stringify(pOf(n,stu()));let p,k=0;do{p=t.gen(mkRnd((Date.now()+k*7919)>>>0));k++;}while(JSON.stringify(p)===old&&k<20);
     Object.assign(x,{st:'new',right:0,pick:'',wrong:[],photos:[],hint:0,hintB:0,solV:0,solB:0,genB:0,brd:0,skip:0,score:null,comment:'',t:0,when:0,p,own:1,vars:(x.vars||0)+1});
-    delete cur.boards[n];bump();refreshSide();openTask(n);toast('🔄 Новые числа! Решай заново.');};
+    hiddenHints.delete(x);delete cur.boards[n];bump();refreshSide();openTask(n);toast('🔄 Новые числа! Решай заново.');};
   if(solved(x)||x.right||x.photos.length)confirmBox('Взять эту задачу с другими числами?<br><small style="font-weight:600;color:var(--mut)">Текущая попытка (ответ, фото) сохранится в истории и попадёт в отчёт, а задача снова станет несданной.</small>',go,'🔄 Новые числа');
   else go();
 }
+function collapseHints(){
+  if(cur.view!=='train'||!$('#hz')||!cur.n)return;
+  const x=T(cur.n);
+  if(x.hint)hiddenHints.add(x);
+  renderHints();
+}
 function renderHints(scroll){
   const t=TASK[cur.n],x=T(cur.n);const hz=$('#hz');if(!hz)return;
-  if(!x.hint){hz.innerHTML='';}
-  else hz.innerHTML=`<div class="secT">💡 Подсказки к задаче <small>идеи, не готовое решение</small></div>`+t.h.slice(0,x.hint).map((h,i)=>`<div class="hintcard"><span class="hn">${i+1}</span>${M(h)}</div>`).join('')+(x.hint>=t.h.length?`<div class="hintcard th">📐 <b>Пригодится:</b> ${t.gh.map(k=>`<b>${GH[k].t}</b> — ${M(GH[k].x)}`).join('<br>')}</div>`:'');
-  const b=$('#tHs');if(b)b.textContent=x.hint?`открыто ${x.hint} из ${t.h.length}`+(x.hint>=t.h.length?' — все':''):`${t.h.length} шт., по одной`;
+  const hidden=hiddenHints.has(x);
+  if(!x.hint||hidden){hz.innerHTML='';}
+  else hz.innerHTML=`<div class="secT">💡 Подсказки к задаче <small>идеи, не готовое решение</small> <button class="btn sm ghost" id="hX">Свернуть подсказки</button></div>`+t.h.slice(0,x.hint).map((h,i)=>`<div class="hintcard"><span class="hn">${i+1}</span>${M(h)}</div>`).join('')+(x.hint>=t.h.length?`<div class="hintcard th">📐 <b>Пригодится:</b> ${t.gh.map(k=>`<b>${GH[k].t}</b> — ${M(GH[k].x)}`).join('<br>')}</div>`:'');
+  const close=$('#hX');if(close)close.onclick=()=>{collapseHints();$('#tH').focus();};
+  const b=$('#tHs');if(b)b.textContent=hidden?'показать открытые':x.hint?`открыто ${x.hint} из ${t.h.length}`+(x.hint>=t.h.length?' — все':''):`${t.h.length} шт., по одной`;
   if(scroll)hz.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function bindOpts(n,sel){
@@ -1679,19 +1763,20 @@ function bindOpts(n,sel){
 
 /* ===== Разбор решения: чертёж слева, решение «ручкой» справа ===== */
 function openSol(b,startMode){
-  const n=b.n,steps=b.steps;let k=0,mode=startMode||'steps';
+  const n=b.n,steps=b.steps,isSemic=b.t.id==='semic';let k=0,mode=startMode||'steps';
+  const rateDefault=isSemic?2:1.5;
   modal(`<div class="soltop"><h2>👣 Разбор · задача ${n}</h2>
      <div class="seg"><button id="mS">👣 По шагам</button><button id="mA">📄 Всё решение</button></div>
-     <button class="btn sm" id="vPlay">🔊 Озвучить</button><button class="btn sm" id="vPrev">⏮ Назад</button><button class="btn sm" id="vNext">⏭ Вперёд</button><button class="btn sm" id="vPause">⏸</button><button class="btn sm" id="vStop">⏹</button><label>Темп <input id="vRate" type="range" min="1.5" max="3" step="0.1" value="1.5" style="width:100px"> <span id="vVal">1.5×</span></label><span id="sPr" style="font-weight:800;color:var(--mut)"></span>
-     <button class="btn ghost" id="sX">✕</button></div>
-   <div class="solq"><div class="qt">${M(b.q)}</div></div>
+     <button class="btn sm" id="vPlay">🔊 Озвучить</button><button class="btn sm" id="vPrev">⏮ Назад</button><button class="btn sm" id="vNext">⏭ Вперёд</button><button class="btn sm" id="vPause">⏸</button><button class="btn sm" id="vStop">⏹</button><label>Темп <input id="vRate" type="range" min="1" max="3" step="0.1" value="${rateDefault}" style="width:100px"> <span id="vVal">${rateDefault}×</span></label><span id="sPr" style="font-weight:800;color:var(--mut)"></span>
+     <button class="btn ghost" id="sX">✕ Свернуть всё</button>${isSemic?'<button class="btn sm ghost" id="sQToggle" aria-controls="sQ" aria-expanded="false">Условие</button>':''}</div>
+   <div class="solq" id="sQ"><div class="qt">${M(b.q)}</div></div>
    <div id="sBub"></div>
-   <div class="solbody geo" id="sBody"><div class="solF"><div id="sFig"></div><div id="sFml"></div></div><div class="solL" id="sL"></div></div>
-   <div class="solnav" id="sNav"><button class="btn" id="sP">← Назад</button><button class="btn pri" id="sN">Далее → <small style="opacity:.8">(пробел)</small></button><button class="btn ghost" id="sE">⏭ В конец</button><button class="btn ok" id="sW">📄 Показать всё решение</button></div>`,'sol');
-  let playing=false, serial=0, rate=1.5, utter=null;
+   <div class="solbody geo" id="sBody"><div class="solF">${isSemic?'<div id="sFml"></div><div id="sFig"></div>':'<div id="sFig"></div><div id="sFml"></div>'}</div><div class="solL" id="sL"></div></div>
+   <div class="solnav" id="sNav"><button class="btn" id="sP">← Назад</button><button class="btn pri" id="sN">Далее → <small style="opacity:.8">(пробел)</small></button><button class="btn ghost" id="sE">⏭ В конец</button><button class="btn ok" id="sW">📄 Показать всё решение</button></div>`,isSemic?'sol semic-sol':'sol');
+  let playing=false, serial=0, rate=rateDefault, utter=null;
   const synth=window.speechSynthesis;
-  const stopVoice=()=>{playing=false;serial++;if(synth)synth.cancel();const g=document.querySelector('#sFig .voice-tone');if(g)g.style.opacity=0;};
-  const voiceText=t=>t.replace(/∠/g,'угол ').replace(/△/g,'треугольник ').replace(/⊥/g,' перпендикулярен ').replace(/∥/g,' параллелен ').replace(/90° − /g,'девяносто градусов минус ').replace(/([A-Z][A-Z₁₂₃0-9]*)/g,m=>[...m].map(c=>({A:'а́',B:'бэ',C:'цэ',D:'дэ',E:'э',F:'эф',H:'аш',K:'ка',L:'эль',M:'эм',N:'эн',O:'о́',P:'пэ',Q:'ку',R:'эр',T:'тэ',X:'икс',Y:'игрек','₁':'1','₂':'2','₃':'3'}[c]||c)).join(' ')).replace(/Пифагора/g,'Пифаго́ра').replace(/катета/g,'кате́та').replace(/катеты/g,'кате́ты');
+  const stopVoice=()=>{playing=false;serial++;if(synth){synth.cancel();if(synth.paused)synth.resume();}const g=document.querySelector('#sFig .voice-tone');if(g)g.style.opacity=0;};
+  const voiceText=t=>t.replace(/∠/g,'угол ').replace(/△/g,'треугольник ').replace(/⊥/g,' перпендикулярен ').replace(/∥/g,' параллелен ').replace(/90° − /g,'девяносто градусов минус ').replace(/([A-Z][A-Z₁₂₃0-9]*)/g,m=>[...m].map(c=>({A:'а́',B:'бэ',C:'цэ',D:'дэ',E:'э',F:'эф',H:'аш',K:'ка',L:'эль',M:'эм',N:'эн',O:'о́',P:'пэ',Q:'ку',R:'эр',T:'тэ',X:'икс',Y:'игрек','₁':'1','₂':'2','₃':'3'}[c]||c)).join(' ')).replace(/Пифагора/g,'Пифаго́ра').replace(/катета/g,'кате́та').replace(/катеты/g,'кате́ты').replace(/Высоты /g,'Высо́ты ').replace(/всей высоты/g,'всей высоты́');
   const specialVoice=[
     [['Проведём касательную к окружности в точке A.',[],['tg']],['Радиус OA перпендикулярен касательной.', ['OA'],['rA']],['Отрезок BD тоже перпендикулярен радиусу OA.', ['BD'],[]],['Поэтому касательная и прямая BD параллельны.',[],['tg','BD']]],
     [['Рассмотрим угол между касательной и хордой AB.',[],['aT','arcAB']],['Теперь рассмотрим вписанный угол ACB. Он опирается на ту же дугу. Поэтому эти углы равны.',[],['aC','arcAB']],['Угол ABD тоже равен им как накрест лежащий при параллельных прямых.',[],['aB']]],
@@ -1699,9 +1784,9 @@ function openSol(b,startMode){
     [['Из пропорции выражаем отрезок AD.',['AD'],[]],['Из всей стороны AC вычитаем AD.',['AC','AD'],[]],['Получаем искомый отрезок CD.',['CD'],[]]]
   ];
   const narration=()=>{if(!playing||!synth||mode!=='steps')return;const token=++serial;
-    const special=b.t.id==='bdao'&&!!specialVoice[k];const parts=special?specialVoice[k]:(steps[k].c.match(/[^.!?]+[.!?]?/g)||[steps[k].c]).map(t=>[t,t.match(/[A-Z](?:[₁₂₃0-9])?(?:[A-Z](?:[₁₂₃0-9])?)*/g)||[],[]]);
+    const special=b.t.id==='bdao'&&!!specialVoice[k];const parts=isSemic?[[steps[k].c,[],[]]]:special?specialVoice[k]:(steps[k].c.match(/[^.!?]+[.!?]?/g)||[steps[k].c]).map(t=>[t,t.match(/[A-Z](?:[₁₂₃0-9])?(?:[A-Z](?:[₁₂₃0-9])?)*/g)||[],[]]);
     let i=0;const show=new Set(steps.slice(0,k).flatMap(s=>s.sh));if(!special)steps[k].sh.forEach(x=>show.add(x));
-    const draw=(names=[],ids=[])=>{$('#sFig').innerHTML=figSVG(b.fig,{show,hl:hlMap(ids),voice:names},{W:560,H:430});};
+    const draw=(names=[],ids=[])=>{if(isSemic)return;$('#sFig').innerHTML=figSVG(b.fig,{show,hl:hlMap(ids),voice:names},{W:560,H:430});};
     const run=()=>{if(token!==serial||!playing)return;if(i>=parts.length){setTimeout(()=>{if(token!==serial||!playing)return;if(k<steps.length-1){k++;render();}else {mode='all';render();utter=new SpeechSynthesisUtterance('Посмотрите, как это решение надо оформить на экза́мене.');utter.lang='ru-RU';utter.rate=rate;const v=synth.getVoices().find(v=>v.lang.toLowerCase().startsWith('ru'));if(v)utter.voice=v;utter.onend=()=>{if(token===serial)playing=false;};utter.onerror=()=>{if(token===serial)playing=false;};synth.speak(utter);}},450);return;}
       const [phrase,names,ids]=parts[i++];ids.forEach(x=>{if(steps[k].sh.includes(x))show.add(x);});draw(names,ids);
       utter=new SpeechSynthesisUtterance(voiceText(phrase).replace(/точке а́/g,'точке, а́.').replace(/радиус о́ а́/gi,'радиус, о́ а́').replace(/хордой а́ бэ/g,'хордой, а́ бэ'));utter.lang='ru-RU';utter.rate=rate;const v=synth.getVoices().find(v=>v.lang.toLowerCase().startsWith('ru'));if(v)utter.voice=v;
@@ -1717,18 +1802,21 @@ function openSol(b,startMode){
     $('#sPr').textContent=`Шаг ${k+1} из ${steps.length}`;
     $('#sBub').innerHTML=`<div class="bubble"><span class="bn">Шаг ${k+1}</span>${M(st.c)}</div>`;
     const show=new Set(),nw=new Set(st.sh);steps.slice(0,k+1).forEach(s=>s.sh.forEach(i=>show.add(i)));
-    $('#sFig').innerHTML=figSVG(b.fig,{show,hl:hlMap(st.hl),nw},{W:560,H:430});
+    $('#sFig').innerHTML=figSVG(b.fig,{show,hl:hlMap(st.hl),nw,dimContext:isSemic&&k>=2},{W:560,H:430});
     const fs=[];steps.slice(0,k+1).forEach((s,i)=>s.f.forEach(f=>{if(!fs.some(z=>z.f===f))fs.push({f,i});}));
-    $('#sFml').innerHTML=fs.length?`<div class="card2"><h4>📐 Используем</h4>${fs.map(z=>`<div class="fml ${z.i===k?'new':''}">${M(z.f)}</div>`).join('')}</div>`:'';
+    const ratio=st.ratio?`<div class="semic-ratio">${st.ratio.map(([top,bottom])=>M(`{${top}/${bottom}}`)).join('<span>=</span>')}</div>`:'';
+    const calc=st.calc?`<div class="semic-calculation"><span>${M(st.w.at(-1))}</span></div>`:'';
+    $('#sFml').innerHTML=ratio+calc+(fs.length?`<div class="card2"><h4>📐 Используем</h4>${fs.map(z=>`<div class="fml ${z.i===k?'new':''}">${M(z.f)}</div>`).join('')}</div>`:'');
     $('#sL').innerHTML=`<div class="hw"><div class="hw-h">Решение.</div>${steps.slice(0,k+1).map((s,i)=>s.w.length?`<div class="${i===k?'newstep':''}">${s.w.map(w=>wItem(w)).join('')}</div>`:'').join('')}</div>`;
     $('#sP').disabled=k===0;$('#sN').disabled=k===steps.length-1;$('#sE').disabled=k===steps.length-1;
-    const L=$('#sL');L.scrollTop=L.scrollHeight;if(playing)narration();
+    const L=$('#sL');L.scrollTop=L.scrollHeight;if(isSemic)$('#sBody').scrollTop=0;if(playing)narration();
   };
   const next=()=>{stopVoice();if(mode==='steps'&&k<steps.length-1){k++;render();}};
   const prev=()=>{stopVoice();if(mode==='steps'&&k>0){k--;render();}};
-  const key=e=>{if(!document.getElementById('sBody'))return;if(e.code==='Space'||e.key==='ArrowRight'||e.key==='ArrowDown'||e.key==='PageDown'){e.preventDefault();next();}else if(e.key==='ArrowLeft'||e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();prev();}};
-  document.addEventListener('keydown',key);MCLEAN=()=>{stopVoice();document.removeEventListener('keydown',key);};
-  const voiceJump=d=>{const was=playing;stopVoice();mode='steps';k=Math.max(0,Math.min(steps.length-1,k+d));playing=was;render();};$('#vPrev').onclick=()=>voiceJump(-1);$('#vNext').onclick=()=>voiceJump(1);$('#vPlay').onclick=()=>{if(!synth){alert('Озвучка недоступна в этом браузере');return;}stopVoice();mode='steps';playing=true;render();};$('#vPause').onclick=()=>{if(!synth)return;if(synth.paused)synth.resume();else synth.pause();};$('#vStop').onclick=stopVoice;$('#vRate').oninput=e=>{rate=+e.target.value;$('#vVal').textContent=rate+'×';if(playing){stopVoice();playing=true;render();}};$('#sX').onclick=closeModal;$('#sN').onclick=next;$('#sP').onclick=prev;$('#sE').onclick=()=>{stopVoice();k=steps.length-1;render();};
+  const key=e=>{if(!document.getElementById('sBody')||e.target.matches('input,select,textarea')||(e.code==='Space'&&e.target.closest('button')))return;if(e.code==='Space'||e.key==='ArrowRight'||e.key==='ArrowDown'||e.key==='PageDown'){e.preventDefault();next();}else if(e.key==='ArrowLeft'||e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();prev();}};
+  document.addEventListener('keydown',key);MCLEAN=()=>{stopVoice();document.removeEventListener('keydown',key);collapseHints();$('#tSol')?.focus();};
+  const voiceJump=d=>{const was=playing;stopVoice();mode='steps';k=Math.max(0,Math.min(steps.length-1,k+d));playing=was;render();};$('#vPrev').onclick=()=>voiceJump(-1);$('#vNext').onclick=()=>voiceJump(1);$('#vPlay').onclick=()=>{if(!synth){alert('Озвучка недоступна в этом браузере');return;}stopVoice();mode='steps';playing=true;render();};$('#vPause').onclick=()=>{if(!synth||!playing)return;if(synth.paused)synth.resume();else synth.pause();};$('#vStop').onclick=stopVoice;$('#vRate').oninput=e=>{rate=+e.target.value;$('#vVal').textContent=rate+'×';if(playing){stopVoice();playing=true;render();}};$('#sX').onclick=closeModal;$('#sN').onclick=next;$('#sP').onclick=prev;$('#sE').onclick=()=>{stopVoice();k=steps.length-1;render();};
+  if(isSemic)$('#sQToggle').onclick=e=>{e.currentTarget.setAttribute('aria-expanded',$('#sQ').classList.toggle('expanded'));};
   $('#sW').onclick=()=>{stopVoice();mode='all';render();};$('#mS').onclick=()=>{stopVoice();mode='steps';render();};$('#mA').onclick=()=>{stopVoice();mode='all';render();};
   document.querySelectorAll('#mbg button').forEach(bt=>bt.addEventListener('keydown',e=>{if(e.code==='Space')e.preventDefault();}));
   render();
@@ -1947,7 +2035,7 @@ function doPrint(){
 }
 
 /* ===== Старт ===== */
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#mbg'))closeModal();else collapseHints();}});
 (async()=>{DB=await loadDB();applyTheme();viewLogin();})();
 </script>
 </body></html>
