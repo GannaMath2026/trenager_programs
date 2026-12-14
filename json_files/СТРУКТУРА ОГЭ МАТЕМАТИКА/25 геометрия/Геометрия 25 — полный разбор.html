@@ -472,6 +472,7 @@ svg.fig .glow{filter:drop-shadow(0 0 3px rgba(232,89,12,.6))}
 .semic-ratio .ratio-pair-1 .fr {color:#b64205}
 .semic-ratio .ratio-pair-2 .fr {color:#7137b8}
 #sFml:empty{display:none}
+.task-card-nick{font-weight:850}
 .hw,.exam{color:#161616}
 .school-math,.semic-calculation{color:#1d3fa6}
 .school-heading,.dano .dh{color:#b42325;font-weight:700}
@@ -662,6 +663,59 @@ function mkRnd(seed){let x=(seed>>>0)||123456789;return ()=>{x^=x<<13;x>>>=0;x^=
  L — подпись длины {a,b,l,side}; f — заливка {ps}; x — текст {p,l}
  id — имя элемента для шагов, c:1 — построение (скрыто, пока шаг его не покажет) */
 let FIGID=0;
+function placeDiagramMetrics(items, reservations, segments, S, W, H, measure, label, f2) {
+  const crosses=([A,B], box)=>{
+    const d=V.sub(B,A);
+    let t0=0,t1=1;
+    for(let i=0;i<2;i++){
+      if(Math.abs(d[i])<1e-8){
+        if(A[i]<box[i]||A[i]>box[i+2])return false;
+        continue;
+      }
+      const lo=(box[i]-A[i])/d[i],hi=(box[i+2]-A[i])/d[i];
+      t0=Math.max(t0,Math.min(lo,hi));
+      t1=Math.min(t1,Math.max(lo,hi));
+      if(t0>t1)return false;
+    }
+    return true;
+  };
+  let svg='';
+  for (const e of items) {
+    const A=S(e.a), B=S(e.b), m=V.mid(A,B);
+    const u=V.unit(V.sub(B,A)), normal=[-u[1],u[0]];
+    const fs=21, w=measure(e.l,fs)+12, h=fs+7;
+    const dirs=[normal,V.mul(normal,-1),[0,-1],[0,1],[-1,0],[1,0]];
+    const candidates=[22,32,44,58,75,92,112].flatMap(distance=>
+      dirs.flatMap(direction=>[0,26,-26,48,-48].map(shift=>
+        V.add(m,V.add(V.mul(direction,distance),V.mul(u,shift))))));
+    const box=([x,y])=>[x-w/2,y-h/2,x+w/2,y+h/2];
+    const cost=q=>{
+      const b=box(q);
+      if(b[0]<5||b[1]<5||b[2]>W-5||b[3]>H-5)return Infinity;
+      const overlap=reservations.reduce((n,r)=>
+        n+Math.max(0,Math.min(b[2],r[2])-Math.max(b[0],r[0]))*
+          Math.max(0,Math.min(b[3],r[3])-Math.max(b[1],r[1])),0);
+      const crossings=segments.reduce((n,segment)=>n+Number(crosses(segment,b)),0);
+      const wrongSide=e.prefer && (q[1]-m[1])*e.prefer<0;
+      return 100*overlap+V.dist(q,m)+crossings*35+(wrongSide?70:0);
+    };
+    let winner=null, score=Infinity;
+    for (const q of candidates) {
+      const c=cost(q);
+      if(c<score){score=c;winner=q;}
+    }
+    if(!winner)continue;
+    reservations.push(box(winner));
+    const distance=V.dist(winner,m);
+    if(distance>35) {
+      const near=V.lerp(m,winner,0.84);
+      svg+=`<path d="M${m.map(f2)} L${near.map(f2)}" stroke="#7180a3" stroke-width="1" stroke-dasharray="3 3"/>`;
+    }
+    svg+=`<g class="computed-diagram-value" data-measure="${e.id}">${label(e.l,winner[0],winner[1],'#1d3fa6',fs,false,1)}</g>`;
+  }
+  return svg;
+}
+
 function figSVG(fig,st,opt){
   opt=opt||{};st=st||{};
   const show=st.show||new Set(),hl=st.hl||{},nw=st.nw||new Set(),all=!!st.all;
@@ -683,6 +737,12 @@ function figSVG(fig,st,opt){
   const f2=v=>v.toFixed(1);
   const INK='#22304d',CIR='#2f6fe4',AUX='#6f7ba3',HL=['#e8590c','#e8590c','#8a4fe0','#007e78','#cf3c50','#1769ba'],FILL=['rgba(255,160,50,.28)','rgba(255,160,50,.28)','rgba(138,79,224,.23)','rgba(0,155,142,.25)','rgba(207,60,80,.23)','rgba(23,105,186,.23)'];
   let fills='',lines='',marks='',labels='';
+  const annotations=[], occupied=[], metricSegments=[];
+  const writeLabel=(text,x,y,color,size,isNew,bg)=>{
+    const w=mw(text,size)/2+5, h=size/2+4;
+    occupied.push([x-w,y-h,x+w,y+h]);
+    return lbl(text,x,y,color,size,isNew,bg);
+  };
   fig.E.forEach(e=>{
     if(!vis(e))return;
     const h=e.id&&hl[e.id]?hl[e.id]:0;const isNew=e.id&&nw.has(e.id);
@@ -703,7 +763,8 @@ function figSVG(fig,st,opt){
         lines+=`<path d="${base}" stroke="${INK}" stroke-width="2.4" fill="none"/><path d="${bracket}" stroke="${col}" stroke-width="${sw}" fill="none" stroke-linejoin="round" class="${cls}"/>`;
         return;
       }
-      lines+=`<path d="M${f2(A[0])},${f2(A[1])} L${f2(B[0])},${f2(B[1])}" stroke="${col}" stroke-width="${sw}" fill="none" stroke-linecap="round"${dash}${pl} class="${cls}"/>`;return;}
+      metricSegments.push([A,B]);
+      lines+=`<path data-element="${e.id||''}" d="M${f2(A[0])},${f2(A[1])} L${f2(B[0])},${f2(B[1])}" stroke="${col}" stroke-width="${sw}" fill="none" stroke-linecap="round"${dash}${pl} class="${cls}"/>`;return;}
     if(e.t==='c'){const o=S(e.o),r=e.r*s;lines+=`<path d="M${f2(o[0]+r)},${f2(o[1])} A${f2(r)},${f2(r)} 0 1 0 ${f2(o[0]-r)},${f2(o[1])} A${f2(r)},${f2(r)} 0 1 0 ${f2(o[0]+r)},${f2(o[1])}" stroke="${col}" stroke-width="${sw}" fill="none"${dash}${pl} class="${cls}"/>`;return;}
     if(e.t==='arc'){const o=pt(e.o);let d='';for(let g=e.a0;g<=e.a1+0.01;g+=2){const q=S(V.pol(o,e.r,Math.min(g,e.a1)));d+=(d?' L':'M')+f2(q[0])+','+f2(q[1]);}
       lines+=`<path d="${d}" stroke="${col}" stroke-width="${sw}" fill="none"${dash}${pl} class="${cls}"/>`;return;}
@@ -715,18 +776,20 @@ function figSVG(fig,st,opt){
       for(let i=0;i<n;i++){const r=(e.r||24)+i*5;let dd='';for(let j=0;j<=20;j++){const g=a1+d*j/20;dd+=(j?' L':'M')+f2(v[0]+r*Math.cos(g))+','+f2(v[1]+r*Math.sin(g));}o2+=`<path d="${dd}" stroke="${acol}" stroke-width="${h?2.6:1.6}" fill="none"/>`;}
       if(e.fill){let dd=`M${f2(v[0])},${f2(v[1])}`;const r=(e.r||24);for(let j=0;j<=20;j++){const g=a1+d*j/20;dd+=' L'+f2(v[0]+r*Math.cos(g))+','+f2(v[1]+r*Math.sin(g));}o2=`<path d="${dd}Z" fill="${h?'rgba(232,89,12,.22)':'rgba(194,65,12,.12)'}" stroke="none"/>`+o2;}
       marks+=`<g class="${isNew?'fadein':''}">${o2}</g>`;
-      if(e.l){const g=a1+d/2,r=(e.r||24)+(n-1)*5+(e.lr||16);labels+=lbl(e.l,v[0]+r*Math.cos(g),v[1]+r*Math.sin(g),acol,19,isNew);}return;}
+      if(e.l){const g=a1+d/2,r=(e.r||24)+(n-1)*5+(e.lr||16);labels+=writeLabel(e.l,v[0]+r*Math.cos(g),v[1]+r*Math.sin(g),acol,19,isNew);}return;}
     if(e.t==='k'){const A=S(e.a),B=S(e.b),m=V.mid(A,B),u=V.unit(V.sub(B,A)),nn=[-u[1],u[0]];const n=e.n||1;let o2='';
       for(let i=0;i<n;i++){const c=V.add(m,V.mul(u,(i-(n-1)/2)*5));o2+=`<path d="M${V.add(c,V.mul(nn,7)).map(f2)} L${V.sub(c,V.mul(nn,7)).map(f2)}" stroke="${h?HL[h]:INK}" stroke-width="1.8"/>`;}
       marks+=`<g class="${isNew?'fadein':''}">${o2}</g>`;return;}
+    if(e.t==='L'&&e.metric){annotations.push(e);return;}
     if(e.t==='L'){const A=S(e.a),B=S(e.b),m=V.mid(A,B),u=V.unit(V.sub(B,A));let nn=[-u[1],u[0]];
       if(e.side)nn=V.mul(nn,e.side);else if(V.dot(nn,V.sub(m,[cx,cy]))<0)nn=V.mul(nn,-1);
-      const q=V.add(m,V.mul(nn,e.off||15));labels+=lbl(e.l,q[0],q[1],h?HL[h]:'#c2410c',e.fs||22,isNew,1);return;}
-    if(e.t==='x'){const q=S(e.p);labels+=lbl(e.l,q[0],q[1],h?HL[h]:(e.col||INK),e.fs||21,isNew);return;}
-    if(e.t==='p'){const q=S(e.p);let d;if(e.at!=null){const g=e.at*Math.PI/180;d=[Math.cos(g),-Math.sin(g)];}else{d=V.sub(q,[cx,cy]);d=V.len(d)<1?[0,-1]:V.unit(d);}
+      const q=V.add(m,V.mul(nn,e.off||15));labels+=writeLabel(e.l,q[0],q[1],h?HL[h]:'#c2410c',e.fs||22,isNew,1);return;}
+    if(e.t==='x'){const q=S(e.p);labels+=writeLabel(e.l,q[0],q[1],h?HL[h]:(e.col||INK),e.fs||21,isNew);return;}
+    if(e.t==='p'){const q=S(e.p);occupied.push([q[0]-7,q[1]-7,q[0]+7,q[1]+7]);let d;if(e.at!=null){const g=e.at*Math.PI/180;d=[Math.cos(g),-Math.sin(g)];}else{d=V.sub(q,[cx,cy]);d=V.len(d)<1?[0,-1]:V.unit(d);}
       if(e.dot!==0)marks+=`<circle cx="${f2(q[0])}" cy="${f2(q[1])}" r="${h?4.6:3.4}" fill="${h?HL[h]:INK}" class="${isNew?'fadein':''}"/>`;
-      if(e.l!=='')labels+=lbl(e.l||e.p,q[0]+d[0]*(e.dd||17),q[1]+d[1]*(e.dd||17),h?HL[h]:INK,25,isNew);return;}
+      if(e.l!=='')labels+=writeLabel(e.l||e.p,q[0]+d[0]*(e.dd||17),q[1]+d[1]*(e.dd||17),h?HL[h]:INK,25,isNew);return;}
   });
+  labels+=placeDiagramMetrics(annotations,occupied,metricSegments,S,W,H,mw,lbl,f2);
   let voice='';for(const name of (st.voice||[])){const keys=name.match(/[A-Z](?:[₁₂₃]|[123])?/g)||[];const pts=keys.map(k=>P[k]||P[k.replace(/[₁₂₃]/g,x=>String('₁₂₃'.indexOf(x)+1))]);if(!pts.length||pts.some(p=>!p))continue;const q=pts.map(S);if(q.length===1)voice+=`<circle cx="${q[0][0]}" cy="${q[0][1]}" r="11" fill="#ffb52e" opacity=".55"/>`;else if(q.length===2)voice+=`<path d="M${q[0]} L${q[1]}" stroke="#ff9b24" stroke-width="8" stroke-linecap="round" opacity=".65"/>`;else voice+=`<polygon points="${q.map(p=>p.join(',')).join(' ')}" fill="#ffb52e" fill-opacity=".27" stroke="#ed941a" stroke-width="2"/>`;}
   const id='fg'+(++FIGID);
   return `<svg class="fig" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Caveat,'Segoe Print',cursive"><defs><filter id="${id}g" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>${fills}<g class="voice-tone">${voice}</g>${lines}${marks}${labels}</svg>`;
@@ -1580,7 +1643,8 @@ reviseLesson('trapmid', (p,b) => [
      [`[[y + x = ${p.m1} || y − x = ${p.m2}]] ⇒ 2y = ${p.m1+p.m2}, 2x = ${p.m1-p.m2}.`,`AD = ${p.m1+p.m2}, BC = ${p.m1-p.m2}.`])
 ], (f,p) => {
   const {A,D} = f.P;
-  const t = V.pol(A,10*Math.cos(p.al*Math.PI/180),p.al);
+  // Схема оставляет точки различимыми и при углах 85° и 5°.
+  const t = V.pol(A,10*Math.cos(55*Math.PI/180),55);
   const B = V.lerp(A,t,0.42), C = V.lerp(D,t,0.42), K = V.mid(B,C);
   Object.assign(f.P,{B,C,K,P:V.mid(A,B),Q:V.mid(C,D)});
   f.P.E = V.add(A,V.sub(K,B)); f.P.F = V.add(D,V.sub(K,C));
@@ -1613,9 +1677,9 @@ reviseLesson('semic', (p,b) => {
     keep(3,'Отметим H, точку пересечения высот BK и AD. В бирюзовом треугольнике BDH угол при D прямой, потому что AD перпендикулярна BC.'),
     keep(4,'В фиолетовом треугольнике ADC угол при D тоже прямой. Нам понадобится ещё одна пара равных углов.'),
     gs('Обозначим угол HBD через альфу. В прямоугольном треугольнике BDH два острых угла дополняют друг друга до девяноста градусов. Значит, угол BHD равен девяноста градусам минус альфа.',
-       '∠HBD = α; ∠BHD = 90° − α.', ['t1:3','acuteB','angleBHD']),
+       '∠HBD = α; ∠BHD = 90° − α.', ['t1:3','acuteB','angleBHD:2']),
     gs('Углы BHD и AHK вертикальные. Поэтому угол AHK тоже равен девяноста градусам минус альфа. В треугольнике AHK угол при K прямой, так что угол HAK равен альфе.',
-       ['∠AHK = ∠BHD = 90° − α.','∠AKH = 90° ⇒ ∠HAK = α.'], ['triangleAHK','angleBHD','angleAHK','acuteA','rK']),
+       ['∠AHK = ∠BHD = 90° − α.','∠AKH = 90° ⇒ ∠HAK = α.'], ['triangleAHK:2','angleBHD:2','angleAHK:2','acuteA','rK']),
     gs('Угол HAK совпадает с углом DAC. Значит, у треугольников BDH и ADC равны углы при B и A, а также оба прямых угла. Треугольники подобны по двум углам.',
        '∠HBD = ∠DAC, ∠BDH = ∠ADC = 90° ⇒ △BDH ∼ △ADC.', ['t1:3','t2:2','acuteB','acuteA']),
     gs('Сравним стороны одного треугольника с соответствующими сторонами другого. Катеты DH и DC лежат напротив равных углов, поэтому они оранжевые. Катеты BD и AD прилегают к этим углам, поэтому они фиолетовые. В обеих дробях сверху отрезок бирюзового треугольника.',
@@ -1626,7 +1690,10 @@ reviseLesson('semic', (p,b) => {
   ];
 }, f => {
   f.E.unshift(shade('triangleAHK','A','H','K'));
-  f.E.push(angleMark('angleBHD','H','B','D'),angleMark('angleAHK','H','A','K',33));
+  f.E.push(
+    {...angleMark('angleBHD','H','B','D'),n:2,col:'#8a4fe0'},
+    {...angleMark('angleAHK','H','A','K',25),n:2,col:'#8a4fe0'}
+  );
 });
 
 reviseLesson('bisalt', (p,b) => [
@@ -1673,7 +1740,12 @@ reviseLesson('midad', (p,b) => {
 reviseLesson('trapbis', (p,b) => [
   gs('Продлим биссектрису DM за точку M и основание BC за точку B. Их пересечение обозначим P.', b.steps[0].w, ['MP','BP'], ['MP','BP','P']),
   gs('Сравним треугольники AMD и BMP. Стороны AM и MB равны, потому что M — середина. Углы при M вертикальные, а углы MAD и MBP накрест лежащие при параллельных основаниях. По стороне и двум прилежащим углам треугольники равны. Значит, AD равно BP и угол ADM равен углу BPM.',
-     [...b.steps[1].w,'∠ADM = ∠BPM.'], ['t1','t2:2','angleAMD','angleBMP','angleA','angleB','angleBPM']),
+     [...b.steps[1].w,'∠ADM = ∠BPM.'], ['t1','t2:2'], [], {voiceParts:[
+       {text:'Сравним треугольники AMD и BMP. Стороны AM и MB равны, потому что M — середина.',hl:['t1','t2:2','AM8','MB8']},
+       {text:'Углы при M вертикальные и равны. Их отмечаем двойными фиолетовыми дужками.',hl:['angleAMD:2','angleBMP:2']},
+       {text:'Углы MAD и MBP накрест лежащие при параллельных основаниях. Их отмечаем одиночными синими дужками.',hl:['angleA:5','angleB:5','AD','BP']},
+       {text:'Треугольники равны по стороне и двум прилежащим углам. Значит, AD равно BP, а угол ADM равен углу BPM.',hl:['t1','t2:2','AD','BP','aD1','angleBPM']}
+     ]}),
   gs('Угол ADP равен углу CPD как накрест лежащий. Но ADP равен PDC, потому что DP — биссектриса. Поэтому в треугольнике PCD равны углы при P и D. Значит, равны и стороны напротив них, CD и PC.',
      b.steps[2].w, ['t3','aD1','aD2','aP'], ['aP']),
   gs('Отрезок PC состоит из BP и BC. Мы знаем, что BP равно AD, а PC равно CD. Поэтому для нахождения нижнего основания вычтем длину BC из длины CD.',
@@ -1683,9 +1755,22 @@ reviseLesson('trapbis', (p,b) => [
   gs('Сложим квадраты CE и ED и сравним с квадратом CD. Получилось равенство, поэтому по обратной теореме Пифагора угол CED прямой. Значит, CE — высота трапеции.',
      b.steps[5].w, ['t4','CE','ED','rE'], ['rE']),
   gs('Чтобы найти площадь трапеции, сложим основания, разделим сумму пополам и умножим на высоту CE.', b.steps[6].w, ['AD','BCside','CE'])
-], f => f.E.push(angleMark('angleAMD','M','A','D',23),angleMark('angleBMP','M','B','P',23),
-  angleMark('angleA','A','M','D'),angleMark('angleB','B','M','P'),angleMark('angleBPM','P','B','M',35),
-  side('PC','P','C'),side('BCside','B','C'),side('AE','A','E'),side('ED','E','D')));
+], f => {
+  for (const id of ['aD1','aD2','aP']) {
+    const mark=f.E.find(e=>e.id===id);
+    mark.col='#e8590c';
+    mark.n=3;
+    mark.r=mark.v==='D'?25:29;
+  }
+  f.E.push(
+    {...angleMark('angleAMD','M','A','D',22),n:2,col:'#8a4fe0'},
+    {...angleMark('angleBMP','M','B','P',22),n:2,col:'#8a4fe0'},
+    {...angleMark('angleA','A','M','D',27),col:'#1769ba'},
+    {...angleMark('angleB','B','M','P',27),col:'#1769ba'},
+    {...angleMark('angleBPM','P','B','M',29),n:3,col:'#e8590c'},
+    side('AM8','A','M'),side('MB8','M','B'),side('PC','P','C'),
+    side('BCside','B','C'),side('AE','A','E'),side('ED','E','D'));
+});
 
 reviseLesson('trapEH', (p,b) => [
   gs('Опустим из E перпендикуляр на CD. Его длина и есть искомое расстояние. Соединим E с C и D. Мы докажем подобие красной пары треугольников и синей пары.',
@@ -1693,11 +1778,19 @@ reviseLesson('trapEH', (p,b) => [
   gs('Начнём с красной пары. По теореме об угле между касательной и хордой EC меньший угол между прямыми BE и EC равен меньшему углу между прямыми DE и DC. Прямые DC и DH совпадают. Поэтому острые углы BEC и HDE равны.',
      'Угол между касательной и EC ⇒ ∠BEC = ∠HDE.', ['t1:4','t2:4','a1','angleD'], ['a1']),
   gs('В красных треугольниках EBC и DHE равны найденные острые углы и оба прямых угла. Поэтому треугольники подобны. Сравним соответствующие катеты BC и EH, затем гипотенузы EC и DE.',
-     ['△EBC ∼ △DHE.','{BC/EH} = {EC/DE}.'], ['pairBC','EH','EC:2','ED:2'], [], {ratio:[['BC','EH'],['EC','DE']],ratioColors:[1,2]}),
+     ['△EBC ∼ △DHE.','{BC/EH} = {EC/DE}.'], ['t1:4','t2:4','pairBC','EH','EC:2','ED:2'], [], {ratio:[['BC','EH'],['EC','DE']],ratioColors:[1,2], voiceParts:[
+       {text:'Острые углы и прямые углы красных треугольников равны. Значит, красные треугольники подобны.',hl:['t1:4','t2:4','a1','angleD']},
+       {text:'Сопоставим стороны красной пары. Катету BC соответствует катет EH.',hl:['t1:4','t2:4','pairBC','EH']},
+       {text:'Гипотенузе EC соответствует гипотенуза DE. Запишем равенство отношений.',hl:['t1:4','t2:4','EC:2','ED:2']}
+     ]}),
   gs('Теперь синяя пара. Хорда ED образует с касательной тот же меньший угол, что прямые CE и CD между собой. Это снова теорема об угле между касательной и хордой. Прямые CD и CH совпадают, поэтому острые углы AED и HCE равны.',
      'Угол между касательной и ED ⇒ ∠AED = ∠HCE.', ['t3:5','t4:5','a2:5','angleC:5'], ['a2']),
   gs('В синих треугольниках EAD и CHE равны углы при E и C, а также прямые углы при A и H. Поэтому они подобны по двум углам. Стороне AD соответствует EH, а гипотенузе DE соответствует EC.',
-     ['△EAD ∼ △CHE.','{AD/EH} = {DE/EC}.'], ['pairAD','EH','ED:2','EC:2'], [], {ratio:[['AD','EH'],['DE','EC']],ratioColors:[1,2]}),
+     ['△EAD ∼ △CHE.','{AD/EH} = {DE/EC}.'], ['t3:5','t4:5','pairAD','EH','ED:2','EC:2'], [], {ratio:[['AD','EH'],['DE','EC']],ratioColors:[1,2], voiceParts:[
+       {text:'Острые углы и прямые углы синих треугольников равны. Значит, синие треугольники подобны.',hl:['t3:5','t4:5','a2:5','angleC:5']},
+       {text:'Сопоставим стороны синей пары. Катету AD соответствует катет EH.',hl:['t3:5','t4:5','pairAD','EH']},
+       {text:'Гипотенузе DE соответствует гипотенуза EC. Запишем второе равенство отношений.',hl:['t3:5','t4:5','ED:2','EC:2']}
+     ]}),
   gs('Перемножим два равенства. Справа обе дроби взаимно обратны, поэтому их произведение равно единице. Слева в знаменателе получается квадрат EH. Отсюда квадрат EH равен произведению оснований. Извлечём положительный квадратный корень, чтобы найти расстояние.',
      b.steps[4].w, ['EH','pairBC','pairAD'])
 ], f => f.E.push(angleMark('angleD','D','H','E',30),angleMark('angleC','C','H','E',28),
@@ -1823,14 +1916,15 @@ reviseLesson('insc60', (p,b) => {
     gs('Перенесём данный угол из K в точку A. AC пересекает параллельные прямые AL и BD. Углы AKB и LAC лежат накрест, поэтому они равны.',
        '∠LAC = ∠AKB = 60° (накрест лежащие при AL ∥ BD).', ['aL','aK','AL','BD'], ['aL']),
     gs('Точки A, C, D и L лежат на окружности. В этом вписанном четырёхугольнике угол LDC противоположен углу LAC. Такие углы в сумме дают сто восемьдесят градусов. Поэтому получаем угол в сто двадцать градусов.',
-       b.steps[3].w, ['aL','aD','CL'], ['CL','aD']),
-    gs('Теперь в треугольнике LDC известны две стороны и угол между ними. По теореме косинусов найдём квадрат CL. Косинус ста двадцати градусов отрицателен, поэтому последнее слагаемое после подстановки будет со знаком плюс.',
-       b.steps[4].w, ['t1','CL','DL','aD']),
+       b.steps[3].w, ['quad15','aL','aD'], ['aD']),
+    gs('Теперь соединим L и C. В треугольнике LDC известны две стороны и угол между ними. По теореме косинусов найдём квадрат LC. Косинус ста двадцати градусов отрицателен, поэтому последнее слагаемое после подстановки будет со знаком плюс.',
+       b.steps[4].w, ['t1','CL','DL','aD'], ['CL']),
     gs('Этот треугольник вписан в исходную окружность. По теореме синусов отношение стороны CL к синусу противоположного угла LDC равно двум радиусам. Подставим табличное значение синуса, найдём квадрат радиуса и извлечём положительный квадратный корень.',
        ['{CL/sin∠LDC} = 2R.',`CL = 2R · sin 120° = R√{3} ⇒ R² = {${cl2}/3} ⇒ R = ${b.ans}.`], ['t1','CL','aD'])
   ];
 }, f => {
   const a = (Math.atan2(f.P.L[1],f.P.L[0])*180/Math.PI+360)%360;
+  f.E.unshift(shade('quad15','A','C','D','L'));
   f.E.push({t:'arc',o:'O',r:5,a0:215,a1:265,id:'arcAB15',focus:true,w:4},
     {t:'arc',o:'O',r:5,a0:Math.min(85,a),a1:Math.max(85,a),id:'arcDL15',focus:true,w:4});
 });
@@ -1871,11 +1965,16 @@ T_({
            [`[[AD + BC = ${sum} || AD − BC = ${N(2*shift)}]]`,`AD = ${N(large)}, BC = ${N(small)}.`], ['bottom:2','top']),
         gs('Диагонали образуют два треугольника, похожие на песочные часы. Углы при K вертикальные, а углы у параллельных оснований равны как накрест лежащие. Значит, треугольники BKC и DKA подобны.',
            '∠BKC = ∠DKA, ∠KBC = ∠KDA ⇒ △BKC ∼ △DKA.', ['triangleTop','triangleBottom:2']),
-        gs('Через K проведём прямую, параллельную основаниям, а через K и H — перпендикуляр к ним. Три параллельные прямые отсекают пропорциональные отрезки на диагонали и на этом перпендикуляре. Поэтому высоты верхнего и нижнего треугольников относятся так же, как их основания.',
-           ['Через K проведём ℓ ∥ BC; H ∈ BC, J ∈ AD, HJ ⊥ BC.','{KH/KJ} = {BK/KD} = {BC/AD} (теорема Фалеса и подобие).'],
+        gs('В подобных треугольниках отрезку BK на диагонали соответствует KD, а отрезку CK — KA. Запишем их отношения и подставим отношение меньшего основания к большему.',
+           `{BK/KD} = {CK/KA} = {BC/AD} = {${N(small)}/${N(large)}}.`,
+           ['diagonalTop','diagonalBottom','diagCK:2','diagKA:2','top:3','bottom:3']),
+        gs('Через K проведём прямую, параллельную основаниям, а через K и H — перпендикуляр к ним. Три параллельные прямые отсекают пропорциональные отрезки на диагонали и на этом перпендикуляре. Поэтому части высоты KH и KJ относятся так же, как только что найденные части диагонали BK и KD.',
+           ['Через K проведём ℓ ∥ BC; H ∈ BC, J ∈ AD, HJ ⊥ BC.',`{KH/KJ} = {BK/KD} = {${N(small)}/${N(large)}} (теорема Фалеса).`],
            ['diagonalTop','diagonalBottom','throughK','question','lowerHeight'], ['throughK','H','J','question','lowerHeight','rH']),
-        gs('Нам известна сумма двух высот: это высота трапеции. Чтобы найти верхнюю высоту, возьмём от общей высоты ту долю, которую меньшее основание составляет от суммы оснований. Так находим расстояние от K до BC.',
-           [`{KH/KH + KJ} = {BC/BC + AD}.`,`KH = {${N(height)} · ${N(small)}/${sum}} = ${N(distance)}.`], ['question','height','top','bottom'])
+        gs('Обозначим искомую длину KH через икс. Тогда нижняя часть высоты — вся высота минус икс. Подставим обе части в пропорцию. Перемножим крест-накрест, соберём слагаемые с иксом и найдём его.',
+           [`KH = x, KJ = ${N(height)} − x.`,`{x/${N(height)} − x} = {${N(small)}/${N(large)}}.`,
+            `${N(large)}x = ${N(small)}(${N(height)} − x) ⇒ ${sum}x = ${N(small*height)} ⇒ x = ${N(distance)}.`],
+           ['question','lowerHeight:2','height','top','bottom'])
       ],
       ans:N(distance),wr:opts3(N(distance),[N(height-distance),N(height/2),N(small/2)],distance)
     };
@@ -1890,6 +1989,7 @@ T_({
       line('top','B','C'),line('bottom','A','D'),line('left','A','B'),line('right','C','D'),
       {t:'c',o:'O',r:height/2},line('diagonalAC','A','C'),line('diagonalBD','B','D'),
       side('diagonalTop','B','K'),side('diagonalBottom','K','D'),
+      side('diagCK','C','K'),side('diagKA','K','A'),
       line('height','B','M',{c:1,d:1}),line('otherHeight','C','L',{c:1,d:1}),
       line('proj','A','M',{c:1}),line('projRight','L','D',{c:1}),
       right('rM','M','B','D'),right('rL','L','C','A'),right('rH','H','K','C'),
@@ -1902,6 +2002,7 @@ T_({
 const taskNicknames = {
   trapmid:'Уничтожение трапеции',
   semic:'Много прямоугольных треугольников не бывает',
+  bisalt:'Синус лучше косинуса',
   midad:'Удачные углы',
   trapbis:'Уничтожение трапеции с сюрпризом',
   trapEH:'РАСКРАСКА',
@@ -1929,8 +2030,7 @@ TYPES.find(t=>t.id==='insc60').h[1] = 'Объясни равенство хор�
 
 reviseLesson('parinc', (p,b) => {
   const {OA,d,r}=p;
-  const t=Math.sqrt(OA*OA-r*r),k=Math.sqrt(OA*OA-d*d),h=d+r;
-  const x=r*h/(t+k),y=r*h/(t-k),a=x+y;
+  const t=Math.sqrt(OA*OA-r*r),h=d+r,a=2*r*t/(d-r);
   return [
     gs('Диагональ AC делит параллелограмм на два равных треугольника. Значит, площадь параллелограмма вдвое больше площади ABC. В треугольник ABC вписана окружность. Его площадь равна полупериметру, умноженному на радиус.',
        ['△ABC = △CDA; S_{ABCD} = 2S_{ABC}.','S_{ABC} = p_{ABC} · r.'], ['abc','cda:2']),
@@ -1938,31 +2038,119 @@ reviseLesson('parinc', (p,b) => {
        [`OK = r = ${r}; AT = AK.`,`AT = AK = √{${OA}² − ${r}²} = ${N(t)}.`], ['oldOM','T','Ktouch','ATseg','AKseg'], ['oldOM','Ktouch','T']),
     gs('Обозначим всё основание BC через а, а его левую часть BN через икс. Из B отрезки касательных BN и BT равны. Из C отрезки CN и CK тоже равны. Поэтому каждая правая часть равна а минус икс.',
        ['BC = a; BN = BT = x; CN = CK = a − x.'], ['BNseg','BTseg','CNseg:2','CKseg:2'], ['N']),
-    gs('Опустим из O перпендикуляр на AD в точку U. Он проходит через N, так как основания параллельны. Высота параллелограмма — сумма OU и ON. В прямоугольном треугольнике AOU найдём отрезок AU по теореме Пифагора.',
-       [`h = OU + ON = ${d} + ${r} = ${h}.`,`AU = √{${OA}² − ${d}²} = ${N(k)}.`], ['KUline','AU','OAs','rK'], ['KUline','U','rK','OAs']),
-    gs('Опустим из B высоту на прямую AD. Длина AB складывается из AT и BT. Нижний катет равен расстоянию от A до основания этой высоты. Его квадрат — квадрат разности AU и икса. Запишем теорему Пифагора, раскроем скобки и сократим квадраты икса.',
-       [`(${N(t)} + x)² = (${N(k)} − x)² + ${h}².`,`${N(2*(t+k))}x = ${N(k*k+h*h-t*t)} ⇒ x = ${N(x)}.`],
-       ['t2:2','BB1','BTseg','AU'], ['BB1','B1','rB1']),
-    gs('Теперь опустим высоту из C. Длина AC складывается из AK и CK. Горизонтальный катет складывается из AU и правой части основания. Запишем теорему Пифагора. После раскрытия скобок квадраты правой части снова сокращаются, и мы находим её длину.',
-       [`(${N(t)} + (a − x))² = (${N(k)} + (a − x))² + ${h}².`,`${N(2*(t-k))}(a − x) = ${N(k*k+h*h-t*t)} ⇒ a − x = ${N(y)}.`],
-       ['t1','CC1','CKseg','CNseg'], ['CC1','C1','rC1']),
-    gs('Сложим левую и правую части основания. Теперь можно найти периметр треугольника ABC: складываем AB, BC и AC. Делим его пополам и умножаем на радиус, чтобы найти площадь треугольника. Удваиваем её и получаем площадь параллелограмма.',
-       [`a = ${N(x)} + ${N(y)} = ${N(a)}.`,`P_{ABC} = (AT + x) + a + (AK + (a − x)) = 2(AT + a) = ${N(2*(t+a))}.`,
-        `S_{ABC} = {P_{ABC}/2} · r = ${N((t+a)*r)}; S_{ABCD} = 2S_{ABC} = ${b.ans}.`], ['abc','BC','cda:2'])
+    gs('Сложим шесть отрезков, из которых состоят стороны треугольника. Части с иксом сократятся: нам не нужно отдельно узнавать длину BN. Полупериметр равен сумме основания и отрезка AT. Умножим его на радиус, чтобы получить площадь треугольника.',
+       [`p_{ABC} = {1/2}(x + (a − x) + (a − x) + ${N(t)} + ${N(t)} + x) = a + ${N(t)}.`,
+        `S_{ABC} = (a + ${N(t)}) · ${r}.`], ['abc','BC','BTseg','CKseg','ATseg','AKseg']),
+    gs('Проведём через N и O перпендикуляр к нижнему основанию до точки U. Высота параллелограмма состоит из радиуса ON и данного расстояния OU от центра до нижнего основания. Сложим эти длины.',
+       `h = NU = ON + OU = ${r} + ${d} = ${h}.`, ['KUline','ON16','OU16','rK'], ['KUline','U','rK']),
+    gs('Выразим площадь параллелограмма двумя способами: как удвоенную площадь треугольника ABC и как произведение основания на высоту. Приравняем эти выражения, раскроем скобки и перенесём слагаемые с а в одну сторону. Так найдём основание.',
+       [`2(a + ${N(t)}) · ${r} = a · ${h}.`,`${h-2*r}a = ${N(2*r*t)} ⇒ a = ${N(a)}.`],
+       ['abc','cda:2','BC','KUline']),
+    gs('Осталось умножить найденное основание на высоту параллелограмма. Получаем его площадь.',
+       `S_{ABCD} = a · h = ${N(a)} · ${h} = ${b.ans}.`, ['BC','KUline'])
   ];
 }, f => {
   f.P.U=f.P.K;
+  f.P.K=f.P.M;
   f.P.Ktouch=f.P.M;
   f.P.T=V.foot(f.P.O,f.P.A,f.P.B);
+  f.E=f.E.filter(e=>!['t1','t2','CC1','rC1','BB1','rB1','C1','B1'].includes(e.id));
+  delete f.P.C1; delete f.P.B1;
   f.E.find(e=>e.id==='K').p='U';
   f.E.find(e=>e.id==='K').id='U';
-  f.E.find(e=>e.id==='KN').id='KUline';
+  Object.assign(f.E.find(e=>e.id==='KN'),{id:'KUline',a:'U'});
+  f.E.find(e=>e.id==='rK').v='U';
   f.E.find(e=>e.id==='OM').id='oldOM';
   const mark=f.E.find(e=>e.id==='Mp'); mark.id='Ktouch'; mark.l='K';
   f.E.unshift(shade('abc','A','B','C'),shade('cda','C','D','A'));
   f.E.push(point('T',170),side('ATseg','A','T'),side('AKseg','A','Ktouch'),side('BTseg','B','T'),
-    side('BNseg','B','N'),side('CNseg','C','N'),side('CKseg','C','Ktouch'),side('AU','A','U'));
+    side('BNseg','B','N'),side('CNseg','C','N'),side('CKseg','C','Ktouch'),
+    side('ON16','O','N'),side('OU16','O','U'));
 });
+
+function attachSceneMeasures(b) {
+  const p=b.p, P=b.fig.P, E=b.fig.E;
+  const note=(i,a,c,label)=>{
+    if(!P[a] || !P[c] || !b.steps[i])return;
+    const id='computed'+E.length;
+    const ys=Object.values(P).map(point=>point[1]);
+    const y=P[a][1];
+    const horizontal=Math.abs(y-P[c][1])<1e-8;
+    const prefer=horizontal && (Math.abs(y-Math.max(...ys))<1e-8 ? -1 :
+      Math.abs(y-Math.min(...ys))<1e-8 ? 1 : 0);
+    E.push({t:'L',id,a,b:c,l:label,focus:true,metric:true,prefer});
+    b.steps[i].hl.push(id);
+    if (b.steps[i].voiceParts) {
+      for (const part of b.steps[i].voiceParts) part.hl.push(id);
+    }
+  };
+  const length=(i,a,c,value)=>note(i,a,c,a+c+' = '+(typeof value==='number'?N(value):value));
+  const angle=(i,at,other,name,value)=>note(i,at,other,'∠'+name+' = '+N(value)+'°');
+  switch (b.t.id) {
+    case 'parbis':
+      length(3,'K','N',p.d); length(3,'K','P',p.d); length(4,'N','P',2*p.d);
+      note(4,'A','C','S = '+b.ans); break;
+    case 'excirc':
+      length(0,'A','M',p.a/2); length(0,'M','J',p.R); angle(2,'A','M','IAJ',90);
+      length(4,'I','M',b.ans); break;
+    case 'trapmid':
+      angle(2,'K','E','EKF',90); length(4,'P','Q',p.m1); length(4,'K','N',p.m2);
+      length(5,'A','D',p.m1+p.m2); length(5,'B','C',p.m1-p.m2); break;
+    case 'bdao':
+      length(5,'A','D',p.c*p.c/p.b); length(5,'C','D',b.ans); break;
+    case 'semic':
+      length(10,'D','H',p.q*p.q/p.p); length(11,'A','H',b.ans); break;
+    case 'bisalt': {
+      const sine=Math.round(Math.sqrt(p.p*p.p-p.q*p.q));
+      note(1,'A','B','cos A = '+fr(p.q,p.p));
+      note(2,'A','H','sin A = '+fr(sine,p.p));
+      note(3,'B','C','R = '+b.ans); break;
+    }
+    case 'midad': {
+      const phi=p.B+p.C-180;
+      angle(2,'D','C','D',180-p.B); angle(3,'C','M','MCB',phi);
+      angle(4,'M','B','BMC',180-2*phi); length(5,'A','D',b.ans); break;
+    }
+    case 'trapbis':
+      length(2,'P','C',p.y); length(3,'A','D',p.y-p.z); length(4,'C','E',p.x);
+      length(4,'E','D',p.y-2*p.z); angle(5,'E','D','CED',90);
+      note(6,'B','D','S = '+b.ans); break;
+    case 'trapEH':
+      length(4,'E','H',b.ans); break;
+    case 'twocirc':
+      length(9,'O1','O2',p.r1+p.r2); length(10,'O2','F',p.r2-p.r1);
+      length(11,'A','C',rad(4*p.r1*p.r2)); length(20,'A','T',b.ans); break;
+    case 'trapcirc':
+      length(2,'T','B',p.c*p.q/(p.p-p.q)); length(5,'O','M',b.ans); break;
+    case 'akc':
+      note(3,'K','C','cos ∠AKC = '+b.ans); break;
+    case 'mntan':
+      length(0,'A','T',rad(p.a*p.b)); length(1,'T','M',p.a);
+      note(5,'M','N','R = '+b.ans); break;
+    case 'bismed': {
+      const k=p.L/4;
+      length(0,'A','O',p.L/2); length(3,'B','O',3*k); length(3,'O','E',k);
+      length(4,'A','B',qr(k,1,13)); length(4,'B','C',qr(2*k,1,13));
+      length(5,'A','E',qr(k,1,5)); length(5,'A','C',qr(3*k,1,5)); break;
+    }
+    case 'insc60':
+      length(1,'D','L',p.a); angle(3,'D','L','LDC',120);
+      length(4,'L','C',rad(p.a*p.a+p.b*p.b+p.a*p.b));
+      note(5,'L','C','R = '+b.ans); break;
+    case 'parinc': {
+      const t=Math.sqrt(p.OA*p.OA-p.r*p.r),h=p.d+p.r;
+      length(1,'A','T',t); length(1,'A','K',t); length(4,'N','U',h);
+      length(5,'B','C',2*p.r*t/(p.d-p.r)); note(6,'A','C','S = '+b.ans); break;
+    }
+    case 'incircle_trapezoid_51A343': {
+      const m=tangentTrapezoid(p);
+      length(1,'B','M',m.height); length(1,'A','B',m.middle);
+      length(2,'A','M',m.shift); length(3,'A','D',m.large); length(3,'B','C',m.small);
+      note(5,'B','K','BK : KD = '+N(m.small)+' : '+N(m.large));
+      length(7,'K','H',m.distance); break;
+    }
+  }
+}
 
 const SOURCE='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 /* ===== Подготовка задач ===== */
@@ -1972,14 +2160,13 @@ function hashStr(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math
 function shuffleSeed(arr,seed){const a=arr.slice();let x=seed||1;for(let i=a.length-1;i>0;i--){x=(Math.imul(x,1103515245)+12345)>>>0;const j=x%(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
 const TASKS=TYPES.slice().sort((a,b)=>(a.lvl-b.lvl)||(a.d-b.d)).map((t,i)=>Object.assign(t,{n:i+1,topic:t.lvl}));
 // Стабильные номера сохраняют связь с уже решёнными заданиями.
-const ORDER=TASKS.filter(t=>!t.extra && t.id!=='incircle_trapezoid_51A343').map(t=>t.n)
-  .concat(TASKS.filter(t=>t.extra || t.id==='incircle_trapezoid_51A343').map(t=>t.n));
+const ORDER=TASKS.filter(t=>!t.extra).map(t=>t.n).concat(TASKS.filter(t=>t.extra).map(t=>t.n));
 const TASK=Object.fromEntries(TASKS.map(t=>[t.n,t]));
 /* экземпляр задачи с конкретными числами */
 const ICACHE={};
 function inst(n,p){const t=TASK[n];const key=n+'|'+JSON.stringify(p);if(ICACHE[key])return ICACHE[key];
   const b=t.build(p);b.p=p;b.n=n;b.t=t;b.fig=t.fig(p);b.opts=shuffleSeed([b.ans,...b.wr],hashStr(t.id+JSON.stringify(p)));
-  b.steps=b.steps.map(s=>({...s,voice:s.voice||s.c,w:s.w||[],f:s.f||[],sh:s.sh||[],hl:s.hl||[]}));b.steps.push({c:'Запишем найденный результат в ответ.',voice:'Запишем найденный результат в ответ.',w:[{ans:b.ans}],f:[],sh:[],hl:t.id==='semic'?['AH:3','ahValue:3']:[]});
+  b.steps=b.steps.map(s=>({...s,voice:s.voice||s.c,w:s.w||[],f:s.f||[],sh:s.sh||[],hl:s.hl||[]}));attachSceneMeasures(b);b.steps.push({c:'Запишем найденный результат в ответ.',voice:'Запишем найденный результат в ответ.',w:[{ans:b.ans}],f:[],sh:[],hl:t.id==='semic'?['AH:3','ahValue:3']:[]});
   ICACHE[key]=b;return b;}
 /* какие числа у ученика */
 function fresh(x){return !x||(!x.right&&!(x.wrong&&x.wrong.length)&&!(x.photos&&x.photos.length)&&x.st!=='sub'&&!x.own);}
@@ -2024,7 +2211,7 @@ function examHTML(b,forPrint){
 /* ===== Хранилище ===== */
 const APPNAME='Геометрия №25 · ЕГЭ';
 const LSKEY='ege_geo25_v1';
-function taskNick(t){return DB.teacher.nicks?.[t.id] ?? t.nick;}
+function taskNick(t){const value=DB.teacher.nicks?.[t.id];return value===null?'':value||t.nick;}
 function taskLabel(t){return (t.extra ? 'ДОП · ' : '') + (taskNick(t) || t.name);}
 function blankDB(){return {v:1,teacher:{name:'',email:'',tg:'',pin:'31415',active:null,vars:{},nicks:{},mode:'home',rep:{ans:0,photos:1,pick:1,help:1,unsub:0}},students:{},last:'',theme:'light'};}
 function mergeInto(db,src){
@@ -2353,7 +2540,7 @@ function openTask(n){
   const t=TASK[n],x=T(n),b=I(n),L=vis(s),idx=L.indexOf(n)+1;
   const done=solved(x);
   app().innerHTML=topbar()+`<div class="wrap">${sidebar()}<main class="main"><div class="card pop" id="card">
-   <div class="chead"><span class="num">Задача №${n} <small>(${idx} из ${L.length})</small></span><span class="lvl" title="Уровень">${stars(n)}</span><span class="badge tpc">${esc(taskLabel(t))}</span>${x.vars?`<span class="badge">вариант ${x.vars+1}</span>`:''}</div>
+   <div class="chead"><span class="num">Задача №${n} <small>(${idx} из ${L.length})</small></span><span class="lvl" title="Уровень">${stars(n)}</span><span class="badge tpc">${esc((t.extra?'ДОП · ':'')+t.name)}</span>${taskNick(t)?`<span class="badge task-card-nick">${esc(taskNick(t))}</span>`:''}${x.vars?`<span class="badge">вариант ${x.vars+1}</span>`:''}</div>
    <div class="qgrid"><div class="qtext">${M(b.q)}</div><div class="qfig">${figBase(b)}</div></div>
    ${todoHTML(x)}
    <div class="tools">
@@ -2481,12 +2668,24 @@ function openSol(b,startMode){
   const narration = () => {
     if (!playing || !synth || mode!=='steps') return;
     const st = steps[k];
-    const parts = st.voiceParts || [{text:st.voice,hl:st.hl}];
+    const parts = st.voiceParts || (st.voice.match(/[^.!?]+[.!?]*/g)||[st.voice])
+      .map(text=>({text:text.trim(),hl:st.hl}));
     const cue = parts[partIndex];
     const token = serial;
     const highlight = cue.hl || st.hl;
     const show = new Set(steps.slice(0,k+1).flatMap(s=>s.sh));
-    $('#sFig').innerHTML = figSVG(b.fig,{show,hl:hlMap(highlight),dimContext:isSemic&&k>=2},{W:560,H:430});
+    const hl=hlMap(highlight);
+    const names=(cue.text.match(/\b[A-Z](?:[₁₂₃123])?(?:[A-Z](?:[₁₂₃123])?)*/g)||[]).filter(name=>{
+      const points=name.match(/[A-Z](?:[₁₂₃123])?/g)||[];
+      if(points.length>2)return false;
+      return points.every(point=>{
+        const key=point.replace(/[₁₂₃]/g,ch=>String('₁₂₃'.indexOf(ch)+1));
+        if(!b.fig.P[key])return false;
+        const glyph=b.fig.E.find(e=>e.t==='p' && e.p===key);
+        return !glyph || !glyph.c || show.has(glyph.id) || hl[glyph.id];
+      });
+    });
+    $('#sFig').innerHTML = figSVG(b.fig,{show,hl,voice:[...new Set(names)],dimContext:isSemic&&k>=2},{W:560,H:430});
     $('#sBub').innerHTML = `<div class="bubble"><span class="bn">Шаг ${k+1}</span>${esc(cue.text)}</div>`;
     utter = new SpeechSynthesisUtterance(voiceText(cue.text));
     utter.lang = 'ru-RU';
@@ -2696,8 +2895,8 @@ function bindAssign(){
   const saveNick = field => {
     const id=field.dataset.nick, value=field.value.trim();
     DB.teacher.nicks=DB.teacher.nicks||{};
-    if(DB.teacher.nicks[id]===value)return;
-    DB.teacher.nicks[id]=value;
+    if(taskNick(TYPES.find(t=>t.id===id))===value)return;
+    DB.teacher.nicks[id]=value||null;
     DB.teacherUpdated=Date.now();
     persist();
   };
