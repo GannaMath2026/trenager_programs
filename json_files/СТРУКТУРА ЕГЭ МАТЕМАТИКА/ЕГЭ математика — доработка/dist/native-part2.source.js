@@ -153,8 +153,21 @@
         openT(entry.id);
         break;
       case 14:
+        setFlags(payload.flags,id=>status[id]||={done:false,hw:false,fav:false});
+        openTask(entry.id);break;
       case 17:
         setFlags(payload.flags,id=>status[id]||={done:false,hw:false,fav:false});
+        window.plan17CabinetBoard={
+          canComplete:Boolean(payload.boardCanComplete),
+          leave:()=>send('native-board-leave',{token:payload.token}),
+          complete:()=>send('native-board-complete',{token:payload.token}),
+          allowed:Array.isArray(payload.boardTasks)?payload.boardTasks:null,
+          select:id=>{
+            if(!payload.boardNavigation)return false;
+            send('native-board-select',{token:payload.token,taskId:id});
+            return true;
+          }
+        };
         openTask(entry.id);break;
       case 16:
         if(!ME){const input=document.getElementById('nm');if(input){input.value=workProfile;newUser();}}
@@ -225,7 +238,7 @@
   }
   let lastHeight=0,measureQueued=false;
   function fitContent(){
-    if(!session||measureQueued)return;
+    if(!session||measureQueued||num===17)return;
     if(num===14)document.documentElement.dataset.geometryView=view;
     measureQueued=true;
     requestAnimationFrame(()=>{
@@ -284,6 +297,7 @@
     if(num===14&&view!=='tasks')setView('tasks');
     show(entry,payload);applyAppearance(payload);applyGeometry(payload.geometryFocus);
     send('native-opened',{token:payload.token,opening:payload.opening});
+
     reportSelection();
     toolSignature='';observeTools();renderReviewLinks();fitContent();
   }
@@ -299,6 +313,11 @@
     const message=event.data;
     if(message?.type==='cabinet-open'){
       try{open(message);}catch(error){send('native-error',{token:message.token,opening:message.opening,message:error.message});}
+    }else if(message?.type==='cabinet-board-status'&&num===17&&window.plan17CabinetBoard){
+      window.plan17CabinetBoard.canComplete=Boolean(message.canComplete);
+      syncQuadControls();
+    }else if(message?.type==='cabinet-board-catalog'&&num===17&&quadBoard.open){
+      showBoardCatalog();
     }else if(message?.type==='cabinet-geometry'&&session){applyGeometry(message.focus);
     }else if(message?.type==='cabinet-appearance'&&session){applyAppearance(message);fitContent();
     }else if(message?.type==='cabinet-tool'&&session){

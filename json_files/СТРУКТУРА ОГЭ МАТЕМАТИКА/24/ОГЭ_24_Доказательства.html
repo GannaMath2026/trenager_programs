@@ -536,7 +536,64 @@ svg .lab{font-family:'Times New Roman',Georgia,serif;font-style:italic;font-weig
 .solnav .btn.big{min-width:150px}
 .solnav.fullm #sP,.solnav.fullm #sN,.solnav.fullm #sH{display:none}
 .solbody.geo.blank #sFig{display:none}
-</style></head><body><div id="app"></div><script>
+
+/* Печать карточек №24 */
+.printToolbar{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.printToolbar input{flex:1;min-width:0;margin:0}
+.printToolbar .btn{flex:none}
+.printSetup{width:min(650px,calc(100% - 24px));border:1px solid var(--line);color:var(--ink)}
+.printSetup::backdrop{background:#121829a6}
+.printSetup h2{margin:0 auto 0 0}
+.printSetup fieldset{margin:12px 0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;min-width:0}
+.printSetup legend{font-weight:800}
+.printSetup select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:5px;padding:3px 6px}
+.printControls,.printChecks{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
+.printControls+ .printControls,.printControls+ .printChecks{margin-top:8px}
+.printChecks label{display:flex;align-items:center;gap:5px;cursor:pointer}
+.printTaskChecks{max-height:28vh;overflow:auto;padding:2px}
+.printTaskChecks label{min-width:58px}
+.printError{font-weight:700;color:var(--bad);margin:8px 0 0}
+.printError:empty{margin:0}
+
+@media print{
+  @page{size:A4 portrait;margin:10mm}
+  html:has(body.printing),body.printing{margin:0;padding:0;background:#fff}
+  body.printing .printSetup::backdrop{display:none}
+}
+#printArea{--ink:#111;color:#111;background:#fff;font:11pt/1.35 Arial,sans-serif}
+#printArea.preparing{display:block;position:fixed;left:-10000px;top:0;width:190mm;visibility:hidden}
+  .worksheetPage{height:274mm;display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));gap:4mm;break-inside:avoid}
+  .worksheetPage+.worksheetPage{break-before:page}
+  .worksheetCard{min-width:0;display:flex;flex-direction:column;border:.25mm solid #888}
+  .worksheetContent{--card-scale:1;--diagram-width:80.6mm;--diagram-height:55.9mm;min-height:min-content;flex:1;display:flex;flex-direction:column;gap:2mm;padding:4mm;overflow-wrap:anywhere;zoom:var(--card-scale)}
+  .worksheetCard h2{margin:0;font-size:1.1em;line-height:1.2}
+  .worksheetIntro{display:grid;align-items:start;gap:4mm}
+  .worksheetIntro.hasDiagram{grid-template-columns:minmax(0,1fr) calc(var(--diagram-width) / var(--card-scale))}
+  .worksheetIntro.hasDiagram>div:empty{display:none}
+  .worksheetIntro.hasDiagram:has(>div:empty){grid-template-columns:calc(var(--diagram-width) / var(--card-scale))}
+  .worksheetIntro p{margin:0 0 1.5mm}
+  .worksheetDiagram svg{display:block;width:100%;height:calc(var(--diagram-height) / var(--card-scale))}
+  .worksheetDiagram svg [style*="stroke:"]{stroke:#252525!important}
+  .worksheetDiagram svg line{stroke:#252525}
+  .worksheetDiagram svg text{fill:#111}
+  .worksheetDiagram svg polygon{fill:none}
+  .worksheetLine{display:flex;align-items:baseline;gap:3mm;margin-top:3mm}
+  .worksheetLine::after{content:'';flex:1;border-bottom:.2mm solid #777}
+  .worksheetWork{display:flex;flex:1;flex-direction:column;gap:1mm}
+  .worksheetGrid{flex:1;min-height:22mm;border:.2mm solid #aeb8c4;background-image:linear-gradient(to right,#cdd5de .2mm,transparent .2mm),linear-gradient(to bottom,#cdd5de .2mm,transparent .2mm);background-size:5mm 5mm;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .worksheetSolution .ln{margin:0}
+  .worksheetSolution .wp{margin:1mm 0 0}
+  .worksheetCard .school-math,.worksheetCard .school-qed{color:inherit}
+  .worksheetPage:not(.oneCard) .worksheetIntro{display:block}
+  .worksheetPage:not(.oneCard) .worksheetContent{--diagram-height:44.2mm;font-size:10pt;padding:3mm}
+  .worksheetPage.withProof:not(.oneCard) .worksheetContent{--diagram-height:31.2mm;gap:1mm;font-size:9pt;line-height:1.2}
+  .worksheetPage.compact{gap:3mm}
+  .worksheetPage.compact .worksheetContent{padding:2mm;gap:1mm;font-size:9pt;line-height:1.2}
+  .worksheetPage.compact .worksheetDiagram{--diagram-height:24.7mm}
+  .worksheetPage.compact .worksheetIntro.hasDiagram{--diagram-width:27.3mm;display:grid;gap:1mm}
+  .worksheetPage.compact .worksheetLine{margin-top:1mm}
+  .worksheetPage.compact .worksheetGrid{min-height:9mm}
+</style></head><body><div id="app"></div><div id="printArea"></div><script>
 /* ============ ГЕОМЕТРИЯ-УТИЛИТЫ ============ */
 const sub=(p,q)=>[p[0]-q[0],p[1]-q[1]],add=(p,q)=>[p[0]+q[0],p[1]+q[1]],mul=(p,k)=>[p[0]*k,p[1]*k],mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2],len=v=>Math.hypot(v[0],v[1]),unit=v=>{const l=len(v)||1;return[v[0]/l,v[1]/l]};
 const inter=(a,b,c,d)=>{const den=(a[0]-b[0])*(c[1]-d[1])-(a[1]-b[1])*(c[0]-d[0]);const t=((a[0]-c[0])*(c[1]-d[1])-(a[1]-c[1])*(c[0]-d[0]))/den;return[a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]};
@@ -1063,6 +1120,122 @@ function examHTML(o){return `<div class="exam"><div class="blankh">✍️ Так
 function openFull(o){const d=overlay(`<div class="soltop"><h2>Решение целиком · задача ${o.no}</h2><button class="btn ghost" data-x>✕ Закрыть</button></div><div style="overflow:auto;flex:1">${examHTML(o)}</div>`);
   d.querySelector('[data-x]').onclick=()=>closeOv(d);d.querySelector('#cpy').onclick=()=>copy(`Задача №${o.no}\nДано: ${o.given}\nДоказать: ${o.prove}\nДоказательство.\n${o.proof}\nЧто и требовалось доказать.`)}
 
+/* ---------- печать карточек ---------- */
+const PRINT_FIELDS=[
+  ['number','Номер'],['condition','Условие'],['diagram','Чертёж'],
+  ['given','Поле «Дано»'],['prove','Поле «Доказать»'],
+  ['workspace','Поле «Доказательство»'],['solution','Готовое доказательство']
+];
+const PRINT_LAYOUTS={1:1,4:2,6:2,8:2,9:3,10:2,12:3,15:3};
+
+function printCard(t,fields){
+  const show=field=>fields.has(field),solution=show('solution');
+  return `<article class="worksheetCard"><div class="worksheetContent">
+    ${show('number')?`<h2>Задача №${esc(t.no)}</h2>`:''}
+    <div class="worksheetIntro${show('diagram')?' hasDiagram':''}">
+      <div>
+        ${show('condition')?`<p>${ink(t.q)}</p>`:''}
+        ${show('given')?'<div class="worksheetLine"><b>Дано</b></div>':''}
+        ${show('prove')?'<div class="worksheetLine"><b>Доказать</b></div>':''}
+        ${solution?`<p><b>Дано.</b> ${ink(t.given)}</p><p><b>Доказать.</b> ${ink(t.prove)}</p>`:''}
+      </div>
+      ${show('diagram')?`<div class="worksheetDiagram" role="img" aria-label="Чертёж">${svgF(t.fig(),solution?t.steps.length-1:0,true)}</div>`:''}
+    </div>
+    ${solution?`<div class="worksheetSolution"><b>Доказательство</b>${written(t)}</div>`:''}
+    ${show('workspace')?'<div class="worksheetWork"><b>Доказательство</b><div class="worksheetGrid" aria-hidden="true"></div></div>':''}
+  </div></article>`;
+}
+
+function fitPrintCards(area){
+  area.classList.add('preparing');
+  try{
+    for(const card of area.querySelectorAll('.worksheetCard')){
+      const content=card.firstElementChild;
+      const limit=card.clientHeight;
+      const fits=()=>content.getBoundingClientRect().height<=limit+0.5;
+      if(fits())continue;
+      let low=25,high=99;
+      while(low<high){
+        const mid=Math.ceil((low+high)/2);
+        content.style.setProperty('--card-scale',mid/100);
+        if(fits())low=mid;
+        else high=mid-1;
+      }
+      content.style.setProperty('--card-scale',low/100);
+    }
+  }finally{
+    area.classList.remove('preparing');
+  }
+}
+
+function openPrintSetup(tasks,active=tasks[0]){
+  if(!tasks.length)return;
+  const dialog=document.createElement('dialog');
+  dialog.id='printSetup';
+  dialog.className='mdl printSetup';
+  dialog.setAttribute('aria-labelledby','printTitle');
+  dialog.innerHTML=`<form>
+    <div class="printControls"><h2 id="printTitle">Печать карточек</h2><button class="btn ghost" type="button" data-close>Закрыть</button></div>
+    <div class="printControls"><button class="btn sm" type="button" data-worksheet>Рабочий лист</button><button class="btn sm" type="button" data-teacher>Комплект с решением</button></div>
+    <fieldset><legend>Что напечатать</legend><div class="printChecks">
+      ${PRINT_FIELDS.map(([key,label])=>`<label><input type="checkbox" name="field" value="${key}"> ${label}</label>`).join('')}
+    </div></fieldset>
+    <fieldset><legend>Задачи</legend>
+      <div class="printControls"><button class="btn sm" type="button" data-all>Вся выборка</button><button class="btn sm" type="button" data-none>Снять выбор</button></div>
+      <div class="printChecks printTaskChecks">
+        ${tasks.map(t=>`<label title="${esc(t.title)}"><input type="checkbox" name="task" value="${esc(t.id)}" ${t===active?'checked':''}> №${esc(t.no)}</label>`).join('')}
+      </div>
+    </fieldset>
+    <div class="printControls"><label>Карточек на листе A4 <select name="perPage">${Object.keys(PRINT_LAYOUTS).map(n=>`<option value="${n}" ${n==='4'?'selected':''}>${n}</option>`).join('')}</select></label>
+      <button class="btn pri" type="submit">Открыть печать</button></div>
+    <p class="printError" role="status"></p>
+  </form>`;
+  const query=selector=>dialog.querySelector(selector);
+  const form=query('form');
+  const fields=form.elements.namedItem('field');
+  const taskChecks=dialog.querySelectorAll('input[name="task"]');
+  const error=query('.printError');
+  const preset=selected=>{for(const field of fields)field.checked=selected.includes(field.value)};
+  const markAll=checked=>{for(const input of taskChecks)input.checked=checked;error.textContent=''};
+  query('[data-close]').onclick=()=>dialog.close();
+  query('[data-worksheet]').onclick=()=>preset(['number','condition','diagram','workspace']);
+  query('[data-teacher]').onclick=()=>preset(['number','condition','diagram','solution']);
+  query('[data-all]').onclick=()=>markAll(true);
+  query('[data-none]').onclick=()=>markAll(false);
+  query('[data-worksheet]').click();
+  form.onchange=()=>{error.textContent=''};
+  form.onsubmit=event=>{
+    event.preventDefault();
+    const data=new FormData(form);
+    const ids=new Set(data.getAll('task'));
+    const selected=tasks.filter(t=>ids.has(t.id));
+    const parts=new Set(data.getAll('field'));
+    if(!selected.length||!parts.size){error.textContent='Отметьте задачи и поля для печати.';return;}
+    const perPage=Number(data.get('perPage'));
+    const columns=PRINT_LAYOUTS[perPage],rows=perPage/columns;
+    const layoutClass=perPage===1?' oneCard':perPage>=6?' compact':'';
+    const pages=[];
+    for(let i=0;i<selected.length;i+=perPage){
+      const cards=selected.slice(i,i+perPage).map(t=>printCard(t,parts)).join('');
+      pages.push(`<section class="worksheetPage${layoutClass}${parts.has('solution')?' withProof':''}" style="--columns:${columns};--rows:${rows}">${cards}</section>`);
+    }
+    const area=$('#printArea');
+    area.innerHTML=pages.join('');
+    fitPrintCards(area);
+    document.body.classList.add('printing');
+    window.print();
+  };
+  dialog.addEventListener('keydown',event=>event.stopPropagation());
+  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
+window.addEventListener('afterprint',()=>{
+  document.body.classList.remove('printing');
+  $('#printArea').replaceChildren();
+});
+
 /* ---------- окно разбора задачи ---------- */
 function openBoard(o){
   stopVoice();
@@ -1075,7 +1248,7 @@ function openBoard(o){
    <button class="btn sm pri" id="vPlay">🔊 Озвучить</button><button class="btn sm" id="vPause" hidden>⏸ Пауза</button><button class="btn sm" id="vStop" hidden>⏹ Стоп</button><button class="btn sm" id="vRep">⟲ Повтор шага</button>
    <label>Голос <select id="vn"><option value="pavel" ${DB.vn!=='irina'?'selected':''}>Павел</option><option value="irina" ${DB.vn==='irina'?'selected':''}>Ирина</option></select></label>
    <label>Темп <input id="vRate" type="range" min="1.5" max="3" step="0.25" value="${+(DB.sp||2)}" style="width:90px"> <span id="vVal">${+(DB.sp||2)}×</span></label><span id="sPr" style="font-weight:800;color:var(--mut)"></span>
-   ${o.video?`<a class="lnk" href="${o.video}" target="_blank" rel="noopener">▶ RUTUBE</a>`:''}<button class="btn ghost" id="sX">✕ Закрыть</button></div>
+   ${o.video?`<a class="lnk" href="${o.video}" target="_blank" rel="noopener">▶ RUTUBE</a>`:''}<button class="btn sm" id="sPrint">🖨 Печать</button><button class="btn ghost" id="sX">✕ Закрыть</button></div>
    <div class="solq"><div class="qt">${o.q}</div></div><div id="sBub"></div>
    <div class="solbody geo" id="sBody"><div class="solF"><div class="figw"><div id="sFig"></div><canvas id="cv"></canvas></div></div><div class="solL" id="sL"></div></div>
    <div class="solnav" id="sNav"><button class="btn big warn" id="sP">Назад</button><button class="btn big pri" id="sN">Далее</button><button class="btn" id="sH">💡 Подсказка</button><button class="btn" id="sHide">Скрыть открытое</button><button class="btn ok" id="sW">Решение целиком</button>${scn?'<button class="btn" id="sT">Теория к задаче</button>':''}<button class="btn" id="sD">✎ Рисовать</button><button class="btn ghost" id="sTp" ${idx<1?'disabled':''}>Предыдущая задача</button><button class="btn ghost" id="sTn" ${idx>=TS.length-1?'disabled':''}>Следующая задача</button></div>`);
@@ -1130,6 +1303,7 @@ function openBoard(o){
   q('#mC').onclick=()=>{halt();openAsm(o)};
   if(scn)q('#sT').onclick=()=>{halt();openScene(SCN.findIndex(s=>s.id===scn))};
   q('#sD').onclick=()=>{b.draw=!b.draw;upd()};
+  q('#sPrint').onclick=()=>{halt();upd();openPrintSetup([...new Set([o,...visibleTasks()])],o)};
   q('#sTp').onclick=()=>{closeOv(d);openBoard(TS[idx-1])};q('#sTn').onclick=()=>{closeOv(d);openBoard(TS[idx+1])};
   q('#sX').onclick=()=>closeOv(d);
   q('#vPlay').onclick=()=>{if(b.play)return;b.mode='steps';if(!b.pause&&b.k===n-1&&b.j===0)b.k=0;if(!b.pause)b.j=0;rec(o.id).seen=1;sv();run()};
@@ -1191,14 +1365,19 @@ function openScene(i){
 }
 
 /* ---------- главный экран ---------- */
-function cardsHTML(){
+function visibleTasks(){
   const qs=(V.q||'').toLowerCase(),sec=V.sec||'all';
-  const ok=t=>(sec==='all'||t.sec===sec)&&(!qs||(t.no+' '+t.code+' '+t.title+' '+t.q).toLowerCase().includes(qs));
+  return TS.filter(t=>(sec==='all'||t.sec===sec)&&(!qs||(t.no+' '+t.code+' '+t.title+' '+t.q).toLowerCase().includes(qs)));
+}
+function cardsHTML(tasks){
   const card=t=>`<div class="mcard"><div class="mcode">${t.code} ${stat(t.id)==='ok'?'· ✔ собрано':''}</div><b>${t.no}. ${t.title}</b><p>${t.q}</p><div class="mfig">${svgF(t.fig(),0,true)}</div><div class="macts"><button class="btn pri" data-open="${t.id}">Открыть</button><a class="lnk" href="${t.video}" target="_blank" rel="noopener">▶ Видеоразбор</a></div></div>`;
-  let h='';for(const k in SEC){const g=TS.filter(t=>t.sec===k&&ok(t));if(g.length)h+=`<h2 class="msec">${SEC[k]}</h2><div class="mgrid">${g.map(card).join('')}</div>`}
+  let h='';for(const k in SEC){const g=tasks.filter(t=>t.sec===k);if(g.length)h+=`<h2 class="msec">${SEC[k]}</h2><div class="mgrid">${g.map(card).join('')}</div>`}
   return h||'<p>Ничего не найдено.</p>';
 }
-function listHTML(){return `<div class="msearch"><input id="mq" placeholder="Поиск: номер, тема или условие" value="${esc(V.q||'')}"></div><div id="cards">${cardsHTML()}</div>`}
+function listHTML(){
+  const tasks=visibleTasks();
+  return `<div class="msearch printToolbar"><input id="mq" placeholder="Поиск: номер, тема или условие" value="${esc(V.q||'')}"><button class="btn" id="taskPrint" ${tasks.length?'':'disabled'}>🖨 Печать</button></div><div id="cards">${cardsHTML(tasks)}</div>`;
+}
 function theoryHTML(){
   return `<div class="card"><h2 style="margin-top:0">Теория: идеи, на которых держатся доказательства</h2><p>Каждая сцена озвучена и показывает факт в движении: двигаются точки, а нужная величина остаётся неизменной. Пройди сцены, потом переходи к задачам.</p></div>`+THEORY.map(g=>`<h2 class="msec">${g[0]}</h2><div class="mgrid">${g[1].map(id=>{const i=SCN.findIndex(s=>s.id===id),s=SCN[i];return `<div class="mcard"><b>${i+1}. ${s.title}</b><div class="mfig">${SVG(s.draw(.12,s.steps.length-1).s).replace('<svg ','<svg class="fig" ')}</div><div class="macts"><button class="btn pri" data-scn="${i}">Открыть сцену</button></div></div>`}).join('')}</div>`).join('')+`<div style="margin-top:18px"><button class="btn ok" id="toTasks">Перейти к задачам →</button></div>`;
 }
@@ -1226,7 +1405,15 @@ function bindAll(){
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{V.v=b.dataset.go;render()});
   document.querySelectorAll('.tph[data-sec]').forEach(b=>b.onclick=()=>{V.v='tasks';V.sec=V.sec===b.dataset.sec?'all':b.dataset.sec;render();scrollTo(0,0)});
   const g=$('#toTasks');if(g)g.onclick=()=>{V.v='tasks';render();scrollTo(0,0)};
-  const mq=$('#mq');if(mq)mq.oninput=()=>{V.q=mq.value;$('#cards').innerHTML=cardsHTML();bindAll()};
+  const taskPrint=$('#taskPrint');
+  if(taskPrint)taskPrint.onclick=()=>openPrintSetup(visibleTasks());
+  const mq=$('#mq');if(mq)mq.oninput=()=>{
+    V.q=mq.value;
+    const tasks=visibleTasks();
+    $('#cards').innerHTML=cardsHTML(tasks);
+    taskPrint.disabled=!tasks.length;
+    bindAll();
+  };
 }
 function bindTheory(){}
 

@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ОГЭ Информатика №8 — Круги Эйлера</title>
+<style>
+:root{
+  --bg:#f4f6ff;--card:#fff;--ink:#1b2140;--mut:#6a7399;--line:#e1e6fb;
+  --pri:#5b6cff;--pri2:#8a5bff;--ok:#12a36b;--okbg:#e3f8ee;
+  --warn:#e89a0c;--warnbg:#fff4dc;--bad:#e5484d;--badbg:#ffe8e9;
+  --sh:0 6px 22px rgba(70,80,160,.13);--acc:#4ecdc4;
+}
+[data-theme=dark]{
+  --bg:#12142a;--card:#1c2040;--ink:#eef0ff;--mut:#9aa3d6;--line:#2c3260;
+  --okbg:#10382a;--warnbg:#3b2f10;--badbg:#411a1d;
+  --sh:0 6px 22px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5}
+button{font:inherit;cursor:pointer;color:inherit}
+input{font:inherit}
+.top{background:linear-gradient(120deg,var(--pri),var(--pri2));color:#fff;padding:12px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:50;box-shadow:var(--sh)}
+.ttl{font-weight:900;font-size:20px}
+.who{cursor:pointer;background:rgba(255,255,255,.2);border-radius:20px;padding:4px 12px;font-weight:700}
+.pw{flex:1;min-width:120px}
+.pbar{height:10px;background:rgba(255,255,255,.3);border-radius:9px;overflow:hidden}
+.pbar i{display:block;height:100%;background:#fff;border-radius:9px;transition:width .5s}
+.ptxt{font-size:12px;opacity:.9}
+.hb{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:10px;padding:7px 11px;font-weight:700;cursor:pointer;font-size:14px}
+.hb:hover{background:rgba(255,255,255,.35)}
+#nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 18px;background:var(--card);border-bottom:2px solid var(--line)}
+.chip2{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:5px 12px;font-weight:800;cursor:pointer;font-size:14px}
+.chip2.cur{background:var(--pri);color:#fff;border-color:var(--pri)}
+.chip2.d{border-color:var(--ok);background:var(--okbg)}
+.chip2.w{border-color:var(--warn);background:var(--warnbg)}
+.chip2.s{border-color:var(--mut);opacity:.7}
+main{max-width:1100px;margin:18px auto;padding:0 14px}
+.card{background:var(--card);border-radius:18px;padding:20px;box-shadow:var(--sh);margin-bottom:16px}
+.card h2{margin:10px 0}
+.e{margin-right:8px}
+.pill{display:inline-block;background:color-mix(in srgb,var(--pri) 14%,var(--card));color:var(--pri);border-radius:20px;padding:3px 12px;font-weight:800;font-size:13px}
+.pill.an{background:var(--warnbg);color:var(--warn)}
+.btn{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:9px 15px;font-weight:800;cursor:pointer;font-size:15px}
+.btn:hover{border-color:var(--pri)}
+.btn.pri{background:linear-gradient(120deg,var(--pri),var(--pri2));color:#fff;border:0}
+.btn.sm{padding:6px 10px;font-size:13px}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ok{background:var(--ok);color:#fff;border:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;align-items:center}
+.skipbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.skipbar button{background:none;border:0;color:var(--mut);cursor:pointer;font-weight:700;text-decoration:underline}
+.dots{display:flex;gap:6px;margin:8px 0}
+.dots i{width:22px;height:8px;border-radius:9px;background:var(--line)}
+.dots i.d{background:var(--ok)}
+.dots i.c{background:var(--pri);transform:scaleY(1.5)}
+.cond{background:var(--bg);border:2px solid var(--line);border-left:6px solid var(--pri);border-radius:14px;padding:14px 16px;font-size:18px;line-height:1.6;user-select:text}
+.ans{display:flex;gap:8px;margin:12px 0}
+.ans input{flex:1;padding:11px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;font-weight:700}
+.fb{padding:10px 14px;border-radius:12px;font-weight:800;margin:8px 0}
+.fb.ok{background:var(--okbg);color:var(--ok)}
+.fb.bad{background:var(--badbg);color:var(--bad)}
+.fb.inf{background:var(--warnbg);color:var(--warn)}
+.sol{background:var(--warnbg);border-left:6px solid var(--warn);border-radius:12px;padding:12px 16px;line-height:1.7;margin:10px 0}
+.qh{display:flex;gap:10px;align-items:center;font-size:20px;margin:10px 0}
+.qn{background:var(--pri);color:#fff;border-radius:50%;width:34px;height:34px;display:grid;place-items:center;font-weight:900}
+.opts{display:grid;gap:8px}
+.opt{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:11px 14px;font-size:17px;font-weight:700;cursor:pointer;text-align:left}
+.opt:hover{border-color:var(--pri)}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.bad{background:var(--badbg);border-color:var(--bad)}
+.opt.dim{opacity:.5}
+.why{padding:10px 14px;border-radius:12px;margin:10px 0;font-weight:700}
+.why.ok{background:var(--okbg)}
+.why.bad{background:var(--badbg)}
+#modal{position:fixed;inset:0;background:rgba(10,12,40,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:14px}
+#modal.show{display:flex}
+.mbox{background:var(--card);border-radius:20px;padding:20px;max-width:960px;width:100%;max-height:92vh;overflow:auto;position:relative}
+.mx{position:absolute;right:12px;top:10px;border:0;background:none;font-size:22px;cursor:pointer;color:var(--mut)}
+.stk{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.st{border:2px solid var(--line);border-radius:14px;padding:12px;background:var(--bg)}
+.st h4{margin:0 0 6px}
+table.tbl{border-collapse:collapse;margin:10px 0;width:100%;max-width:420px}
+table.tbl td,table.tbl th{border:1px solid var(--line);padding:8px 12px;text-align:left}
+table.tbl th{background:var(--bg);font-weight:800}
+table.tbl .hl{background:color-mix(in srgb,var(--pri) 18%,var(--card));font-weight:800}
+.euler-wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;justify-content:center;margin:12px 0}
+.euler-box{position:relative;background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:10px}
+.euler-box canvas{display:block;border-radius:10px;max-width:100%}
+.zones-legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;justify-content:center}
+.zone-chip{padding:4px 10px;border-radius:8px;font-weight:800;font-size:13px;border:2px solid transparent}
+.zone-chip.on{border-color:var(--pri);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 30%,transparent)}
+.expr-bar{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:18px;font-weight:800;color:#e5484d;padding:8px 16px;background:rgba(229,72,77,.08);border:1px solid rgba(229,72,77,.35);border-radius:12px;text-align:center;margin:8px 0}
+.sys{background:var(--bg);border:2px dashed var(--line);border-radius:14px;padding:12px 16px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;line-height:1.8;margin:10px 0;overflow-x:auto}
+.sys .eq{color:var(--pri);font-weight:800}
+.hl-zone{fill:rgba(229,72,77,.55)!important;stroke:#e5484d;stroke-width:2}
+.lec-step{background:linear-gradient(145deg,color-mix(in srgb,var(--pri) 10%,var(--card)),var(--card));border:2px solid color-mix(in srgb,var(--pri) 25%,transparent);border-radius:18px;padding:18px;margin:10px 0}
+.lec-step h3{margin:0 0 10px;display:flex;gap:10px;align-items:center}
+.viz-presets{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.viz-presets button{padding:6px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:13px}
+.viz-presets button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.stage{min-height:200px;border-radius:16px;background:var(--bg);border:2px dashed var(--line);padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.cf{position:fixed;top:-20px;font-size:26px;z-index:400;pointer-events:none;animation:cfall 2.2s ease-in forwards}
+@keyframes cfall{to{transform:translateY(110vh) rotate(540deg);opacity:.2}}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:12px;z-index:300;display:none;font-weight:700}
+.glow{animation:glow .7s infinite alternate}
+@keyframes glow{from{box-shadow:0 0 0 0 rgba(232,154,12,0)}to{box-shadow:0 0 18px 4px rgba(232,154,12,.95)}}
+@media print{.top,#nav,.hb,.skipbar{display:none!important}}
+</style>
+</head>
+<body>
+<div class="top">
+  <span class="ttl">⭕ Задание 8 · Круги Эйлера</span>
+  <span class="who" id="who" onclick="askName()"></span>
+  <div class="pw"><div class="pbar"><i id="pb"></i></div><div class="ptxt" id="pt"></div></div>
+  <button class="hb" onclick="memoOpen()">📚 Памятки</button>
+  <button class="hb" onclick="reportOpen()">📊 Отчёт</button>
+  <button class="hb" onclick="saveApp()">💾 Сохранить</button>
+  <button class="hb" onclick="resetAll()">🔄 Сброс</button>
+  <button class="hb" onclick="toggleTheme()">🌗</button>
+</div>
+<div id="nav"></div>
+<main id="view"></main>
+<div id="modal"><div class="mbox"><button class="mx" onclick="closeModal()">✕</button><div id="mbody"></div></div></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ===================== ДАННЫЕ ЗАДАЧ ===================== */
+const PT = [
+  {
+    n:1, title:"01 ПРОТОТИП", kind:2, query:"торты",
+    rows:[["торты | пироги","12000"],["торты & пироги","6500"],["пироги","7700"]],
+    ans:"10800",
+    sol:`Система (зоны a — только торты, b — пересечение, c — только пироги):
+a + b + c = 12000   (торты | пироги)
+b = 6500            (торты & пироги)
+b + c = 7700        (пироги)
+→ c = 7700 − 6500 = 1200
+→ a = 12000 − 6500 − 1200 = 4300
+Нужно: торты = a + b = 4300 + 6500 = 10800`,
+    zones:["a","b","c"], target:["a","b"]
+  },
+  {
+    n:2, title:"01 АНАЛОГ", kind:2, query:"выпечка",
+    rows:[["пирожное | выпечка","14200"],["пирожное","9700"],["пирожное & выпечка","5100"]],
+    ans:"9600",
+    sol:`a + b + c = 14200  (пирожное | выпечка)
+a + b = 9700       (пирожное)
+b = 5100           (пирожное & выпечка)
+→ a = 9700 − 5100 = 4600
+→ c = 14200 − 4600 − 5100 = 4500
+Нужно: выпечка = b + c = 5100 + 4500 = 9600`,
+    zones:["a","b","c"], target:["b","c"]
+  },
+  {
+    n:3, title:"02 ПРОТОТИП", kind:2, query:"Швеция | Финляндия",
+    rows:[["Швеция","3200"],["Финляндия","2300"],["Швеция & Финляндия","100"]],
+    ans:"5400",
+    sol:`a + b = 3200   (Швеция)
+b + c = 2300   (Финляндия)
+b = 100        (пересечение)
+→ a = 3100, c = 2200
+Нужно: Швеция | Финляндия = a + b + c = 5400`,
+    zones:["a","b","c"], target:["a","b","c"]
+  },
+  {
+    n:4, title:"02 АНАЛОГ", kind:2, query:"Испания | Италия",
+    rows:[["Испания","4100"],["Италия","2900"],["Испания & Италия","250"]],
+    ans:"6750",
+    sol:`a + b = 4100, b + c = 2900, b = 250
+→ a = 3850, c = 2650
+Нужно: a + b + c = 6750`,
+    zones:["a","b","c"], target:["a","b","c"]
+  },
+  {
+    n:5, title:"03 АНАЛОГ", kind:2, query:"Пушкин & Дантес",
+    rows:[["Пушкин","3500"],["Дантес","2000"],["Пушкин | Дантес","4500"]],
+    ans:"1000",
+    sol:`a + b = 3500, b + c = 2000, a + b + c = 4500
+→ c = 4500 − 3500 = 1000
+→ b = 2000 − 1000 = 1000
+Нужно: пересечение b = 1000`,
+    zones:["a","b","c"], target:["b"]
+  },
+  {
+    n:6, title:"03 АНАЛОГ", kind:2, query:"Угол & Прямая",
+    rows:[["Угол | Прямая","180"],["Угол","60"],["Прямая","140"]],
+    ans:"20",
+    sol:`a + b + c = 180, a + b = 60, b + c = 140
+→ c = 120, b = 20
+Нужно: пересечение b = 20`,
+    zones:["a","b","c"], target:["b"]
+  },
+  {
+    n:7, title:"04 Прототип", kind:3, query:"Атос & (Портос | Арамис)",
+    rows:[["Атос & Портос","335"],["Атос & Арамис","235"],["Атос & Портос & Арамис","120"]],
+    ans:"450",
+    sol:`d + e = 335   (Атос & Портос)
+f + e = 235   (Атос & Арамис)
+e = 120       (тройка)
+→ d = 215, f = 115
+Нужно: d + e + f = 450`,
+    zones:["d","e","f"], target:["d","e","f"]
+  },
+  {
+    n:8, title:"04 АНАЛОГ", kind:3, query:"Мадрид & (Берлин | Париж)",
+    rows:[["Мадрид & Берлин","245"],["Мадрид & Берлин & Париж","120"],["Мадрид & Париж","235"]],
+    ans:"360",
+    sol:`d + e = 245, e = 120, f + e = 235
+→ d = 125, f = 115
+Нужно: d + e + f = 360`,
+    zones:["d","e","f"], target:["d","e","f"]
+  },
+  {
+    n:9, title:"05Прототип", kind:3, query:"лебедь & щука",
+    rows:[["лебедь & (рак | щука)","320"],["лебедь & рак","200"],["лебедь & рак & щука","50"]],
+    ans:"170",
+    sol:`d + e + f = 320, d + e = 200, e = 50
+→ f = 120
+Нужно: лебедь & щука = f + e = 170`,
+    zones:["f","e"], target:["f","e"]
+  },
+  {
+    n:10, title:"05 Аналог", kind:3, query:"март & июнь",
+    rows:[["март & май & июнь","150"],["март & май","420"],["март & (май | июнь)","520"]],
+    ans:"250",
+    sol:`e = 150, d + e = 420, d + e + f = 520
+→ d = 270, f = 100
+Нужно: март & июнь = f + e = 250`,
+    zones:["f","e"], target:["f","e"]
+  },
+  {
+    n:11, title:"06 Прототип", kind:3, query:"Пекин & Токио",
+    rows:[["Пекин & (Москва | Токио)","338"],["Пекин & Москва","204"],["Пекин & Москва & Токио","50"]],
+    ans:"184",
+    sol:`d + e + f = 338, d + e = 204, e = 50
+→ d = 154, f = 134
+Нужно: Пекин & Токио = f + e = 184`,
+    zones:["f","e"], target:["f","e"]
+  },
+  {
+    n:12, title:"06 Аналог", kind:3, query:"Юпитер & Сатурн",
+    rows:[["Марс & Юпитер","274"],["Юпитер & (Марс | Сатурн)","467"],["Марс & Юпитер & Сатурн","108"]],
+    ans:"301",
+    sol:`d + e = 274, d + e + f = 467, e = 108
+→ d = 166, f = 193
+Нужно: Юпитер & Сатурн = f + e = 301`,
+    zones:["f","e"], target:["f","e"]
+  },
+  {
+    n:13, title:"07 Прототип", kind:3, query:"Бутылочка & Палочка",
+    rows:[["Колбочка","52"],["Бутылочка","78"],["Палочка","63"],["Колбочка | Бутылочка | Палочка","149"],["Колбочка & Бутылочка","19"],["Колбочка & Палочка","0"]],
+    ans:"25",
+    sol:`f + e = 0 → e = 0, f = 0
+d + e = 19 → d = 19
+a = 33, b + g = 59, c + g = 63, b + c + g = 97
+→ g = 25
+Нужно: Бутылочка & Палочка = g = 25`,
+    zones:["g"], target:["g"]
+  },
+  {
+    n:14, title:"07 Аналог", kind:3, query:"Октан",
+    rows:[["Декан","314"],["Ректор","269"],["Октан | Декан | Ректор","707"],["Декан & Ректор","42"],["Октан & Декан","37"],["Октан & Ректор","0"]],
+    ans:"203",
+    sol:`g + e = 0 → e = 0, g = 0
+d = 42, f = 37
+a = 235, b = 227, c = 166
+Нужно: Октан = c + f = 203`,
+    zones:["c","f"], target:["c","f"]
+  }
+];
+
+/* ===================== СОСТОЯНИЕ ===================== */
+const KEY = "oge8_euler_v1";
+let S = JSON.parse(localStorage.getItem(KEY) || "null") || {
+  name:"", view:"theory", cur:"1", step:0, thSteps:{}, thDone:false,
+  te:{}, teI:0, done:{}, comments:{}, theme:"light", rate:1.5
+};
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function toast(m){ const t=$("toast"); t.textContent=m; t.style.display="block"; setTimeout(()=>t.style.display="none",2200); }
+function confetti(){ for(let i=0;i<18;i++){ const e=document.createElement("div"); e.className="cf"; e.textContent=["🎉","✨","⭕","⭐"][i%4]; e.style.left=(10+Math.random()*80)+"vw"; e.style.animationDelay=(Math.random()*0.4)+"s"; document.body.appendChild(e); setTimeout(()=>e.remove(),2300);} }
+
+/* ===================== ВИЗУАЛИЗАТОР КРУГОВ ===================== */
+const ZONE_COLORS = {
+  a:"#5b6cff", b:"#e5484d", c:"#12a36b",
+  d:"#8a5bff", e:"#e89a0c", f:"#2f9fd8", g:"#c026d3"
+};
+const ZONE_LABELS2 = {a:"только A", b:"A ∩ B", c:"только B"};
+const ZONE_LABELS3 = {
+  a:"только A", b:"только B", c:"только C",
+  d:"A∩B (без C)", e:"A∩B∩C", f:"A∩C (без B)", g:"B∩C (без A)"
+};
+
+function getCirclesGeom(n, W, H){
+  const cx=W/2, cy=H/2;
+  if(n===2){
+    const r=Math.min(W,H)*0.32, dx=r*0.55;
+    return [
+      {name:"A", cx:cx-dx, cy, r},
+      {name:"B", cx:cx+dx, cy, r}
+    ];
+  }
+  const r=Math.min(W,H)*0.28;
+  return [
+    {name:"A", cx:cx, cy:cy-r*0.55, r},
+    {name:"B", cx:cx-r*0.55, cy:cy+r*0.4, r},
+    {name:"C", cx:cx+r*0.55, cy:cy+r*0.4, r}
+  ];
+}
+
+function pointInCircle(x,y,c){ const dx=x-c.cx, dy=y-c.cy; return dx*dx+dy*dy <= c.r*c.r; }
+
+function zoneOf(x,y,circles){
+  const ins = circles.map(c => pointInCircle(x,y,c));
+  if(circles.length===2){
+    if(ins[0]&&ins[1]) return "b";
+    if(ins[0]) return "a";
+    if(ins[1]) return "c";
+    return null;
+  }
+  // 3 circles: A=0,B=1,C=2
+  const [A,B,C] = ins;
+  if(A&&B&&C) return "e";
+  if(A&&B&&!C) return "d";
+  if(A&&C&&!B) return "f";
+  if(B&&C&&!A) return "g";
+  if(A&&!B&&!C) return "a";
+  if(B&&!A&&!C) return "b";
+  if(C&&!A&&!B) return "c";
+  return null;
+}
+
+function drawEuler(canvas, n, highlight, values){
+  const W = canvas.width, H = canvas.height;
+  const ctx = canvas.getContext("2d");
+  const circles = getCirclesGeom(n, W, H);
+  const img = ctx.createImageData(W, H);
+  const data = img.data;
+  const hl = new Set(highlight || []);
+  const vals = values || {};
+
+  for(let y=0; y<H; y++){
+    for(let x=0; x<W; x++){
+      const z = zoneOf(x,y,circles);
+      const idx = (y*W+x)*4;
+      if(!z){
+        data[idx]=11; data[idx+1]=18; data[idx+2]=32; data[idx+3]=255;
+        continue;
+      }
+      const col = ZONE_COLORS[z] || "#888";
+      const r = parseInt(col.slice(1,3),16);
+      const g = parseInt(col.slice(3,5),16);
+      const b = parseInt(col.slice(5,7),16);
+      const on = hl.size===0 || hl.has(z);
+      const alpha = on ? 0.75 : 0.18;
+      data[idx]   = Math.round(r*alpha + 11*(1-alpha));
+      data[idx+1] = Math.round(g*alpha + 18*(1-alpha));
+      data[idx+2] = Math.round(b*alpha + 32*(1-alpha));
+      data[idx+3] = 255;
+    }
+  }
+  ctx.putImageData(img,0,0);
+
+  // outlines
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = "rgba(230,237,247,.9)";
+  for(const c of circles){
+    ctx.beginPath(); ctx.arc(c.cx,c.cy,c.r,0,Math.PI*2); ctx.stroke();
+  }
+  // labels of circles
+  ctx.font = "bold 22px system-ui,sans-serif";
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  for(const c of circles){
+    const ly = c.cy - c.r - 16;
+    ctx.fillStyle="rgba(0,0,0,.5)";
+    ctx.fillText(c.name, c.cx+1, ly+1);
+    ctx.fillStyle="#fff";
+    ctx.fillText(c.name, c.cx, ly);
+  }
+  // zone letters
+  const labelPos = n===2 ? {
+    a:[circles[0].cx - circles[0].r*0.35, circles[0].cy],
+    b:[(circles[0].cx+circles[1].cx)/2, circles[0].cy],
+    c:[circles[1].cx + circles[1].r*0.35, circles[1].cy]
+  } : {
+    a:[circles[0].cx, circles[0].cy - circles[0].r*0.35],
+    b:[circles[1].cx - circles[1].r*0.3, circles[1].cy + circles[1].r*0.15],
+    c:[circles[2].cx + circles[2].r*0.3, circles[2].cy + circles[2].r*0.15],
+    d:[(circles[0].cx+circles[1].cx)/2 - 8, (circles[0].cy+circles[1].cy)/2 - 6],
+    e:[(circles[0].cx+circles[1].cx+circles[2].cx)/3, (circles[0].cy+circles[1].cy+circles[2].cy)/3 + 4],
+    f:[(circles[0].cx+circles[2].cx)/2 + 8, (circles[0].cy+circles[2].cy)/2 - 6],
+    g:[(circles[1].cx+circles[2].cx)/2, (circles[1].cy+circles[2].cy)/2 + 18]
+  };
+  ctx.font = "bold 18px system-ui,sans-serif";
+  for(const [z,pos] of Object.entries(labelPos)){
+    if(n===2 && !["a","b","c"].includes(z)) continue;
+    if(n===3 && !["a","b","c","d","e","f","g"].includes(z)) continue;
+    const on = hl.size===0 || hl.has(z);
+    ctx.globalAlpha = on ? 1 : 0.35;
+    ctx.fillStyle = "#fff";
+    const txt = vals[z]!==undefined ? z+"="+vals[z] : z;
+    ctx.fillText(txt, pos[0], pos[1]);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function makeEulerCanvas(n, highlight, values, size){
+  size = size || (n===2 ? 320 : 360);
+  const c = document.createElement("canvas");
+  c.width = size; c.height = size;
+  c.style.width = "100%"; c.style.maxWidth = size+"px";
+  drawEuler(c, n, highlight, values);
+  return c;
+}
+
+function legendHTML(n, highlight){
+  const labels = n===2 ? ZONE_LABELS2 : ZONE_LABELS3;
+  const keys = n===2 ? ["a","b","c"] : ["a","b","c","d","e","f","g"];
+  const hl = new Set(highlight||[]);
+  return `<div class="zones-legend">${keys.map(z=>{
+    const on = hl.size===0 || hl.has(z);
+    return `<span class="zone-chip ${on?'on':''}" style="background:${ZONE_COLORS[z]}22;color:${ZONE_COLORS[z]}">${z}: ${labels[z]}</span>`;
+  }).join("")}</div>`;
+}
+
+/* ===================== ТЕОРИЯ ===================== */
+const LEC = [
+  {
+    e:"🔵", h:"Что такое круги Эйлера в поисковых запросах",
+    html:`<p>В задании 8 ОГЭ поисковые запросы с операциями <b>&</b> (И) и <b>|</b> (ИЛИ) моделируются <b>кругами Эйлера</b>.</p>
+    <ul>
+      <li><b>&</b> — пересечение множеств (меньше страниц)</li>
+      <li><b>|</b> — объединение множеств (больше страниц)</li>
+    </ul>
+    <p>Каждую «зону» диаграммы обозначаем буквой и составляем <b>систему уравнений</b>.</p>`
+  },
+  {
+    e:"🅰️", h:"Два круга — зоны a, b, c",
+    html:`<p>Два множества A и B делят плоскость на 3 значимые зоны:</p>
+    <div class="euler-wrap" id="lec2"></div>
+    <ul>
+      <li><b>a</b> — только A (нет B)</li>
+      <li><b>b</b> — пересечение A ∩ B</li>
+      <li><b>c</b> — только B (нет A)</li>
+    </ul>
+    <p>Тогда:</p>
+    <div class="sys">
+      A = a + b<br>
+      B = b + c<br>
+      A | B = a + b + c<br>
+      A & B = b
+    </div>`
+  },
+  {
+    e:"🔢", h:"Решаем через систему уравнений",
+    html:`<p>Пример. Дано:</p>
+    <table class="tbl"><tr><th>Запрос</th><th>Страниц</th></tr>
+    <tr><td>торты | пироги</td><td>12000</td></tr>
+    <tr><td>торты & пироги</td><td>6500</td></tr>
+    <tr><td>пироги</td><td>7700</td></tr></table>
+    <p>Пишем систему:</p>
+    <div class="sys">
+      a + b + c = 12000<br>
+      b = 6500<br>
+      b + c = 7700
+    </div>
+    <p>Решаем: c = 1200, a = 4300. Если спрашивают «торты» → a + b = <b>10800</b>.</p>
+    <div class="euler-wrap" id="lec3"></div>`
+  },
+  {
+    e:"🅲", h:"Три круга — зоны a…g",
+    html:`<p>Три множества A, B, C дают 7 зон:</p>
+    <div class="euler-wrap" id="lec4"></div>
+    <div class="sys" style="font-size:13px">
+      a — только A &nbsp; b — только B &nbsp; c — только C<br>
+      d — A∩B без C &nbsp; e — A∩B∩C &nbsp; f — A∩C без B &nbsp; g — B∩C без A
+    </div>
+    <p>Типичный приём: выразить нужные зоны через данные пересечения.</p>`
+  },
+  {
+    e:"🎯", h:"Подсветка нужных зон",
+    html:`<p>В подсказках и разборе приложение <b>подсвечивает</b> только те зоны, которые входят в ответ.</p>
+    <p>Попробуй интерактивный визуализатор ниже — выбирай выражение и смотри, какие зоны закрашиваются.</p>
+    <div id="vizDemo"></div>`
+  }
+];
+
+const VIZ_PRESETS = {
+  2: [
+    {label:"A", expr:"A", zones:["a","b"]},
+    {label:"B", expr:"B", zones:["b","c"]},
+    {label:"A & B", expr:"A & B", zones:["b"]},
+    {label:"A | B", expr:"A | B", zones:["a","b","c"]},
+    {label:"A & ¬B", expr:"A & (NOT B)", zones:["a"]},
+    {label:"¬(A & B)", expr:"NOT (A & B)", zones:["a","c"]}
+  ],
+  3: [
+    {label:"A & B", expr:"A & B", zones:["d","e"]},
+    {label:"A & B & C", expr:"A & B & C", zones:["e"]},
+    {label:"A & (B | C)", expr:"A & (B | C)", zones:["d","e","f"]},
+    {label:"A | B | C", expr:"A | B | C", zones:["a","b","c","d","e","f","g"]}
+  ]
+};
+
+/* ===================== ТЕСТ ===================== */
+const TEST = [
+  {q:"Что означает операция «&» в поисковом запросе?", o:["Объединение (ИЛИ)","Пересечение (И)","Разность"], a:1, why:"& — логическое И, пересечение множеств."},
+  {q:"Что означает операция «|»?", o:["Пересечение","Объединение","Отрицание"], a:1, why:"| — логическое ИЛИ, объединение."},
+  {q:"При двух кругах зона b — это…", o:["Только A","Пересечение A и B","Только B"], a:1, why:"b всегда обозначает пересечение двух множеств."},
+  {q:"A | B при двух кругах равно…", o:["a + b","b + c","a + b + c"], a:2, why:"Объединение — все три зоны."},
+  {q:"A & B при двух кругах равно…", o:["a","b","c"], a:1, why:"Пересечение — только зона b."},
+  {q:"Чем больше «&» в запросе, тем…", o:["Больше страниц","Меньше страниц","Не меняется"], a:1, why:"И ограничивает поиск."},
+  {q:"При трёх кругах зона e — это…", o:["Только A","A∩B∩C","A∩B без C"], a:1, why:"e — общая часть всех трёх кругов."},
+  {q:"Выражение A & (B | C) при трёх кругах — это зоны…", o:["d + e + f","a + b + c","e"], a:0, why:"A пересечённое с объединением B и C: d, e, f."}
+];
+
+/* ===================== UI ===================== */
+function dn(k){ return S.done[k] || (S.done[k]={att:0,hint:false,ok:false,skip:false,first:false}); }
+function stat(){
+  const ok = PT.filter(p=>S.done[p.n]&&S.done[p.n].ok).length;
+  $("pb").style.width = (ok/PT.length*100)+"%";
+  $("pt").textContent = `решено ${ok} из ${PT.length}`;
+  $("who").textContent = "👤 "+(S.name||"Ученик");
+}
+function navHTML(){
+  return `<button class="chip2 ${S.view==='theory'?'cur':''}" onclick="go('theory')">📖 Теория${S.thDone?' ✓':''}</button>
+  <button class="chip2 ${S.view==='test'?'cur':''}" onclick="go('test')">🧠 Тест</button>
+  <button class="chip2 ${S.view==='viz'?'cur':''}" onclick="go('viz')">🎨 Визуализатор</button>`+
+  PT.map(p=>{
+    const d=S.done[p.n], c=d&&d.ok?(d.hint?'w':'d'):d&&d.skip?'s':'';
+    return `<button class="chip2 ${c} ${S.view==='task'&&+S.cur===p.n?'cur':''}" onclick="go('task','${p.n}')">${p.n}</button>`;
+  }).join("");
+}
+function go(v,k){ S.view=v; if(k) S.cur=String(k); save(); render(); scrollTo(0,0); }
+function openModal(html){ $("mbody").innerHTML=html; $("modal").classList.add("show"); }
+function closeModal(){ $("modal").classList.remove("show"); }
+
+function render(){
+  document.documentElement.dataset.theme = S.theme;
+  stat();
+  $("nav").innerHTML = navHTML();
+  if(S.view==="theory") theoryView();
+  else if(S.view==="test") testView();
+  else if(S.view==="viz") vizView();
+  else taskView();
+}
+
+/* ---- Теория ---- */
+function theoryView(){
+  const i = Math.min(S.step, LEC.length-1);
+  const s = LEC[i];
+  S.thSteps[i]=1;
+  if(Object.keys(S.thSteps).length >= LEC.length) S.thDone=true;
+  save();
+  $("view").innerHTML = `<div class="card">
+    <span class="pill">📖 Мини-лекция · шаг ${i+1} из ${LEC.length}</span>
+    <div class="dots">${LEC.map((_,k)=>`<i class="${S.thSteps[k]?'d':''} ${k===i?'c':''}"></i>`).join("")}</div>
+    <div class="lec-step"><h3><span class="e">${s.e}</span>${s.h}</h3>${s.html}</div>
+    <div class="row">
+      <button class="btn" ${i?"":"disabled"} onclick="lstep(-1)">← Назад</button>
+      <button class="btn pri" id="nxt" onclick="lstep(1)">${i<LEC.length-1?"Дальше →":"К тесту →"}</button>
+    </div>
+    <div class="skipbar">
+      <button onclick="go('viz')">🎨 Визуализатор</button>
+      <button onclick="go('task','1')">✏️ Сразу к задачам</button>
+    </div>
+  </div>`;
+  // mount diagrams
+  if(i===1){
+    const box = $("lec2");
+    if(box){ const c=makeEulerCanvas(2,[]); box.appendChild(c); box.insertAdjacentHTML("beforeend", legendHTML(2)); }
+  }
+  if(i===2){
+    const box = $("lec3");
+    if(box){ const c=makeEulerCanvas(2,["a","b"],{a:4300,b:6500,c:1200}); box.appendChild(c); box.insertAdjacentHTML("beforeend", legendHTML(2,["a","b"])); }
+  }
+  if(i===3){
+    const box = $("lec4");
+    if(box){ const c=makeEulerCanvas(3,[]); box.appendChild(c); box.insertAdjacentHTML("beforeend", legendHTML(3)); }
+  }
+  if(i===4){
+    mountVizDemo($("vizDemo"));
+  }
+}
+function lstep(d){
+  const n = S.step + d;
+  if(n >= LEC.length){ go("test"); return; }
+  S.step = Math.max(0,n); save(); render();
+}
+
+function mountVizDemo(root){
+  if(!root) return;
+  root.innerHTML = `<div class="expr-bar" id="vExpr">A & B</div>
+  <div class="viz-presets" id="vPres"></div>
+  <div class="euler-wrap" id="vCan"></div>`;
+  let n=2, cur=VIZ_PRESETS[2][2];
+  const redraw=()=>{
+    $("vExpr").textContent = cur.expr;
+    const box=$("vCan"); box.innerHTML="";
+    box.appendChild(makeEulerCanvas(n, cur.zones));
+    box.insertAdjacentHTML("beforeend", legendHTML(n, cur.zones));
+    $("vPres").innerHTML = `
+      <button class="${n===2?'on':''}" onclick="window.__setN(2)">2 круга</button>
+      <button class="${n===3?'on':''}" onclick="window.__setN(3)">3 круга</button>
+      ${VIZ_PRESETS[n].map((p,i)=>`<button class="${p===cur?'on':''}" data-i="${i}">${p.label}</button>`).join("")}`;
+    $("vPres").querySelectorAll("[data-i]").forEach(b=>{
+      b.onclick=()=>{ cur=VIZ_PRESETS[n][+b.dataset.i]; redraw(); };
+    });
+  };
+  window.__setN = nn=>{ n=nn; cur=VIZ_PRESETS[n][0]; redraw(); };
+  redraw();
+}
+
+/* ---- Визуализатор отдельной страницей ---- */
+function vizView(){
+  $("view").innerHTML = `<div class="card">
+    <span class="pill">🎨 Интерактивный визуализатор</span>
+    <h2>Круги Эйлера — закраска зон</h2>
+    <p>Выбери число кругов и логическое выражение. Красным (ярко) подсвечиваются зоны, которые входят в результат.</p>
+    <div id="vizFull"></div>
+  </div>`;
+  mountVizDemo($("vizFull"));
+}
+
+/* ---- Тест ---- */
+function testView(){
+  let a=0, ok=0;
+  TEST.forEach((q,i)=>{ if(S.te[i]!==undefined){ a++; if(S.te[i]===q.a) ok++; }});
+  const n=TEST.length, c=Math.min(S.teI||0, n-1), q=TEST[c], an=S.te[c]!==undefined;
+  $("view").innerHTML = `<div class="card">
+    <span class="pill">🧠 Тест · вопрос ${c+1} из ${n}</span>
+    <h2>Проверь себя${a?` · отвечено ${a}/${n}, верно ${ok}`:""}</h2>
+    <div class="dots">${TEST.map((_,k)=>`<i class="${S.te[k]!==undefined?'d':''} ${k===c?'c':''}"></i>`).join("")}</div>
+    <div class="qh"><span class="qn">${c+1}</span><b>${esc(q.q)}</b></div>
+    <div class="opts">${q.o.map((o,j)=>`<button class="opt ${an?(j===q.a?'ok':j===S.te[c]?'bad':'dim'):''}" ${an?"disabled":""} onclick="pick(${c},${j})">${an&&j===q.a?"✅ ":an&&j===S.te[c]?"❌ ":""}${esc(o)}</button>`).join("")}</div>
+    ${an?`<div class="why ${S.te[c]===q.a?"ok":"bad"}">${S.te[c]===q.a?"🎉 Верно! ":"🙈 Не совсем. "}${esc(q.why)}</div>`:""}
+    <div class="row">
+      <button class="btn" ${c?"":"disabled"} onclick="tnav(-1)">← Назад</button>
+      ${c<n-1?`<button class="btn pri ${an?"glow":""}" onclick="tnav(1)">Дальше →</button>`:`<button class="btn pri ${an?"glow":""}" onclick="go('task','1')">К задачам →</button>`}
+      ${a?`<button class="btn" onclick="teReset()">↺ Заново</button>`:""}
+    </div>
+  </div>`;
+}
+function pick(i,j){ if(S.te[i]!==undefined) return; S.te[i]=j; if(j===TEST[i].a) confetti(); save(); const y=scrollY; render(); scrollTo(0,y); }
+function tnav(d){ S.teI=Math.max(0,Math.min(TEST.length-1,(S.teI||0)+d)); save(); render(); scrollTo(0,0); }
+function teReset(){ S.te={}; S.teI=0; save(); render(); }
+
+/* ---- Задачи ---- */
+function taskView(){
+  const T = PT[+S.cur-1];
+  if(!T){ go("task","1"); return; }
+  const D = dn(T.n);
+  const rows = T.rows.map(([q,v])=>`<tr><td>${esc(q)}</td><td><b>${esc(v)}</b></td></tr>`).join("");
+  $("view").innerHTML = `<div class="card">
+    <span class="pill">${T.title.includes("АНАЛОГ")||T.title.includes("Аналог")?'🔁 Аналог':'⭐ Прототип'} · задание ${T.n} из ${PT.length}</span>
+    <h2>Задание ${T.n}</h2>
+    <div class="cond">
+      <b>Задача.</b> В таблице приведены запросы и количество найденных по ним страниц (в тысячах).
+      Какое количество страниц (в тысячах) будет найдено по запросу <b>${esc(T.query)}</b>?
+      <table class="tbl"><tr><th>Запрос</th><th>Найдено страниц (в тысячах)</th></tr>${rows}</table>
+    </div>
+    <div class="euler-wrap" id="taskEuler"></div>
+    <div class="row">
+      <button class="btn" onclick="showHint()">💡 Подсказка (зоны + система)</button>
+      <button class="btn" onclick="showSolve()">🎬 Полный разбор</button>
+      <button class="btn" onclick="go('viz')">🎨 Визуализатор</button>
+    </div>
+    ${D.hint?`<div class="sol" id="hintBox"></div>`:""}
+    <div class="ans">
+      <input id="ans" placeholder="Ответ (число)…" onkeydown="if(event.key==='Enter')check()">
+      <button class="btn pri" onclick="check()">Проверить ✔️</button>
+    </div>
+    <div id="fb">${D.ok?'<div class="fb ok">✅ Задание уже решено</div>':""}</div>
+    <div class="skipbar"><button onclick="skip()">⏭ Пропустить</button></div>
+  </div>`;
+  // diagram empty zones
+  const box = $("taskEuler");
+  box.appendChild(makeEulerCanvas(T.kind, []));
+  box.insertAdjacentHTML("beforeend", legendHTML(T.kind));
+  if(D.hint) fillHint(T);
+}
+
+function fillHint(T){
+  const box = $("hintBox");
+  if(!box) return;
+  const hl = T.target || T.zones;
+  box.innerHTML = `<h4>💡 Подсказка</h4>
+    <p>Подсвечены зоны, которые входят в ответ <b>${esc(T.query)}</b>:</p>
+    <div class="euler-wrap" id="hintEuler"></div>
+    <div class="sys">${esc(T.sol).replace(/\n/g,"<br>")}</div>`;
+  const he = $("hintEuler");
+  he.appendChild(makeEulerCanvas(T.kind, hl));
+  he.insertAdjacentHTML("beforeend", legendHTML(T.kind, hl));
+}
+
+function showHint(){
+  const T = PT[+S.cur-1];
+  dn(T.n).hint = true; save();
+  render();
+}
+
+function showSolve(){
+  const T = PT[+S.cur-1];
+  dn(T.n).hint = true; save();
+  const hl = T.target || T.zones;
+  openModal(`<h2>🎬 Разбор · ${esc(T.query)}</h2>
+    <div class="euler-wrap" id="solEuler"></div>
+    <div class="expr-bar">${esc(T.query)}</div>
+    <div class="sys">${esc(T.sol).replace(/\n/g,"<br>")}</div>
+    <p><b>Ответ: ${esc(T.ans)}</b></p>
+    <div class="row"><button class="btn" onclick="closeModal()">Закрыть</button></div>`);
+  const se = $("solEuler");
+  se.appendChild(makeEulerCanvas(T.kind, hl));
+  se.insertAdjacentHTML("beforeend", legendHTML(T.kind, hl));
+}
+
+function check(){
+  const T = PT[+S.cur-1], D = dn(T.n);
+  const v = $("ans").value.trim().replace(/\s/g,"").replace(",",".");
+  if(!v) return;
+  D.att++;
+  const ok = v === String(T.ans);
+  const f = $("fb");
+  if(ok){
+    D.ok = true; D.first = D.att===1 && !D.hint;
+    save(); confetti(); stat(); $("nav").innerHTML = navHTML();
+    const nk = T.n < PT.length ? String(T.n+1) : null;
+    f.innerHTML = `<div class="fb ok">${D.first?"🏆 С первой попытки!":"🎉 Верно!"}</div>
+      <div class="row">${nk?`<button class="btn pri" onclick="go('task','${nk}')">Следующее →</button>`:'<span class="pill">Все задания пройдены! 🎓</span>'}</div>`;
+  } else {
+    save();
+    f.innerHTML = `<div class="fb bad">🤔 Пока неверно. ${D.att>=2?'Открой «Полный разбор» — там подсвечены нужные зоны.':'Попробуй ещё раз.'}</div>`;
+  }
+}
+function skip(){
+  const T = PT[+S.cur-1];
+  dn(T.n).skip = true; save();
+  const nk = T.n < PT.length ? String(T.n+1) : S.cur;
+  go("task", nk);
+}
+
+/* ---- Памятки / отчёт ---- */
+function memoOpen(){
+  openModal(`<h2>📚 Памятки</h2>
+  <div class="stk">
+    <div class="st"><h4>2 круга</h4>
+      A = a + b<br>B = b + c<br>A | B = a + b + c<br>A & B = b
+    </div>
+    <div class="st"><h4>3 круга (частое)</h4>
+      A & B = d + e<br>A & B & C = e<br>A & (B | C) = d + e + f
+    </div>
+    <div class="st"><h4>Метод</h4>
+      1. Обозначь зоны буквами<br>
+      2. Запиши систему по таблице<br>
+      3. Реши → сложи нужные зоны
+    </div>
+    <div class="st"><h4>&amp; и |</h4>
+      &amp; уменьшает выдачу (пересечение)<br>
+      | увеличивает (объединение)
+    </div>
+  </div>`);
+}
+function reportOpen(){
+  const rows = PT.map(p=>{
+    const d = S.done[p.n]||{};
+    const st = d.ok ? (d.first?"🏆 с 1-й":d.hint?"✅ с подсказкой":"✅") : d.skip?"⏭":"—";
+    return `<tr><td>${p.n}</td><td>${esc(p.query)}</td><td>${st}</td><td>${d.att||0}</td></tr>`;
+  }).join("");
+  openModal(`<h2>📊 Отчёт: ${esc(S.name||"Ученик")}</h2>
+    <table class="tbl"><tr><th>№</th><th>Запрос</th><th>Статус</th><th>Попыток</th></tr>${rows}</table>
+    <div class="row"><button class="btn pri" onclick="window.print()">🖨️ Печать</button></div>`);
+}
+function askName(){
+  openModal(`<h2>👋 Как тебя зовут?</h2>
+    <div class="ans"><input id="nm" value="${esc(S.name)}" placeholder="Имя…">
+    <button class="btn pri" onclick="setName()">Готово</button></div>`);
+}
+function setName(){ const v=$("nm").value.trim(); if(!v) return; S.name=v; save(); closeModal(); render(); }
+function toggleTheme(){ S.theme = S.theme==="dark"?"light":"dark"; save(); render(); }
+function resetAll(){
+  if(!confirm("Стереть весь прогресс?")) return;
+  const nm=S.name, th=S.theme;
+  localStorage.removeItem(KEY);
+  S = {name:nm, view:"theory", cur:"1", step:0, thSteps:{}, thDone:false, te:{}, teI:0, done:{}, comments:{}, theme:th, rate:1.5};
+  save(); render();
+}
+function saveApp(){
+  const d = document.documentElement.cloneNode(true);
+  // strip dynamic
+  ["view","nav","mbody"].forEach(id=>{ const el=d.querySelector("#"+id); if(el) el.innerHTML=""; });
+  d.querySelector("#modal")?.classList.remove("show");
+  const blob = new Blob(["<!DOCTYPE html>\n"+d.outerHTML], {type:"text/html"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `ОГЭ8_Эйлер_${(S.name||"ученик").replace(/\s+/g,"_")}.html`;
+  a.click();
+  toast("💾 Файл сохранён");
+}
+
+/* start */
+render();
+if(!S.name) setTimeout(askName, 300);
+</script>
+</body>
+</html>
