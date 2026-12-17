@@ -92,9 +92,16 @@ function profile(data, profileId, cloud = false) {
   return { id:profileId,name,login,group:text(data.group,40),auto:data.auto===true };
 }
 function empty() { return {works:[], practice:{}, removed:[], favorites:{}, recent:[]}; }
-const visibleTask=(num,tid,bankState)=>bankState?.[tid]?.state==='archived'||bankState?.[tid]?.state==='deleted'
-  ?null:bankState?.[tid]?.task||task(num,tid);
+function bankStatus(num,tid,entry){
+  const revision=task(num,tid)?.restoreRevision||0;
+  return entry?.state==='archived'&&revision>(entry.archiveRevision||0)?'active':entry?.state;
+}
+const visibleTask=(num,tid,bankState)=>{
+  const entry=bankState?.[tid], status=bankStatus(num,tid,entry);
+  return status==='archived'||status==='deleted'?null:entry?.task||task(num,tid);
+};
 const activeBank=(num,bankState)=>[...new Set([...bank(num).map(t=>t.id),...Object.keys(bankState||{})])]
+  .filter(tid=>!task(num,tid)?.supersededBy)
   .map(tid=>visibleTask(num,tid,bankState)).filter(Boolean);
 const printable=value=>value.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]).replace(/\r?\n/g,'<br>');
 function editBank(num,bankState,action,data){
@@ -119,10 +126,12 @@ function editBank(num,bankState,action,data){
   if(typeof tid!=='string'||(!task(num,tid)&&!Object.hasOwn(bankState,tid))||bankState[tid]?.state==='deleted')fail('Задача недоступна.');
   const state={'bank-archive':'archived','bank-restore':'active','bank-delete':'deleted'}[action];
   if(!state)fail('Действие недоступно.');
-  bankState[tid]=state==='deleted'?{state}:{...bankState[tid],state};
+  const revision=task(num,tid)?.restoreRevision;
+  bankState[tid]=state==='deleted'?{state}:{...bankState[tid],state,
+    ...(state==='archived'&&revision?{archiveRevision:revision}:{})};
 }
 function bankArchive(num,bankState){
-  return Object.entries(bankState||{}).filter(([,entry])=>entry.state==='archived')
+  return Object.entries(bankState||{}).filter(([tid,entry])=>bankStatus(num,tid,entry)==='archived')
     .map(([tid,entry])=>metadata(entry.task||task(num,tid),num));
 }
 function metadata(t,num) {
@@ -139,7 +148,7 @@ function question(num, item, teacher = false, bankState) {
   const safe={...metadata(t,num),number:v.number||t.number,question:v.question,figure:v.figure,steps:v.hints.length,hasSolution:Boolean(v.solution),variant:item.variant,vars:v.vars||null,legacy:v.legacy===true,json:v.json===true,...(v.reviewMode?{reviewMode:true}:{})};
   if(item.variant!=='original'||v!==t.variants.original){
     delete safe.realEge;
-    delete safe.provenance;
+    if(v.provenance)safe.provenance=v.provenance;else delete safe.provenance;
   }
   if(teacher){
     safe.answer=v.answer;
@@ -155,7 +164,7 @@ function catalog(num, teacher, bankState) {
       ...question(num,{taskId:t.id,variant,nativeRevision:t.revision||1,bankVersion:bankState?.[t.id]?.task},teacher,bankState),
       cardId:index===0?t.id:t.id+'|'+variant,
       kind:index===0?t.kind:'a',
-      title:t.title+({home:num===10?' · аналог':' · домашний вариант',extra:' · дополнительный вариант'}[variant]||''),
+      title:t.title+(t.variants[variant].title?' · '+t.variants[variant].title:({home:num===10?' · аналог':' · домашний вариант',extra:' · дополнительный вариант'}[variant]||'')),
       options,
     }));
   });
@@ -256,6 +265,20 @@ function apply(rec, role, num, action, data, info, now=Date.now()) {
     return {};
   }
   if(role==='teacher'){
+    if(action==='task-flags-many'){
+      const selected=Array.isArray(data.tasks)?data.tasks:[];
+      if(!selected.length||selected.length>150||typeof data.on!=='boolean'||!['favorite','solved'].includes(data.flag))
+        fail('Проверьте отметку.');
+      for(const choice of selected){
+        if(!visibleTask(num,choice?.taskId,info.bankState)?.variants[choice.variant||'original'])
+          fail('Задача недоступна.');
+      }
+      for(const choice of selected){
+        apply(rec,role,num,data.flag==='favorite'?'favorite':'task-flag',
+          {taskId:choice.taskId,variant:choice.variant,flag:data.flag,on:data.on},info,now);
+      }
+      return {};
+    }
     if(action==='weekly-many'){
       const selected=Array.isArray(data.tasks)?data.tasks:[];
       if(!selected.length||selected.length>150) fail('Выберите задачи.');
@@ -460,6 +483,20 @@ function acceptReport(rec,num,report,info,{preview=false}={},now=Date.now()){
   }
   return {...tally,title:w.title};
 }
+function copyHomework(source,target,num,workId,bankState,copyId=id(),now=Date.now()){
+  const existing=target.works.find(work=>work.id===copyId);
+  if(existing)return {workId:existing.id,count:existing.items.length,skipped:0};
+  const work=source.works.find(row=>row.id===workId&&row.kind==='homework'&&row.visible&&row.state==='assigned');
+  if(!work)fail('Назначенное домашнее задание не найдено.');
+  const entries=work.items.filter(item=>!item.penaltyOf);
+  const items=entries.filter(item=>visibleTask(num,item.taskId,bankState))
+    .filter(item=>assignable(resolveVariant(item.bankVersion||task(num,item.taskId)||visibleTask(num,item.taskId,bankState),item)))
+    .map(item=>({id:id(),taskId:item.taskId,origin:item.taskId,variant:item.variant,nativeRevision:item.nativeRevision||1,
+      wrong:0,hints:0,done:false,answers:[],markedAt:now,...(item.bankVersion?{bankVersion:item.bankVersion}:{})}));
+  if(!items.length)fail('В работе нет доступных задач для копирования.');
+  target.works.unshift({id:copyId,kind:'homework',title:work.title,state:'assigned',visible:true,created:now,opens:0,due:0,items});
+  return {workId:copyId,count:items.length,skipped:entries.length-items.length};
+}
 function view(rec, role, num, bankState) {
   const publicItem=({bankVersion,...item})=>item;
   const works=rec.works.filter(w=>role==='teacher'||(w.visible&&w.state!=='draft')).map(w=>{
@@ -476,7 +513,7 @@ function digest(rec, now=Date.now()) {
   return {count:visible.length,homeworkCount:visible.filter(w=>w.kind==='homework').length,
     current:times.includes('Долг')?'Долг':times.includes('Текущее ДЗ')?'Текущее ДЗ':times.includes('Предстоящее ДЗ')?'Предстоящее ДЗ':times[0]||'', complete:rec.works.filter(w=>w.state==='done').length};
 }
-const api={registry,week,dateInput,fmtDate,status,count,profile,loginKey,empty,question,catalog,apply,view,digest,evaluate,editBank,bankArchive,acceptReport};
+const api={registry,week,dateInput,fmtDate,status,count,profile,loginKey,empty,question,catalog,apply,view,digest,evaluate,editBank,bankArchive,bankStatus,acceptReport,copyHomework};
 if(typeof module!=='undefined'&&module.exports) module.exports=api;
 else window.PlatformModel=api;
 })();

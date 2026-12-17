@@ -87,7 +87,7 @@ function openGraphs(p){
 
 function openSeven(p){
   const pair=pairs.find(q=>q.p.id===p.taskId||q.a?.id===p.taskId)||pairs[0];
-  const variant=pair.a?.id===p.taskId?'a':'p';
+  const variant=pair.p.id!==p.taskId&&pair.a?.id===p.taskId?'a':'p';
   if(!p.managed){student().works=student().works.filter(w=>w.id!==workKey);openPair(pair.id,variant,true);return;}
   const s=p.state||{};
   const mark={...blank(),hints:Math.min(s.hints||0,pair.hints.length),theory:s.usedFormula?1:0,reviewed:Boolean(s.usedSolution),done:Boolean(s.done),
@@ -222,7 +222,7 @@ function scanTools(){
   toolNodes=[];
   for(const node of document.querySelectorAll('button,[role="button"],[data-thview],[data-topth],[data-scene]')){
     const raw=(node.getAttribute('aria-label')||node.textContent||'').trim().replace(/\s+/g,' ');
-    if(!raw||/памятки\s+0$/i.test(raw)||raw.length>100||!helperName.test(raw)||node.closest('dialog')||node.disabled)continue;
+    if(!raw||node.hasAttribute('data-task-scene')||/памятки\s+0$/i.test(raw)||raw.length>100||!helperName.test(raw)||node.closest('dialog')||node.disabled)continue;
     const label=raw;
     if(entries.some(entry=>entry.label===label))continue;
     entries.push({label,id:String(toolNodes.push(node)-1)});
@@ -371,7 +371,8 @@ document.addEventListener('click',event=>{
   if(num===10&&payload?.managed&&event.target.closest('#fullB')){
     event.preventDefault();event.stopImmediatePropagation();captureWordSolution();return;
   }
-  if(num===10&&payload?.managed&&event.target.closest('#formulaHelp,#boardFormula')){
+  if(num===10&&payload?.managed&&event.target.closest('#taskTheory10')&&document.querySelector('#taskTheoryPanel10[hidden]'))payload.usedFormula=true;
+  if(num===10&&payload?.managed&&event.target.closest('#formulaHelp,#boardFormula')&&!document.querySelector('#taskTheory10')){
     const formulas=event.target.closest('#formulaHelp,#boardFormula'),opened=formulas
       ?Boolean(document.querySelector('#modelHintDock')?.childElementCount)
       :Boolean(document.querySelector('#modelFullDock:not([hidden])'));

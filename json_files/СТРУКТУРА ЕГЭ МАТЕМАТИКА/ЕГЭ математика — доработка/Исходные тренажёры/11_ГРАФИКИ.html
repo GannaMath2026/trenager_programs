@@ -1217,6 +1217,7 @@ function renderTheory(host,topicId){
 /* ============ СОСТОЯНИЕ И СПИСКИ ============ */
 const ui={view:'app',mode:'welcome',sec:'line',idx:0,work:null};
 const SES={wrong:{},hints:{},ans:{},sol:{},solTab:{},vis:{}};
+const GRAPH_SOURCES = {"f01p":["ФИПИ"],"f01a":["ФИПИ"],"f02p":["ФИПИ","Реальный ЕГЭ"],"f03p":["ФИПИ","Реальный ЕГЭ"],"f06p":["ФИПИ","Реальный ЕГЭ"],"f07p":["Ященко"],"f07a":["Ященко"],"f08p":["ФИПИ","Реальный ЕГЭ"],"f08a":["ФИПИ","Реальный ЕГЭ"],"f09p":["ФИПИ","Реальный ЕГЭ"],"f10p":["Реальный ЕГЭ"],"f10a":["Реальный ЕГЭ"],"f13p":["ФИПИ","Реальный ЕГЭ"],"f13a":["ФИПИ"],"f16p":["Реальный ЕГЭ"],"f17p":["ФИПИ","Реальный ЕГЭ"],"f17a":["Реальный ЕГЭ"],"f17sp":["Ященко"],"f18p":["ФИПИ","Реальный ЕГЭ"],"f20p":["ФИПИ","Реальный ЕГЭ"],"f22p":["ФИПИ","Реальный ЕГЭ"],"f22a":["ФИПИ","Реальный ЕГЭ"]};
 const taskById=id=>TASKS.find(t=>t.id===id);
 function secTasks(sec){return TASKS.filter(t=>t.sec===sec)}
 function statusOf(id){const st=SD().t[id];return st?st.s:''}
@@ -1244,7 +1245,7 @@ function renderSide(){
     list.forEach((t,i)=>{const st=SD().t[t.id];const cls=st?'s-'+st.s:'';
      h+=`<div class="ti ${cls}${ui.mode==='topic'&&ui.idx===i?' active':''}" data-ti="${i}" style="--c:${sc.color}">
       <span class="st">${st&&st.s==='ok'?'✓':st&&st.s==='fix'?'💡':st&&st.s==='pend'?'✗':st&&st.s==='sched'?'⏰':''}</span>
-      <span class="tt"><small>${t.fam}${t.role==='a'?'·а':''}</small>${esc(t.q)}</span>
+      <span class="tt"><small>${t.fam}${t.role==='a'?'·а':''}</small>${esc(t.q)}${GRAPH_SOURCES[t.id]?' · '+esc(GRAPH_SOURCES[t.id].join(' · ')):''}</span>
       <span class="badge ${t.role}" style="font-size:.62rem;padding:1px 6px">${t.role==='p'?'прототип':'аналог'}</span></div>`})}}
   sd.innerHTML=h;
   sd.querySelectorAll('[data-sec]').forEach(el=>el.onclick=()=>{ui.mode='topic';ui.sec=el.dataset.sec;ui.idx=0;ui.work=null;renderAll()});
@@ -1295,7 +1296,7 @@ function renderWork(){
     <div class="task-meta">
       ${w?`<span class="badge">📝 ${esc(w.title)}</span>`:''}
       <span class="badge" style="background:color-mix(in srgb,${sc.color} 14%,var(--paper));color:${sc.color}">${esc(sc.title)}</span>
-      <span class="badge ${t.role}">${t.role==='p'?'Прототип':'Аналог'}</span>
+      <span class="badge ${t.role}">${t.role==='p'?'Прототип':'Аналог'}</span>${(GRAPH_SOURCES[t.id]||[]).map(label=>'<span class="badge">'+esc(label)+'</span>').join('')}
       ${solved?`<span class="badge done">${st.s==='fix'?'✓ с подсказкой':'✓ решено'}</span>`:st.s==='pend'?'<span class="badge retry">была ошибка</span>':st.s==='sched'?'<span class="badge sched">⏰ после подсказки</span>':''}
     </div></div>
    ${pair?`<div class="seg" aria-label="Варианты пары"><button data-pair="${pair.id}" class="selected">${t.role==='p'?'Прототип':'Аналог'}</button><button data-pair="${pair.id}">${pair.role==='p'?'Прототип':'Аналог'} →</button></div>`:''}

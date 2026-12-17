@@ -52,6 +52,7 @@ function part2Source(html,num){
   if(num===13){
     html=html.replace(/^const SNAP\s*=\s*(\{[^\r\n]*\}|null);/m,'const SNAP=null;');
     if(/^const SNAP\s*=\s*\{/m.test(html))throw new Error('В исходнике № 13 остался блок личного прогресса.');
+    html=require('./functions/build-equations13.cjs')(html);
   }
   if(num===18){
     const replace=(before,after)=>{
@@ -149,6 +150,7 @@ function part2Source(html,num){
     ].join('\n'));
   }
   if(num===19){
+    html=html.replace(/<\/head>/i,tag=>'<style>html.cabinet-native-19 main{overscroll-behavior-y:auto}</style>'+tag);
     const marker='function go(n){';
     if(!html.includes(marker))throw new Error('В источнике № 19 не найден переход к задаче.');
     html=html.replace(marker,()=>[
@@ -163,6 +165,22 @@ function part2Source(html,num){
 fs.mkdirSync(dest,{recursive:true});
 const selected=new Set(process.argv.slice(2).map(Number));
 for(const app of reg.filter(a=>a.file&&(!selected.size||selected.has(a.num)))){
+  if(app.num===14){
+    const reviewed=path.join(__dirname,'github-pages','native','14.html');
+    if(fs.existsSync(reviewed)){
+      const lesson=fs.readFileSync(reviewed,'utf8');
+      if(lesson.includes('id="stereo-lesson-review"')){
+        fs.writeFileSync(path.join(dest,'14.html'),lesson);
+        if(lesson.includes('stereo-theory14.js')){
+          const book=path.dirname(reviewed);
+          for(const name of ['stereo-theory14.js','stereo-theory14-models.js','stereo-theory14.css','stereo-theory14-source.css','stereo-assets']){
+            fs.cpSync(path.join(book,name),path.join(dest,name),{recursive:true});
+          }
+        }
+        continue;
+      }
+    }
+  }
   let html=fs.readFileSync(path.join(app.num>=13?part2Originals:originals,app.file),'utf8');
   if(app.num>=13)html=part2Source(html,app.num);
   const head='<script>window.__noLogin=true;window.__egePart2='+String(app.num>=13)+';window.__nativeScope="ege-part1-native-'+app.num+':"+(new URLSearchParams(location.search).get("profile")||"guest").replace(/[^a-zA-Z0-9_-]/g,"").slice(0,80);'+transientStorage+'</script>';
@@ -170,13 +188,13 @@ for(const app of reg.filter(a=>a.file&&(!selected.size||selected.has(a.num)))){
   html=html.replace(/\b(const|let) KEY=([\x22\x27])[^\x22\x27]+\2;/,(_all,type)=>type+' KEY=window.__nativeScope;');
   if(app.num===1){
     html=html.replace(/'ege1_planimetry_v1'/g,'window.__nativeScope');
-    const original='  const show=s=>!(rules[pathName(s)]>step);';
+    const original="  const show=s=>{const edge=pathName(s);return (rules[edge]??rules[[...edge].reverse().join('')]??0)<=step;};";
     const visibility=[
       '  const aliases={А:"A",В:"B",С:"C",Е:"E",Н:"H",К:"K",М:"M",О:"O",Р:"P",Т:"T",Х:"X",У:"Y"};',
       '  const normalized=s=>[...s].map(ch=>aliases[ch]||ch).sort().join("");',
       '  const given=new Set((task.text.match(/(?<![\\p{L}\\p{N}])[A-ZАВСЕНКМОРТХУ]{2}(?![\\p{L}\\p{N}])/gu)||[]).map(normalized));',
       '  const stages=new Map(Object.entries(rules).map(([edge,stage])=>[normalized(edge),stage]));',
-      '  const show=s=>{const edge=normalized(pathName(s));return given.has(edge)||!(stages.get(edge)>step);};',
+      '  const show=s=>{const edge=normalized(pathName(s));return (!task.taskScene&&given.has(edge))||!(stages.get(edge)>step);};',
     ].join('\n');
     if(!html.includes(original))throw new Error('В источнике № 1 не найдено правило показа вспомогательных отрезков.');
     html=html.replace(original,()=>visibility);

@@ -256,12 +256,12 @@
       const active=rec.works.filter(w=>w.visible&&w.state!=='draft');
       const works=active.map(w=>({
         id:w.id,kind:w.kind,title:w.title,state:w.state,visible:true,created:w.created,opens:w.opens||0,due:w.due||0,
-        items:w.items.filter(i=>!['archived','deleted'].includes(bankState?.[i.taskId]?.state))
+        items:w.items.filter(i=>!['archived','deleted'].includes(model.bankStatus(Number(num),i.taskId,bankState?.[i.taskId])))
           .map(({id,taskId,origin,variant,nativeRevision,bankVersion,penaltyOf,wrong,hints,done,answers,teacherMarked,selfReviewed,usedFormula,usedSolution})=>({
             id,taskId,origin,variant,nativeRevision,bankVersion,penaltyOf,wrong,hints,done,answers,teacherMarked,selfReviewed,usedFormula,usedSolution,
           })),
       })).filter(w=>w.items.length);
-      const practice=Object.fromEntries(Object.entries(rec.practice).filter(([,row])=>!['archived','deleted'].includes(bankState?.[row.taskId]?.state)));
+      const practice=Object.fromEntries(Object.entries(rec.practice).filter(([,row])=>!['archived','deleted'].includes(model.bankStatus(Number(num),row.taskId,bankState?.[row.taskId]))));
       const favorites=rec.favorites||{},manualSolved=rec.manualSolved||{};
       if(works.length||Object.keys(practice).length||Object.keys(favorites).length||Object.keys(manualSolved).length)
         apps[num]={...model.empty(),works,practice,favorites,manualSolved};
@@ -338,6 +338,15 @@
     const bankState=(db.bank[num] ||= {});
     const savedPermissions=db.permissions[num];
     const permissions={autoCalc:savedPermissions?.autoCalc!==false,penaltyErrors:savedPermissions?.penaltyErrors!==false};
+    if(action==='copy-homework'&&serverTeacher){
+      if(!model.registry.some(app=>app.num===num&&app.file)||data.targetStudentId===pid||!Object.hasOwn(db.profiles,data.targetStudentId)){
+        throw new Error('Выберите другого ученика.');
+      }
+      const targetBucket=(db.apps[data.targetStudentId] ||= {});
+      const targetRecord=(targetBucket[num] ||= model.empty());
+      const result=model.copyHomework(bucket[num]||model.empty(),targetRecord,num,data.workId,bankState);
+      save();return result;
+    }
     if(action==='catalog') return {...withReviews(num,model.catalog(num,serverTeacher,bankState),geometryReviews),...(serverTeacher?{bankArchive:model.bankArchive(num,bankState)}:{})};
     if(serverTeacher && ['bank-save','bank-archive','bank-delete','bank-restore'].includes(action)){
       model.editBank(num,bankState,action,data);save();return {};

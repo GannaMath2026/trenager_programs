@@ -137,6 +137,24 @@ exports.part1=onCall({region:'europe-west1',maxInstances:10},async request=>{
       return {};
     });
   }
+  if(data.action==='copy-homework'){
+    if(!isTeacher||!isId(data.targetStudentId)||data.targetStudentId===studentId||!isId(data.requestId))throw denied();
+    const target=pupils.doc(data.targetStudentId);
+    const targetApp=target.collection('apps').doc(String(num));
+    return store.runTransaction(async tx=>{
+      const [sourceProfile,targetProfile,sourceWork,targetWork,preferences]=await Promise.all([
+        tx.get(pupil),tx.get(target),tx.get(appRef(num)),tx.get(targetApp),tx.get(pref),
+      ]);
+      readPupil(sourceProfile);readPupil(targetProfile);
+      const targetRecord=targetWork.data()||model.empty();
+      try{
+        const result=model.copyHomework(sourceWork.data()||model.empty(),targetRecord,num,data.workId,preferences.data()?.bank,data.requestId);
+        tx.set(targetApp,targetRecord);
+        tx.set(target.collection('updates').doc('flags'),{num,version:crypto.randomUUID()});
+        return result;
+      }catch(error){throw invalid(error);}
+    });
+  }
   if(data.action==='catalog'){
     const prefs=(await pref.get()).data();
     return {tasks:model.catalog(num,isTeacher,prefs?.bank),...(isTeacher?{bankArchive:model.bankArchive(num,prefs?.bank)}:{})};
