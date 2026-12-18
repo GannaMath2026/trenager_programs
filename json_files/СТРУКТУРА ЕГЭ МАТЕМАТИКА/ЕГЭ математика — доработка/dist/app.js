@@ -733,6 +733,21 @@ async function applyTrainerFilter(){
   renderNativeSidebar();updateTaskNavigation();syncPlanimetryBoard();
 }
 const trainerScroll=new Map();
+const renderedTrainerMenus=new WeakMap();
+function scrollTrainerSidebar(event){
+  const panel=event.currentTarget;
+  const mode=event.deltaMode;
+  if(!event.cancelable||event.defaultPrevented||event.ctrlKey||event.shiftKey||
+      !event.deltaY||Math.abs(event.deltaX)>Math.abs(event.deltaY))return;
+  const delta=event.deltaY*(mode===1?16:mode===2?panel.clientHeight:1);
+  const position=panel.scrollTop;
+  const max=Math.max(0,panel.scrollHeight-panel.clientHeight);
+  const next=Math.max(0,Math.min(max,position+delta));
+  event.preventDefault();
+  panel.scrollTop=next;
+  const rest=delta-(panel.scrollTop-position);
+  if(Math.abs(rest)>=1)window.scrollBy({top:rest,behavior:'instant'});
+}
 function rememberStereoSidebar(){
   const panel=$('#trainer-side');
   if(num===14&&panel?.dataset.scrollKey&&panel.getClientRects().length)trainerScroll.set(panel.dataset.scrollKey,panel.scrollTop);
@@ -743,7 +758,9 @@ function renderNativeSidebar(){
   const key=studentId+':'+num;
   const panelVisible=()=>!panel.hidden&&panel.getClientRects().length>0;
   const previousScroll=panel.dataset.scrollKey===key&&panelVisible()?panel.scrollTop:trainerScroll.get(key)||0;
-  if(panel.dataset.scrollKey!==key){
+  const changedMenu=panel.dataset.scrollKey!==key;
+  if(!panel.dataset.scrollKey)panel.addEventListener('wheel',scrollTrainerSidebar,{passive:false});
+  if(changedMenu){
     panel.dataset.scrollKey=key;
     panel.onscroll=()=>{if(panelVisible())trainerScroll.set(key,panel.scrollTop);};
   }
@@ -764,7 +781,7 @@ function renderNativeSidebar(){
   panel.hidden=focusView;
   panel.parentNode.classList.toggle('with-sidebar',!panel.hidden);
   if(panel.hidden)return;
-  panel.innerHTML='<header class="trainer-side-head"><strong>Решено '+tasks.filter(t=>seen.has(t.id+'|'+t.variant)).length+' из '+tasks.length+'</strong><p class="note" role="status">Найдено задач: '+matching.length+'</p></header>'
+  const markup='<header class="trainer-side-head"><strong>Решено '+tasks.filter(t=>seen.has(t.id+'|'+t.variant)).length+' из '+tasks.length+'</strong><p class="note" role="status">Найдено задач: '+matching.length+'</p></header>'
     +'<div class="trainer-filters"><label>Вариант<select id="trainer-kind"><option value="">Все</option><option value="p" '+(filter.kind==='p'?'selected':'')+'>Прототипы</option><option value="a" '+(filter.kind==='a'?'selected':'')+'>Аналоги</option></select></label>'
     +'<label>Источник<select id="trainer-source">'+sourceOptions(filter.source)+'</select></label>'
      +((num===6||num===7)?'<div class="actions">'+action('Банк задач','cards')+'</div>':'')+extraFilters('trainer')+'</div>'+statusSwitches(filter,'lesson-status')+(teacher()?'<div class="actions">'+bulkFlagControl()+'</div>':'')+(!matching.length?'<p class="note">Задачи по этим фильтрам не найдены.</p>':'')
@@ -790,7 +807,13 @@ function renderNativeSidebar(){
           'title="'+h(t.title+detail)+'" aria-label="'+h(number+' '+t.title+detail)+'"'+(active?' aria-current="step"':''));
       }).join('')+'</div></section>';
     }).join('');
-  panel.scrollTop=previousScroll;
+  if(renderedTrainerMenus.get(panel)!==markup){
+    panel.innerHTML=markup;
+    renderedTrainerMenus.set(panel,markup);
+    panel.scrollTop=previousScroll;
+  }else if(changedMenu||returningToMenu){
+    panel.scrollTop=previousScroll;
+  }
   if(returningToMenu){
     const active=panel.querySelector('[aria-current="step"]');
     if(active){
