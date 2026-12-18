@@ -677,7 +677,22 @@ function postNative(type,data={}) {
 function nativeTaskFlags(){
   return Object.fromEntries(tasks.filter(t=>t.variant==='original').map(t=>[t.id,cardStatus(t)]));
 }
-function syncNativeFlags(){if(num)postNative('cabinet-flags',{flags:nativeTaskFlags()});}
+function planimetryBoardNavigation(){
+  const w=work();
+  return {
+    active:w?itemId:activeTrainerCard(),
+    rows:trainerNavigationRows().map(row=>w
+      ?{key:row.id,taskId:row.taskId}
+      :{key:row.cardId,taskId:row.id}),
+  };
+}
+function syncPlanimetryBoard(){
+  if(num===17)postNative('cabinet-board-navigation',{navigation:planimetryBoardNavigation()});
+}
+function syncNativeFlags(){
+  if(num)postNative('cabinet-flags',{flags:nativeTaskFlags()});
+  syncPlanimetryBoard();
+}
 function sendNative() {
   const frame=$('#native-frame');
   if(!frame || !nativeSession?.ready || frame.dataset.token!==nativeSession.token)return;
@@ -694,7 +709,7 @@ function sendNative() {
     preview:!managed&&Boolean(selected?.vars&&selected.variant!=='original'),
     autoCalc:teacher()||record.permissions?.autoCalc!==false,size:sessionStorage.getItem('ege-inequality-size'),
     title:w?.title||'Тренировка',managed,locked,focus:managed,
-    flags:nativeTaskFlags(),boardNavigation:num===17,boardCanComplete:num===17&&Boolean((!teacher()||lesson)&&current?.reviewMode&&!i?.done),boardTasks:num===17&&managed&&w?w.items.map(row=>row.taskId):null,
+    flags:nativeTaskFlags(),boardNavigation:num===17?planimetryBoardNavigation():null,boardCanComplete:num===17&&Boolean((!teacher()||lesson)&&current?.reviewMode&&!i?.done),
     state:i?{wrong:i.wrong,hints:i.hints,done:i.done,answer:i.answers.findLast(a=>a.ok)?.answer||'',
       bad:i.answers.filter(a=>!a.ok).slice(-10).map(a=>a.answer)}:null,
   });
@@ -715,7 +730,7 @@ async function applyTrainerFilter(){
     }
   }
   if(notice)notice.textContent=options.length?'':'В этой работе нет задач по выбранным фильтрам.';
-  renderNativeSidebar();updateTaskNavigation();
+  renderNativeSidebar();updateTaskNavigation();syncPlanimetryBoard();
 }
 const trainerScroll=new Map();
 function rememberStereoSidebar(){
@@ -955,14 +970,13 @@ window.addEventListener('message',event=>{
       finally{postNative('cabinet-board-status',{canComplete:Boolean((!teacher()||lesson)&&current?.reviewMode&&!exerciseItem()?.done)});}
     });
   }else if(msg.type==='native-board-select'&&num===17){
-    const w=work(),id=String(msg.taskId||'');
-    const item=w?.items.find(i=>i.taskId===id);
-    const card=tasks.find(t=>t.id===id&&t.variant==='original');
-    if(w&&!item||!w&&!card)return;
+    const row=planimetryBoardNavigation().rows.find(row=>row.key===msg.key);
+    if(!row)return;
+    const inWork=Boolean(work());
     focusView=true;
     run(async()=>{
-      if(item){await handle('item',item.id);render();}
-      else {await handle('trainer-task',card.cardId);}
+      await handle(inWork?'item':'trainer-task',row.key);
+      if(inWork)render();
     });
   }else if(msg.type==='native-geometry-focus'){
     focusView=Boolean(msg.on);updateNativeBar();renderNativeSidebar();
@@ -1760,7 +1774,7 @@ document.addEventListener('keydown',event=>{
   if(event.key!=='Escape'||$('#dialog').open)return;
   if(help){help='';render();}
   else if(focusView&&num===17&&$('#native-frame')?.contentDocument?.querySelector('#quadBoard[open]')){
-    event.preventDefault();postNative('cabinet-board-catalog');
+    event.preventDefault();postNative('cabinet-board-exit');
   }
   else if(focusView&&num===14&&$('#native-frame')){focusView=false;updateNativeBar();renderNativeSidebar();}
   else if(focusView){focusView=false;render();}

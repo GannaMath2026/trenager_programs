@@ -161,10 +161,10 @@
           canComplete:Boolean(payload.boardCanComplete),
           leave:()=>send('native-board-leave',{token:payload.token}),
           complete:()=>send('native-board-complete',{token:payload.token}),
-          allowed:Array.isArray(payload.boardTasks)?payload.boardTasks:null,
-          select:id=>{
-            if(!payload.boardNavigation)return false;
-            send('native-board-select',{token:payload.token,taskId:id});
+          navigation:payload.boardNavigation||null,
+          select:key=>{
+            if(!window.plan17CabinetBoard.navigation)return false;
+            send('native-board-select',{token:payload.token,key});
             return true;
           }
         };
@@ -316,6 +316,12 @@
     }else if(message?.type==='cabinet-board-status'&&num===17&&window.plan17CabinetBoard){
       window.plan17CabinetBoard.canComplete=Boolean(message.canComplete);
       syncQuadControls();
+    }else if(message?.type==='cabinet-board-navigation'&&num===17&&window.plan17CabinetBoard){
+      window.plan17CabinetBoard.navigation=message.navigation;
+      syncQuadControls();
+      if(quadBoard.open&&quadBoard.dataset.view==='catalog')renderBoardCatalog();
+    }else if(message?.type==='cabinet-board-exit'&&num===17&&quadBoard.open){
+      exitQuadBoard();
     }else if(message?.type==='cabinet-board-catalog'&&num===17&&quadBoard.open){
       showBoardCatalog();
     }else if(message?.type==='cabinet-geometry'&&session){applyGeometry(message.focus);

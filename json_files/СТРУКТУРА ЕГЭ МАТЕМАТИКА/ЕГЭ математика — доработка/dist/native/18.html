@@ -6080,7 +6080,435 @@ function graphIntroHtml(task){
   const lines=task.g?.brT||'';
   return content+[domain,lines].filter(line=>line&&!content.includes(line)).map(line=>'<p class="parameter-explanation">'+line+'</p>').join('');
 }
+function reflectionLesson(taskId) {
+  const abs = Math.abs;
+  const sqrt = Math.sqrt;
+  const identity = x => x;
+  const quadratic = (x, a) => (x - a - 1) ** 2 - 1;
+  const tasks = {
+    'pm-009': {
+      range: [-0.16, 0.28, -0.5, 1.65], limits: [0.7, 1.3], initial: 1.05, step: 0.01,
+      source: [[identity, '(0; 0)', () => [0], 'y = x']],
+      graphs: [[x => sqrt(1 - 4 * x), 'y = √(1 − 4x)'], [(x, a) => a - 3 * abs(x), 'y = a − 3|x|']],
+      answer: '(1; 13/12)'
+    },
+    'pm-008': {
+      range: [-0.25, 7, -7, 9], limits: [0, 2], initial: 1.1, step: 0.01,
+      source: [[x => 1 - 3 * sqrt(x), '(1/9; 0)', () => [1/9], 'y = 1 − 3√x']],
+      graphs: [[x => abs(1 - 3 * sqrt(x)), 'y = |1 − 3√x|'], [(x, a) => x + a, 'y = x + a']],
+      answer: '(1; 5/4)'
+    },
+    'review-525122': {
+      range: [-8, 9, -9, 15], limits: [-6, 6], initial: 0, step: 0.05,
+      source: [[identity, '(0; 0)', () => [0], 'y = x'], [quadratic, '(a; 0), (a + 2; 0)', a => [a, a + 2], 'y = (x − a)(x − a − 2)']],
+      graphs: [[(x, a) => abs(quadratic(x, a)), 'y = |(x − a)(x − a − 2)|'], [x => 2 * abs(x) - x - 4, 'y = 2|x| − x − 4']],
+      answer: '(−5/4; 2)'
+    },
+    'review-525245': {
+      range: [-2.5, 6, -6, 10], limits: [-5, 6], initial: -1, step: 0.05,
+      source: [[x => (x - 1) * (x - 3), '(1; 0), (3; 0)', () => [1, 3], 'y = (x − 1)(x − 3)']],
+      graphs: [[x => abs((x - 1) * (x - 3)), 'y = |(x − 1)(x − 3)|'], [(x, a) => -a * (x - 1) - 1, 'y = −a(x − 1) − 1']],
+      answer: '(−∞; −1/2) ∪ (4; +∞)'
+    }
+  };
+  return tasks[taskId];
+}
+
+function reflectionExplanations(taskId) {
+  const step = (title, text, mode = 2, at) => ({title, text, mode, at});
+  const intro = (text) => step('Какие два графика строим', text, -1);
+  const source = (text) => step('Этап 1. Исходная функция и её нули', text, 0);
+  const mirror = (text) => step('Этап 2. Отражаем относительно Ox', text, 1);
+  const compare = (text) => step('Строим второй график на тех же осях', text);
+  return {
+    'pm-009': [
+      intro([
+        'В одной системе координат построим два графика: y = √(1 − 4x) и y = a − 3|x|. При каждом фиксированном a решением уравнения будет абсцисса общей точки. Нам нужно больше двух разных абсцисс.',
+        'План работы. Сначала построим модуль |x| через отражение. Затем добавим оба графика и выясним, при каких a меняется число пересечений. В конце отдельно проверим граничные значения.'
+      ]),
+      source([
+        'Под модулем стоит x. Строим прямую y = x по точкам (0; 0) и (1; 1). Для пересечения с осью Ox приравниваем ординату к нулю: x = 0.',
+        'При x < 0 прямая ниже оси Ox, а при x > 0 выше. Точка (0; 0) делит прямую на два участка.'
+      ]),
+      mirror([
+        'При x ≥ 0 сохраняем y = x. При x < 0 заменяем ординату x на −x. Например, точка (−1; −1) переходит в (−1; 1). Отражение не меняет абсциссу, а точка (0; 0) остаётся на месте.',
+        'Получили y = |x|. Чтобы из него построить y = a − 3|x|, умножаем ординаты на −3 и сдвигаем график по вертикали на a. Вершина получает координаты (0; a).'
+      ]),
+      compare([
+        'Для корня нужно 1 − 4x ≥ 0, откуда x ≤ 1/4. Кривая y = √(1 − 4x) проходит через (0; 1) и заканчивается в (1/4; 0). Считаем только общие точки на этой области определения.',
+        'Чтобы точно вычислить, при каких a число точек изменится, выразим a из равенства двух ординат. Получим a = g(x), где g(x) = √(1 − 4x) + 3|x|. На графике по-прежнему показаны исходные две функции. Формула g нужна для расчёта границ.'
+      ]),
+      step('Как искать критические значения a', [
+        'Делим область x ≤ 1/4 в точке x = 0, где меняется формула модуля. На каждом участке находим направления роста и убывания, значения на концах и в точках максимума или минимума.',
+        'При x ≤ 0 имеем g(x) = √(1 − 4x) − 3x. При движении слева направо оба слагаемых убывают. Значения g идут от +∞ до g(0) = 1. Поэтому для a > 1 на этом участке есть ровно один корень с x < 0.'
+      ], 2, 1),
+      step('Вычисляем максимум правой части', [
+        'На 0 ≤ x ≤ 1/4 положим t = √(1 − 4x). Тогда 0 ≤ t ≤ 1 и x = (1 − t²)/4. Здесь |x| = x, поэтому g = t + 3(1 − t²)/4 = 13/12 − ¾(t − 2/3)².',
+        'Квадрат равен нулю при t = 2/3. Отсюда x = (1 − 4/9)/4 = 5/36, а максимальное значение g равно 13/12. На концах правого участка g(0) = 1 и g(1/4) = 3/4.',
+        'Итак, критические уровни a равны 3/4, 1 и 13/12. Это значения в конце области определения, в точке смены формулы и в максимуме.'
+      ], 2, 13/12),
+      step('Проверяем число общих точек', [
+        'При a < 3/4 корней нет. При 3/4 ≤ a < 1 имеется один корень справа. При a = 1 имеется два корня: x = 0 и ещё один справа. Точку x = 0, общую для двух участков формулы, считаем один раз.',
+        'При 1 < a < 13/12 есть один корень слева и два справа. При a = 13/12 две правые точки сливаются в одну точку касания, поэтому корней два. При a > 13/12 остаётся один левый корень.'
+      ], 2, 1.05)
+    ],
+    'pm-008': [
+      intro([
+        'В одной системе координат построим два графика: y = |1 − 3√x| и y = x + a. При каждом a корни уравнения — абсциссы общих точек. Нужно получить ровно две разные точки при a > 0.',
+        'План работы. Найдём нуль выражения под модулем, отразим нужный участок и добавим прямую. Затем рассчитаем уровни a, при которых число общих точек может измениться.'
+      ]),
+      source([
+        'Исходная функция y = 1 − 3√x определена при x ≥ 0. Начинаем построение с точки (0; 1). При увеличении x значение √x растёт, поэтому вся исходная кривая убывает.',
+        'На оси Ox ордината равна нулю. Решаем 1 − 3√x = 0: √x = 1/3, значит, x = 1/9. Получили точку (1/9; 0). Слева от неё исходная кривая выше оси, справа ниже.'
+      ]),
+      mirror([
+        'На отрезке [0; 1/9] оставляем y = 1 − 3√x. При x > 1/9 отражаем участок вверх, заменяя y на −y, и получаем y = 3√x − 1.',
+        'Например, при x = 1 исходная ордината равна −2, а после отражения равна 2. В точке (1/9; 0) обе формулы дают ноль.'
+      ]),
+      compare([
+        'У прямой y = x + a наклон равен 1, а пересечение с осью Oy имеет координаты (0; a). Поэтому изменение a сдвигает прямую вверх или вниз параллельно самой себе.',
+        'Выразим a из равенства ординат: a = g(x), где g(x) = |1 − 3√x| − x. Число решений g(x) = a равно числу пересечений двух показанных графиков.'
+      ]),
+      step('Находим значения в концах участков', [
+        'Делим область определения в точке x = 1/9. Слева g(x) = 1 − 3√x − x. Оба слагаемых −3√x и −x убывают, поэтому g строго убывает от g(0) = 1 до g(1/9) = −1/9.',
+        'Так как a > 0, на этом участке будет один корень при 0 < a ≤ 1 и ни одного при a > 1. При a = 1 корень — конец области определения x = 0.'
+      ], 2, 1),
+      step('Находим максимум второй ветви', [
+        'Справа от x = 1/9 имеем g(x) = 3√x − 1 − x. Положим t = √x. Для этой ветви t ≥ 1/3. Выделим квадрат: g = −t² + 3t − 1 = 5/4 − (t − 3/2)².',
+        'Максимум достигается при t = 3/2, то есть при x = 9/4, и равен 5/4. До этой точки g растёт от −1/9, после неё убывает до −∞. Для положительного a критические уровни — 1 и 5/4.'
+      ], 2, 5/4),
+      step('Складываем число решений двух ветвей', [
+        'При 0 < a ≤ 1 слева один корень и справа два, всего три. При 1 < a < 5/4 слева нет корней, справа остаются два.',
+        'При a = 5/4 справа одно касание. При a > 5/4 пересечений нет. Поэтому оба конца искомого интервала исключаем.'
+      ], 2, 1.1)
+    ],
+    'review-525122': [
+      intro([
+        'Обозначим q(x) = (x − a)(x − a − 2). При каждом a функция f(x) = x − 2|x| + |q(x)| непрерывна и при |x| → ∞ стремится к +∞: квадратичное слагаемое растёт быстрее линейных. Значит, она достигает минимума.',
+        'Минимум больше −4, если f(x) > −4 при каждом действительном x. Переносим x − 2|x| вправо: |q(x)| > 2|x| − x − 4.',
+        'Строим в одной системе координат y = |q(x)| и y = 2|x| − x − 4. Синий график должен быть строго выше второго при всех x. Любая общая точка уже нарушает условие.'
+      ]),
+      source([
+        'Квадратный трёхчлен из условия раскладывается как q(x) = (x − a)(x − a − 2). Для пересечений с Ox решаем q(x) = 0. Получаем (a; 0) и (a + 2; 0). Между корнями множители разных знаков, значит, парабола ниже Ox.',
+        'Для ломаной нам ещё понадобится |x|. Прямая y = x пересекает Ox в (0; 0). Её отрицательная часть — луч x < 0.'
+      ]),
+      mirror([
+        'Отражаем участок параболы между a и a + 2: при a < x < a + 2 ординату q(x) заменяем на −q(x). Вне этого промежутка сохраняем параболу. Оба её нуля остаются на оси.',
+        'Так же отражаем луч x < 0 прямой y = x. Получаем |x| = −x слева от нуля и |x| = x справа.'
+      ]),
+      compare([
+        'Подставляем две формулы модуля в h(x) = 2|x| − x − 4. При x ≤ 0 получаем h(x) = −3x − 4, при x ≥ 0 получаем h(x) = x − 4.',
+        'Решаем h(x) = 0 отдельно на каждой ветви. Получаем x = −4/3 и x = 4. Между этими точками h(x) < 0, тогда |q(x)| ≥ 0 > h(x). Значит, проверять строгое неравенство нужно только на лучах x ≤ −4/3 и x ≥ 4, включая их концы.'
+      ]),
+      step('Как получить границы параметра', [
+        'На каждом из двух лучей q(x) положительна вдали от начала координат. Если на том же луче она станет неположительной, то по непрерывности где-то будет q(x) = 0, а там |q(x)| > h(x) невозможно, поскольку h(x) ≥ 0.',
+        'Значит, на этих лучах требуем q(x) > h(x). Записываем q(x) = (x − a − 1)² − 1. На правом луче берём положительную ветвь корня, поскольку x − a − 1 > 0 при больших x. На левом берём отрицательную ветвь, поскольку x − a − 1 < 0 при больших отрицательных x. Знак на каждом луче сохраняется: выражение не может обратиться в ноль.'
+      ]),
+      step('Вычисляем правую границу a = 2', [
+        'При x ≥ 4 получаем (x − a − 1)² > x − 3. Из положительной ветви следует a < x − 1 − √(x − 3) при каждом x ≥ 4.',
+        'Чтобы условие выполнялось при всех x, берём наименьшее значение правой части. Подставим t = √(x − 3) ≥ 1. Тогда x − 1 − √(x − 3) = t² − t + 2 = 2 + t(t − 1). Минимум равен 2 при t = 1, то есть при x = 4.',
+        'Значит, справа нужно a < 2. При a = 2 обе кривые проходят через (4; 0), поэтому равенство на границе запрещено.'
+      ], 2, 2),
+      step('Вычисляем левую границу a = −5/4', [
+        'При x ≤ −4/3 имеем (x − a − 1)² > −3x − 3. Из отрицательной ветви следует a > x − 1 + √(−3x − 3) при каждом x ≤ −4/3.',
+        'Берём наибольшее значение правой части. При t = √(−3x − 3) ≥ 1 получаем x = −1 − t²/3 и x − 1 + t = −5/4 − (t − 3/2)²/3. Максимум −5/4 достигается при t = 3/2, то есть при x = −7/4.',
+        'Значит, слева нужно a > −5/4. При a = −5/4 кривые имеют общую точку с абсциссой −7/4. Совмещаем требования двух лучей: −5/4 < a < 2.'
+      ], 2, -5/4)
+    ],
+    'review-525245': [
+      intro([
+        'Функция f(x) = ax − a − 1 + |x² − 4x + 3| непрерывна и при |x| → ∞ стремится к +∞, поскольку квадрат растёт быстрее линейного слагаемого. Поэтому минимум достигается.',
+        'Минимум меньше −2, если найдётся хотя бы один x, для которого f(x) < −2. Перенесём линейную часть вправо: |x² − 4x + 3| < −a(x − 1) − 1.',
+        'Строим в одной системе координат y = |x² − 4x + 3| и y = −a(x − 1) − 1. Ищем значения a, при которых прямая хотя бы на каком-то участке проходит строго выше графика модуля.'
+      ]),
+      source([
+        'Строим исходную параболу y = x² − 4x + 3 = (x − 1)(x − 3). Её ветви направлены вверх, вершина (2; −1).',
+        'Для пересечения с Ox ставим y = 0. Из (x − 1)(x − 3) = 0 получаем x = 1 и x = 3. Между корнями произведение отрицательно, значит, парабола проходит ниже оси.'
+      ]),
+      mirror([
+        'Сохраняем обе внешние ветви параболы, где y ≥ 0. На промежутке 1 < x < 3 заменяем ординату на противоположную. Вершина (2; −1) переходит в (2; 1).',
+        'Точки (1; 0) и (3; 0) остаются на Ox. В них исходная и отражённая части соединяются.'
+      ]),
+      compare([
+        'Прямая y = −a(x − 1) − 1 при любом a проходит через (1; −1). При x = 1 график модуля имеет ординату 0, поэтому в этой точке требуемое неравенство невозможно.',
+        'Проверяем x > 1 и x < 1 отдельно: при делении на x − 1 знак неравенства зависит от стороны. На каждой стороне найдём предельное положение прямой, после которого появится участок выше кривой.'
+      ]),
+      step('Справа вычисляем границу a = −1/2', [
+        'При x > 1 положим t = x − 1 > 0. Тогда |(x − 1)(x − 3)| = t|t − 2|. Получаем t|t − 2| < −at − 1. Делим на положительное t: −a > |t − 2| + 1/t.',
+        'Нужно, чтобы неравенство было верно хотя бы при одном t. Ищем минимум правой части. При 0 < t ≤ 2 оба слагаемых 2 − t и 1/t убывают. При t ≥ 2 производная t − 2 + 1/t равна 1 − 1/t² > 0, поэтому выражение растёт.',
+        'Минимум равен 1/2 при t = 2, то есть при x = 3. Тем самым −a > 1/2, или a < −1/2. При a = −1/2 прямая проходит через (3; 0), но справа не поднимается выше кривой.'
+      ], 2, -1/2),
+      step('Слева вычисляем границу a = 4', [
+        'При x < 1 положим s = 1 − x > 0. Тогда |(x − 1)(x − 3)| = s(s + 2), а прямая имеет ординату as − 1. После деления на s получаем a > 2 + s + 1/s.',
+        'Из (s − 1)² ≥ 0 следует s + 1/s ≥ 2, и равенство достигается при s = 1. Поэтому минимум правой части равен 4 при x = 0.',
+        'Слева подходящая абсцисса есть при a > 4. При a = 4 получаем касание в (0; 3). Чтобы прямая прошла выше кривой хотя бы с одной стороны, достаточно a < −1/2 или a > 4.'
+      ], 2, 4)
+    ]
+  }[taskId];
+}
+
+function interactiveReflection(taskId, condition, theme) {
+  const lesson = reflectionLesson(taskId);
+  const $ = id => document.getElementById(id);
+  const esc = value => String(value).replace(/[&<>"]/g, ch =>
+    ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'})[ch]);
+  const pm8 = taskId === 'pm-008';
+  const pm9 = taskId === 'pm-009';
+  const above = taskId === 'review-525122';
+  const equation = pm8 || pm9;
+  const boundaries = pm8 ? [[1,'1'], [5/4,'5/4']] : pm9 ? [[1,'1'], [13/12,'13/12']] :
+    above ? [[-5/4,'−5/4'], [2,'2']] : [[-1/2,'−1/2'], [4,'4']];
+  const stages = [
+    ...reflectionExplanations(taskId),
+    {title:'Проверяем границы параметра', text:[
+      'Запустите автопробег или нажмите кнопку с точным значением a. В граничном положении проверьте общую точку и решите, выполняется ли условие задачи.',
+      'Зафиксируйте граничное положение, затем немного сдвиньте ползунок. Пунктир сохранит прежний график, чтобы можно было сравнить, как меняются пересечения или выделенные участки.'
+    ], mode:2},
+    {title:'Ответ', text:['a ∈ ' + lesson.answer], mode:2, answer:true}
+  ];
+  const [left,right,bottom,top] = lesson.range;
+  const [min,max] = lesson.limits;
+  const colors = ['var(--plot-blue)', 'var(--plot-pink)'];
+  const X = x => 49 + 676 * (x-left)/(right-left);
+  const Y = y => 24 + 508 * (top-y)/(top-bottom);
+  const RX = a => 38 + 614 * (a-min)/(max-min);
+  const fmt = n => Number(n.toFixed(3)).toString().replace('.', ',').replace('-', '−');
+  const labelA = a => boundaries.find(([key]) => Math.abs(key-a)<1e-10)?.[1] ?? fmt(a);
+  const path = (d, stroke, width = 1, extra = '') =>
+    '<path d="'+d+'" stroke="'+stroke+'" stroke-width="'+width+'" fill="none" '+extra+'/>';
+  const label = (x,y,text,cls='tick-label',extra='') =>
+    '<text x="'+x+'" y="'+y+'" class="'+cls+'" '+extra+'>'+esc(text)+'</text>';
+  const circle = (x,y,color,filled=true) =>
+    '<circle cx="'+x+'" cy="'+y+'" r="4.7" fill="'+(filled?color:'var(--card)')+'" stroke="'+color+'" stroke-width="2"/>';
+  const unique = values => values.filter(Number.isFinite).sort((a,b)=>a-b)
+    .filter((x,i,sorted)=>i===0||x-sorted[i-1]>1e-8);
+  const sample = (lo,hi,n) => Array.from({length:n+1}, (_,i)=>lo+(hi-lo)*i/n);
+  const grid = [];
+  for (const [lo,hi,step,horizontal] of [[left,right,right-left<1?.1:1,false],[bottom,top,top-bottom<3?.25:2,true]]) {
+    for(let i=Math.ceil(lo/step);i*step<=hi;i++) {
+      const v=i*step;
+      if(v===0)continue;
+      grid.push(horizontal ? path('M49 '+Y(v)+'H725','var(--plot-grid)')+label(46,Y(v)+4,fmt(v),'tick-label','text-anchor="end"')
+        : path('M'+X(v)+' 24V532','var(--plot-grid)')+label(X(v),550,fmt(v),'tick-label','text-anchor="middle"'));
+    }
+  }
+  const axes = path('M49 '+Y(0)+'H728M'+X(0)+' 532V21','var(--plot-axis)',1.5)
+    +label(733,Y(0)+4,'x','axis-label')+label(X(0)+7,19,'y','axis-label');
+  const base = '<defs><clipPath id="frame"><rect x="49" y="24" width="676" height="508"/></clipPath></defs>'+grid.join('')+axes;
+  const [first, second] = lesson.graphs.map(([fn])=>fn);
+  const points = (fn,xs) => {
+    let active=false;
+    return xs.map(x=>{
+      const y=fn(x);
+      if(!Number.isFinite(y)){active=false;return '';}
+      const command=active?'L':'M';
+      active=true;
+      return command+X(x).toFixed(2)+' '+Y(y).toFixed(2);
+    }).join('');
+  };
+  function roots(A,B,C){
+    const discriminant=B*B-4*A*C;
+    if(discriminant< -1e-10)return [];
+    const radical=Math.sqrt(Math.max(0,discriminant));
+    return [(-B-radical)/(2*A),(-B+radical)/(2*A)];
+  }
+  function analyze(a){
+    if(equation){
+      const branches=pm8 ? [[1,3,a-1,0,1/3],[1,-3,a+1,1/3,Infinity]]
+        : [[-3,4,3-4*a,0,1],[3,4,-3-4*a,1,Infinity]];
+      const hits=unique(branches.flatMap(([A,B,C,lo,hi])=>roots(A,B,C)
+        .filter(t=>t>=lo-1e-10&&t<=hi+1e-10).map(t=>pm8?t*t:(1-t*t)/4)));
+      return {hits, spans:[], good:pm8?hits.length===2:hits.length>2};
+    }
+    const q0=above?a:1, q1=above?a+2:3;
+    const cuts=unique([left,right,q0,q1,...(above?[0]:[])]).filter(x=>x>=left&&x<=right);
+    const hits=[];
+    const spans=[];
+    for(let i=1;i<cuts.length;i++){
+      const lo=cuts[i-1],hi=cuts[i],mid=(lo+hi)/2;
+      const sign=mid>q0&&mid<q1?-1:1;
+      const slope=above?(mid<0?-3:1):-a;
+      const intercept=above?-4:a-1;
+      const local=roots(sign,-sign*(q0+q1)-slope,sign*q0*q1-intercept)
+        .filter(x=>x>=lo-1e-9&&x<=hi+1e-9);
+      hits.push(...local);
+      const sub=unique([lo,hi,...local.filter(x=>x>lo&&x<hi)]);
+      for(let j=1;j<sub.length;j++){
+        const x=(sub[j-1]+sub[j])/2;
+        if(first(x,a)<second(x,a))spans.push([sub[j-1],sub[j]]);
+      }
+    }
+    const [l,h]=boundaries.map(([key])=>key);
+    return {hits:unique(hits),spans,good:above?a>l&&a<h:a<l||a>h};
+  }
+  let index=0, value=lesson.initial, frame=0, reflectFrame=0, fraction=1, pinned=null, hold=0, last=0;
+  const plot=$('plot');
+  const tools=$('sweepPanel');
+  const legend=document.querySelector('.legend');
+  const extra=document.createElement('div');
+  extra.className='sweep-controls';
+  extra.innerHTML='<button id="reflect">Повторить отражение</button><button id="pin">Зафиксировать положение</button>'
+    +boundaries.map(([a,name])=>'<button data-exact="'+a+'">a = '+name+'</button>').join('');
+  tools.before(extra);
+  function draw(){
+    const mode=stages[index].mode;
+    const marks=unique(lesson.source.flatMap(([, , zeros])=>zeros(value)));
+    const xs=unique([...sample(left,right,420),0,1/4,...marks]).filter(x=>x>=left&&x<=right);
+    let graph='';
+    if(mode===0||mode===1){
+      lesson.source.forEach(([fn,,,name],i)=>{
+        const f=x=>fn(x,value);
+        if(mode===1)graph+=path(points(x=>f(x)<=0?f(x):NaN,xs),'var(--plot-axis)',1.4,'stroke-dasharray="5 5"');
+        graph+=path(points(x=>f(x)<0&&mode===1?f(x)*(1-2*fraction):f(x),xs),colors[i],3);
+      });
+    }else if(mode===2){
+      const {hits,spans,good}=analyze(value);
+      for(const [lo,hi] of spans){
+        const list=sample(lo,hi,32);
+        const d=points(x=>second(x,value),list)+points(x=>first(x,value),list.reverse()).replace(/^M/,'L');
+        graph+='<path d="'+d+'Z" fill="var(--softgreen)"/>';
+      }
+      if(pinned!==null)lesson.graphs.forEach(([fn],i)=>{
+        graph+=path(points(x=>fn(x,pinned),xs),colors[i],1.6,'opacity=".65" stroke-dasharray="6 5"');
+      });
+      lesson.graphs.forEach(([fn],i)=>{graph+=path(points(x=>fn(x,value),xs),colors[i],3);});
+      hits.forEach(x=>{
+        const y=first(x,value);
+        graph+=circle(X(x),Y(y),'var(--plot-amber)')+label(X(x)+8,Y(y)-9,'('+fmt(x)+'; '+fmt(y)+')','point-label');
+      });
+      $('status').textContent=equation?'Общих точек: '+hits.length+(good?' · условие выполнено':' · условие не выполнено'):
+        above?(good?'Синий график строго выше при всех x.':hits.length&&!spans.length?'Графики имеют общую точку. Строгость нарушена.':'Синий график не везде строго выше.'):
+        good?'Зелёным отмечены участки, где прямая выше модуля.':'Прямая нигде не проходит строго выше модуля.';
+    }
+    const zeros=mode===2?[]:marks.filter(x=>x>=left&&x<=right);
+    zeros.forEach((x,i)=>{
+      graph+=circle(X(x),Y(0),'var(--plot-amber)')+label(X(x)+6,Y(0)-10-i%2*14,
+        '('+(pm8?'1/9':fmt(x))+'; 0)','point-label');
+    });
+    plot.innerHTML=base+'<g clip-path="url(#frame)">'+graph+'</g>';
+    const names=mode===2?lesson.graphs.map(([,name])=>name):lesson.source.map(([, , , name])=>mode===0?name:name.replace('y = ','y = |')+'|');
+    legend.hidden=mode<0;
+    legend.innerHTML=names.map((name,i)=>'<span><i class="legend-'+(i?'purple':'blue')+'"></i>'+esc(name)+'</span>').join('')
+      +(mode===2&&!equation?'<span><i class="legend-green"></i> Область, где синий график ниже</span>':'');
+    $('range').value=value;
+    $('value').textContent='a = '+labelA(value)+(pinned===null?'':' · фикс. '+labelA(pinned));
+    $('pin').textContent=pinned===null?'Зафиксировать положение':'Снять фиксацию';
+    const [l,h]=boundaries.map(([a])=>RX(a));
+    $('answerRail').innerHTML=path('M28 22H665m-7 -4l7 4 -7 4','var(--plot-axis)')
+      +(index===stages.length-1 ? path(above||equation?'M'+l+' 22H'+h:'M28 22H'+l+'M'+h+' 22H662','var(--green)',4):'')
+      +boundaries.map(([a,name])=>circle(RX(a),22,'var(--green)',false)+label(RX(a),45,name,'tick-label','text-anchor="middle"')).join('')
+      +path('M'+RX(value)+' 6v30','var(--plot-amber)',2);
+  }
+  function pause(){
+    cancelAnimationFrame(frame);
+    frame=0;
+    $('play').textContent='Автопробег';
+  }
+  function sweep(now){
+    const change=(max-min)*Math.min(50,now-last)/6000;
+    last=now;
+    if(now>=hold){
+      const next=Math.min(max,value+change);
+      const exact=boundaries.find(([a])=>a>value&&a<=next);
+      value=exact?exact[0]:next;
+      if(exact)hold=now+1000;
+      draw();
+    }
+    if(value>=max)pause();
+    else frame=requestAnimationFrame(sweep);
+  }
+  function play(){
+    if(frame){pause();return;}
+    if(value>=max)value=min;
+    last=performance.now();
+    hold=0;
+    $('play').textContent='Пауза';
+    frame=requestAnimationFrame(sweep);
+  }
+  function reflect(){
+    cancelAnimationFrame(reflectFrame);
+    const start=performance.now();
+    function tick(now){
+      fraction=Math.min(1,(now-start)/650);
+      draw();
+      if(fraction<1)reflectFrame=requestAnimationFrame(tick);
+    }
+    reflectFrame=requestAnimationFrame(tick);
+  }
+  function go(to){
+    pause();
+    cancelAnimationFrame(reflectFrame);
+    index=Math.max(0,Math.min(to,stages.length-1));
+    const stage=stages[index];
+    fraction=stage.mode===1?0:1;
+    if(stage.at!==undefined)value=stage.at;
+    $('steps').innerHTML=stages.slice(0,index+1).map(({title,text},i)=>
+      '<article class="region-step'+(i===index?' current':'')+'"'+(i===index?' aria-current="step"':'')+
+      '><h2>'+esc(title)+'</h2>'+text.map(paragraph=>'<p>'+esc(paragraph)+'</p>').join('')+'</article>').join('');
+    $('position').textContent='Шаг '+(index+1)+' из '+stages.length;
+    $('prev').disabled=index===0;
+    $('next').textContent=stage.answer?'Готово':'Далее →';
+    $('reflect').hidden=stage.mode!==1;
+    $('pin').hidden=stage.mode!==2;
+    extra.querySelectorAll('[data-exact]').forEach(button=>button.hidden=stage.mode!==2);
+    tools.hidden=stage.mode!==2&&!(above&&stage.mode>=0);
+    $('status').hidden=$('answerRail').hidden=$('play').hidden=$('restart').hidden=$('sweepEnd').hidden=stage.mode!==2;
+    draw();
+    if(stage.mode===1)reflect();
+    const scroll=$('proofText');
+    const active=$('steps').querySelector('[aria-current="step"]');
+    scroll.scrollTop=index===0?0:scroll.scrollTop+active.getBoundingClientRect().top-scroll.getBoundingClientRect().top-8;
+  }
+  function close(){parent.postMessage({type:'reflection-proof',close:true},'*');}
+  document.documentElement.dataset.theme=theme;
+  document.querySelectorAll('[data-number]').forEach(node=>node.textContent=({ 'pm-008':'209 · №ПМ 8','pm-009':'210 · №ПМ 9','review-525122':'178 · №525122','review-525245':'179 · №525245'})[taskId]);
+  document.querySelectorAll('[data-condition]').forEach(node=>node.innerHTML=condition);
+  $('homeView').hidden=true;
+  $('proofView').hidden=false;
+  document.body.dataset.view='proof';
+  $('range').min=min;
+  $('range').max=max;
+  $('range').oninput=e=>{pause();value=Number(e.target.value);draw();};
+  $('play').onclick=play;
+  $('restart').onclick=()=>{pause();value=min;draw();play();};
+  $('sweepEnd').onclick=()=>{pause();value=max;draw();go(stages.length-1);};
+  $('reflect').onclick=reflect;
+  $('pin').onclick=()=>{pause();pinned=pinned===null?value:null;draw();};
+  extra.querySelectorAll('[data-exact]').forEach(button=>button.onclick=()=>{
+    pause();value=Number(button.dataset.exact);draw();
+  });
+  $('prev').onclick=()=>go(index-1);
+  $('next').onclick=()=>stages[index].answer?close():go(index+1);
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){e.preventDefault();close();return;}
+    if(e.target.closest('input,button')||e.ctrlKey||e.altKey||e.metaKey)return;
+    if(['ArrowRight','ArrowLeft',' '].includes(e.key)){e.preventDefault();go(index+(e.key==='ArrowLeft'?-1:1));}
+  });
+  go(0);
+  if(window.MathJax?.startup?.promise)window.MathJax.startup.promise.then(()=>MathJax.typesetPromise([$('proofView')]));
+}
+
+function openReflectionProof(task) {
+  const box=modal('<h3>№ '+esc(task.code)+' · Два графика <span class="sp"></span><button class="btn sm" data-close>✕</button></h3>'
+    +'<iframe id="regionalProofFrame" title="Два графика" sandbox="allow-scripts"></iframe>',
+    ()=>window.removeEventListener('message',onFrame));
+  box.classList.add('graph-dialog','regional-proof-dialog');
+  const frame=$('regionalProofFrame');
+  function onFrame(event){
+    if(event.source===frame.contentWindow&&event.data?.type==='reflection-proof'&&event.data.close)closeModal();
+  }
+  window.addEventListener('message',onFrame);
+  const theme=document.documentElement.dataset.theme==='dark'?'dark':'light';
+  const args=JSON.stringify([task.id,taskStatement(task),theme]).replace(/</g,'\\u003c');
+  const math='<script>window.MathJax={svg:{fontCache:"none"},startup:{typeset:false}};</'+'script>'
+    +(document.querySelector('#MathJax-script')?.outerHTML||'');
+  frame.srcdoc=twoGraphHtml.replace('<!-- MATH -->',()=>math)
+    .replace('/* APP */',()=>reflectionLesson.toString()+'\n'+reflectionExplanations.toString()+'\n('+interactiveReflection.toString()+')(...'+args+');');
+}
+
 function renderCabinetParameter(task,method,solutionVisible=false){
+  const reflection = reflectionLesson(task.id);
+  if(reflection)method='gr';
   if(!parameterMethodAvailable(task,method))method=defaultParameterMethod(task);
   stopAll();mode='all';part=method;
   view();
@@ -6095,11 +6523,11 @@ function renderCabinetParameter(task,method,solutionVisible=false){
   const controls=document.createElement('div');
   controls.className='parameter-reading-controls';
   const openButton=document.createElement('button');
-  openButton.className='btn pri';openButton.textContent=solutionVisible?'Скрыть решение':'Решение целиком';
-  openButton.onclick=()=>renderCabinetParameter(task,method,!solutionVisible);
+  openButton.className='btn pri';openButton.textContent=reflection?'Открыть графический разбор':solutionVisible?'Скрыть решение':'Решение целиком';
+  openButton.onclick=()=>reflection?openReflectionProof(task):renderCabinetParameter(task,method,!solutionVisible);
   controls.append(openButton);
   const alternative=method==='an'?'gr':'an';
-  if(parameterMethodAvailable(task,alternative)){
+  if(!reflection&&parameterMethodAvailable(task,alternative)){
     const methodButton=document.createElement('button');
     methodButton.className='btn';
     methodButton.textContent=alternative==='an'?'Аналитическое решение':'Графическое решение';
@@ -6108,7 +6536,7 @@ function renderCabinetParameter(task,method,solutionVisible=false){
   }
   header.append(controls);
   const ch=$('ch');
-  if(solutionVisible&&method==='an'){
+  if(solutionVisible&&method==='an'&&!reflection){
     const steps=anChain(task);
     const approved=task.id==='001';
     const rails=approved?'':parameterRailHtml(task,steps);
@@ -6125,7 +6553,7 @@ function renderCabinetParameter(task,method,solutionVisible=false){
     ch.innerHTML='<section class="card parameter-reading" aria-label="Аналитическое решение">'+body
       +'<div class="solution-answer">'+parameterPhase(5)+' '+M(ansTex(task))+'</div></section>';
   }
-  if(solutionVisible&&method==='gr'){
+  if(solutionVisible&&method==='gr'&&!reflection){
     if(!task.g?.va?.length){
       ch.innerHTML='<div class="card parameter-reading"><button class="btn pri" id="parameterSpecialGraph">Открыть интерактивный график</button></div>';
       $('parameterSpecialGraph').onclick=()=>openGraphWindow();
@@ -6168,7 +6596,8 @@ function openT(id, opts) {
   stopAll();
   cur = PROBS.find(t => t.id === canonicalId(id) && !unavailable(t.id)); if (!cur) return menu();
   Ink.reset(); Ink.toggle(false); $('savePortable').hidden=false;
-  if(parent!==window){
+  if(parent!==window||reflectionLesson(cur.id)){
+    if(parent===window)try{history.replaceState(null,'','#t-'+cur.id);}catch{}
     seen={an:new Set(),gr:new Set()};si=0;rev=false;finShown=false;err=0;G.reset(cur);
     renderCabinetParameter(cur,defaultParameterMethod(cur,opts?.part));
     return;

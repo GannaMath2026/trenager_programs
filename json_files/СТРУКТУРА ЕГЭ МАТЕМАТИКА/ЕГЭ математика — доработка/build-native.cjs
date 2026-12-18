@@ -165,6 +165,20 @@ function part2Source(html,num){
 fs.mkdirSync(dest,{recursive:true});
 const selected=new Set(process.argv.slice(2).map(Number));
 for(const app of reg.filter(a=>a.file&&(!selected.size||selected.has(a.num)))){
+  if(app.num===13){
+    const reviewed=path.join(__dirname,'github-pages','native','13.html');
+    if(fs.existsSync(reviewed)&&fs.readFileSync(reviewed,'utf8').includes('paper-aligned-cards')){
+      fs.copyFileSync(reviewed,path.join(dest,'13.html'));
+      continue;
+    }
+  }
+  if(app.num===18){
+    const reviewed=path.join(__dirname,'github-pages','native','18.html');
+    if(fs.existsSync(reviewed)&&fs.readFileSync(reviewed,'utf8').includes('function openReflectionProof(')){
+      fs.copyFileSync(reviewed,path.join(dest,'18.html'));
+      continue;
+    }
+  }
   if(app.num===14){
     const reviewed=path.join(__dirname,'github-pages','native','14.html');
     if(fs.existsSync(reviewed)){
