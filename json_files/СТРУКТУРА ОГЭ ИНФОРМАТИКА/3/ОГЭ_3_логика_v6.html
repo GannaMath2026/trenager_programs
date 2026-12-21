@@ -60,8 +60,18 @@ table.rep{border-collapse:collapse;width:100%;font-size:14px}table.rep td,table.
 .qm{text-align:center}.qm .opts{margin-top:10px}.qm .opt{text-align:center}
 @keyframes shk{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}.shake{animation:shk .4s}
 @media print{.top,#nav,main,.mx{display:none!important}#modal{position:static;background:none;display:block}.mbox{max-height:none;box-shadow:none}}
+.stg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px 16px;margin:18px 0}
+.st{--c:#4f6bff;position:relative;border-radius:18px;padding:20px 16px 14px;background:linear-gradient(145deg,color-mix(in srgb,var(--c) 18%,var(--card)),color-mix(in srgb,var(--c) 5%,var(--card)));border:2px solid color-mix(in srgb,var(--c) 50%,transparent);box-shadow:0 8px 0 -3px color-mix(in srgb,var(--c) 35%,transparent),var(--sh);transition:.2s}
+.st:hover{transform:rotate(-1deg) translateY(-3px)}
+.st .tag{position:absolute;top:-12px;left:14px;background:var(--c);color:#fff;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase}
+.st .em{position:absolute;right:10px;top:-16px;font-size:30px;width:46px;height:46px;border-radius:50%;background:var(--card);border:3px solid var(--c);display:grid;place-items:center;box-shadow:var(--sh)}
+.st h3{margin:2px 0 8px;font-size:18px}.st ul,.st ol{margin:6px 0;padding-left:22px}.st li{margin:5px 0;font-weight:600}
+.st.idea{--c:#4f6bff}.st.formula{--c:#8b5cf6}.st.example{--c:#16a36a}.st.warn{--c:#f0a400}.st.steps{--c:#0ea5c6}.st.tree{--c:#d6409f}
+.fml{display:block;text-align:center;font-size:24px;font-weight:900;background:var(--card);border:2px solid var(--c);border-radius:12px;padding:6px;margin:8px 0}
+.stp{counter-reset:s;list-style:none!important;padding:0!important;margin:0}.stp li{counter-increment:s;display:flex;gap:10px;align-items:flex-start}.stp li:before{content:counter(s);background:var(--c);color:#fff;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:900;flex:none}
+.spk{margin-top:8px;border:0;border-radius:10px;background:var(--c);color:#fff;font-weight:800;padding:5px 12px}
 </style></head><body>
-<div class="top"><span class="ttl">🧠 Задание 3 · Логика</span><span class="who" id="who" onclick="askName()"></span><div class="pw"><div class="pbar"><i id="pb"></i></div><div class="ptxt" id="pt"></div></div><button class="hb" onclick="memoOpen()">📚 Памятки</button><button class="hb" onclick="reportOpen()">📊 Отчёт</button><button class="hb" onclick="saveApp()">💾 Сохранить</button><button class="hb" onclick="resetAll()">🔄 Сброс</button><button class="hb" onclick="toggleTheme()">🌗</button></div>
+<div class="top"><span class="ttl">🧠 Задание 3 · Логика</span><span class="who" id="who" onclick="askName()"></span><div class="pw"><div class="pbar"><i id="pb"></i></div><div class="ptxt" id="pt"></div></div><button class="hb" onclick="memoOpen()">📚 Памятки</button><button class="hb" onclick="reportOpen()">📊 Отчёт</button><button class="hb" onclick="resetAll()">🔄 Сброс</button><button class="hb" onclick="toggleTheme()">🌗</button></div>
 <div id="nav"></div><main id="view"></main>
 <div id="modal"><div class="mbox"><button class="mx" onclick="closeModal()">✕</button><div id="mbody"></div></div></div><div id="toast"></div>
 <script id="embedded-state" type="application/json">null</script>
@@ -182,7 +192,10 @@ function saySt(s,intro){if(s.kind==='start')return intro||'Вот выражен
  if(s.kind==='wrap')return 'В условии сказано: ЛОЖНО. Искать ложь неудобно, поэтому навешиваем отрицание на всё выражение. Если выражение ложно, то его отрицание ИСТИННО. Теперь ищем, где оно истинно.';
  if(s.kind==='dm'){const a=s.ops.includes('and'),o=s.ops.includes('or');return a&&o?'Закон де Моргана. Знаки И и ИЛИ меняются на противоположные, а отрицание навешивается на каждый аргумент.':o?'Закон де Моргана. Отрицание от ИЛИ: знак ИЛИ меняется на И, а отрицание навешивается на каждое условие в скобках.':'Закон де Моргана. Отрицание от И: знак И меняется на ИЛИ, а отрицание навешивается на каждое условие в скобках.'}
  if(s.kind==='dn')return 'Двойное отрицание сокращается: два «не» подряд убираем, остаётся само условие.';
- return 'Теперь убираем отрицания у условий. Знак сравнения переворачивается: больше становится меньше или равно, меньше становится больше или равно. Чётное становится нечётным, делится становится не делится.'}
+ const changes=[];
+ const words=t=>t.replace(/[≤≥<>=≠x]/gi,c=>({'≤':'меньше или равно','≥':'больше или равно','<':'меньше','>':'больше','=':'равно','≠':'не равно','x':'икс'})[c.toLowerCase()]);
+ function visit(n){if(n.t==='atom'){if(n.chg)changes.push('Вместо «'+words(n.t1)+'» получаем «'+words(n.t0)+'».')}else if(n.t==='not')visit(n.k);else n.k.forEach(visit)}
+ visit(s.tree);return [...new Set(changes)].join(' ')}
 function dbeats(ast,neg,intro,from){const st=derive(ast,neg);return st.slice(from||0).map((s,i)=>[saySt(s,i===0&&!from?intro:''),()=>{STG.querySelectorAll('.xr').forEach(e=>e.classList.add('old'));A(`<div class="xr"><span class="xl">${LAB[s.kind]}</span>${rn(s.tree,true)}</div>`);if(s.kind==='wrap')A('<div class="lmp"><span class="lb f">ЛОЖЬ</span> ➜ ¬ ➜ <span class="lb t">ИСТИНА</span></div>')}])}
 /* разбор задачи */
 function winCells(m){if(m.list)return m.list;let lo,hi;if(m.mode==='max'){hi=+m.ans+3;lo=hi-17}else if(m.mode==='min'){lo=+m.ans-3;hi=lo+17}else{lo=m.sol[0]-3;hi=lo+17}return RG(Math.max(lo,m.d0),Math.min(hi,m.d1))}
@@ -204,7 +217,7 @@ const LEC=[
 ['Отрицание — это «не», знак ¬. Оно переворачивает истину в ложь, а ложь в истину.',()=>{CLR();A(`<table class="tt"><tr><th>A</th><th>¬A</th></tr><tr><td>0</td><td class="t">1</td></tr><tr style="animation-delay:.5s"><td>1</td><td class="f">0</td></tr></table>`)}],
 ...dbeats(parseExpr('¬(x > 5)'),false,'А что значит «не икс больше пяти»? Смотри, как переворачивается знак сравнения.').map((b,i)=>i===0?[b[0],()=>{CLR();b[1]()}]:b),
 ['На числовой ленте: синим — икс больше пяти, оранжевым — всё остальное, то есть икс меньше или равно пяти.',()=>{CLR();A(NS2(RG(1,10)));LIT(n=>n>5,'ka');LIT(n=>n<=5,'kb')}],
-['Запомни: строгое неравенство превращается в нестрогое противоположное, а нестрогое — в строгое.',()=>{CLR();A(`<table class="tt">${[['¬(x > a)','x ≤ a'],['¬(x < a)','x ≥ a'],['¬(x ≥ a)','x < a'],['¬(x ≤ a)','x > a']].map((r,i)=>`<tr style="animation-delay:${i*.4}s"><td>${esc(r[0])}</td><td class="t">${esc(r[1])}</td></tr>`).join('')}</table>`)}]],
+['Чётное становится нечётным, делится становится не делится. Запомни: строгое неравенство превращается в нестрогое противоположное, а нестрогое — в строгое.',()=>{CLR();A(`<table class="tt">${[['¬(x > a)','x ≤ a'],['¬(x < a)','x ≥ a'],['¬(x ≥ a)','x < a'],['¬(x ≤ a)','x > a']].map((r,i)=>`<tr style="animation-delay:${i*.4}s"><td>${esc(r[0])}</td><td class="t">${esc(r[1])}</td></tr>`).join('')}</table>`)}]],
 q:{q:'Чему равно ¬(x < 7)?',o:['x > 7','x ≥ 7','x ≤ 7'],a:1}},
 {e:'🤝',h:'И (∧): пересечение',b:[
 ['Конъюнкция — это «И», знак ∧. Она истинна только тогда, когда истинны оба высказывания.',()=>{CLR();A('<div class="stmt">A ∧ B</div>')}],
@@ -294,7 +307,7 @@ function render(){document.documentElement.dataset.theme=S.theme;stat();$('nav')
 function theoryView(){const i=Math.min(S.step,LEC.length-1),s=LEC[i],n=LEC.length;S.thSteps[i]=1;if(Object.keys(S.thSteps).length>=n)S.thDone=true;save();QOK=false;
  return `<div class="card"><span class="pill">📖 Мини-лекция · шаг ${i+1} из ${n}</span><div class="dots">${LEC.map((x,k)=>`<i class="${S.thSteps[k]?'d':''} ${k===i?'c':''}"></i>`).join('')}</div><h2><span class="e">${s.e}</span>${s.h}</h2><div class="pl">${plHTML()}</div>
  <div class="row"><button class="btn" ${i?'':'disabled'} onclick="lstep(-1)">← Назад</button><button id="nxt" class="btn pri" onclick="lstep(1)">${i<n-1?'Дальше →':'К тесту →'}</button></div>
- <div class="skipbar"><button onclick="memoOpen()">📚 Памятки</button><button onclick="genModal('bounds')">🎲 Потренироваться</button><button onclick="go('task','1')">✏️ Сразу к задачам</button></div></div>`}
+ <div class="skipbar"><button onclick="genModal('bounds')">🎲 Потренироваться</button><button onclick="go('task','1')">✏️ Сразу к задачам</button></div></div>`}
 function lstep(d){stopSay();const n=S.step+d;if(n>=LEC.length){go('test');return}S.step=Math.max(0,n);save();render();scrollTo(0,0)}
 function qModal(q){openModal(`<div class="qm"><div style="font-size:52px">🧐</div><h2>Проверь себя</h2><p style="font-size:21px;font-weight:800">${esc(q.q)}</p><div class="opts">${q.o.map((x,j)=>`<button class="opt" onclick="qpick(this,${j})">${esc(x)}</button>`).join('')}</div><div id="qf" style="min-height:30px;font-weight:800;margin-top:10px"></div></div>`)}
 function qpick(b,j){const i=Math.min(S.step,LEC.length-1),q=LEC[i].q,ok=j===q.a;b.classList.add(ok?'ok':'bad');$('qf').textContent=ok?'🎉 Верно! Идём дальше…':'🤔 Подумай ещё раз';if(ok){QOK=true;confetti();setTimeout(()=>{if(!$('modal').classList.contains('show'))return;closeModal();if(S.view==='theory'&&Math.min(S.step,LEC.length-1)===i){if(i<LEC.length-1)lstep(1);else{const nb=$('nxt');if(nb)nb.classList.add('glow')}}},1200)}else{b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),500)}}
@@ -307,11 +320,11 @@ function tnav(d){S.teI=Math.max(0,Math.min(TEST.length-1,(S.teI||0)+d));save();r
 function teReset(){S.te={};S.teI=0;save();render()}
 function taskView(){const T=getT(S.cur),D=dn(T.key);
  return `<div class="card"><span class="pill ${T.isA?'an':''}">${T.isA?'🔁 Аналог':'⭐ Прототип'} · задание ${T.n} из ${PT.length}</span><h2>Задание ${T.n}${T.isA?' · аналог':''}</h2>${T.isA?'<div class="fb inf">🔁 Аналог без подсказок: реши сам и закрепи способ.</div>':''}
- <div class="cond" id="cond">${esc(T.text).replace(/\n/g,'<br>')}</div>
- <div class="row">${T.isA?'':`<button class="btn" onclick="hint()">💡 Решение-подсказка</button><button class="btn" onclick="solveTask()">🎬 Разбор с анимацией</button>`}<button class="btn" onclick="genModal()">🎲 Новый аналог</button><button class="btn" onclick="memoOpen()">📚 Памятки</button><button class="btn" onclick="go('theory')">📖 Лекция</button></div>
+ <div class="cond" id="cond">${T.text.trim().split('\n').map((line,i,lines)=>i===lines.length-1?'<strong>'+esc(line)+'</strong>':esc(line)).join('<br>')}</div>
+ <div class="row">${T.isA?'':`<button class="btn" onclick="hint()">💡 Решение-подсказка</button><button class="btn" onclick="solveTask()">🎬 Разбор с анимацией</button>`}</div>
  ${D.hint&&!T.isA?`<div class="sol">${T.sol}</div>`:''}
  <p style="margin:8px 0 4px;font-weight:700">📏 Числовая прямая (рисуй пальцем или мышью):</p><canvas id="cv" width="900" height="150"></canvas><div class="row"><button class="btn sm" onclick="cvClear()">🧽 Очистить</button></div>
- <textarea id="cm" rows="2" placeholder="Заметки и комментарий для учителя…" oninput="S.comments[S.cur]=this.value;save()">${esc(S.comments[S.cur]||'')}</textarea>
+
  <div class="ans"><input id="ans" autocomplete="off" placeholder="Ответ…" onkeydown="if(event.key==='Enter')check()"><button class="btn pri" onclick="check()">Проверить ✔️</button></div><div id="fb">${D.ok?'<div class="fb ok">✅ Задание уже решено</div>':''}</div>
  <div class="skipbar"><button onclick="skip()">⏭ Пропустить</button></div></div>`}
 function nextKey(){const n=parseInt(S.cur);return n<PT.length?String(n+1):null}
@@ -326,18 +339,31 @@ function skip(){const D=dn(S.cur);D.skip=true;save();const nk=nextKey();go('task
 /* прямая */
 let cvDraw=false;
 function cvInit(){const c=$('cv');if(!c)return;const x=c.getContext('2d'),key=S.cur;
- const axis=()=>{x.fillStyle='#fff';x.fillRect(0,0,900,150);x.strokeStyle='#5b6cff';x.lineWidth=3;x.beginPath();x.moveTo(20,100);x.lineTo(880,100);x.stroke();x.beginPath();x.moveTo(880,100);x.lineTo(868,93);x.moveTo(880,100);x.lineTo(868,107);x.stroke();x.lineWidth=1.5;for(let i=0;i<17;i++){x.beginPath();x.moveTo(50+i*50,94);x.lineTo(50+i*50,106);x.stroke()}x.strokeStyle='#e5484d';x.lineWidth=3};
- axis();const im=S.drawings[key];if(im){const i=new Image();i.onload=()=>x.drawImage(i,0,0);i.src=im}
+ const axis=()=>{x.fillStyle='#fff';x.fillRect(0,0,900,150);x.strokeStyle='#5b6cff';x.lineWidth=3;x.beginPath();x.moveTo(20,100);x.lineTo(880,100);x.stroke();x.beginPath();x.moveTo(880,100);x.lineTo(868,93);x.moveTo(880,100);x.lineTo(868,107);x.stroke();x.lineWidth=1.5;const m=parseTask(getT(key).text), values=m.list||[...m.exprS.matchAll(/-?\d+/g)].flatMap(match=>{const n=Number(match[0]);return [n-1,n,n+1]}).filter(n=>n>=m.d0&&n<=m.d1);
+ if(!m.list){
+  const first=m.sol[0],last=m.sol.at(-1);
+  for(const boundary of [first,last,m.d0,m.d1]){
+   if(Number.isFinite(boundary)&&Math.abs(boundary)<20000)for(const delta of [-1,0,1]){
+    const v=boundary+delta;if(v>=m.d0&&v<=m.d1)values.push(v)
+   }
+  }
+  if(!values.length)values.push(...winCells(m))
+ }
+ const nums=[...new Set(values)].sort((a,b)=>a-b), labels=[];
+ for(const n of nums){if(labels.length&&n-labels.at(-1)>1)labels.push('…');labels.push(n)}
+ x.font='bold 18px sans-serif';x.textAlign='center';x.fillStyle='#21253b';
+ labels.forEach((v,i)=>{const px=50+i*800/Math.max(1,labels.length-1);x.fillText(String(v),px,132);if(v==='…')return;x.beginPath();x.moveTo(px,94);x.lineTo(px,106);x.stroke()});x.strokeStyle='#e5484d';x.lineWidth=3};
+ axis();const im=S.drawings[key];if(im){const i=new Image();i.onload=()=>{x.drawImage(i,0,0);x.save();x.beginPath();x.rect(0,110,900,40);x.clip();axis();x.restore()};i.src=im}
  const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*900/r.width,(e.clientY-r.top)*150/r.height]};
  c.onpointerdown=e=>{cvDraw=true;const[a,b]=pos(e);x.strokeStyle='#e5484d';x.lineWidth=3;x.lineCap='round';x.beginPath();x.moveTo(a,b);c.setPointerCapture(e.pointerId)};
  c.onpointermove=e=>{if(!cvDraw)return;const[a,b]=pos(e);x.lineTo(a,b);x.stroke()};
  c.onpointerup=()=>{if(cvDraw){cvDraw=false;S.drawings[key]=c.toDataURL('image/png');save()}};c._axis=axis}
 function cvClear(){const c=$('cv');c._axis();delete S.drawings[S.cur];save()}
 /* памятки, отчёт, имя, сохранение */
-function memoOpen(){stopSay();openModal(`<h2>📚 Памятки</h2><div class="row">${speedUI()}</div><div class="stk">${MEMO.map((m,i)=>`<div class="st"><h4>${m[0]} <button class="say" onclick="say('m${i}',MEMO[${i}][1],this)">🔊</button></h4><div>${esc(m[1])}</div></div>`).join('')}</div>`)}
-function reportOpen(){const rows=PT.map(p=>{const d=S.done[p.n]||{},a=S.done[p.n+'a']||{},st=d.ok?(d.first?'🏆 с 1-й попытки':d.hint?'✅ с подсказкой':'✅'):d.skip?'⏭ пропущено':'—';return `<tr><td>${p.n}</td><td>${esc(p.text).replace(/\n/g,'<br>')}</td><td>${st}${d.att?` · попыток: ${d.att}`:''}</td><td>${a.ok?'✅':a.att?'❌ в процессе':'—'}</td><td>${esc(S.comments[p.n]||'')}${S.drawings[p.n]?`<br><img src="${S.drawings[p.n]}" style="max-width:240px">`:''}</td></tr>`}).join('');
+function memoOpen(){stopSay();openModal(`<h2>📚 Памятки</h2><div class="row">${speedUI()}</div><div class="stg">${MEMO.map((m,i)=>`<div class="st ${['idea','formula','steps','example','warn'][i%5]}"><span class="tag">Правило</span><h3>${m[0]}</h3><div>${esc(m[1])}</div><button class="spk say" onclick="say('m${i}',MEMO[${i}][1],this)">🔊 Послушать</button></div>`).join('')}</div>`)}
+function reportOpen(){const rows=PT.map(p=>{const d=S.done[p.n]||{},a=S.done[p.n+'a']||{},st=d.ok?(d.first?'🏆 с 1-й попытки':d.hint?'✅ с подсказкой':'✅'):d.skip?'⏭ пропущено':'—';return `<tr><td>${p.n}</td><td>${esc(p.text).replace(/\n/g,'<br>')}</td><td>${st}${d.att?` · попыток: ${d.att}`:''}</td><td>${a.ok?'✅':a.att?'❌ в процессе':'—'}</td><td>${S.drawings[p.n]?`<br><img src="${S.drawings[p.n]}" style="max-width:240px">`:''}</td></tr>`}).join('');
  const tr=Object.keys(S.te).length,tok=TEST.filter((q,i)=>S.te[i]===q.a).length;
- openModal(`<h2>📊 Отчёт: ${esc(S.name||'Ученик')}</h2><p>Теория: ${Object.keys(S.thSteps).length}/${LEC.length} шагов. Тест: ${tr}/${TEST.length} отвечено, верно ${tok}.</p><table class="rep"><tr><th>№</th><th>Условие</th><th>Прототип</th><th>Аналог</th><th>Заметки</th></tr>${rows}</table><div class="row"><button class="btn pri" onclick="window.print()">🖨️ Печать</button></div>`)}
+ openModal(`<h2>📊 Отчёт: ${esc(S.name||'Ученик')}</h2><p>Теория: ${Object.keys(S.thSteps).length}/${LEC.length} шагов. Тест: ${tr}/${TEST.length} отвечено, верно ${tok}.</p><table class="rep"><tr><th>№</th><th>Условие</th><th>Прототип</th><th>Аналог</th><th>Числовая прямая</th></tr>${rows}</table><div class="row"><button class="btn pri" onclick="window.print()">🖨️ Печать</button></div>`)}
 function askName(){openModal(`<h2>👋 Как тебя зовут?</h2><div class="ans"><input id="nm" value="${esc(S.name)}" placeholder="Имя…" onkeydown="if(event.key==='Enter')setName()"><button class="btn pri" onclick="setName()">Готово</button></div>`)}
 function setName(){const v=$('nm').value.trim();if(!v)return;S.name=v;save();closeModal();render()}
 function toggleTheme(){S.theme=S.theme==='dark'?'light':'dark';save();render()}

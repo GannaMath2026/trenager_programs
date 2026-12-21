@@ -47,7 +47,7 @@
       save();return {record:project(),outcome:{}};
     }
     if(action.startsWith('it-')){
-      const work=data.assignmentId&&identity.homework.find(item=>item.id===data.assignmentId&&item.trainer==='it1');
+      const work=data.assignmentId&&identity.homework.find(item=>item.id===data.assignmentId&&['it1','it2','it3'].includes(item.trainer));
       if(data.assignmentId&&!work)throw new Error('ДЗ больше не доступно.');
       const store=(progress.itProgress??={})[work?.id||'practice']??={tasks:{},quiz:{}};
       keys??=await (await fetch(url('it1-keys.json'))).json();

@@ -4,7 +4,7 @@ const path=require('node:path');
 const {createHash,createCipheriv,randomBytes,randomUUID}=require('node:crypto');
 const keys=require('./it1-keys.json');
 const files=['app.js','bank24.json','cabinet.css','cabinet-oge.css','draw24.js','it1-bridge.js','it1-catalog.json',
-  'it1-trainer.js','it1.html','math-config.js','mathjax.js','oge.css','pages-client.js','proof24.js','report.js','speech24.js','style.css'];
+  'it1-trainer.js','it1.html','it2.html','it3.html','it-cabinet.css','it-cabinet.js','it2-catalog.json','it3-catalog.json','math-config.js','mathjax.js','oge.css','pages-client.js','proof24.js','report.js','speech24.js','style.css'];
 
 async function writePages(source,output,state) {
   const pupils={};

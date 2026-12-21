@@ -250,7 +250,7 @@ button.bn{cursor:pointer}button.bn:hover{box-shadow:0 0 0 3px var(--pri)}
 </head>
 <body>
 <div class="top" id="topbar"><div class="ttl">🔐<div><small>ОГЭ · ИНФОРМАТИКА</small>Задание 2: Шифровки</div></div><span class="who" id="whoBtn" onclick="setName()" style="cursor:pointer">👤</span><div class="pbar"><i id="pb"></i></div><span class="ptxt" id="ptxt"></span><button class="btn sm mbtn" onclick="$('side').classList.toggle('open')">☰ Меню</button>
-<div class="tbtns"><button class="hb" onclick="memoOpen()">📚 Памятки</button><button class="hb" onclick="openReport()">📊 Отчёт</button><button class="hb" onclick="saveApp()">💾 Сохранить</button><button class="hb" onclick="openTeacher()">👩‍🏫 Учитель</button><button class="hb" onclick="toggleTheme()">🌗</button></div></div>
+<div class="tbtns"><button class="hb" onclick="go('task',cur()?.id||vis()[0]?.id);toolsToggle(true)">🧰 Помощник</button><button class="hb" onclick="memoOpen()">📚 Памятки</button><button class="hb" onclick="openReport()">📊 Отчёт</button><button class="hb" onclick="openTeacher()">👩‍🏫 Учитель</button><button class="hb" onclick="toggleTheme()">🌗</button></div></div>
 <div id="hwbar"></div>
 <nav id="nav"></nav>
 <div class="wrap"><aside class="side" id="side"></aside><main id="view"></main></div>
@@ -321,7 +321,7 @@ function ilCut(code,cuts,letters){const c=Array.from(code),b=[0].concat(cuts,[c.
 function tblHTML(table,num){const chunk=num?11:table.length;let h='';
  for(let i=0;i<table.length;i+=chunk){const part=table.slice(i,i+chunk);h+=`<table class="ct"><tr><th>Буква</th>${part.map(p=>`<td class="L">${esc(p[0])}</td>`).join('')}</tr><tr><th>${num?'Номер':'Код'}</th>${part.map(p=>`<td class="C">${esc(p[1])}</td>`).join('')}</tr></table>`}
  return `<div class="ctw">${h}</div>`}
-function hl(s){const re=/(\d+|наименьш\p{L}*|скольк\p{L}*|не повторя\p{L}*|повторя\p{L}*|единственн\p{L}*|только одн\p{L}*|без запятых|без пробелов)/giu;let out='',last=0,m;
+function hl(s){const re=/(\d+|наименьш\p{L}*|не повторя\p{L}*|повторя\p{L}*|единственн\p{L}*|только одн\p{L}*|без запятых|без пробелов)/giu;let out='',last=0,m;
  while((m=re.exec(s))){out+=esc(s.slice(last,m.index));out+=`<span class="${/^\d/.test(m[0])?'hn':'hk'}">${esc(m[0])}</span>`;last=m.index+m[0].length}
  return (out+esc(s.slice(last))).replace(/\n/g,'<br>')}
 
@@ -420,7 +420,7 @@ function treeHTML(key){const w=U(key),R=REG[key],code=sym(R.codes[w.ci]).join(''
  else h+='<div class="wsum" style="color:var(--mut);font-weight:600">Нажми на ветку, чтобы раскрыть её варианты.</div>';return h}
 function wHTML(key){const w=U(key),R=REG[key];let h=`<div class="wg" id="w_${key}">`;
  if(R.codes.length>1)h+='<div class="csel">'+R.codes.map((c,i)=>`<button class="chip2 ${i===w.ci?'on':''}" onclick="wSet('${key}','ci',${i})">${i+1}) ${esc(c)}</button>`).join('')+'</div>';
- if(R.tabs==='both')h+=`<div class="wtabs"><button class="chip2 ${w.tab==='cut'?'on':''}" onclick="wSet('${key}','tab','cut')">✂️ Резак</button><button class="chip2 ${w.tab==='tree'?'on':''}" onclick="wSet('${key}','tab','tree')">🌳 Дерево вариантов</button></div>`;
+ if(R.tabs==='both')h+=`<div class="wtabs"><button class="chip2 ${w.tab==='cut'?'on':''}" onclick="wSet('${key}','tab','cut')">✂️ Резак</button><button class="chip2 ${w.tab==='tree'?'on':''}" onclick="wSet('${key}','tab','tree')">${/^[tb]_/.test(key)?'Готовое дерево · подсказка со штрафной задачей':'🌳 Дерево вариантов'}</button></div>`;
  if(w.tab==='cut')h+=`<div class="wmode"><button class="chip2 ${w.mode==='start'?'on':''}" onclick="wSet('${key}','mode','start')">→ С начала</button><button class="chip2 ${w.mode==='end'?'on':''}" onclick="wSet('${key}','mode','end')">← С конца</button><button class="chip2 ${w.mode==='free'?'on':''}" onclick="wSet('${key}','mode','free')">✋ Свободно</button><button class="chip2" onclick="wSet('${key}','mode','${w.mode}')">↺ Сброс</button></div>`+cutHTML(key);
  else h+=`<div class="wsum">🌳 Дерево открывается в отдельном окне: там условие, таблица и дерево.</div><div class="row"><button class="btn pri" onclick="openTree('${key}')">🌳 Открыть дерево вариантов</button></div>`;
  return h+'</div>'}
@@ -432,7 +432,7 @@ function theoryView(){const i=Math.min(S.step,LEC.length-1),s=LEC[i];S.thSteps[i
  ${s.demo?`<div><b>🎮 Попробуй сам</b>${wHTML(s.demo)}</div>`:''}
  <div class="vbar"><button class="btn sm pri say" onclick="sayLec(${i},this)">🔊 Послушать</button>${speedUI()}</div>
  <div class="row"><button class="btn" ${i?'':'disabled'} onclick="lstep(-1)">← Назад</button><button class="btn pri" onclick="lstep(1)">${i<LEC.length-1?'Дальше →':'К тесту →'}</button></div>
- <div class="skipbar"><button onclick="skipTheory()">⏭ Пропустить теорию (это отразится в отчёте)</button><button onclick="memoOpen()">📚 Памятки</button><button onclick="go('task','${(vis()[0]||{}).id}')">✏️ Сразу к задачам</button></div></div>`}
+ <div class="skipbar"><button onclick="skipTheory()">⏭ Пропустить теорию (это отразится в отчёте)</button><button onclick="go('task','${(vis()[0]||{}).id}')">✏️ Сразу к задачам</button></div></div>`}
 function lstep(d){stopSay();if(S.step+d>=LEC.length){go('test');return}S.step=Math.max(0,S.step+d);save();render();window.scrollTo(0,0)}
 function skipTheory(){if(!S.thDone)S.thSkip=true;save();go('test')}
 function memoOpen(){stopSay();S.memoOpen=true;save();$('mbody').innerHTML=`<h2>📚 Памятки</h2><div class="vbar">${speedUI()}</div>`+MEMO.map((m,i)=>`<div class="stk c-${m.c}"><div class="sh"><span class="ic">${m.e}</span>${m.h}<button class="btn sm say" onclick="sayMemo(${i},this)">🔊</button></div><div class="sb">${m.t}</div></div>`).join('');$('modal').classList.add('show')}
@@ -447,7 +447,7 @@ function pick(i,j){if(S.te[i]!==undefined)return;S.te[i]=j;if(j===TEST[i].a)conf
 function teReset(){S.te={};save();render()}
 
 /* ===== задачи ===== */
-function condHTML(t,sid){return `<div class="cond selzone"><div class="rib"><span>📝 Условие · ${esc(tLabel(t))}</span><span class="tip">🖱️ Выдели слово — покажу, сколько в нём символов</span></div><div class="cb"><div>${hl(t.intro)}</div>${t.extra?`<div style="margin-top:6px">${hl(t.extra)}</div>`:''}${tblHTML(t.table,t.num)}${t.codes.map((c,i)=>`<div class="codeln">🔐 ${t.codes.length>1?`<small>${i+1})</small> `:''}${esc(c)}</div>`).join('')}<div class="qbox">❓ ${hl(t.q)}</div></div></div>`}
+function condHTML(t,sid){return `<div class="cond selzone"><div class="rib"><span>📝 Условие · ${esc(tLabel(t))}</span><span class="tip">🖱️ Выдели слово — покажу, сколько в нём символов</span></div><div class="cb"><div>${esc(t.intro)}</div>${t.extra?`<div style="margin-top:6px">${esc(t.extra)}</div>`:''}${tblHTML(t.table,t.num)}${t.codes.map((c,i)=>`<div class="codeln">🔐 ${t.codes.length>1?`<small>${i+1})</small> `:''}${esc(c)}</div>`).join('')}<div class="qbox">❓ ${hl(t.q)}</div></div></div>`}
 function hintSteps(t){const L=t.table.map(p=>strip(p[1]).length),mx=Math.max.apply(null,L),mn=Math.min.apply(null,L),f=t.ans.split('|')[0],H=[];
  const code0=strip(t.codes[0]);
  if(t.kind==='decode'){H.push('📋 Посмотри на таблицу: какие коды короткие, какие длинные? Есть ли коды с одинаковым началом?');if(mx===mn)H.push(`📏 Все коды одной длины (${mx}) — режь цепочку на равные куски.`);H.push('✂️ Открой Резак и режь с начала (или с конца!) так, чтобы каждый кусок был кодом из таблицы.');if(t.nodup)H.push('🙅 Если способов несколько — оставь тот, где буквы не повторяются.');H.push('🌳 Застрял? Раскрой ветки в Дереве вариантов: ✖ — тупик, возвращайся и выбирай другой код.',`🔑 Слово начинается с буквы «${esc(f[0])}».`,`🔑 Начало слова: «${esc(f.slice(0,2))}».`)}
@@ -464,7 +464,7 @@ function taskView(t){const V=vis(),i=V.indexOf(t),done=!!S.done[t.id],hs=S.hint[
  <div class="ans"><input id="ans" autocomplete="off" placeholder="Твой ответ…" ${done?`value="${esc(t.ans.split('|')[0])}" disabled class="okk"`:''} onkeydown="if(event.key==='Enter')check()"><button class="btn good" ${done?'disabled':''} onclick="check()">✅ Проверить</button><button class="btn" onclick="openBoard()">🖍️ Доска</button></div>
  <div id="fb"></div>${done?`<div class="solvd ${hs?'h':''}">${hs?'💡 Решено с подсказкой':'🎉 Верно! Решено самостоятельно'} · ответ: ${esc(t.ans.split('|')[0])}</div>`:''}
  <div id="hintbox">${hintHTML(t)}</div>
- <div class="row">${done?'':`<button class="btn" id="hbtn" onclick="showHint()">💡 Подсказка (${hs||0}/${H.length})</button>`}<button class="btn" onclick="memoOpen()">📚 Памятки</button><button class="btn" onclick="go('theory')">📖 Лекция</button></div>
+ <div class="row">${done?'':`<button class="btn" id="hbtn" onclick="showHint()">💡 Подсказка (${hs||0}/${H.length})</button>`}</div>
  <h3 style="margin:16px 0 0">🧰 Помощники</h3>${wHTML('t_'+t.id)}
  <div class="row"><button class="btn" ${i?'':'disabled'} onclick="nav(-1)">← Назад</button>${done?'':'<button class="btn" onclick="skipTask()">⏭ Пропустить</button>'}<button class="btn pri" onclick="nav(1)">${i<V.length-1?'Дальше →':'К отчёту →'}</button></div></div>`}
 function nav(d){const V=vis(),i=V.indexOf(cur()),n=V[i+d];if(n)go('task',n.id);else if(d>0)openReport()}
@@ -473,8 +473,16 @@ const norm=s=>String(s).toUpperCase().replace(/Ё/g,'Е').replace(/[^0-9A-ZА-Я
 function fb(m,c,id){const e=$(id||'fb');if(e)e.innerHTML=`<div class="fb ${c}">${m}</div>`}
 function check(src){const t=cur(),inp=$(src==='b'?'bans':'ans'),fid=src==='b'?'bfb':'fb';const v=norm(inp.value);if(!v){fb('Впиши ответ 🙂','warn',fid);return}
  S.tried[t.id]=(S.tried[t.id]||0)+1;
- if(t.ans.split('|').some(a=>norm(a)===v)){S.done[t.id]=1;delete S.skip[t.id];save();if(!S.hint[t.id])confetti();fb(S.hint[t.id]?'💡 Верно, но с подсказкой. Следующее задание…':'🎉 Верно! Переходим дальше…','ok',fid);renderNav();renderTop();clearTimeout(autoT);autoT=setTimeout(()=>autoNext(src),1800)}
+ if(t.ans.split('|').some(a=>norm(a)===v)){if(S.treePenalty?.[t.id]){
+   if(src==='b')closeBoard();
+   openModal('<h2>Верно! Реши штрафную задачу самостоятельно</h2>'+condHTML(S.treePenalty[t.id])+'<div class="ans"><input id="penAns" placeholder="Ответ"><button class="btn pri" onclick="checkPenalty()">Проверить</button></div><div id="penFb"></div>');return
+  }S.done[t.id]=1;delete S.skip[t.id];save();if(!S.hint[t.id])confetti();fb(S.hint[t.id]?'💡 Верно, но с подсказкой. Следующее задание…':'🎉 Верно! Переходим дальше…','ok',fid);renderNav();renderTop();clearTimeout(autoT);autoT=setTimeout(()=>autoNext(src),1800)}
  else{S.err[t.id]=(S.err[t.id]||0)+1;save();fb('❌ Пока не то. Проверь разрезание: каждый кусок — код из таблицы? Можно открыть Резак или Дерево.','bad',fid);renderNav()}}
+function checkPenalty(){
+ const t=cur(),p=S.treePenalty[t.id];
+ if(!p.ans.split('|').some(a=>norm(a)===norm($('penAns').value))){$('penFb').textContent='Пока неверно. Попробуй ещё раз.';return}
+ delete S.treePenalty[t.id];S.done[t.id]=1;delete S.skip[t.id];save();closeModal();render();autoNext()
+}
 function autoNext(src){const V=vis(),i=V.indexOf(cur());const nx=V.slice(i+1).concat(V.slice(0,i)).find(t=>!S.done[t.id]);
  if(src==='b'){if(nx){S.cur=nx.id;save();renderBoard();render()}else{closeBoard();openReport()}}else{if(nx)go('task',nx.id);else{render();openReport()}}}
 function confetti(){const em=['🎉','✨','⭐'];for(let i=0;i<9;i++){const s=document.createElement('span');s.className='cf';s.textContent=em[i%3];s.style.left=(42+Math.random()*16)+'%';s.style.setProperty('--dx',(Math.random()*160-80)+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),1100)}}
@@ -488,7 +496,7 @@ function renderBoard(){const t=cur(),V=vis(),i=V.indexOf(t),done=!!S.done[t.id],
  $('board').innerHTML=`<div class="bw"><div class="btop"><b>🖍️ Доска · задание ${i+1} из ${V.length}</b><button class="btn sm" onclick="closeBoard();render()">✕ Закрыть</button></div>${condHTML(t)}
  <div class="bdraw"><div class="btools">${cols.map(c=>`<button class="sw ${BD.color===c&&!BD.erase?'on':''}" style="background:${c}" onclick="BD.color='${c}';BD.erase=false;renderBoardKeep()"></button>`).join('')}<button class="chip2 ${BD.erase?'on':''}" onclick="BD.erase=!BD.erase;renderBoardKeep()">🧽 Ластик</button><button class="chip2" onclick="BD.size=BD.size>=8?2:BD.size+2">✏️ толщина</button><button class="chip2" onclick="clearCv()">🗑️ Очистить</button></div><div class="bcv"><canvas id="cv"></canvas></div></div>
  <div class="ans" style="margin-top:10px"><input id="bans" autocomplete="off" placeholder="Ответ…" ${done?`value="${esc(t.ans.split('|')[0])}" disabled class="okk"`:''} onkeydown="if(event.key==='Enter')check('b')"><button class="btn good" ${done?'disabled':''} onclick="check('b')">✅ Ответ</button><button class="btn pri" onclick="bnav(1)">Далее →</button></div>
- <div id="bfb"></div><div class="row"><button class="btn" onclick="showHint('b')">💡 Подсказка</button><button class="btn" onclick="memoOpen()">📚 Памятки</button><button class="btn" onclick="closeBoard();go('theory')">📖 Лекция</button><button class="btn" onclick="BD.tools=!BD.tools;renderBoardKeep()">🧰 Помощники</button><button class="btn" onclick="bnav(-1)">← Назад</button></div><div id="bhint">${hintHTML(t)}</div>${BD.tools?wHTML('b_'+t.id):''}</div>`;
+ <div id="bfb"></div><div class="row"><button class="btn" onclick="showHint('b')">💡 Подсказка</button><button class="btn" onclick="closeBoard();go('theory')">📖 Лекция</button><button class="btn" onclick="BD.tools=!BD.tools;renderBoardKeep()">🧰 Помощники</button><button class="btn" onclick="bnav(-1)">← Назад</button></div><div id="bhint">${hintHTML(t)}</div>${BD.tools?wHTML('b_'+t.id):''}</div>`;
  initCv()}
 function renderBoardKeep(){saveImg();renderBoard()}
 function bnav(d){saveImg();const V=vis(),i=V.indexOf(cur()),n=V[i+d];if(n){S.cur=n.id;save();renderBoard();render()}else if(d>0){closeBoard();openReport()}}
@@ -580,8 +588,8 @@ function taskView(t){const V=vis(),i=V.indexOf(t),done=!!S.done[t.id],hs=S.hint[
  return `<div class="card">${head}${condHTML(t)}
  <div class="ans"><input id="ans" autocomplete="off" placeholder="Твой ответ…" ${done?`value="${esc(t.ans.split('|')[0])}" disabled class="okk"`:''} onkeydown="if(event.key==='Enter')check()"><button class="btn good" ${done?'disabled':''} onclick="check()">✅ Проверить</button><button class="btn" onclick="openBoard()">🖍️ Доска</button></div>
  <div id="fb"></div>${done?`<div class="solvd ${hs?'h':''}">${hs?'💡 Решено с подсказкой':'🎉 Верно! Решено самостоятельно'} · ответ: ${esc(t.ans.split('|')[0])}</div>`:''}
- <div id="hintbox">${hintHTML(t,'')}</div>
- <div class="row">${done?'':`<button class="btn" id="hbtn" onclick="showHint()">💡 Подсказка (${hs||0}/${H.length})</button>`}<button class="btn" onclick="toolsToggle(true)">🧰 Помощники</button><button class="btn" onclick="taskSolve()">🎬 Разбор</button><button class="btn" onclick="genModal(cur().sec)">🎲 Новый аналог</button><button class="btn" onclick="memoOpen()">📚 Памятки</button><button class="btn" onclick="go('theory')">📖 Лекция</button></div>
+ <div id="hintbox">${hintHTML(t,'')}</div><div class="row">${!done?t.codes.map((code,index)=>`<button class="btn" onclick="U('t_${t.id}').ci=${index};openTree('t_${t.id}')">Готовое дерево${t.codes.length>1?' №'+(index+1):''} · подсказка со штрафной задачей</button>`).join(''):''}</div>
+ <div class="row">${done?'':`<button class="btn" id="hbtn" onclick="showHint()">💡 Подсказка (${hs||0}/${H.length})</button>`}<button class="btn" onclick="taskSolve()">🎬 Разбор</button></div>
  <div class="row"><button class="btn" ${i?'':'disabled'} onclick="nav(-1)">← Назад</button>${done?'':'<button class="btn" onclick="skipTask()">⏭ Пропустить</button>'}<button class="btn pri" onclick="nav(1)">${i<V.length-1?'Дальше →':'К отчёту →'}</button></div></div>`}
 
 /* памятки в стиле 1-ласт */
@@ -600,7 +608,7 @@ function treeAttempts(key,n){const w=U(key),R=REG[key],code=sym(R.codes[w.ci]).j
  out.sort((a,b)=>a.len-b.len);return{rem:rem,list:out}}
 function treeHTML(key){const w=U(key),R=REG[key],code=sym(R.codes[w.ci]).join(''),rev=w.dir==='end';
  const NW=210,NH=50,GX=10,GY=30;let leaf=0,maxd=0;const nodes=[],edges=[];
- function build(n,p,d){n.p=p;n.d=d;const a=treeAttempts(key,n);n.rem=a.rem;n.fin=n.pos===code.length;n.kids=a.list.filter(x=>!x.bad).length;n.open=p==='r'||!!w.exp[p];n.ch=[];
+ function build(n,p,d){n.p=p;n.d=d;const a=treeAttempts(key,n);n.rem=a.rem;n.fin=n.pos===code.length;n.kids=a.list.filter(x=>!x.bad).length;n.open=/^[tb]_/.test(key)||p==='r'||!!w.exp[p];n.ch=[];
   if(n.open)a.list.forEach((k,i)=>{const c={l:k.l,c:k.c,pos:k.pos,word:k.word};if(k.bad){c.p=p+'.'+i;c.d=d+1;c.isbad=1;c.why=k.why;c.ch=[];c.open=false}else build(c,p+'.'+i,d+1);n.ch.push(c)});return n}
  const root=build({pos:0,word:''},'r',0);
  (function place(n){maxd=Math.max(maxd,n.d);if(n.ch.length){n.ch.forEach(place);n.x=(n.ch[0].x+n.ch[n.ch.length-1].x)/2}else{n.x=leaf*(NW+GX);leaf++}})(root);
@@ -610,9 +618,10 @@ function treeHTML(key){const w=U(key),R=REG[key],code=sym(R.codes[w.ci]).join(''
   if(n.p==='r')return `<div class="bn root" style="${sty}"><b>🔐 ${esc(code)}</b><small>${rev?'← идём с конца':'идём с начала →'}</small></div>`;
   if(n.isbad)return `<div class="bn bad" style="${sty}"><b>${esc(n.c)} → ? нет</b><small>(${esc(n.why)})</small></div>`;
   const cls=n.fin?'fin':(!n.kids?'dead':''),tail=n.fin?'✅ слово готово':!n.kids?'✖ тупик':n.open?'':'➕ раскрыть';
-  return `<button class="bn ${cls}" style="${sty}" onclick="wExp('${key}','${n.p}')"><b>${esc(n.c)} → ${esc(n.l)} · ГОТОВО: ${esc(n.word)}</b><small>${n.fin?'':'осталось: '+esc(n.rem)+' · '}${tail}</small></button>`};
+  return `<button class="bn ${cls}" style="${sty}" ${/^[tb]_/.test(key)?'disabled':`onclick="wExp('${key}','${n.p}')"`}><b>${esc(n.c)} → ${esc(n.l)} · ГОТОВО: ${esc(n.word)}</b><small>${n.fin?'':'осталось: '+esc(n.rem)+' · '}${tail}</small></button>`};
  const paths=edges.map(e=>{const a=e[0],b=e[1],x1=a.x+NW/2,y1=top(a)+NH,x2=b.x+NW/2,y2=top(b)-3;return `<path d="M${x1} ${y1} C${x1} ${y1+GY/2} ${x2} ${y2-GY/2} ${x2} ${y2}" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#ar_${key})"/>`}).join('');
  let h=`<div class="wmode"><button class="chip2 ${!rev?'on':''}" onclick="wSet('${key}','dir','start')">→ С начала</button><button class="chip2 ${rev?'on':''}" onclick="wSet('${key}','dir','end')">← С конца</button><button class="chip2" onclick="wAll('${key}')">🌲 Раскрыть всё</button><button class="chip2" onclick="wCollapse('${key}')">↩︎ Свернуть</button></div><div class="tree"><div class="tcv" style="width:${W}px;height:${H}px;margin:0 auto"><svg width="${W}" height="${H}"><defs><marker id="ar_${key}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>${paths}</svg>${nodes.map(nh).join('')}</div></div><div class="tleg">🟩 готово · 🟥 нет кода / тупик · ➕ нажми на ветку, чтобы раскрыть варианты</div>`;
+ if(/^[tb]_/.test(key))return h.slice(h.indexOf('<div class="tree">'),h.indexOf('<div class="tleg">'));
  if(w.total){const P=parsesAll(R.table,code);h+=`<div class="wsum">Полных расшифровок: <b>${P.length}</b>${P.length?' → '+P.map(x=>esc(x.join(''))+' ('+x.length+' букв)').join(', '):''}</div>`}
  return h}
 
@@ -630,7 +639,7 @@ function renderBoard(){const t=cur(),V=vis(),i=V.indexOf(t);if(BD.tid!==t.id){BD
  else body=`<div class="bpane">${lecBoardHTML()}</div>`;
  const pb=(p,e,l)=>`<button class="btn sm ${BD.pane===p?'pri':''}" onclick="bPane('${p}')">${e} ${l}</button>`;
  $('board').innerHTML=`<div class="bmod"><div class="btop2"><b>🖍️ Доска · задание ${i+1} из ${V.length}</b>${BD.pane!=='draw'?`<button class="btn sm pri" onclick="bPane('draw')">🖍️ Вернуться на доску</button>`:''}<button class="btn sm" onclick="closeBoard();render()">✕ Закрыть</button></div><div class="bcondw">${condHTML(t)}</div><div class="bbody">${body}</div>
- <div class="bbar"><input id="bans" class="ba" autocomplete="off" placeholder="Ответ…" ${done?`value="${esc(t.ans.split('|')[0])}" disabled`:''} onkeydown="if(event.key==='Enter')check('b')"><button class="btn good" ${done?'disabled':''} onclick="check('b')">✅ Ответ</button><span class="bfb" id="bfb"></span><span class="bsp"></span>${pb('draw','🖍️','Доска')}<button class="btn sm" onclick="showHint('b')">💡 Подсказка (${n}/${H.length})</button>${n?`<button class="btn sm" onclick="hintToggle('${t.id}','b')">${hid?'👁 Показать':'🙈 Скрыть'}</button>`:''}${pb('tools','🧰','Помощники')}${pb('memo','📚','Памятки')}${pb('lec','📖','Лекция')}<button class="btn" ${i?'':'disabled'} onclick="bnav(-1)">← Назад</button><button class="btn pri" onclick="bnav(1)">Далее →</button></div></div>`;
+ <div class="bbar"><input id="bans" class="ba" autocomplete="off" placeholder="Ответ…" ${done?`value="${esc(t.ans.split('|')[0])}" disabled`:''} onkeydown="if(event.key==='Enter')check('b')"><button class="btn good" ${done?'disabled':''} onclick="check('b')">✅ Ответ</button><span class="bfb" id="bfb"></span><span class="bsp"></span>${pb('draw','🖍️','Доска')}<button class="btn sm" onclick="showHint('b')">💡 Подсказка (${n}/${H.length})</button>${n?`<button class="btn sm" onclick="hintToggle('${t.id}','b')">${hid?'👁 Показать':'🙈 Скрыть'}</button>`:''}${pb('tools','🧰','Помощники')}<button class="btn" ${i?'':'disabled'} onclick="bnav(-1)">← Назад</button><button class="btn pri" onclick="bnav(1)">Далее →</button></div></div>`;
  if(!done&&prev&&$('bans'))$('bans').value=prev;
  if(BD.pane==='draw')initCv();centerTrees()}
 function initCv(){const c=$('cv');if(!c)return;const p=c.parentElement;c.width=Math.max(300,p.clientWidth);c.height=Math.max(200,p.clientHeight);const x=c.getContext('2d');x.lineCap='round';x.lineJoin='round';
@@ -641,7 +650,7 @@ function initCv(){const c=$('cv');if(!c)return;const p=c.parentElement;c.width=M
  c.onpointerup=c.onpointercancel=()=>{BD.draw=false;saveImg()}}
 
 /* отчёт: условие целиком, по левому краю */
-function repCond(t){return `<div class="rcond"><div>${hl(t.intro)}</div>${t.extra?`<div>${hl(t.extra)}</div>`:''}${tblHTML(t.table,t.num)}${t.codes.map((c,i)=>`<div class="codeln" style="font-size:18px">🔐 ${t.codes.length>1?(i+1)+') ':''}${esc(c)}</div>`).join('')}<div class="qbox">❓ ${hl(t.q)}</div></div>`}
+function repCond(t){return `<div class="rcond"><div>${esc(t.intro)}</div>${t.extra?`<div>${esc(t.extra)}</div>`:''}${tblHTML(t.table,t.num)}${t.codes.map((c,i)=>`<div class="codeln" style="font-size:18px">🔐 ${t.codes.length>1?(i+1)+') ':''}${esc(c)}</div>`).join('')}<div class="qbox">❓ ${hl(t.q)}</div></div>`}
 function repHTML(){const c=counts(),V=vis();
  return `<div class="report lt"><div class="rhead"><div class="rtitle">📊 ${REP_TITLE}</div><div class="rmeta">👤 ${esc(S.name||'Ученик')} · 📅 ${new Date().toLocaleDateString('ru-RU')}${S.hw?' · 📚 '+esc(S.hw):''}</div></div>
  <div class="tiles"><div class="t-g"><b>${c.done}</b>решено сам(а)</div><div class="t-y"><b>${c.doneh}</b>с подсказкой</div><div class="t-r"><b>${c.err}</b>с ошибками</div><div class="t-n"><b>${c.skip}</b>пропущено</div><div class="t-b"><b>${c.rest}</b>не решено</div><div class="t-r"><b>${c.tries}</b>неверных ответов</div><div class="t-y"><b>${c.hints}</b>открыто подсказок</div></div>
@@ -670,7 +679,20 @@ function hwLoad(i){const x=(S.hwList||[])[i];if(!x)return;S.assign=x.assign.slic
 function hwDel(i){if(!S.hwList)return;S.hwList.splice(i,1);save();tModal()}
 
 /* дерево — отдельная модалка */
-function openTree(key){TM=key;markTool(key);$('tmodal').innerHTML=`<div class="tmbox"><div class="tmhead"><button class="btn pri" onclick="closeTree()">← Назад к заданию</button><b style="flex:1">🌳 Дерево вариантов</b><button class="btn sm" id="tvb" onclick="treeVoiceToggle()"></button><button class="btn sm" onclick="closeTree()">✕</button></div><div class="tmbody" id="tmbody"></div></div>`;$('tmodal').classList.add('on');tvLabel();tmDraw(false);treeSpeak('Строим дерево вариантов. Нажимай на ветки, и я буду рассказывать каждый шаг.')}
+function openTree(key){
+ if(/^[tb]_/.test(key)){
+  const t=cur();if(!S.done[t.id]){
+   S.hint[t.id]=Math.max(1,S.hint[t.id]||0);
+   S.treePenalty ||= {};
+   if(!S.treePenalty[t.id]){
+    const sec=t.sec;
+    S.treePenalty[t.id]=(sec===5?genRepeat():sec===6||sec===7?genUnique(sec):genDecode(sec===3||sec===8?2:sec))||genDecode(2)
+   }
+   save()
+  }
+  openModal('<h2>Готовое дерево вариантов</h2>'+treeHTML(key));return
+ }
+ TM=key;markTool(key);$('tmodal').innerHTML=`<div class="tmbox"><div class="tmhead"><button class="btn pri" onclick="closeTree()">← Назад к заданию</button><b style="flex:1">🌳 Дерево вариантов</b><button class="btn sm" id="tvb" onclick="treeVoiceToggle()"></button><button class="btn sm" onclick="closeTree()">✕</button></div><div class="tmbody" id="tmbody"></div></div>`;$('tmodal').classList.add('on');tvLabel();tmDraw(false);treeSpeak('Строим дерево вариантов. Нажимай на ветки, и я буду рассказывать каждый шаг.')}
 function closeTree(){try{speechSynthesis.cancel()}catch(e){}const k=TM;TM=null;$('tmodal').classList.remove('on');$('tmodal').innerHTML='';if(k)wRedraw(k)}
 function treeVoiceToggle(){S.treeVoice=S.treeVoice===false;save();tvLabel();if(S.treeVoice===false){try{speechSynthesis.cancel()}catch(e){}}}
 function tvLabel(){const b=$('tvb');if(b)b.textContent=S.treeVoice===false?'🔇 Звук выкл':'🔊 Звук вкл'}
@@ -684,14 +706,15 @@ function tmDraw(sc){if(!TM)return;const key=TM,R=REG[key],w=U(key),b=$('tmbody')
 function wRedraw(key){if(TM===key){tmDraw(true);return}const el=$('w_'+key);if(!el)return;const tr=el.querySelector('.tree'),sl=tr?tr.scrollLeft:0,sy=tr?tr.scrollTop:0;el.outerHTML=wHTML(key);const n=$('w_'+key).querySelector('.tree');if(n){if(sl>0){n.scrollLeft=sl;n.scrollTop=sy;n.dataset.done=1}else centerTrees()}}
 
 /* озвучка шагов дерева */
-function cs(c){c=String(c);if(/^[.o]+$/.test(c))return c.split('').map(x=>x==='.'?'точка':'кружок').join(' ');return c}
+function cs(c){return spell(String(c))}
 function treeSpeak(text){if(S.treeVoice===false||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ru-RU';const v=speechSynthesis.getVoices().find(x=>/^ru/i.test(x.lang));if(v)u.voice=v;u.rate=Number(S.rate)||1.5;speechSynthesis.speak(u)}catch(e){}}
+function letterName(l){return 'а бэ вэ гэ дэ е ё жэ зэ и ий ка эль эм эн о пэ эр эс тэ у эф ха цэ че ша ща твёрдый_знак ы мягкий_знак э ю я'.split(' ')['АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ'.indexOf(l.toUpperCase())]?.replace('_',' ')||l}
 function treeSay(key,p){try{const R=REG[key],w=U(key),code=sym(R.codes[w.ci]).join('');let n={pos:0,word:''};const idx=p.split('.').slice(1).map(Number);
  for(let q=0;q<idx.length;q++){const a=treeAttempts(key,n).list[idx[q]];if(!a||a.bad)return;n={l:a.l,c:a.c,pos:a.pos,word:a.word}}
  const A=treeAttempts(key,n),kids=A.list.filter(x=>!x.bad).length;
- if(n.pos===code.length)treeSpeak('Берём код '+cs(n.c)+' — это буква '+n.l+'. Слово готово: '+n.word+'. Это полная расшифровка!');
- else if(!kids)treeSpeak('Берём код '+cs(n.c)+' — буква '+n.l+'. Получилось '+n.word+'. Осталось '+cs(A.rem)+', но для этого остатка нет подходящего кода. Это тупик, вернёмся назад.');
- else treeSpeak('Берём код '+cs(n.c)+' — это буква '+n.l+'. Получилось '+n.word+'. Осталось разобрать '+cs(A.rem)+'. Дальше вариантов: '+kids+'.')}catch(e){}}
+ if(n.pos===code.length)treeSpeak('Берём код '+cs(n.c)+' — это буква '+letterName(n.l)+'. Слово готово: '+n.word+'. Это полная расшифровка!');
+ else if(!kids)treeSpeak('Берём код '+cs(n.c)+' — буква '+letterName(n.l)+'. Получилось '+n.word+'. Осталось разобрать остаток кода: '+cs(A.rem)+', но для этого остатка нет подходящего кода. Это тупик, вернёмся назад.');
+ else treeSpeak('Берём код '+cs(n.c)+' — это буква '+letterName(n.l)+'. Получилось '+n.word+'. Осталось разобрать остаток кода: '+cs(A.rem)+'. Дальше вариантов: '+kids+'.')}catch(e){}}
 function treeSayAll(key){try{const R=REG[key],w=U(key),code=sym(R.codes[w.ci]).join(''),P=parsesAll(R.table,code);treeSpeak('Дерево раскрыто целиком. Полных расшифровок: '+P.length+(P.length===1?'. Это слово '+P[0].join('')+'.':'.'))}catch(e){}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b)return;const o=b.getAttribute('onclick')||'';if(o.indexOf("wAll('")===0){const k=o.split("'")[1];setTimeout(()=>treeSayAll(k),50)}});
 
@@ -743,7 +766,7 @@ const TB1=ilMap([['А','0'],['Б','1 0'],['В','1 1']]),TB3=ilMap([['А','1'],['
 const LEC2=[
 {b:[
 ['Шифровка — это когда каждую букву заменяют её кодом. Например, буква А — это просто ноль.',()=>{CLR();A('<div class="ill" id="mp1"></div>');STG.querySelector('#mp1').innerHTML=MAPH('А','0')}],
-['Буква Б — это один и ноль. А буква В — два раза единица.',()=>{STG.querySelector('#mp1').insertAdjacentHTML('beforeend',MAPH('Б','1 0')+MAPH('В','1 1'))}],
+['Буква бэ — это один и ноль. А буква вэ — два раза единица.',()=>{STG.querySelector('#mp1').insertAdjacentHTML('beforeend',MAPH('Б','1 0')+MAPH('В','1 1'))}],
 ['Такую таблицу кодов всегда дают в условии. Это наш словарь для расшифровки.',()=>{H('.map');A('<div class="pcap">📖 таблица кодов — наш словарь</div>')}],
 ['Зашифруем слово Б, А, В. Берём код каждой буквы: Б — один, ноль. А — ноль. В — один, один.',()=>{CLR();A(TP('10011',[[2,'Б'],[1,'А'],[2,'В']]));CUT(0);CUT(1,.4);CUT(2,.8)}],
 ['И записываем коды подряд, без пробелов. Получилась цепочка — это и есть шифровка.',()=>{UNCUT();A('<div class="pcap">цепочка: 1 0 0 1 1</div>')}],
@@ -766,9 +789,9 @@ q:{q:'Коды: А — 0, Б — 10, В — 11. Что за слово в цеп
 q:{q:'А — 1, Б — 10, В — 01. Сколько расшифровок у цепочки 101?',o:['1','2','3'],a:1}},
 {b:[
 ['Чтобы не пропустить ни одного варианта, рисуют дерево. Вверху — вся цепочка: один, ноль, один.',()=>{CLR();A(`<div class="tg"><div class="nd2 root" style="grid-column:1/3">🔐 101</div><div class="nd2 rv" data-r="a">А · код 1<small>осталось: 01</small></div><div class="nd2 rv" data-r="b">Б · код 10<small>осталось: 1</small></div><div class="nd2 rv fin" data-r="c">В · код 01<br>✅ слово АВ</div><div class="nd2 rv fin" data-r="d">А · код 1<br>✅ слово БА</div></div>`)}],
-['Первый выбор. Берём код один — буква А, остаётся ноль один. Или берём код один ноль — буква Б, остаётся один.',()=>{RV('a');RV('b')}],
-['Ветка А: остаётся ноль один — это код буквы В. Слово АВ готово. Галочка!',()=>{RV('c');H('[data-r=c]')}],
-['Ветка Б: остаётся один — это код буквы А. Слово БА тоже готово.',()=>{RV('d');H('[data-r=d]')}],
+['Первый выбор. Берём код один — буква а. Осталось разобрать остаток кода: ноль, один. Или берём код один ноль — буква бэ. Осталось разобрать остаток кода: один.',()=>{RV('a');RV('b')}],
+['Ветка а. Осталось разобрать остаток кода: ноль, один. Это код буквы вэ. Цепочка закончилась. Получились буквы а, вэ.',()=>{RV('c');H('[data-r=c]')}],
+['Ветка бэ. Осталось разобрать остаток кода: один. Это код буквы а. Цепочка закончилась. Получились буквы бэ, а.',()=>{RV('d');H('[data-r=d]')}],
 ['Если на ветке не нашлось подходящего кода — это тупик. Крестик, и возвращаемся назад.',()=>{H();A('<div class="nd2 dead">0 → ? нет такого кода ✖ тупик</div>')}]],
 q:{q:'Что значит «✖ тупик» на ветке дерева?',o:['Нет подходящего кода — возвращаемся назад','Слово готово','Задачу надо пропустить'],a:0}},
 {b:[
@@ -803,9 +826,9 @@ function mountPlayer(root,beats,o){o=o||{};if(PL){if(o.modal&&!PL.modal)PLL=PL;P
 /* теория */
 function theoryView(){const i=Math.min(S.step,LEC2.length-1),s=LEC[i],n=LEC2.length;S.thSteps[i]=1;if(Object.keys(S.thSteps).length>=n){S.thDone=true;S.thSkip=false}save();QOK=false;
  return `<div class="card"><span class="pill">📖 Мини-лекция · шаг ${i+1} из ${n}</span><div class="dots">${LEC2.map((x,k)=>`<i class="${S.thSteps[k]?'d':''} ${k===i?'c':''}"></i>`).join('')}</div>
- <h2><span class="e">${s.e}</span>${s.h}</h2><div class="pl">${plHTML()}</div>
+ <h2><span class="e">${s.e}</span>${s.h}</h2><div class="pl">${plHTML()}</div>${s.demo?wHTML(s.demo):''}
  <div class="row"><button class="btn" ${i?'':'disabled'} onclick="lstep(-1)">← Назад</button><button id="nxt" class="btn pri" onclick="lstep(1)">${i<n-1?'Дальше →':'К тесту →'}</button></div>
- <div class="skipbar"><button onclick="skipTheory()">⏭ Пропустить теорию (это отразится в отчёте)</button><button onclick="memoOpen()">📚 Памятки</button><button onclick="genModal()">🎲 Потренироваться</button><button onclick="go('task','${(vis()[0]||{}).id}')">✏️ Сразу к задачам</button></div></div>`}
+ <div class="skipbar"><button onclick="skipTheory()">⏭ Пропустить теорию (это отразится в отчёте)</button><button onclick="genModal()">🎲 Потренироваться</button><button onclick="go('task','${(vis()[0]||{}).id}')">✏️ Сразу к задачам</button></div></div>`}
 const _render0=render;
 render=function(){_render0();if(S.view==='theory'){const r=document.querySelector('#view .pl');if(r){const i=Math.min(S.step,LEC2.length-1),sc=LEC2[i];mountPlayer(r,sc.b,{auto:AUTO,onEnd(){if(sc.q&&!QOK)qModal(sc.q);else{const b=$('nxt');if(b)b.classList.add('glow')}}})}}};
 function qModal(q){openModal(`<div class="qm"><div style="font-size:52px">🧐</div><h2>Проверь себя</h2><p style="font-size:21px;font-weight:800">${esc(q.q)}</p><div class="opts">${q.o.map((x,j)=>`<button class="opt" onclick="qpick(this,${j})">${esc(x)}</button>`).join('')}</div><div id="qf" style="min-height:30px;font-weight:800;margin-top:10px"></div></div>`)}
@@ -830,7 +853,7 @@ function buildSolve(T){const tb=T.table,ans=T.ans.split('|')[0],K=[],mapv=T.num?
  const code=sym(T.codes[0]).join('');let target=null;if(T.kind==='decode')target=norm(ans);else if(T.kind==='count'){const p=parsesAll(tb,code).find(x=>x.length===+ans);if(p)target=p.join('')}
  const segs=segsOf(tb,code,target)||segsOf(tb,code)||[[code.length,'?',1]],cc=sym(code);let pos=0;const parts=segs.map(([n,l])=>{const s=cc.slice(pos,pos+n).join('');pos+=n;return {s,l}});
  K.push([`Условие. Дана таблица кодов и цепочка из ${cc.length} символов.`,()=>{CLR();A(mapv);A(TP(code,segs))}],['Режем цепочку слева направо. Каждый кусок должен быть кодом из таблицы.',null]);
- const per=Math.ceil(segs.length/7);for(let i=0;i<segs.length;i+=per){const ch=parts.slice(i,i+per);K.push([ch.map(p=>`Код ${spell(p.s)} — буква ${p.l}.`).join(' '),()=>{H();for(let j=0;j<ch.length;j++)CUT(i+j,j*.35)}])}
+ const per=Math.ceil(segs.length/7);for(let i=0;i<segs.length;i+=per){const ch=parts.slice(i,i+per);K.push([ch.map(p=>`Код ${spell(p.s)} — буква ${letterName(p.l)}.`).join(' '),()=>{H();for(let j=0;j<ch.length;j++)CUT(i+j,j*.35)}])}
  const word=parts.map(p=>p.l).join('');
  K.push([T.kind==='decode'?`Читаем буквы подряд: ${word}. Это и есть ответ.`:T.kind==='count'?`Кусков получилось ${segs.length}. Значит, закодировано ${segs.length} ${pl(segs.length,'буква','буквы','букв')}. Ответ: ${ans}.`:`Получилось сообщение ${word}. Повторяются буквы: ${ans}.`,()=>{if(T.kind==='repeat')H([...ans].map(x=>`.tp .sg[data-l="${x}"]`).join(','));FX()}]);return K}
 function solveModal(T,back){openModal(`<h2>🎬 Разбор с анимацией</h2><div class="pl">${plHTML()}</div><div class="row"><button class="btn" onclick="${back||'closeModal()'}">← Назад</button></div>`);mountPlayer($('mbody').querySelector('.pl'),buildSolve(T),{modal:1,auto:true})}

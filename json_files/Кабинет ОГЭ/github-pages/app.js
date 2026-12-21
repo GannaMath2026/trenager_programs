@@ -12,11 +12,15 @@
   const helperLabels = { hint:'Подсказки', walkthrough:'Разбор', solution:'Решение целиком' };
   const levels = { 1:'Базовая', 2:'Средняя', 3:'Повышенная' };
   const trainers = { '24':{ number:24,name:'Доказательства',subject:'Математика' },
+    it2:{ number:2,name:'Расшифровка сообщений',subject:'Информатика' },
+    it3:{ number:3,name:'Логические выражения',subject:'Информатика' },
     it1:{ number:1,name:'Кодирование текста',subject:'Информатика' } };
   const filtersDefault = () => ({ query:'', section:'', level:'', homework:'', favorite:'', status:'', source:'', kind:'' });
   let settings = { dark:false, font:100, speed:2, auto:true };
   try { settings = { ...settings, ...JSON.parse(localStorage.getItem(configKey) || '{}') }; } catch {}
-  let bank = [], itBank = [], role = '', addresses = [], pupils = [], pupil = '', record = null, page = 'math';
+  const infoBanks = {};
+  const isInfo = (id=topic) => Object.hasOwn(infoBanks,id);
+  let bank = [], role = '', addresses = [], pupils = [], pupil = '', record = null, page = 'math';
   let topic = '', currentId = '', filters = filtersDefault(), view = '', assignedScope = '';
   let frameSession = null;
   let joint = false, drawing = false;
@@ -30,7 +34,7 @@
 
   const teacher = () => role === 'teacher';
   const byId = id => bank.find(item => item.id === id);
-  const topicBank = () => topic === 'it1' ? itBank : bank;
+  const topicBank = () => infoBanks[topic] || bank;
   const itemRecord = id => record?.records[id] || {};
   const statusOf = id => itemRecord(id).status || 'new';
   const activeAssignments = () => (record?.homework || []).filter(item => !item.archived);
@@ -190,7 +194,7 @@
   }
 
   function passed(task, query = filters) {
-    const it=topic==='it1';
+    const it=isInfo();
     const favorite=it ? record?.itFavorites?.[task.id] : itemRecord(task.id).favorite;
     const status=it ? itStatus(itEntry(task.id)) : statusOf(task.id);
     const fulltext=[task.number,task.code,task.title,task.section,task.prompt].join(' ').toLocaleLowerCase('ru');
@@ -210,7 +214,7 @@
   }
 
   function filterFields(values = filters, prefix = '', assignment = false) {
-    const it=topic==='it1';
+    const it=isInfo();
     const names = [
       ['section','Тема',unique(topicBank().map(item => item.section)).map(item => [item,item])],
       ['level','Сложность',Object.entries(levels)],
@@ -248,7 +252,7 @@
     let menu=trainer ? button('Все номера','leave-bank') +
       button(teacher()?'Карточки':'Тренировка','cards-menu','','quiet'+(!view&&home?' selected':'')) :
       navButton('Математика','math',page==='math') + navButton('Информатика','it',page==='it');
-    if (topic==='it1') menu+=button(teacher()?'Заниматься вместе':'Открыть тренажёр','it-open');
+    if (isInfo()) menu+=button(teacher()?'Заниматься вместе':'Теория и практика','it-open');
     if (topic==='24' && teacher() && record) menu+=button('Заниматься вместе','joint');
     if (trainer || count || !home) menu+=button((teacher()?'Работы':'ДЗ')+(count?' · '+count:''),'nav','data-id="homework"',
       'primary'+(count?' assigned':'')+(!home?' current':''));
@@ -294,10 +298,10 @@
     const parts=page==='math'?[['Часть 1',numbers.slice(0,15)],['Часть 2',numbers.slice(15)]]:[['Задания 1–16',numbers]];
     return parts.map(([title,items])=>'<section class="catalog-part"><h2>' + title + '</h2><div class="number-grid">' +
       items.map(number=>{
-        const id=page==='math'&&number===24?'24':page==='it'&&number===1?'it1':'';
+        const id=page==='math'&&number===24?'24':page==='it'&&number<=3?'it'+number:'';
         const trainer=trainers[id];
         const count=activeAssignments().filter(work=>assignmentTrainer(work)===id).length;
-        const size=id==='it1'?itBank.length:bank.length;
+        const size=(infoBanks[id] || bank).length;
         const mark='<span class="number-mark">' + String(number).padStart(2,'0') + '</span>';
         return '<article class="number-card ' + (!trainer?'disabled':count?'has-assignment':'') + '">' +
           (trainer?'<a href="#n=' + number + '" data-action="bank" data-id="' + id + '">' +
@@ -343,7 +347,7 @@
   }
 
   function bankCard(task) {
-    const it=topic==='it1', mark=selectedMarks().includes(task.id), assigned=isHomework(task.id);
+    const it=isInfo(), mark=selectedMarks().includes(task.id), assigned=isHomework(task.id);
     const entry=itEntry(task.id);
     const favorite=it ? record?.itFavorites?.[task.id] : itemRecord(task.id).favorite;
     const cardFlag=teacher()&&record ? button(mark?(assignmentDrafts.has(markKey())?'ДЗ · черновик':'ДЗ назначено'):'ДЗ',
@@ -355,7 +359,7 @@
       '</div><div class="card-title"><strong>' + h(task.title) + '</strong></div><div class="chips">' +
       (it?'<span class="tag blue">' + h(task.kind) + '</span><span class="tag ' + (entry.solved?'green':'slate') + '">' +
         itStatus(entry) + '</span>':tags(task) + statusChip(statusOf(task.id))) +
-      (assigned&&!mark?'<span class="tag assigned">ДЗ назначено</span>':'') + '</div><div class="condition">' + h(task.prompt) +
+      (assigned&&!mark?'<span class="tag assigned">ДЗ назначено</span>':'') + '</div><div class="condition">' + (topic==='it3'?task.prompt.split('\n').map((line,i,lines)=>i===lines.length-1?'<strong>'+h(line)+'</strong>':h(line)).join('\n'):h(task.prompt)) +
       '</div>' + (it?'':'<div class="figure card-figure">' + figure(task) + '</div>') +
       '<div class="card-bottom">' + button(teacher()?'Открыть задачу':'Открыть','task','data-id="' + task.id + '"','primary') + '</div></article>';
   }
@@ -368,7 +372,7 @@
   function renderWorks() {
     if (!record) return '<p class="card empty">Выберите ученика.</p>';
     const menu='<div class="actions work-menu">' + navButton(teacher()?'Текущие работы':'Текущее ДЗ','homework',page==='homework') +
-      (topic!=='it1'?navButton('Проверка','review',page==='review'):'') + navButton('Архив','archive',page==='archive') + '</div>';
+      (!isInfo()?navButton('Проверка','review',page==='review'):'') + navButton('Архив','archive',page==='archive') + '</div>';
     if (page === 'review') {
       const tasks = bank.filter(task => ['pending','revision'].includes(statusOf(task.id)));
       return menu+(tasks.length ? '<div class="work-list">' + tasks.map(task =>
@@ -380,7 +384,7 @@
     const archive = page === 'archive';
     const works = record.homework.filter(item => item.archived === archive && (!topic || assignmentTrainer(item)===topic));
     return menu+(works.length ? '<div class="work-list">' + works.map(work => {
-      const it=assignmentTrainer(work)==='it1';
+      const it=isInfo(assignmentTrainer(work));
       const done = work.taskIds.filter(id => it ? itEntry(id,work.id).solved : statusOf(id)==='accepted').length;
       return '<article class="panel work-card' + (!archive?' has-assignment':'') + '"><div class="work-head"><div><span class="tag '+(!archive?'assigned':'slate')+'">' +
         (archive?'Архив':'Текущее ДЗ') + '</span><h2>' + h(work.title) + '</h2><p>' + (it?'Решено ':'Зачтено ') + done + ' из ' + work.taskIds.length +
@@ -409,7 +413,7 @@
       button(drawing?'✎ Рисуем':'✎ Рисование','drawing','aria-pressed="' + drawing + '"') +
       (drawing?button('Отменить штрих','undo-draw')+button('Очистить рисунок','clear-draw'):'') + appearance() + '</div></header>' +
       '<div class="board-prompt"><div class="task-meta">' + tags(task) + statusChip(statusOf(task.id)) + '</div>' +
-      '<h1 id="task-title">' + h(task.prompt) + '</h1></div>' +
+      '<h1 id="task-title">' + (topic==='it3'?task.prompt.split('\n').map((line,i,lines)=>i===lines.length-1?'<strong>'+h(line)+'</strong>':h(line)).join('\n'):h(task.prompt)) + '</h1></div>' +
       '<div class="board-body' + (step >= 0 ? ' has-walk' : '') + '"><section class="diagram" aria-label="Чертёж">' +
       figure(task,Math.max(step,0),step < 0 || speaking === 'pause',true) + '<canvas id="geometry-ink" class="' + (drawing?'active':'') + '" aria-hidden="true"></canvas>' +
       '</section><section class="board-controls"><div class="actions help-actions">' +
@@ -474,14 +478,14 @@
     joint=false;
     assignedScope = scope;
     topic = trainer;
-    page = trainer==='it1'?'it':'math';
+    page = isInfo(trainer)?'it':'math';
     view = '';
     filters = filtersDefault();
     render();
   }
 
   function openTask(id) {
-    if (topic==='it1') { openIt(id); return; }
+    if (isInfo()) { openIt(id); return; }
     if (!byId(id)) return;
     resetTask(id);
     view = 'board';
@@ -491,17 +495,17 @@
 
   function openIt(id = '') {
     const work=selectedWork();
-    const tasks=id?filtered():work?itBank.filter(task=>work.taskIds.includes(task.id)):itBank;
+    const tasks=id?filtered():work?topicBank().filter(task=>work.taskIds.includes(task.id)):topicBank();
     if (!tasks.length || id && !tasks.some(task=>task.id===id)) return;
     resetTask();
     const scope=work?.id || '';
     const preview=teacher() || !!work?.archived;
     const { tasks:entries={},quiz={} }=preview&&!work?{}:itProgress(scope);
-    const progress={tasks:Object.fromEntries(Object.entries(entries).map(([key,entry])=>[Number(key.slice(4)),entry])),quiz};
+    const progress={tasks:Object.fromEntries(Object.entries(entries).filter(([id])=>id.startsWith(topic+'-')).map(([key,entry])=>[Number(key.slice(4)),entry])),quiz};
     frameSession={
-      token:Array.from(crypto.getRandomValues(new Uint8Array(16)),byte=>byte.toString(16).padStart(2,'0')).join(''),
+      trainer:topic,token:Array.from(crypto.getRandomValues(new Uint8Array(16)),byte=>byte.toString(16).padStart(2,'0')).join(''),
       teacher:teacher(),pupil,scope,queue:Promise.resolve(),progress,ids:tasks.map(task=>task.number),
-      task:id?Number(id.slice(4)):null,preview,title:work?.title || '', name:work?record?.name || 'Ученик':preview?'Тренировка':record?.name || 'Ученик'
+      task:id?Number(id.slice(4)):null,preview,title:work?.title || '', name:record?.name || (preview?'Учитель':'Ученик')
     };
     view='it-frame';
     render();
@@ -522,11 +526,11 @@
         'step '+(done?'step-1 done':'step-0')+(session.task===Number(id.slice(4))?' active':''));
     }).join('') + '</div>' : '';
     $('#main').innerHTML='<section class="panel work-strip"><div class="strip-head"><div><h2>' +
-      h(session.title || trainers.it1.name) + '</h2><p class="note"><span id="it-progress-count"></span></p></div>' +
+      h(session.title || trainers[session.trainer].name) + '</h2><p class="note"><span id="it-progress-count"></span></p></div>' +
       '<div class="actions">' + (session.teacher&&record?
         button('Добавить в ДЗ','mark-current-it','id="it-mark-current" disabled'):'') +
       button('К карточкам','cards-menu') + '</div></div>' + track + '</section>' +
-      '<iframe id="it-trainer" class="native-frame oge-native" title="ОГЭ №1 · Кодирование текста" src="it1.html#session=' +
+      '<iframe id="it-trainer" class="native-frame oge-native" title="' + h(trainers[session.trainer].name) + '" src="' + session.trainer + '.html#session=' +
       session.token + '"></iframe>';
     session.frame=$('#it-trainer');
     renderItSummary(session);
@@ -537,7 +541,7 @@
     if (!target || session!==frameSession) return;
     const entries=itProgress(session.scope).tasks || {};
     target.textContent=session.preview && !session.title ? 'Тренировка' :
-      'Решено ' + session.ids.filter(id=>entries['it1-'+id]?.solved).length + ' из ' + session.ids.length;
+      'Решено ' + session.ids.filter(id=>entries[session.trainer+'-'+id]?.solved).length + ' из ' + session.ids.length;
     for (const button of document.querySelectorAll('.it-steps [data-id]')) {
       const done=entries[button.dataset.id]?.solved;
       button.classList.toggle('done',!!done);
@@ -546,7 +550,7 @@
     }
     const mark=$('#it-mark-current');
     if (mark) {
-      const selected=selectedMarks().includes('it1-'+session.task);
+      const selected=selectedMarks().includes(session.trainer+'-'+session.task);
       mark.disabled=!session.task;
       mark.textContent=selected?'Снять отметку ДЗ':'Добавить в ДЗ';
       mark.setAttribute('aria-pressed',String(selected));
@@ -559,7 +563,7 @@
         message?.type!=='oge-it1' || message.channel!==session.token) return;
     if (message.event==='ready') {
       frameSend(session,{event:'init',ids:session.ids,task:session.task,preview:session.preview,
-        title:session.title,name:session.name,progress:session.progress,dark:settings.dark});
+        profile:session.pupil,scope:session.scope,font:settings.font,title:session.title,name:session.name,progress:session.progress,dark:settings.dark});
       return;
     }
     if (message.event==='theme') { settings.dark=message.dark===true; saveSettings(); return; }
@@ -578,7 +582,7 @@
     if (name!=='quiz' && !session.ids.includes(taskId)) return;
     session.queue=session.queue.then(async ()=>{
       try {
-        const { record:updated,outcome }=await api('it-'+name,{ taskId:'it1-'+taskId,value,section,index,pick,
+        const { record:updated,outcome }=await api('it-'+name,{ taskId:session.trainer+'-'+taskId,value,section,index,pick,
           studentId:session.pupil,assignmentId:session.scope });
         if (pupil===session.pupil) record=updated;
         if (frameSession!==session) return;
@@ -626,7 +630,7 @@
   }
 
   function renderReport() {
-    if (topic==='it1') return renderItReport(selectedWork());
+    if (isInfo()) return renderItReport(selectedWork());
     const counts = tasks => {
       const rows = tasks.map(task => {
         const rec = itemRecord(task.id);
@@ -648,7 +652,7 @@
   function renderItReport(work) {
     if (!record) { modal('Отчёт учителю','<p>Выберите ученика.</p>'); return; }
     const progress=itProgress(work?.id || '');
-    const total=work?itBank.filter(task=>work.taskIds.includes(task.id)):itBank;
+    const total=work?topicBank().filter(task=>work.taskIds.includes(task.id)):topicBank();
     const report=tasks=>{
       const rows=tasks.map(task=>{
         const entry=progress.tasks?.[task.id] || {};
@@ -661,12 +665,12 @@
       return '<p class="note">Решено ' + tasks.filter(task=>progress.tasks?.[task.id]?.solved).length + ' из ' + tasks.length +
         '</p><div class="table-wrap"><table><thead><tr><th>Задача</th><th>Статус</th><th>Ответ</th><th>Ошибки</th><th>Помощники</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
     };
-    const quiz=Object.entries(progress.quiz||{}).map(([id,entries])=>{
+    const quiz=Object.entries(progress.quiz||{}).filter(([section])=>topic==='it1'?!/^it[23]$/.test(section):section===topic).map(([id,entries])=>{
       const answers=Object.values(entries);
       const label=({words:'Добавление и удаление слов',pages:'Объём страниц, строк и символов',message:'Объём сообщения'})[id] || id;
       return '<li>' + h(label) + ' · верно ' + answers.filter(item=>item.ok).length + ' из ' + answers.length + ' отвеченных</li>';
     }).join('');
-    modal('Отчёт учителю · Информатика №1','<p class="note">' + h(record.name+' · '+(work?.title || 'Тренировка')) +
+    modal('Отчёт учителю · Информатика №'+trainers[topic].number,'<p class="note">' + h(record.name+' · '+(work?.title || 'Тренировка')) +
       '</p><h3>По текущим фильтрам</h3>' + report(total.filter(task=>passed(task))) + '<h3>Общий</h3>' + report(total) +
       (quiz?'<h3>Мини-тесты</h3><ul>'+quiz+'</ul>':'') + '<div class="actions">' + button('Скачать отчёт','download-report') + '</div>');
     $('#dialog').classList.add('wide');
@@ -701,7 +705,7 @@
   }
 
   function printForm() {
-    if (topic==='it1') {
+    if (isInfo()) {
       modal('Настройки печати','<form data-form="print"><label>Подборка<select name="scope">' +
         options([['filtered','Текущая подборка'],['all','Весь банк']],'filtered') +
         '</select></label><label class="check"><input type="checkbox" name="space" checked> Место для записи</label>' +
@@ -722,16 +726,16 @@
   async function doPrint(data) {
     const tasks = data.get('scope') === 'all' ? topicBank() : filtered();
     if (!tasks.length) throw new Error('В текущей подборке нет задач.');
-    if (topic!=='it1' && !['condition','diagram','finalDiagram','solution','steps','space'].some(key => data.has(key))) throw new Error('Выберите содержимое листа.');
+    if (!isInfo() && !['condition','diagram','finalDiagram','solution','steps','space'].some(key => data.has(key))) throw new Error('Выберите содержимое листа.');
     if (document.querySelector('.print-sheet')) document.querySelector('.print-sheet').remove();
     const sheet = document.createElement('section');
     sheet.className = 'print-sheet';
-    sheet.innerHTML = topic==='it1'?'<h1>ОГЭ · Информатика · №1. Кодирование текста</h1>' + tasks.map(task=>
-      '<article class="print-task"><h2>№' + task.number + '. ' + h(task.title) + '</h2><p>' + h(task.prompt) +
+    sheet.innerHTML = isInfo()?'<h1>ОГЭ · Информатика · №'+trainers[topic].number+'. '+h(trainers[topic].name)+'</h1>' + tasks.map(task=>
+      '<article class="print-task"><h2>№' + task.number + '. ' + h(task.title) + '</h2><p>' + (topic==='it3'?task.prompt.split('\n').map((line,i,lines)=>i===lines.length-1?'<strong>'+h(line)+'</strong>':h(line)).join('\n'):h(task.prompt)) +
       '</p>' + (data.has('space')?'<div class="writing-space"></div>':'') + '</article>').join('') :
       '<h1>ОГЭ · Математика · №24. Доказательства</h1>' + tasks.map((task,index) =>
       '<article class="print-task"><h2>' + (index+1) + '. ' + h(task.source + ' ' + task.code) + '</h2>' +
-      (data.has('condition') ? '<p>' + h(task.prompt) + '</p>' : '') +
+      (data.has('condition') ? '<p>' + (topic==='it3'?task.prompt.split('\n').map((line,i,lines)=>i===lines.length-1?'<strong>'+h(line)+'</strong>':h(line)).join('\n'):h(task.prompt)) + '</p>' : '') +
       (data.has('diagram') || data.has('finalDiagram') ? '<figure>' + figure(task,data.has('finalDiagram') ? lastFrame(task) : 0) + '</figure>' : '') +
       (data.has('solution') ? given24(task) + '<h3>Доказательство</h3>' + written24(task) : '') +
       (data.has('steps') ? '<ol>' + task.steps.map(text => '<li>' + math24(text) + '</li>').join('') + '</ol>' : '') +
@@ -894,14 +898,14 @@
       case 'leave-bank':
         resetTask();
         joint=false;
-        page = topic==='it1'?'it':'math';
+        page = isInfo()?'it':'math';
         topic = view = assignedScope = '';
         return render();
       case 'cards-menu':
         resetTask();
         joint=false;
         view='';
-        page=topic==='it1'?'it':'math';
+        page=isInfo()?'it':'math';
         return render();
       case 'overview-works':
         topic=id;
@@ -935,13 +939,13 @@
         const work=record?.homework.find(item=>item.id===id);
         if (!work) return;
         const trainer=assignmentTrainer(work);
-        if (trainer==='it1' && !teacher() && !work.archived) {
+        if (isInfo(trainer) && !teacher() && !work.archived) {
           topic=trainer;
           page='it';
           assignedScope=id;
           filters=filtersDefault();
-          const first=itBank.find(task=>work.taskIds.includes(task.id)&&!itEntry(task.id,id).solved) ||
-            itBank.find(task=>work.taskIds.includes(task.id));
+          const first=topicBank().find(task=>work.taskIds.includes(task.id)&&!itEntry(task.id,id).solved) ||
+            topicBank().find(task=>work.taskIds.includes(task.id));
           if (first) return openTask(first.id);
         }
         return activateBank(id,trainer);
@@ -952,7 +956,7 @@
         if(control.dataset.action==='theme') settings.dark=!settings.dark;
         else settings.font=Number(id);
         saveSettings();
-        if(frameSession)frameSend(frameSession,{event:'theme',dark:settings.dark});
+        if(frameSession)frameSend(frameSession,{event:'theme',dark:settings.dark,font:settings.font});
         for(const element of document.querySelectorAll('.appearance'))element.outerHTML=appearance();
         if(view==='board')mountDrawing();
         return;
@@ -991,7 +995,7 @@
         const work=record?.homework.find(item=>item.id===id);
         if (!work) return;
         const previous=topic, previousFilters=filters;
-        topic='it1';
+        topic=assignmentTrainer(work);
         filters=filtersDefault();
         renderItReport(work);
         topic=previous;
@@ -1008,7 +1012,7 @@
       case 'mark': return markTasks([id],!selectedMarks().includes(id));
       case 'mark-current-it':
         if (frameSession?.task) {
-          const taskId='it1-'+frameSession.task;
+          const taskId=frameSession.trainer+'-'+frameSession.task;
           markTasks([taskId],!selectedMarks().includes(taskId));
           renderItSummary(frameSession);
         }
@@ -1189,9 +1193,13 @@
       history.replaceState(null,'','/?view=teacher');
     }
     if (bank.length === 0) {
-      const [math,info]=await Promise.all([fetch('bank24.json'),fetch('it1-catalog.json')]);
-      if (!math.ok || !info.ok) throw new Error('Банк задач недоступен.');
-      [bank,itBank]=await Promise.all([math.json(),info.json()]);
+      const files=['bank24.json',...['it1','it2','it3'].map(id=>id+'-catalog.json')];
+      const banks=await Promise.all(files.map(async file=>{
+        const response=await fetch(file);
+        if(!response.ok)throw new Error('Банк задач недоступен.');
+        return response.json();
+      }));
+      [bank,infoBanks.it1,infoBanks.it2,infoBanks.it3]=banks;
     }
     page = 'math';
     topic = view = assignedScope = '';
@@ -1202,3 +1210,4 @@
 
   start().catch(error => { $('#main').innerHTML = '<p class="card empty">' + h(error.message) + '</p>'; });
 })();
+

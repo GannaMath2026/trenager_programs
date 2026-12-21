@@ -3,7 +3,7 @@ const bank = require('./dist/bank24.json');
 const tasks = new Set(bank.map(task => task.id));
 const it1 = require('./it1-keys.json');
 const itHelpers = new Set(['hint','theory','solution']);
-const taskSets = { '24':tasks, it1:new Set(Object.keys(it1.keys)) };
+const taskSets = { '24':tasks, ...Object.fromEntries(['it1','it2','it3'].map(id=>[id,new Set(Object.keys(it1.keys).filter(key=>key.startsWith(id+'-')))])) };
 const reviewStatuses = new Set(['accepted', 'revision']);
 const helpers = new Set(['hint', 'walkthrough', 'solution']);
 const photoPattern = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/;
@@ -31,13 +31,13 @@ function updateIt(student, role, data, now) {
   const { action, taskId } = data;
   assert(role==='student','Тренировка учителя не записывается ученику.',403);
   if (action==='it-favorite') {
-    assert(taskSets.it1.has(taskId),'Задача не найдена.',404);
+    assert(Object.hasOwn(it1.keys,taskId),'Задача не найдена.',404);
     const favorites=student.itFavorites??={};
     if (data.value) favorites[taskId]=true;
     else delete favorites[taskId];
     return {};
   }
-  const work=data.assignmentId && student.homework.find(item=>item.id===data.assignmentId && item.trainer==='it1');
+  const work=data.assignmentId && student.homework.find(item=>item.id===data.assignmentId && ['it1','it2','it3'].includes(item.trainer));
   assert(!data.assignmentId || work && !work.archived,'Эта работа закрыта или недоступна.',409);
   const progress=(student.itProgress??={})[work?.id || 'practice']??={tasks:{},quiz:{}};
   if (action==='it-quiz') {
@@ -52,7 +52,7 @@ function updateIt(student, role, data, now) {
     const entry=quiz[index]={pick,ok,tries:(previous?.tries||0)+1,first:previous?.first??ok};
     return {entry};
   }
-  assert(taskSets.it1.has(taskId) && (!work || work.taskIds.includes(taskId)),'Задача недоступна.',404);
+  assert(Object.hasOwn(it1.keys,taskId) && (!work || work.taskIds.includes(taskId)),'Задача недоступна.',404);
   const entry=progress.tasks[taskId]??={errors:0,helpers:{},visited:true};
   if (action==='it-visit') return {entry};
   if (action==='it-helper') {
@@ -101,7 +101,7 @@ function update(student, role, data, now = Date.now()) {
       if (marked && !taskIds.length) return;
       assert(taskIds.length,'Выберите задачи для ДЗ.');
       student.homework.unshift({
-        id: require('node:crypto').randomUUID(), title: clean(data.title, 120) || (trainer==='it1'?'Кодирование текста №1':'Доказательства №24'),
+        id: require('node:crypto').randomUUID(), title: clean(data.title, 120) || ({it1:'Кодирование текста №1',it2:'Расшифровка сообщений №2',it3:'Логические выражения №3'}[trainer] || 'Доказательства №24'),
         taskIds, trainer, marked, due: data.due || '', createdAt: now, archived: false
       });
       return;

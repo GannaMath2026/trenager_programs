@@ -225,10 +225,10 @@ const server = http.createServer(async (req, res) => {
     const published=requested.startsWith('/github-pages/');
     const directory=published?pagesDir:root;
     if(published)requested=requested.slice('/github-pages'.length);
-    if (requested === '/it1.html') {
+    if (['/it1.html','/it2.html','/it3.html'].includes(requested)) {
       res.removeHeader('X-Frame-Options');
       res.setHeader('Content-Security-Policy',
-        "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; frame-ancestors 'self'; base-uri 'none'; sandbox allow-scripts allow-same-origin");
+        "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data: blob:; frame-ancestors 'self'; base-uri 'none'; sandbox allow-scripts allow-same-origin");
     }
     const file = path.resolve(directory, '.' + (requested === '/' ? '/index.html' : requested));
     const relative = path.relative(directory, file);
@@ -266,3 +266,4 @@ async function start() {
   });
 }
 start().catch(error => { console.error(error); process.exitCode = 1; });
+
