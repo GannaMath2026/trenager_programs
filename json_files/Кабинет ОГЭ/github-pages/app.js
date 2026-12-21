@@ -259,7 +259,7 @@
     if (trainer && record) menu+=button('Отчёт учителю','report');
     if (teacher()) {
       menu+=button('Ученики','pupils');
-      if (assignmentDrafts.size) menu+=button('Сохранить прогресс · '+assignmentDrafts.size,'save-marks','','primary');
+      menu+=button('Сохранить прогресс'+(assignmentDrafts.size?' · '+assignmentDrafts.size:''),'save-marks','','primary');
     }
     menu+=appearance() + '<span class="identity">' + h(name) + '</span>' +
       (teacher()?'':button('Выйти','signout'));
@@ -423,7 +423,7 @@
       (step >= 0 ? button('Скрыть разбор','close-walk') : '') +
       button('📖 Решение целиком','solution') + button('📒 Памятка','memo24') +
       (joint&&record ? button(selectedMarks().includes(task.id)?'Снять отметку ДЗ':'Добавить в ДЗ','joint-mark') : '') +
-      (joint&&assignmentDrafts.size?button('Сохранить прогресс','save-marks','','primary'):'') +
+      (teacher()?button('Сохранить прогресс','save-marks','','primary'):'') +
       (!teacher() && role === 'student' ? button(rec.favorite ? '★ В избранном' : '☆ В избранное','favorite','aria-pressed="' + !!rec.favorite + '"') : '') +
       '</div>' + given24(task) + (hintCount ? '<ol class="board-hints">' + task.hints.slice(0,hintCount).map(line => '<li>' + math24(line) + '</li>').join('') + '</ol>' : '') +
       (step >= 0 ? walkthrough(task) : '') +
@@ -871,13 +871,14 @@
   }
 
   async function saveMarks() {
-    for (const [key,draft] of assignmentDrafts) {
-      const saved=await api('marked-assignment',{studentId:draft.pupil,trainer:draft.trainer,taskIds:draft.ids});
-      if (pupil===draft.pupil) record=saved;
-      assignmentDrafts.delete(key);
+    const drafts = [...assignmentDrafts];
+    await api('save-progress', {edits:drafts.map(([,draft])=>draft)});
+    if (pupil) await refresh();
+    for (const [key,draft] of drafts) {
+      if (assignmentDrafts.get(key)===draft) assignmentDrafts.delete(key);
     }
     render();
-    toast('Назначения сохранены.');
+    toast('Прогресс сохранён. Ученический сайт обновлён.');
   }
 
   async function act(control) {

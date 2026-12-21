@@ -1158,6 +1158,7 @@ function taskContent(task,figures){
     +(figure?'<div class="task-illustration">'+figure+'</div>':'');
 }
 async function worksheet(){
+  const isSecondPart=num>=13&&num<=19;
   const currentTask=exerciseTask();
   const filtered=filterTasks(work());
   const topic=currentTask?.topic||filter.topic;
@@ -1173,9 +1174,11 @@ async function worksheet(){
     +'</select></label><label>Заголовок<input id="worksheet-title" value="'+h('ЕГЭ · № '+num+' · '+app().name)+'"></label>'
     +'<label>Карточек на А4 (до)<select id="worksheet-count">'+[1,2,4,6,8,12].map(n=>'<option>'+n+'</option>').join('')+'</select></label>'
     +'<label>Масштаб печати <output id="worksheet-scale-label"></output><input id="worksheet-scale" type="range" min="25" max="200" step="1" value="100"></label>'
+    +'<label>Размер чертежа <output id="worksheet-figureScale-label"></output><input id="worksheet-figureScale" type="range" min="25" max="300" step="5" value="100"></label>'
     +'<label>Столбцы<select id="worksheet-cols"><option value="auto">Авто</option><option>1</option><option>2</option><option>3</option></select></label>'
     +'<label>Поле для решения<select id="worksheet-space"><option value="all">Для всех задач</option><option value="long">Для развёрнутых решений</option><option value="none">Без поля</option></select></label>'
-    +(num===13?'<label>Распределение полей<select id="worksheet-allocation"><option value="weighted">Весь лист · по числу шагов</option><option value="equal">Весь лист · поровну</option><option value="split">Весь лист · своя пропорция для двух задач</option><option value="fixed">По коэффициенту</option></select></label><label>Доля первого поля <output id="worksheet-share-label"></output><input type="range" id="worksheet-share" min="10" max="90" value="50"></label>':'')
+    +(isSecondPart?'<label>Распределение полей<select id="worksheet-allocation"><option value="weighted">Весь лист · по числу шагов</option><option value="equal">Весь лист · поровну</option><option value="split">Весь лист · своя пропорция для двух задач</option><option value="fixed">По коэффициенту</option></select></label><label>Доля первого поля <output id="worksheet-share-label"></output><input type="range" id="worksheet-share" min="10" max="90" value="50"></label>':'')
+    +'<label>Разлиновка<select id="worksheet-ruling"><option value="grid">Клетка 5 мм</option><option value="blank">Чистое поле</option></select></label>'
     +'<label>Размер поля <output id="worksheet-factor-label"></output><input type="range" id="worksheet-factor" min="0.5" max="2" step="0.1" value="1"></label>'
     +([1,3,14,17].includes(num)?'<label>Чертёж<select id="worksheet-stage"><option value="start">Исходный</option><option value="end">Конечный</option></select></label>':'')
     +'<label class="inline"><input id="worksheet-name" type="checkbox" checked> Строка для имени и даты</label></div>'
@@ -1184,7 +1187,7 @@ async function worksheet(){
     +'<button type="button" id="worksheet-print-button" class="primary">Печать / PDF</button></div><div id="worksheet-preview"></div>','worksheet-dialog');
   const dialogBox=$('#dialog');
   const scope=$('#worksheet-scope'),choices=$('#worksheet-choices'),preview=$('#worksheet-preview');
-  const settings=['count','cols','space','factor','stage','scale','allocation','share'];
+  const settings=['count','cols','space','factor','stage','scale','allocation','share','ruling','figureScale'];
   const settingsKey='ege.worksheet.settings.v1';
   let prefs={};
   try{prefs=JSON.parse(localStorage.getItem(settingsKey))||{};}catch{}
@@ -1194,10 +1197,12 @@ async function worksheet(){
   }
   function updateSettings(){
     for(const key of settings){const control=$('#worksheet-'+key);if(control)prefs[key]=control.value;}
+    $('#worksheet-figureScale-label').textContent=prefs.figureScale+'%';
     $('#worksheet-scale-label').textContent=prefs.scale+'%';
     $('#worksheet-factor-label').textContent=Number(prefs.factor).toLocaleString('ru-RU')+'×';
-    $('#worksheet-factor').disabled=prefs.space==='none'||(num===13&&prefs.allocation!=='fixed');
-    if(num===13){
+    $('#worksheet-ruling').disabled=prefs.space==='none';
+    $('#worksheet-factor').disabled=prefs.space==='none'||(isSecondPart&&prefs.allocation!=='fixed');
+    if(isSecondPart){
       $('#worksheet-share').closest('label').style.display=prefs.allocation==='split'?'':'none';
       $('#worksheet-share-label').textContent=prefs.share+'%';
     }
@@ -1222,6 +1227,9 @@ async function worksheet(){
     const title=$('#worksheet-title').value.trim();
     const space=$('#worksheet-space')?.value;
     const perPage=Number(prefs.count),cols=prefs.cols==='auto'?(perPage===12?3:perPage>=4?2:1):Number(prefs.cols);
+    // An inline drawing prints even when the browser omits page backgrounds.
+    const gridLines=Array.from({length:220},(_,i)=>'M'+(i+1)*5+' 0v1100M0 '+(i+1)*5+'h1100').join('');
+    const ruling=prefs.ruling==='blank'?'':'<svg aria-hidden="true" width="100%" height="100%" style="position:absolute;inset:0;overflow:hidden"><svg width="1100mm" height="1100mm" viewBox="0 0 1100 1100"><path d="'+gridLines+'" fill="none" stroke="#a9b5c3" stroke-width=".15"/></svg></svg>';
     const pages=[];
     for(let start=0;start<chosen.length;start+=perPage){
       const cards=chosen.slice(start,start+perPage).map(task=>{
@@ -1231,7 +1239,7 @@ async function worksheet(){
         const final=prefs.stage==='end'&&(endFigures[task.id+'|'+task.variant]||String(solution).match(/<svg\b[\s\S]*?<\/svg>/gi)?.at(-1));
         return '<section class="worksheet-task"><strong>№ '+h(taskNumber(task))+'</strong>'
           +taskContent(final?{...task,figure:final}:task,figures)
-          + (area&&num===13&&prefs.allocation!=='fixed'?'<div class="worksheet-grid" data-weight="'+lines+'" style="height:5mm"></div>':area?'<div class="worksheet-grid" style="height:'+lines*5*Number(prefs.factor)+'mm"></div>':'')+'</section>';
+          +(area?'<div class="worksheet-grid" '+(isSecondPart&&prefs.allocation!=='fixed'?'data-weight="'+lines+'" ':'')+'style="position:relative;background:none;height:'+(isSecondPart&&prefs.allocation!=='fixed'?5:lines*5*Number(prefs.factor))+'mm">'+ruling+'</div>':'')+'</section>';
       });
       pages.push('<div class="worksheet-paper">'+($('#worksheet-name').checked?'<div class="worksheet-name">Фамилия, имя ____________________________　 Дата ____________</div>':'')
         +(title?'<h2>'+h(title)+'</h2>':'')+'<div class="worksheet-cards" style="grid-template-columns:repeat('+cols+',minmax(0,1fr));--figure-height:'+(perPage>=8?26:perPage>=4?42:70)+'mm">'+cards.join('')+'</div></div>');
@@ -1266,6 +1274,23 @@ async function worksheet(){
     for(const task of tasks){
       if(!cards||cards.childElementCount>=limit)nextPage();
       cards.append(task);
+      const drawingScale=(Number(prefs.figureScale)||100)/100;
+      if(drawingScale!==1){
+        for(const drawing of task.querySelectorAll('.task-illustration :is(img,svg)')){
+          if(drawing.parentElement.closest('svg'))continue;
+          const size=getComputedStyle(drawing);
+          const width=parseFloat(size.width),height=parseFloat(size.height);
+          if(!(width>0&&height>0))continue;
+          if(drawing.localName==='svg'&&!drawing.hasAttribute('viewBox')){
+            drawing.setAttribute('viewBox','0 0 '+(drawing.width.baseVal.value||width)+' '+(drawing.height.baseVal.value||height));
+          }
+          drawing.style.aspectRatio=width+' / '+height;
+          drawing.style.width=width*drawingScale+'px';
+          drawing.style.height='auto';
+          drawing.style.maxHeight='none';
+          drawing.style.maxWidth='100%';
+        }
+      }
       if(overflows(task)&&cards.childElementCount>1){
         nextPage();
         cards.append(task);

@@ -140,6 +140,20 @@ async function api(req, res, url) {
     await mutate(next => { next.students[student.id] = student; });
     return json(res, { id: student.id });
   }
+  if (action === 'save-progress') {
+    assert(who.role === 'teacher', 'Действие доступно учителю.', 403);
+    assert(Array.isArray(data.edits), 'Проверьте список назначений.');
+    await mutate(next => {
+      for (const edit of data.edits) {
+        const student = next.students[edit.pupil];
+        assert(idPattern.test(edit.pupil) && student, 'Ученик не найден.', 404);
+        update(student, 'teacher', {action:'marked-assignment', trainer:edit.trainer, taskIds:edit.ids});
+      }
+      next.pagesEnabled = true;
+    });
+    await exportPages();
+    return json(res, {});
+  }
   const studentId = who.role === 'teacher' ? data.studentId : who.studentId;
   assert(typeof studentId === 'string' && idPattern.test(studentId) && state.students[studentId], 'Выберите ученика.', 404);
   if (action === 'read') return json(res, project(state.students[studentId]));
