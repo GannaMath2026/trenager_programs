@@ -20,6 +20,13 @@ window.OgeInformatics={
       "name": "Логические выражения",
       "file": "informatics-3",
       "count": 32
+    },
+    {
+      "num": 104,
+      "number": 4,
+      "name": "Графы и кратчайший путь",
+      "file": "informatics-4",
+      "count": 18
     }
   ],
   "banks": {
@@ -1671,6 +1678,350 @@ window.OgeInformatics={
             "figure": "",
             "hints": [],
             "solution": "<p><b>Ответ</b> — 11</p>"
+          }
+        }
+      }
+    ],
+    "104": [
+      {
+        "id": "25",
+        "number": "1",
+        "title": "01 Прототип — кратчайший путь A–E",
+        "kind": "p",
+        "topic": "Кратчайший путь",
+        "group": "Кратчайший путь",
+        "source": "Тренажёр ОГЭ",
+        "variants": {
+          "original": {
+            "json": true,
+            "question": "<div class=\"it-condition\">Между населёнными пунктами A, B, C, D, E построены дороги. Их протяжённость (в километрах) указана в таблице. Определите длину кратчайшего пути между пунктами A и E. Передвигаться можно только по дорогам, указанным в таблице.<div style=\"overflow-x:auto\"><table class=\"graph-matrix\"><thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr></thead><tbody><tr><th>A</th><td>—</td><td>1</td><td>—</td><td>—</td><td>—</td></tr><tr><th>B</th><td>1</td><td>—</td><td>2</td><td>2</td><td>7</td></tr><tr><th>C</th><td>—</td><td>2</td><td>—</td><td>—</td><td>3</td></tr><tr><th>D</th><td>—</td><td>2</td><td>—</td><td>—</td><td>4</td></tr><tr><th>E</th><td>—</td><td>7</td><td>3</td><td>4</td><td>—</td></tr></tbody></table></div><p>Маршрут: A → E.</p></div>",
+            "answer": 6,
+            "figure": "",
+            "hints": [],
+            "solution": "<p>Маршрут: A → E.</p><p>Сравним суммы длин допустимых маршрутов.</p><ol><li><b>A → B → C → E</b> · 1 + 2 + 3 = <b>6</b></li><li><b>A → B → D → E</b> · 1 + 2 + 4 = <b>7</b></li><li><b>A → B → E</b> · 1 + 7 = <b>8</b></li></ol><p><b>Кратчайший маршрут</b> · A → B → C → E</p><p><b>Ответ</b> · 6</p>"
+          }
+        }
+      },
+      {
+        "id": "26",
+        "number": "2",
+        "title": "02 Прототип — кратчайший путь A–F",
+        "kind": "p",
+        "topic": "Кратчайший путь",
+        "group": "Кратчайший путь",
+        "source": "Тренажёр ОГЭ",
+        "variants": {
+          "original": {
+            "json": true,
+            "question": "<div class=\"it-condition\">Между населёнными пунктами A, B, C, D, E, F построены дороги. Их протяжённость указана в таблице. Определите длину кратчайшего пути между пунктами A и F. Передвигаться можно только по дорогам, указанным в таблице.<div style=\"overflow-x:auto\"><table class=\"graph-matrix\"><thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr></thead><tbody><tr><th>A</th><td>—</td><td>2</td><td>5</td><td>—</td><td>—</td><td>9</td></tr><tr><th>B</th><td>2</td><td>—</td><td>2</td><td>1</td><td>—</td><td>5</td></tr><tr><th>C</th><td>5</td><td>2</td><td>—</td><td>—</td><td>1</td><td>—</td></tr><tr><th>D</th><td>—</td><td>1</td><td>—</td><td>—</td><td>—</td><td>—</td></tr><tr><th>E</th><td>—</td><td>—</td><td>1</td><td>—</td><td>—</td><td>1</td></tr><tr><th>F</th><td>9</td><td>5</td><td>—</td><td>—</td><td>1</td><td>—</td></tr></tbody></table></div><p>Маршрут: A → F.</p></div>",
+            "answer": 6,
+            "figure": "",
+            "hints": [],
+            "solution": "<p>Маршрут: A → F.</p><p>Сравним суммы длин допустимых маршрутов.</p><ol><li><b>A → B → C → E → F</b> · 2 + 2 + 1 + 1 = <b>6</b></li><li><b>A → B → F</b> · 2 + 5 = <b>7</b></li><li><b>A → C → E → F</b> · 5 + 1 + 1 = <b>7</b></li><li><b>A → F</b> · 9 = <b>9</b></li><li><b>A → C → B → F</b> · 5 + 2 + 5 = <b>12</b></li></ol><p><b>Кратчайший маршрут</b> · A → B → C → E → F</p><p><b>Ответ</b> · 6</p>"
+          }
+        }
+      },
+      {
+        "id": "27",
+        "number": "3",
+        "title": "03 Прототип — путь через C",
+        "kind": "p",
+        "topic": "Маршрут через заданный пункт",
+        "group": "Маршрут через заданный пункт",
+        "source": "Тренажёр ОГЭ",
+        "variants": {
+          "original": {
+            "json": true,
+            "question": "<div class=\"it-condition\">Между населёнными пунктами A, B, C, D, E построены дороги. Их протяжённость (в километрах) указана в таблице. Определите длину кратчайшего пути между пунктами A и E, проходящего через пункт C. Передвигаться можно только по дорогам, указанным в таблице. Дважды передвигаться по любой из дорог нельзя.<div style=\"overflow-x:auto\"><table class=\"graph-matrix\"><thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr></thead><tbody><tr><th>A</th><td>—</td><td>2</td><td>9</td><td>4</td><td>—</td></tr><tr><th>B</th><td>2</td><td>—</td><td>3</td><td>—</td><td>5</td></tr><tr><th>C</th><td>9</td><td>3</td><td>—</td><td>6</td><td>10</td></tr><tr><th>D</th><td>4</td><td>—</td><td>6</td><td>—</td><td>8</td></tr><tr><th>E</th><td>—</td><td>5</td><td>10</td><td>8</td><td>—</td></tr></tbody></table></div><p>Маршрут: A → E. Обязательно через C. Каждую дорогу — только один раз.</p></div>",
+            "answer": 15,
+            "figure": "",
+            "hints": [],
+            "solution": "<p>Маршрут: A → E. Обязательно через C. Каждую дорогу — только один раз.</p><p>Сравним суммы длин допустимых маршрутов.</p><ol><li><b>A → B → C → E</b> · 2 + 3 + 10 = <b>15</b></li><li><b>A → C → B → E</b> · 9 + 3 + 5 = <b>17</b></li><li><b>A → D → C → B → E</b> · 4 + 6 + 3 + 5 = <b>18</b></li><li><b>A → C → E</b> · 9 + 10 = <b>19</b></li><li><b>A → B → C → D → E</b> · 2 + 3 + 6 + 8 = <b>19</b></li><li><b>A → D → C → E</b> · 4 + 6 + 10 = <b>20</b></li><li><b>A → C → D → E</b> · 9 + 6 + 8 = <b>23</b></li><li><b>A → B → C → A → D → E</b> · 2 + 3 + 9 + 4 + 8 = <b>26</b></li><li><b>A → C → B → A → D → E</b> · 9 + 3 + 2 + 4 + 8 = <b>26</b></li><li><b>A → C → D → A → B → E</b> · 9 + 6 + 4 + 2 + 5 = <b>26</b></li><li><b>A → D → C → A → B → E</b> · 4 + 6 + 9 + 2 + 5 = <b>26</b></li><li><b>A → B → C → A → D → C → E</b> · 2 + 3 + 9 + 4 + 6 + 10 = <b>34</b></li></ol><p><b>Кратчайший маршрут</b> · A → B → C → E</p><p><b>Ответ</b> · 15</p>"
+          }
+        }
+      },
+      {
+        "id": "28",
+        "number": "4",
+        "title": "04 Прототип — путь A–B через D",
+        "kind": "p",
+        "topic": "Маршрут через заданный пункт",
+        "group": "Маршрут через заданный пункт",
+        "source": "Тренажёр ОГЭ",
+        "variants": {
+          "original": {
+            "json": true,
+            "question": "<div class=\"it-condition\">Между населёнными пунктами A, B, C, D, E построены дороги. Их протяжённость (в километрах) указана в таблице. Определите длину кратчайшего пути между пунктами A и B, проходящего через пункт D. Передвигаться можно только по дорогам, указанным в таблице.<div style=\"overflow-x:auto\"><table class=\"graph-matrix\"><thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr></thead><tbody><tr><th>A</th><td>—</td><td>2</td><td>1</td><td>—</td><td>1</td></tr><tr><th>B</th><td>2</td><td>—</td><td>—</td><td>1</td><td>—</td></tr><tr><th>C</th><td>1</td><td>—</td><td>—</td><td>2</td><td>2</td></tr><tr><th>D</th><td>—</td><td>1</td><td>2</td><td>—</td><td>1</td></tr><tr><th>E</th><td>1</td><td>—</td><td>2</td><td>1</td><td>—</td></tr></tbody></table></div><p>Маршрут: A → B. Обязательно через D.</p></div>",
+            "answer": 3,
+            "figure": "",
+            "hints": [],
+            "solution": "<p>Маршрут: A → B. Обязательно через D.</p><p>Сравним суммы длин допустимых маршрутов.</p><ol><li><b>A → E → D → B</b> · 1 + 1 + 1 = <b>3</b></li><li><b>A → B → D → B</b> · 2 + 1 + 1 = <b>4</b></li><li><b>A → C → D → B</b> · 1 + 2 + 1 = <b>4</b></li><li><b>A → C → E → D → B</b> · 1 + 2 + 1 + 1 = <b>5</b></li><li><b>A → E → C → D → B</b> · 1 + 2 + 2 + 1 = <b>6</b></li><li><b>A → E → D → E → A → B</b> · 1 + 1 + 1 + 1 + 2 = <b>6</b></li><li><b>A → B → D → E → A → B</b> · 2 + 1 + 1 + 1 + 2 = <b>7</b></li><li><b>A → C → D → E → A → B</b> · 1 + 2 + 1 + 1 + 2 = <b>7</b></li><li><b>A → E → D → C → A → B</b> · 1 + 1 + 2 + 1 + 2 = <b>7</b></li><li><b>A → B → D → C → A → B</b> · 2 + 1 + 2 + 1 + 2 = <b>8</b></li><li><b>A → C → D → C → A → B</b> · 1 + 2 + 2 + 1 + 2 = <b>8</b></li><li><b>A → C → E → D → E → A → B</b> · 1 + 2 + 1 + 1 + 1 + 2 = <b>8</b></li></ol><p><b>Кратчайший маршрут</b> · A → E → D → B</p><p><b>Ответ</b> · 3</p>"
+          }
+        }
+      },
+      {
+        "id": "29",
+        "number": "5",
+        "title": "05 Прототип — путь через B без повторения вершин",
+        "kind": "p",
+        "topic": "Маршрут через заданный пункт",
+        "group": "Маршрут через заданный пункт",
+        "source": "Тренажёр ОГЭ",
+        "variants": {
+          "original": {
+            "json": true,
+            "question": "<div class=\"it-condition\">Между населёнными пунктами A, B, C, D, E, F построены дороги. Их протяжённость (в километрах) указана в таблице. Определите длину кратчайшего пути между пунктами A и F, проходящего через пункт B. Передвигаться можно только по дорогам, указанным в таблице. Каждый пункт можно посетить только один раз.<div style=\"overflow-x:auto\"><table class=\"graph-matrix\"><thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr></thead><tbody><tr><th>A</th><td>—</td><td>10</td><td>—</td><td>3</td><td>—</td><td>—</td></tr><tr><th>B</th><td>10</td><td>—</td><td>—</td><td>10</td><td>2</td><td>1</td></tr><tr><th>C</th><td>—</td><td>—</td><td>—</td><td>2</td><td>—</td><td>4</td></tr><tr><th>D</th><td>3</td><td>10</td><td>2</td><td>—</td><td>4</td><td>—</td></tr><tr><th>E</th><td>—</td><td>2</td><td>—</td><td>4</td><td>—</td><td>—</td></tr><tr><th>F</th><td>—</td><td>1</td><td>4</td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div><p>Маршрут: A → F. Обязательно через B. Каждую вершину — только один раз.</p></div>",
+            "answer": 10,
+            "figure": "",
+            "hints": [],
+            "solution": "<p>Маршрут: A → F. Обязательно через B. Каждую вершину — только один раз.</p><p>Сравним суммы длин допустимых маршрутов.</p><ol><li><b>A → D → E → B → F</b> · 3 + 4 + 2 + 1 = <b>10</b></li><li><b>A → B → F</b> · 10 + 1 = <b>11</b></li><li><b>A → D → B → F</b> · 3 + 10 + 1 = <b>14</b></li><li><b>A → B → E → D → C → F</b> · 10 + 2 + 4 + 2 + 4 = <b>22</b></li><li><b>A → B → D → C → F</b> · 10 + 10 + 2 + 4 = <b>26</b></li></ol><p><b>Кратчайший маршрут</b> · A → D → E → B → F</p><p><b>Ответ</b> · 10</p>"
+          }
+        }
+      },
+      {
+        "id": "30",
+        "number": "6",
+        "title": "06 Прототип — путь через C",
+        "kind": "p",
+        "topic": "Маршрут через заданный пункт",
+        "group": "Маршрут через заданный пункт",
+        "source": "Тренажёр ОГЭ",
+        "variants": {
+          "original": {
+            "json": true,
+            "question": "<div class=\"it-condition\">Между населёнными пунктами A, B, C, D, E, F построены дороги. Их протяжённость (в километрах) указана в таблице. Определите длину кратчайшего пути между пунктами A и F, проходящего через пункт C. Передвигаться можно только по дорогам, указанным в таблице.<div style=\"overflow-x:auto\"><table class=\"graph-matrix\"><thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr></thead><tbody><tr><th>A</th><td>—</td><td>3</td><td>5</td><td>—</td><td>—</td><td>15</td></tr><tr><th>B</th><td>3</td><td>—</td><td>1</td><td>4</td><td>—</td><td>—</td></tr><tr><th>C</th><td>5</td><td>1</td><td>—</td><td>2</td><td>—</td><td>9</td></tr><tr><th>D</th><td>—</td><td>4</td><td>2</td><td>—</td><td>3</td><td>6</td></tr><tr><th>E</th><td>—</td><td>—</td><td>—</td><td>3</td><td>—</td><td>4</td></tr><tr><th>F</th><td>15</td><td>—</td><td>9</td><td>6</td><td>4</td><td>—</td></tr></tbody></table></div><p>Маршрут: A → F. Обязательно через C.</p></div>",
+            "answer": 12,
+            "figure": "",
+            "hints": [],
+            "solution": "<p>Маршрут: A → F. Обязательно через C.</p><p>Сравним суммы длин допустимых маршрутов.</p><ol><li><b>A → B → C → D → F</b> · 3 + 1 + 2 + 6 = <b>12</b></li><li><b>A → B → C → F</b> · 3 + 1 + 9 = <b>13</b></li><li><b>A → C → D → F</b> · 5 + 2 + 6 = <b>13</b></li><li><b>A → B → C → D → E → F</b> · 3 + 1 + 2 + 3 + 4 = <b>13</b></li><li><b>A → C → F</b> · 5 + 9 = <b>14</b></li><li><b>A → C → D → E → F</b> · 5 + 2 + 3 + 4 = <b>14</b></li><li><b>A → B → C → B → D → F</b> · 3 + 1 + 1 + 4 + 6 = <b>15</b></li><li><b>A → C → B → D → F</b> · 5 + 1 + 4 + 6 = <b>16</b></li><li><b>A → B → C → B → D → E → F</b> · 3 + 1 + 1 + 4 + 3 + 4 = <b>16</b></li><li><b>A → B → D → C → D → F</b> · 3 + 4 + 2 + 2 + 6 = <b>17</b></li><li><b>A → C → B → D → E → F</b> · 5 + 1 + 4 + 3 + 4 = <b>17</b></li><li><b>A → B → D → C → F</b> · 3 + 4 + 2 + 9 = <b>18</b></li></ol><p><b>Кратчайший маршрут</b> · A → B → C → D → F</p><p><b>Ответ</b> · 12</p>"
+          }
+        }
+      },
+      {
+        "id": "31",
+        "number": "7",
+        "title": "07 Прототип — путь через D без повторения вершин",
+        "kind": "p",
+        "topic": "Маршрут через заданный пункт",
+        "group": "Маршрут через заданный пункт",
+        "source": "Тренажёр ОГЭ",
+        "variants": {
+          "original": {
+            "json": true,
+            "question": "<div class=\"it-condition\">Между населёнными пунктами A, B, C, D, E построены дороги. Их протяжённость указана в таблице. Определите длину кратчайшего пути между пунктами A и B, проходящего через пункт D. Передвигаться можно только по указанным в таблице дорогам. Каждый пункт можно посетить только один раз.<div style=\"overflow-x:auto\"><table class=\"graph-matrix\"><thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr></thead><tbody><tr><th>A</th><td>—</td><td>6</td><td>4</td><td>5</td><td>7</td></tr><tr><th>B</th><td>6</td><td>—</td><td>1</td><td>—</td><td>3</td></tr><tr><th>C</th><td>4</td><td>1</td><td>—</td><td>2</td><td>1</td></tr><tr><th>D</th><td>5</td><td>—</td><td>2</td><td>—</td><td>1</td></tr><tr><th>E</th><td>7</td><td>3</td><td>1</td><td>1</td><td>—</td></tr></tbody></table></div><p>Маршрут: A → B. Обязательно через D. Каждую вершину — только один раз.</p></div>",
+            "answer": 8,
+            "figure": "",
+            "hints": [],
+            "solution": "<p>Маршрут: A → B. Обязательно через D. Каждую вершину — только один раз.</p><p>Сравним суммы длин допустимых маршрутов.</p><ol><li><b>A → D → C → B</b> · 5 + 2 + 1 = <b>8</b></li><li><b>A → D → E → C → B</b> · 5 + 1 + 1 + 1 = <b>8</b></li><li><b>A → D → E → B</b> · 5 + 1 + 3 = <b>9</b></li><li><b>A → C → D → E → B</b> · 4 + 2 + 1 + 3 = <b>10</b></li><li><b>A → D → C → E → B</b> · 5 + 2 + 1 + 3 = <b>11</b></li><li><b>A → E → D → C → B</b> · 7 + 1 + 2 + 1 = <b>11</b></li></ol><p><b>Кратчайший маршрут</b> · A → D → C → B</p><p><b>Ответ</b> · 8</p>"
+          }
+        }
+      },
+      {
+        "id": "32",
+        "number": "8",
+        "title": "08 Прототип — путь через D, повторять вершины можно",
+        "kind": "p",
+        "topic": "Маршрут через заданный пункт",
+        "group": "Маршрут через заданный пункт",
+        "source": "Тренажёр ОГЭ",
+        "variants": {
+          "original": {
+            "json": true,
+            "question": "<div class=\"it-condition\">Между населёнными пунктами A, B, C, D, E, F построены дороги. Их протяжённость (в километрах) указана в таблице. Определите длину кратчайшего пути между пунктами A и E, проходящего через пункт D. Передвигаться можно только по дорогам, указанным в таблице. Обратите внимание: по условию не запрещено дважды проходить через один пункт.<div style=\"overflow-x:auto\"><table class=\"graph-matrix\"><thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr></thead><tbody><tr><th>A</th><td>—</td><td>2</td><td>—</td><td>—</td><td>—</td><td>9</td></tr><tr><th>B</th><td>2</td><td>—</td><td>1</td><td>—</td><td>—</td><td>—</td></tr><tr><th>C</th><td>—</td><td>1</td><td>—</td><td>3</td><td>4</td><td>—</td></tr><tr><th>D</th><td>—</td><td>—</td><td>3</td><td>—</td><td>12</td><td>—</td></tr><tr><th>E</th><td>—</td><td>—</td><td>4</td><td>12</td><td>—</td><td>2</td></tr><tr><th>F</th><td>9</td><td>—</td><td>—</td><td>—</td><td>2</td><td>—</td></tr></tbody></table></div><p>Маршрут: A → E. Обязательно через D.</p></div>",
+            "answer": 13,
+            "figure": "",
+            "hints": [],
+            "solution": "<p>Маршрут: A → E. Обязательно через D.</p><p>Сравним суммы длин допустимых маршрутов.</p><ol><li><b>A → B → C → D → C → E</b> · 2 + 1 + 3 + 3 + 4 = <b>13</b></li><li><b>A → B → C → D → E</b> · 2 + 1 + 3 + 12 = <b>18</b></li><li><b>A → B → C → D → C → B → A → F → E</b> · 2 + 1 + 3 + 3 + 1 + 2 + 9 + 2 = <b>23</b></li><li><b>A → F → E → C → D → C → E</b> · 9 + 2 + 4 + 3 + 3 + 4 = <b>25</b></li><li><b>A → B → C → E → D → C → E</b> · 2 + 1 + 4 + 12 + 3 + 4 = <b>26</b></li><li><b>A → F → E → C → D → E</b> · 9 + 2 + 4 + 3 + 12 = <b>30</b></li><li><b>A → F → E → D → C → E</b> · 9 + 2 + 12 + 3 + 4 = <b>30</b></li><li><b>A → B → C → E → D → E</b> · 2 + 1 + 4 + 12 + 12 = <b>31</b></li><li><b>A → F → E → D → E</b> · 9 + 2 + 12 + 12 = <b>35</b></li><li><b>A → F → E → C → D → C → B → A → F → E</b> · 9 + 2 + 4 + 3 + 3 + 1 + 2 + 9 + 2 = <b>35</b></li><li><b>A → B → C → E → D → C → B → A → F → E</b> · 2 + 1 + 4 + 12 + 3 + 1 + 2 + 9 + 2 = <b>36</b></li><li><b>A → F → E → D → C → B → A → F → E</b> · 9 + 2 + 12 + 3 + 1 + 2 + 9 + 2 = <b>40</b></li></ol><p><b>Кратчайший маршрут</b> · A → B → C → D → C → E</p><p><b>Ответ</b> · 13</p>"
+          }
+        }
+      },
+      {
+        "id": "33",
+        "number": "9",
+        "title": "01 Аналог — кратчайший путь A–E",
+        "kind": "a",
+        "topic": "Кратчайший путь",
+        "group": "Кратчайший путь",
+        "source": "Тренажёр ОГЭ",
+        "variants": {
+          "original": {
+            "json": true,
+            "question": "<div class=\"it-condition\">Между населёнными пунктами A, B, C, D, E построены дороги. Их протяжённость (в километрах) указана в таблице. Определите длину кратчайшего пути между пунктами A и E. Передвигаться можно только по дорогам, указанным в таблице.<div style=\"overflow-x:auto\"><table class=\"graph-matrix\"><thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr></thead><tbody><tr><th>A</th><td>—</td><td>5</td><td>3</td><td>—</td><td>—</td></tr><tr><th>B</th><td>5</td><td>—</td><td>1</td><td>4</td><td>—</td></tr><tr><th>C</th><td>3</td><td>1</td><td>—</td><td>6</td><td>—</td></tr><tr><th>D</th><td>—</td><td>4</td><td>6</td><td>—</td><td>1</td></tr><tr><th>E</th><td>—</td><td>—</td><td>—</td><td>1</td><td>—</td></tr></tbody></table></div><p>Маршрут: A → E.</p></div>",
+            "answer": 9,
+            "figure": "",
+            "hints": [],
+            "solution": "<p>Маршрут: A → E.</p><p>Сравним суммы длин допустимых маршрутов.</p><ol><li><b>A → C → B → D → E</b> · 3 + 1 + 4 + 1 = <b>9</b></li><li><b>A → B → D → E</b> · 5 + 4 + 1 = <b>10</b></li><li><b>A → C → D → E</b> · 3 + 6 + 1 = <b>10</b></li><li><b>A → B → C → D → E</b> · 5 + 1 + 6 + 1 = <b>13</b></li></ol><p><b>Кратчайший маршрут</b> · A → C → B → D → E</p><p><b>Ответ</b> · 9</p>"
+          }
+        }
+      },
+      {
+        "id": "34",
+        "number": "10",
+        "title": "02 Аналог — кратчайший путь A–F",
+        "kind": "a",
+        "topic": "Кратчайший путь",
+        "group": "Кратчайший путь",
+        "source": "Тренажёр ОГЭ",
+        "variants": {
+          "original": {
+            "json": true,
+            "question": "<div class=\"it-condition\">Между населёнными пунктами A, B, C, D, E, F построены дороги. Их протяжённость указана в таблице. Определите длину кратчайшего пути между пунктами A и F. Передвигаться можно только по построенным дорогам.<div style=\"overflow-x:auto\"><table class=\"graph-matrix\"><thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr></thead><tbody><tr><th>A</th><td>—</td><td>7</td><td>2</td><td>2</td><td>5</td><td>5</td></tr><tr><th>B</th><td>7</td><td>—</td><td>2</td><td>—</td><td>—</td><td>—</td></tr><tr><th>C</th><td>2</td><td>2</td><td>—</td><td>1</td><td>—</td><td>—</td></tr><tr><th>D</th><td>2</td><td>—</td><td>1</td><td>—</td><td>1</td><td>—</td></tr><tr><th>E</th><td>5</td><td>—</td><td>—</td><td>1</td><td>—</td><td>1</td></tr><tr><th>F</th><td>5</td><td>—</td><td>—</td><td>—</td><td>1</td><td>—</td></tr></tbody></table></div><p>Маршрут: A → F.</p></div>",
+            "answer": 4,
+            "figure": "",
+            "hints": [],
+            "solution": "<p>Маршрут: A → F.</p><p>Сравним суммы длин допустимых маршрутов.</p><ol><li><b>A → D → E → F</b> · 2 + 1 + 1 = <b>4</b></li><li><b>A → F</b> · 5 = <b>5</b></li><li><b>A → C → D → E → F</b> · 2 + 1 + 1 + 1 = <b>5</b></li><li><b>A → E → F</b> · 5 + 1 = <b>6</b></li><li><b>A → B → C → D → E → F</b> · 7 + 2 + 1 + 1 + 1 = <b>12</b></li></ol><p><b>Кратчайший маршрут</b> · A → D → E → F</p><p><b>Ответ</b> · 4</p>"
+          }
+        }
+      },
+      {
+        "id": "35",
+        "number": "11",
+        "title": "03 Аналог — путь A–F через C",
+        "kind": "a",
+        "topic": "Маршрут через заданный пункт",
+        "group": "Маршрут через заданный пункт",
+        "source": "Тренажёр ОГЭ",
+        "variants": {
+          "original": {
+            "json": true,
+            "question": "<div class=\"it-condition\">Между населёнными пунктами A, B, C, D, E, F построены дороги. Их протяжённость (в километрах) указана в таблице. Определите длину кратчайшего пути между пунктами A и F, проходящего через пункт C. Передвигаться можно только по дорогам, указанным в таблице. По любой дороге можно проехать только один раз.<div style=\"overflow-x:auto\"><table class=\"graph-matrix\"><thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr></thead><tbody><tr><th>A</th><td>—</td><td>3</td><td>4</td><td>—</td><td>—</td><td>15</td></tr><tr><th>B</th><td>3</td><td>—</td><td>3</td><td>4</td><td>—</td><td>—</td></tr><tr><th>C</th><td>4</td><td>3</td><td>—</td><td>1</td><td>—</td><td>6</td></tr><tr><th>D</th><td>—</td><td>4</td><td>1</td><td>—</td><td>2</td><td>6</td></tr><tr><th>E</th><td>—</td><td>—</td><td>—</td><td>2</td><td>—</td><td>1</td></tr><tr><th>F</th><td>15</td><td>—</td><td>6</td><td>6</td><td>1</td><td>—</td></tr></tbody></table></div><p>Маршрут: A → F. Обязательно через C. Каждую дорогу — только один раз.</p></div>",
+            "answer": 8,
+            "figure": "",
+            "hints": [],
+            "solution": "<p>Маршрут: A → F. Обязательно через C. Каждую дорогу — только один раз.</p><p>Сравним суммы длин допустимых маршрутов.</p><ol><li><b>A → C → D → E → F</b> · 4 + 1 + 2 + 1 = <b>8</b></li><li><b>A → C → F</b> · 4 + 6 = <b>10</b></li><li><b>A → B → C → D → E → F</b> · 3 + 3 + 1 + 2 + 1 = <b>10</b></li><li><b>A → C → D → F</b> · 4 + 1 + 6 = <b>11</b></li><li><b>A → B → C → F</b> · 3 + 3 + 6 = <b>12</b></li><li><b>A → B → C → D → F</b> · 3 + 3 + 1 + 6 = <b>13</b></li><li><b>A → B → D → C → F</b> · 3 + 4 + 1 + 6 = <b>14</b></li><li><b>A → C → B → D → E → F</b> · 4 + 3 + 4 + 2 + 1 = <b>14</b></li><li><b>A → C → B → D → F</b> · 4 + 3 + 4 + 6 = <b>17</b></li><li><b>A → C → B → D → C → F</b> · 4 + 3 + 4 + 1 + 6 = <b>18</b></li><li><b>A → C → D → B → C → F</b> · 4 + 1 + 4 + 3 + 6 = <b>18</b></li><li><b>A → B → C → A → F</b> · 3 + 3 + 4 + 15 = <b>25</b></li></ol><p><b>Кратчайший маршрут</b> · A → C → D → E → F</p><p><b>Ответ</b> · 8</p>"
+          }
+        }
+      },
+      {
+        "id": "36",
+        "number": "12",
+        "title": "04 Аналог — путь A–E через D",
+        "kind": "a",
+        "topic": "Маршрут через заданный пункт",
+        "group": "Маршрут через заданный пункт",
+        "source": "Тренажёр ОГЭ",
+        "variants": {
+          "original": {
+            "json": true,
+            "question": "<div class=\"it-condition\">Между населёнными пунктами A, B, C, D, E построены дороги. Их протяжённость (в километрах) указана в таблице. Определите длину кратчайшего пути между пунктами A и E, проходящего через пункт D. Передвигаться можно только по дорогам, указанным в таблице.<div style=\"overflow-x:auto\"><table class=\"graph-matrix\"><thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr></thead><tbody><tr><th>A</th><td>—</td><td>5</td><td>9</td><td>6</td><td>9</td></tr><tr><th>B</th><td>5</td><td>—</td><td>—</td><td>4</td><td>—</td></tr><tr><th>C</th><td>9</td><td>—</td><td>—</td><td>2</td><td>2</td></tr><tr><th>D</th><td>6</td><td>4</td><td>2</td><td>—</td><td>5</td></tr><tr><th>E</th><td>9</td><td>—</td><td>2</td><td>5</td><td>—</td></tr></tbody></table></div><p>Маршрут: A → E. Обязательно через D.</p></div>",
+            "answer": 10,
+            "figure": "",
+            "hints": [],
+            "solution": "<p>Маршрут: A → E. Обязательно через D.</p><p>Сравним суммы длин допустимых маршрутов.</p><ol><li><b>A → D → C → E</b> · 6 + 2 + 2 = <b>10</b></li><li><b>A → D → E</b> · 6 + 5 = <b>11</b></li><li><b>A → B → D → C → E</b> · 5 + 4 + 2 + 2 = <b>13</b></li><li><b>A → B → D → E</b> · 5 + 4 + 5 = <b>14</b></li><li><b>A → C → D → C → E</b> · 9 + 2 + 2 + 2 = <b>15</b></li><li><b>A → C → D → E</b> · 9 + 2 + 5 = <b>16</b></li><li><b>A → E → C → D → C → E</b> · 9 + 2 + 2 + 2 + 2 = <b>17</b></li><li><b>A → E → C → D → E</b> · 9 + 2 + 2 + 5 = <b>18</b></li><li><b>A → E → D → C → E</b> · 9 + 5 + 2 + 2 = <b>18</b></li><li><b>A → E → D → E</b> · 9 + 5 + 5 = <b>19</b></li><li><b>A → C → E → D → C → E</b> · 9 + 2 + 5 + 2 + 2 = <b>20</b></li><li><b>A → D → A → E</b> · 6 + 6 + 9 = <b>21</b></li></ol><p><b>Кратчайший маршрут</b> · A → D → C → E</p><p><b>Ответ</b> · 10</p>"
+          }
+        }
+      },
+      {
+        "id": "37",
+        "number": "13",
+        "title": "05 Аналог — путь A–F через E без повторения вершин",
+        "kind": "a",
+        "topic": "Маршрут через заданный пункт",
+        "group": "Маршрут через заданный пункт",
+        "source": "Тренажёр ОГЭ",
+        "variants": {
+          "original": {
+            "json": true,
+            "question": "<div class=\"it-condition\">Между населёнными пунктами A, B, C, D, E, F построены дороги. Их протяжённость (в километрах) указана в таблице. Определите длину кратчайшего пути между пунктами A и F, проходящего через пункт E. Передвигаться можно только по дорогам, указанным в таблице. Каждый пункт можно посетить только один раз.<div style=\"overflow-x:auto\"><table class=\"graph-matrix\"><thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr></thead><tbody><tr><th>A</th><td>—</td><td>1</td><td>5</td><td>—</td><td>—</td><td>15</td></tr><tr><th>B</th><td>1</td><td>—</td><td>2</td><td>—</td><td>—</td><td>—</td></tr><tr><th>C</th><td>5</td><td>2</td><td>—</td><td>1</td><td>—</td><td>—</td></tr><tr><th>D</th><td>—</td><td>—</td><td>1</td><td>—</td><td>2</td><td>6</td></tr><tr><th>E</th><td>—</td><td>—</td><td>—</td><td>2</td><td>—</td><td>1</td></tr><tr><th>F</th><td>15</td><td>—</td><td>—</td><td>6</td><td>1</td><td>—</td></tr></tbody></table></div><p>Маршрут: A → F. Обязательно через E. Каждую вершину — только один раз.</p></div>",
+            "answer": 7,
+            "figure": "",
+            "hints": [],
+            "solution": "<p>Маршрут: A → F. Обязательно через E. Каждую вершину — только один раз.</p><p>Сравним суммы длин допустимых маршрутов.</p><ol><li><b>A → B → C → D → E → F</b> · 1 + 2 + 1 + 2 + 1 = <b>7</b></li><li><b>A → C → D → E → F</b> · 5 + 1 + 2 + 1 = <b>9</b></li></ol><p><b>Кратчайший маршрут</b> · A → B → C → D → E → F</p><p><b>Ответ</b> · 7</p>"
+          }
+        }
+      },
+      {
+        "id": "38",
+        "number": "14",
+        "title": "06 Аналог — путь A–F через C, каждую дорогу один раз",
+        "kind": "a",
+        "topic": "Маршрут через заданный пункт",
+        "group": "Маршрут через заданный пункт",
+        "source": "Тренажёр ОГЭ",
+        "variants": {
+          "original": {
+            "json": true,
+            "question": "<div class=\"it-condition\">Между населёнными пунктами A, B, C, D, E, F построены дороги. Их протяжённость указана в таблице. Определите длину кратчайшего пути между пунктами A и F, проходящего через пункт C. По дороге можно двигаться только один раз.<div style=\"overflow-x:auto\"><table class=\"graph-matrix\"><thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr></thead><tbody><tr><th>A</th><td>—</td><td>2</td><td>5</td><td>—</td><td>—</td><td>1</td></tr><tr><th>B</th><td>2</td><td>—</td><td>2</td><td>2</td><td>—</td><td>—</td></tr><tr><th>C</th><td>5</td><td>2</td><td>—</td><td>3</td><td>2</td><td>9</td></tr><tr><th>D</th><td>—</td><td>2</td><td>3</td><td>—</td><td>5</td><td>3</td></tr><tr><th>E</th><td>—</td><td>—</td><td>2</td><td>5</td><td>—</td><td>4</td></tr><tr><th>F</th><td>1</td><td>—</td><td>9</td><td>3</td><td>4</td><td>—</td></tr></tbody></table></div><p>Маршрут: A → F. Обязательно через C. Каждую дорогу — только один раз.</p></div>",
+            "answer": 10,
+            "figure": "",
+            "hints": [],
+            "solution": "<p>Маршрут: A → F. Обязательно через C. Каждую дорогу — только один раз.</p><p>Сравним суммы длин допустимых маршрутов.</p><ol><li><b>A → B → C → A → F</b> · 2 + 2 + 5 + 1 = <b>10</b></li><li><b>A → B → C → D → F</b> · 2 + 2 + 3 + 3 = <b>10</b></li><li><b>A → B → C → E → F</b> · 2 + 2 + 2 + 4 = <b>10</b></li><li><b>A → C → B → A → F</b> · 5 + 2 + 2 + 1 = <b>10</b></li><li><b>A → C → D → F</b> · 5 + 3 + 3 = <b>11</b></li><li><b>A → C → E → F</b> · 5 + 2 + 4 = <b>11</b></li><li><b>A → C → B → D → F</b> · 5 + 2 + 2 + 3 = <b>12</b></li><li><b>A → B → C → F</b> · 2 + 2 + 9 = <b>13</b></li><li><b>A → B → D → C → A → F</b> · 2 + 2 + 3 + 5 + 1 = <b>13</b></li><li><b>A → B → D → C → E → F</b> · 2 + 2 + 3 + 2 + 4 = <b>13</b></li><li><b>A → C → D → B → A → F</b> · 5 + 3 + 2 + 2 + 1 = <b>13</b></li><li><b>A → C → F</b> · 5 + 9 = <b>14</b></li></ol><p><b>Кратчайший маршрут</b> · A → B → C → A → F</p><p><b>Ответ</b> · 10</p>"
+          }
+        }
+      },
+      {
+        "id": "39",
+        "number": "15",
+        "title": "07 Аналог — путь A–E через C без повторения вершин",
+        "kind": "a",
+        "topic": "Маршрут через заданный пункт",
+        "group": "Маршрут через заданный пункт",
+        "source": "Тренажёр ОГЭ",
+        "variants": {
+          "original": {
+            "json": true,
+            "question": "<div class=\"it-condition\">Между населёнными пунктами A, B, C, D, E построены дороги. Их протяжённость (в километрах) указана в таблице. Определите длину кратчайшего пути между пунктами A и E, проходящего через пункт C. Передвигаться можно только по дорогам, указанным в таблице. Два раза посещать один и тот же пункт нельзя.<div style=\"overflow-x:auto\"><table class=\"graph-matrix\"><thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr></thead><tbody><tr><th>A</th><td>—</td><td>17</td><td>19</td><td>—</td><td>—</td></tr><tr><th>B</th><td>17</td><td>—</td><td>2</td><td>2</td><td>8</td></tr><tr><th>C</th><td>19</td><td>2</td><td>—</td><td>—</td><td>6</td></tr><tr><th>D</th><td>—</td><td>2</td><td>—</td><td>—</td><td>1</td></tr><tr><th>E</th><td>—</td><td>8</td><td>6</td><td>1</td><td>—</td></tr></tbody></table></div><p>Маршрут: A → E. Обязательно через C. Каждую вершину — только один раз.</p></div>",
+            "answer": 24,
+            "figure": "",
+            "hints": [],
+            "solution": "<p>Маршрут: A → E. Обязательно через C. Каждую вершину — только один раз.</p><p>Сравним суммы длин допустимых маршрутов.</p><ol><li><b>A → C → B → D → E</b> · 19 + 2 + 2 + 1 = <b>24</b></li><li><b>A → C → E</b> · 19 + 6 = <b>25</b></li><li><b>A → B → C → E</b> · 17 + 2 + 6 = <b>25</b></li><li><b>A → C → B → E</b> · 19 + 2 + 8 = <b>29</b></li></ol><p><b>Кратчайший маршрут</b> · A → C → B → D → E</p><p><b>Ответ</b> · 24</p>"
+          }
+        }
+      },
+      {
+        "id": "40",
+        "number": "16",
+        "title": "08 Аналог — путь B–E, не проходящий через D",
+        "kind": "a",
+        "topic": "Маршрут в обход пункта",
+        "group": "Маршрут в обход пункта",
+        "source": "Тренажёр ОГЭ",
+        "variants": {
+          "original": {
+            "json": true,
+            "question": "<div class=\"it-condition\">Между населёнными пунктами A, B, C, D, E построены дороги. Их протяжённость (в километрах) указана в таблице. Определите длину кратчайшего пути между пунктами B и E, не проходящего через пункт D. Передвигаться можно только по дорогам, указанным в таблице.<div style=\"overflow-x:auto\"><table class=\"graph-matrix\"><thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr></thead><tbody><tr><th>A</th><td>—</td><td>2</td><td>1</td><td>—</td><td>5</td></tr><tr><th>B</th><td>2</td><td>—</td><td>4</td><td>—</td><td>—</td></tr><tr><th>C</th><td>1</td><td>4</td><td>—</td><td>1</td><td>4</td></tr><tr><th>D</th><td>—</td><td>—</td><td>1</td><td>—</td><td>2</td></tr><tr><th>E</th><td>5</td><td>—</td><td>4</td><td>2</td><td>—</td></tr></tbody></table></div><p>Маршрут: B → E. Нельзя через D.</p></div>",
+            "answer": 7,
+            "figure": "",
+            "hints": [],
+            "solution": "<p>Маршрут: B → E. Нельзя через D.</p><p>Сравним суммы длин допустимых маршрутов.</p><ol><li><b>B → A → E</b> · 2 + 5 = <b>7</b></li><li><b>B → A → C → E</b> · 2 + 1 + 4 = <b>7</b></li><li><b>B → C → E</b> · 4 + 4 = <b>8</b></li><li><b>B → C → A → E</b> · 4 + 1 + 5 = <b>10</b></li></ol><p><b>Кратчайший маршрут</b> · B → A → E</p><p><b>Ответ</b> · 7</p>"
+          }
+        }
+      },
+      {
+        "id": "41",
+        "number": "17",
+        "title": "09 Аналог — путь A–F, не проходящий через E",
+        "kind": "a",
+        "topic": "Маршрут в обход пункта",
+        "group": "Маршрут в обход пункта",
+        "source": "Тренажёр ОГЭ",
+        "variants": {
+          "original": {
+            "json": true,
+            "question": "<div class=\"it-condition\">Между населёнными пунктами A, B, C, D, E, F построены дороги. Их протяжённость указана в таблице. Определите длину кратчайшего пути между пунктами A и F, не проходящего через пункт E. Передвигаться можно только по построенным дорогам.<div style=\"overflow-x:auto\"><table class=\"graph-matrix\"><thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr></thead><tbody><tr><th>A</th><td>—</td><td>7</td><td>4</td><td>8</td><td>—</td><td>16</td></tr><tr><th>B</th><td>7</td><td>—</td><td>—</td><td>3</td><td>—</td><td>—</td></tr><tr><th>C</th><td>4</td><td>—</td><td>—</td><td>3</td><td>—</td><td>—</td></tr><tr><th>D</th><td>8</td><td>3</td><td>3</td><td>—</td><td>2</td><td>8</td></tr><tr><th>E</th><td>—</td><td>—</td><td>—</td><td>2</td><td>—</td><td>5</td></tr><tr><th>F</th><td>16</td><td>—</td><td>—</td><td>8</td><td>5</td><td>—</td></tr></tbody></table></div><p>Маршрут: A → F. Нельзя через E.</p></div>",
+            "answer": 15,
+            "figure": "",
+            "hints": [],
+            "solution": "<p>Маршрут: A → F. Нельзя через E.</p><p>Сравним суммы длин допустимых маршрутов.</p><ol><li><b>A → C → D → F</b> · 4 + 3 + 8 = <b>15</b></li><li><b>A → F</b> · 16 = <b>16</b></li><li><b>A → D → F</b> · 8 + 8 = <b>16</b></li><li><b>A → B → D → F</b> · 7 + 3 + 8 = <b>18</b></li></ol><p><b>Кратчайший маршрут</b> · A → C → D → F</p><p><b>Ответ</b> · 15</p>"
+          }
+        }
+      },
+      {
+        "id": "42",
+        "number": "18",
+        "title": "10 Аналог — путь A–B через D, повторы вершин разрешены",
+        "kind": "a",
+        "topic": "Маршрут через заданный пункт",
+        "group": "Маршрут через заданный пункт",
+        "source": "Тренажёр ОГЭ",
+        "variants": {
+          "original": {
+            "json": true,
+            "question": "<div class=\"it-condition\">Между населёнными пунктами A, B, C, D, E, F построены дороги. Отсутствие числа в таблице означает, что прямой дороги между пунктами нет. Определите длину кратчайшего пути между пунктами A и B, проходящего через пункт D. Передвигаться можно только по указанным дорогам. По условию не запрещено дважды проходить через один пункт.<div style=\"overflow-x:auto\"><table class=\"graph-matrix\"><thead><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr></thead><tbody><tr><th>A</th><td>—</td><td>2</td><td>—</td><td>—</td><td>—</td><td>5</td></tr><tr><th>B</th><td>2</td><td>—</td><td>4</td><td>8</td><td>—</td><td>—</td></tr><tr><th>C</th><td>—</td><td>4</td><td>—</td><td>3</td><td>1</td><td>—</td></tr><tr><th>D</th><td>—</td><td>8</td><td>3</td><td>—</td><td>3</td><td>6</td></tr><tr><th>E</th><td>—</td><td>—</td><td>1</td><td>3</td><td>—</td><td>2</td></tr><tr><th>F</th><td>5</td><td>—</td><td>—</td><td>6</td><td>2</td><td>—</td></tr></tbody></table></div><p>Маршрут: A → B. Обязательно через D.</p></div>",
+            "answer": 16,
+            "figure": "",
+            "hints": [],
+            "solution": "<p>Маршрут: A → B. Обязательно через D.</p><p>Сравним суммы длин допустимых маршрутов.</p><ol><li><b>A → B → C → D → C → B</b> · 2 + 4 + 3 + 3 + 4 = <b>16</b></li><li><b>A → B → C → D → B</b> · 2 + 4 + 3 + 8 = <b>17</b></li><li><b>A → B → D → C → B</b> · 2 + 8 + 3 + 4 = <b>17</b></li><li><b>A → F → E → D → C → B</b> · 5 + 2 + 3 + 3 + 4 = <b>17</b></li><li><b>A → B → C → D → E → C → B</b> · 2 + 4 + 3 + 3 + 1 + 4 = <b>17</b></li><li><b>A → B → C → E → D → C → B</b> · 2 + 4 + 1 + 3 + 3 + 4 = <b>17</b></li><li><b>A → B → D → B</b> · 2 + 8 + 8 = <b>18</b></li><li><b>A → F → D → C → B</b> · 5 + 6 + 3 + 4 = <b>18</b></li><li><b>A → F → E → D → B</b> · 5 + 2 + 3 + 8 = <b>18</b></li><li><b>A → B → C → E → D → B</b> · 2 + 4 + 1 + 3 + 8 = <b>18</b></li><li><b>A → B → D → E → C → B</b> · 2 + 8 + 3 + 1 + 4 = <b>18</b></li><li><b>A → F → E → C → D → C → B</b> · 5 + 2 + 1 + 3 + 3 + 4 = <b>18</b></li></ol><p><b>Кратчайший маршрут</b> · A → B → C → D → C → B</p><p><b>Ответ</b> · 16</p>"
           }
         }
       }

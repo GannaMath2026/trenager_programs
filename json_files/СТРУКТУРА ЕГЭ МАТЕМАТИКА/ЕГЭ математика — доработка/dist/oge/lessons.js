@@ -177,84 +177,196 @@ window.OgeStoryVideos = {
   "stove-11": "https://rutube.ru/video/9cf8cd594de3467c7ff65177295269b6/"
 };
 
-window.OgePowersMemo=(()=>{
- const cards={
+(()=>{
+ function createMemo(cards,taskCards){
+ function escape(text){return String(text).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+ function render(taskId, renderMath=escape){
+   const ids=taskId?taskCards[taskId]||[]:Object.keys(cards);
+   return '<div class="sticker-board powers-memo">'+ids.map(id=>{
+     const card=cards[id];
+     return '<article class="sticker powers-fact"><h3>'+escape(card.title)+'</h3>'
+      +'<div class="sticker-math">'+renderMath("\\["+card.formula+"\\]")+'</div><p>'+renderMath(card.note)+'</p>'
+      +'<div class="powers-example"><strong>Пример</strong><div class="sticker-math">'+renderMath("\\["+card.example+"\\]")+'</div></div></article>';
+   }).join("")+"</div>";
+ }
+ return {render};
+ }
+ window.OgePowersMemo=createMemo({
   "multiply": {
     "title": "Одинаковое основание: умножение",
     "formula": "a^m\\cdot a^n=a^{m+n}",
-    "note": "При умножении степеней складываем показатели. При отрицательных показателях основание должно быть ненулевым."
+    "note": "При умножении степеней складываем показатели. При отрицательных показателях основание должно быть ненулевым.",
+    "example": "2^3\\cdot2^4=2^7=128"
   },
   "divide": {
     "title": "Одинаковое основание: деление",
     "formula": "\\frac{a^m}{a^n}=a^{m-n},\\quad a\\ne0",
-    "note": "Из показателя числителя вычитаем показатель знаменателя. Отрицательный показатель вычитается со сменой знака."
+    "note": "Из показателя числителя вычитаем показатель знаменателя. Отрицательный показатель вычитается со сменой знака.",
+    "example": "\\frac{5^6}{5^4}=5^2=25"
+  },
+  "zero": {
+    "title": "Нулевая степень",
+    "formula": "a^0=1,\\quad a\\ne0",
+    "note": "Если после сокращения показатель стал нулём, значение степени равно единице.",
+    "example": "(-7)^0=1"
   },
   "negative": {
-    "title": "Нулевой и отрицательный показатели",
-    "formula": "a^0=1,\\qquad a^{-n}=\\frac1{a^n},\\qquad \\frac1{a^{-n}}=a^n,\\qquad a\\ne0",
-    "note": "Минус у показателя указывает на обратную величину. Он не меняет знак основания."
+    "title": "Отрицательная степень",
+    "formula": "a^{-n}=\\frac1{a^n},\\quad a\\ne0",
+    "note": "Отрицательный показатель указывает на обратную величину.",
+    "example": "3^{-2}=\\frac1{3^2}=\\frac19"
+  },
+  "reciprocal": {
+    "title": "Отрицательная степень в знаменателе",
+    "formula": "\\frac1{a^{-n}}=a^n,\\quad a\\ne0",
+    "note": "При переходе степени из знаменателя в числитель знак её показателя меняется.",
+    "example": "\\frac1{5^{-2}}=5^2=25"
   },
   "nested": {
     "title": "Степень степени",
     "formula": "(a^m)^n=a^{mn}",
-    "note": "Умножаем показатели. Даже если внешний показатель отрицательный, знак внутреннего показателя сохраняем до умножения."
+    "note": "Умножаем показатели. Даже если внешний показатель отрицательный, знак внутреннего показателя сохраняем до умножения.",
+    "example": "(3^2)^3=3^6=729"
   },
   "product": {
-    "title": "Степень произведения и дроби",
-    "formula": "(ab)^n=a^nb^n,\\qquad \\left(\\frac ab\\right)^n=\\frac{a^n}{b^n},\\quad b\\ne0",
-    "note": "Степень применяется к каждому множителю. При отрицательном показателе числитель тоже должен быть ненулевым."
+    "title": "Степень произведения",
+    "formula": "(ab)^n=a^nb^n",
+    "note": "Возведите каждый множитель в ту же степень и перемножьте результаты.",
+    "example": "(2\\cdot3)^3=2^3\\cdot3^3=216"
+  },
+  "fractionPower": {
+    "title": "Степень дроби",
+    "formula": "\\left(\\frac ab\\right)^n=\\frac{a^n}{b^n},\\quad b\\ne0",
+    "note": "Возведите в степень числитель и знаменатель. При отрицательном показателе числитель тоже должен быть ненулевым.",
+    "example": "\\left(\\frac25\\right)^2=\\frac4{25}"
   },
   "base": {
     "title": "Разложение на одинаковые основания",
-    "formula": "64=4^3,\\quad 24=3\\cdot2^3,\\quad 8=2^3,\\quad 10=2\\cdot5",
-    "note": "Разложите составные основания на множители, а затем сократите одинаковые основания."
+    "formula": "24=3\\cdot2^3",
+    "note": "Разложите составные основания на множители, а затем сократите одинаковые основания.",
+    "example": "12^2=(2^2\\cdot3)^2=2^4\\cdot3^2"
   },
   "radicalProduct": {
     "title": "Корень из произведения",
     "formula": "\\sqrt{ab}=\\sqrt a\\cdot\\sqrt b,\\quad a\\ge0,\\ b\\ge0",
-    "note": "Соберите корни под одним знаком, если подкоренные числа неотрицательны. Ищите полный квадрат."
+    "note": "Соберите корни под одним знаком, если подкоренные числа неотрицательны. Ищите полный квадрат.",
+    "example": "\\sqrt6\\cdot\\sqrt{24}=\\sqrt{144}=12"
   },
   "radicalDivide": {
     "title": "Корень из частного",
     "formula": "\\sqrt{\\frac ab}=\\frac{\\sqrt a}{\\sqrt b},\\quad a\\ge0,\\ b>0",
-    "note": "Сократите подкоренную дробь. В знаменателе подкоренное число должно быть строго положительным."
+    "note": "Сократите подкоренную дробь. В знаменателе подкоренное число должно быть строго положительным.",
+    "example": "\\sqrt{\\frac{75}{3}}=\\sqrt{25}=5"
   },
   "absolute": {
     "title": "Корень из квадрата и модуль",
-    "formula": "\\sqrt{u^2}=\\lvert u\\rvert,\\qquad \\sqrt{u^{2k}}=\\lvert u^k\\rvert",
-    "note": "Модуль убираем только после проверки знака. Например, \\(\\sqrt{(-3)^2}=\\lvert-3\\rvert=3\\)."
+    "formula": "\\sqrt{u^2}=\\lvert u\\rvert",
+    "note": "Корень неотрицателен. Раскройте модуль после проверки знака выражения.",
+    "example": "\\sqrt{(-8)^2}=\\lvert-8\\rvert=8"
+  },
+  "evenRoot": {
+    "title": "Корень из чётной степени",
+    "formula": "\\sqrt{a^{2k}}=\\lvert a^k\\rvert",
+    "note": "Представьте чётную степень как квадрат, затем возьмите модуль.",
+    "example": "\\sqrt{(-2)^6}=\\lvert(-2)^3\\rvert=8"
   },
   "extract": {
     "title": "Выделение полного квадрата",
     "formula": "\\sqrt{a^2b}=\\lvert a\\rvert\\sqrt b,\\qquad b\\ge0",
-    "note": "Найдите под корнем квадрат целого числа или выражения. Например, \\(\\sqrt{18}=3\\sqrt2\\)."
+    "note": "Найдите под корнем квадрат целого числа или выражения. Например, \\(\\sqrt{18}=3\\sqrt2\\).",
+    "example": "\\sqrt{72}=\\sqrt{36\\cdot2}=6\\sqrt2"
   },
   "difference": {
     "title": "Разность квадратов",
     "formula": "(u-v)(u+v)=u^2-v^2",
-    "note": "В сопряжённых скобках смешанные произведения взаимно уничтожаются."
+    "note": "В сопряжённых скобках смешанные произведения взаимно уничтожаются.",
+    "example": "(7-2)(7+2)=49-4=45"
   },
   "binomial": {
     "title": "Квадрат суммы и разности",
     "formula": "(u\\pm v)^2=u^2\\pm2uv+v^2",
-    "note": "Средний член — удвоенное произведение. В разности он отрицателен."
+    "note": "Средний член — удвоенное произведение. В разности он отрицателен.",
+    "example": "(5-2)^2=25-20+4=9"
   },
   "distribute": {
     "title": "Умножение на скобку",
     "formula": "c(u+v)=cu+cv",
-    "note": "Умножьте на каждое слагаемое. После раскрытия скобок объедините одинаковые корни и упростите произведения."
+    "note": "Умножьте на каждое слагаемое. После раскрытия скобок объедините одинаковые корни и упростите произведения.",
+    "example": "2(3+4)=6+8=14"
   }
-};
- const taskCards=[["negative","multiply","divide"],["base","divide"],["negative","multiply"],["nested","divide","negative"],["nested","multiply","negative"],["product","divide"],["base","product","divide"],["base","product","divide"],["multiply","divide"],["multiply","divide","negative"],["nested","divide"],["nested","multiply","negative"],["nested","divide","negative"],["nested","multiply","divide"],["product","nested","divide"],["base","absolute"],["product","absolute"],["radicalProduct","extract"],["radicalProduct","extract"],["radicalProduct","radicalDivide","extract"],["distribute","radicalProduct"],["difference","absolute"],["difference","absolute"],["binomial","absolute"],["product","absolute"],["divide","radicalProduct","absolute"],["radicalProduct","absolute"],["binomial","absolute"],["binomial","absolute"],["binomial","absolute"],["absolute"]];
- function escape(text){return String(text).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
- function render(taskId, renderMath=escape){
-   const ids=taskId?taskCards[Number(String(taskId).slice(0,2))-1]||[]:Object.keys(cards);
-   return '<div class="sticker-board powers-memo">'+ids.map(id=>{
-     const card=cards[id];
-     const lines=card.formula.split(/,?\s*\\(?:qquad|quad)\s*/);
-     return '<article class="sticker powers-fact"><h3>'+escape(card.title)+'</h3>'
-      +'<div class="sticker-math">'+lines.map(line=>renderMath("\\["+line+"\\]")).join("")+'</div><p>'+renderMath(card.note)+'</p></article>';
-   }).join("")+"</div>";
- }
- return {render};
+},{"01p":["multiply","divide","negative"],"01a":["multiply","divide","negative"],"02p":["divide","base"],"02a":["divide","base"],"03p":["multiply","negative","reciprocal"],"03a":["multiply","negative","reciprocal"],"04p":["divide","negative","nested"],"04a":["divide","negative","nested"],"05p":["multiply","negative","nested"],"05a":["multiply","negative","nested"],"06p":["divide","zero","product"],"06a":["divide","product"],"07p":["divide","zero","product","base"],"07a":["divide","zero","product","base"],"08p":["divide","product","base"],"08a":["divide","product","base"],"09p":["multiply","divide"],"09a":["multiply","divide"],"10p":["multiply","divide","negative"],"10a":["multiply","divide","negative"],"11p":["divide","nested"],"11a":["divide","nested"],"12p":["multiply","negative","nested"],"12a":["multiply","negative","nested"],"13p":["divide","negative","nested"],"13a":["divide","negative","nested"],"14p":["multiply","divide","nested"],"14a":["multiply","divide","nested"],"15p":["divide","zero","nested","product"],"15a":["divide","zero","nested","product"],"16p":["base","absolute","evenRoot"],"16a":["base","absolute","evenRoot"],"17p":["product","absolute"],"17a":["product","absolute"],"18p":["radicalProduct","extract"],"18a":["radicalProduct","extract"],"19p":["radicalProduct","extract"],"19a":["radicalProduct","extract"],"20p":["radicalProduct","radicalDivide","extract"],"20a":["radicalProduct","radicalDivide","extract"],"21p":["radicalProduct","distribute"],"21a":["radicalProduct","distribute"],"22p":["absolute","difference"],"22a":["absolute","difference"],"23p":["absolute","difference"],"23a":["absolute","difference"],"24p":["absolute","binomial"],"24a":["absolute","binomial"],"25p":["product","absolute","evenRoot"],"25a":["product","absolute","evenRoot"],"26p":["divide","radicalProduct","absolute","evenRoot"],"26a":["divide","radicalProduct","absolute","evenRoot"],"27p":["radicalProduct","absolute","evenRoot"],"27a":["radicalProduct","absolute","evenRoot"],"28p":["absolute","binomial"],"28a":["absolute","binomial"],"29p":["absolute","binomial"],"29a":["absolute","binomial"],"30p":["absolute","binomial"],"30a":["absolute","binomial"],"31p":["absolute","evenRoot"],"31a":["absolute","evenRoot"]});
+ window.OgeEquationMemo=createMemo({
+  "domain": {
+    "title": "Ограничения для знаменателя",
+    "formula": "\\frac{A(x)}{B(x)}\\text{ определена при }B(x)\\ne0",
+    "note": "До умножения на выражение с неизвестным исключите значения, при которых знаменатель равен нулю.",
+    "example": "\\frac{3}{x-2}\\text{ определена при }x\\ne2"
+  },
+  "denoms": {
+    "title": "Как убрать дроби",
+    "formula": "L=R\\quad\\Longleftrightarrow\\quad kL=kR,\\quad k\\ne0",
+    "note": "Умножьте обе части на общий знаменатель. В каждой части умножается каждое слагаемое.",
+    "example": "\\frac{x}{2}+1=4\\quad\\Longrightarrow\\quad x+2=8"
+  },
+  "distribute": {
+    "title": "Раскрытие скобок",
+    "formula": "k(a+b)=ka+kb",
+    "note": "Умножьте на каждое слагаемое. Если множитель отрицательный, отдельно проверьте знаки.",
+    "example": "-3(x-2)=-3x+6"
+  },
+  "linear": {
+    "title": "Линейное уравнение",
+    "formula": "ax+b=0\\quad\\Longrightarrow\\quad x=-\\frac ba,\\quad a\\ne0",
+    "note": "Соберите слагаемые с неизвестным в одной части, числа в другой. При переносе меняйте знак. Узнав коэффициент при неизвестном, разделите обе части на него.",
+    "example": "4x-12=0\\quad\\Longrightarrow\\quad x=3"
+  },
+  "squares": {
+    "title": "Два корня из квадрата",
+    "formula": "x^2=a,\\quad a>0\\quad\\Longrightarrow\\quad x=\\pm\\sqrt a",
+    "note": "При положительном \\(a\\) подходят два противоположных числа. При \\(a=0\\) корень один, а при \\(a<0\\) действительных корней нет.",
+    "example": "x^2=16\\quad\\Longrightarrow\\quad x=-4,\\ 4"
+  },
+  "zeroProduct": {
+    "title": "Нулевое произведение",
+    "formula": "uv=0\\quad\\Longrightarrow\\quad u=0\\text{ или }v=0",
+    "note": "Приравняйте к нулю каждый множитель и решите оба уравнения.",
+    "example": "(x-2)(x+3)=0\\quad\\Longrightarrow\\quad x=2,\\ -3"
+  },
+  "factorX": {
+    "title": "Общий множитель с неизвестным",
+    "formula": "ax^2+bx=x(ax+b)",
+    "note": "Вынесите общий множитель. Деление сразу на \\(x\\) потеряет корень \\(x=0\\).",
+    "example": "3x^2-12x=3x(x-4)"
+  },
+  "vieta": {
+    "title": "Теорема Виета",
+    "formula": "x_1+x_2=-p,\\qquad x_1x_2=q",
+    "note": "Для уравнения \\(x^2+px+q=0\\) ищите пару чисел по сумме и произведению.",
+    "example": "x^2-7x+12=0;\\quad 3+4=7,\\quad3\\cdot4=12"
+  },
+  "discriminant": {
+    "title": "Дискриминант и корни",
+    "formula": "D=b^2-4ac;\\quad x_{1,2}=\\frac{-b\\pm\\sqrt D}{2a}",
+    "note": "Для \\(ax^2+bx+c=0\\), \\(a\\ne0\\). При \\(D>0\\) два корня, при \\(D=0\\) один, при \\(D<0\\) действительных корней нет.",
+    "example": "2x^2-7x+3=0;\\quad D=25"
+  },
+  "binomial": {
+    "title": "Квадрат суммы и разности",
+    "formula": "(u\\pm v)^2=u^2\\pm2uv+v^2",
+    "note": "Средний член — удвоенное произведение, со знаком исходной скобки.",
+    "example": "(x-3)^2=x^2-6x+9"
+  },
+  "difference": {
+    "title": "Разность квадратов",
+    "formula": "u^2-v^2=(u-v)(u+v)",
+    "note": "При равных квадратах перенос в одну часть позволяет разложить разность на множители.",
+    "example": "x^2-9=(x-3)(x+3)"
+  },
+  "check": {
+    "title": "Проверка подстановкой",
+    "formula": "L(x_0)=R(x_0)",
+    "note": "Подставьте каждый найденный корень в исходное уравнение. Сравните значения слева и справа, затем запишите все корни или тот, который просит условие.",
+    "example": "2x+1=7,\\ x=3:\\quad2\\cdot3+1=7"
+  }
+},{"01p":["domain","denoms","distribute","linear","check"],"01a":["domain","denoms","distribute","linear","check"],"02p":["denoms","distribute","linear","check"],"02a":["denoms","distribute","linear","check"],"03p":["distribute","linear","check"],"03a":["distribute","linear","check"],"04p":["squares","check"],"04a":["squares","check"],"05p":["factorX","zeroProduct","check"],"05a":["factorX","zeroProduct","check"],"06p":["vieta","check"],"06a":["vieta","check"],"07p":["discriminant","check"],"07a":["discriminant","check"],"08p":["distribute","linear","check"],"08a":["distribute","linear","check"],"09p":["distribute","linear","check"],"09a":["distribute","linear","check"],"10p":["denoms","linear","check"],"10a":["denoms","linear","check"],"11p":["denoms","distribute","linear","check"],"11a":["denoms","distribute","linear","check"],"12p":["zeroProduct","linear","check"],"12a":["zeroProduct","linear","check"],"13p":["difference","zeroProduct","linear","check"],"13a":["difference","zeroProduct","linear","check"],"14p":["linear","squares","check"],"14a":["linear","squares","check"],"15p":["difference","zeroProduct","linear","check"],"15a":["difference","zeroProduct","linear","check"],"16p":["binomial","linear","check"],"16a":["binomial","linear","check"],"17p":["distribute","linear","check"],"17a":["distribute","linear","check"]});
 })();

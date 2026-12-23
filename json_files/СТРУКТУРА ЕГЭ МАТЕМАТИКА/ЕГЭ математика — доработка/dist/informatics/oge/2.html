@@ -517,8 +517,7 @@ function pick(i,j){if(S.te[i]!==undefined)return;S.te[i]=j;if(j===TEST[i].a)conf
 
 /* дерево — отдельная модалка */
 function openTree(key){
- if(/^[tb]_/.test(key)&&cabinetView==="tools"){openModal("<h2>Дерево вариантов</h2>"+treeHTML(key));return;}
- if(/^[tb]_/.test(key)){
+ if(/^[tb]_/.test(key)&&cabinetView!=="tools"){
   const t=cur();if(!S.done[t.id]){
    S.hint[t.id]=Math.max(1,S.hint[t.id]||0);
    S.treePenalty ||= {};
@@ -690,7 +689,7 @@ function solveModal(T,audio,back){
     openModal('<h2>Разбор по шагам</h2><div class="pl">'+plHTML()+'</div>'+close);
     mountPlayer($('mbody').querySelector('.pl'),steps,{modal:true});
     const lectureAutoplay=AUTO;
-    PL.toggle();
+    if(cabinetView==="trainer")PL.toggle();
     AUTO=lectureAutoplay;
     return;
   }
@@ -751,6 +750,7 @@ window.addEventListener("message",event=>{
 });
 document.addEventListener("keydown",event=>{
   if(event.key!=="Escape")return;
+  if(TM&&cabinetView==="tools"){event.stopImmediatePropagation();closeTree();return;}
   if(insideCabinet&&cabinetView!=="trainer"&&cabinetView!=="lesson"&&cabinetView!=="test"){
     event.stopImmediatePropagation();returnToCabinet();return;
   }

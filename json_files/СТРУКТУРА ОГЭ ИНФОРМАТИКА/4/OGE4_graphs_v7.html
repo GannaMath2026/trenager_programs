@@ -118,6 +118,15 @@ table.rep{border-collapse:collapse;width:100%;font-size:13px}table.rep td,table.
 .dj-live{transition:none}
 .dist-label.flash{animation:distFlash .6s ease}
 @keyframes distFlash{0%{fill:#dc2626;font-size:18px}100%{fill:#b45309;font-size:13px}}
+.dj-note{margin:8px 0 0;padding:6px 12px;border-radius:8px;background:var(--infobg,#eaf1ff);font-weight:800;text-align:center}
+.graph-node .dist-label.updated{fill:#fff;stroke:#9b1c21;stroke-width:6px;paint-order:stroke;stroke-linejoin:round}
+html[data-cabinet-view] .who,html[data-cabinet-view] [onclick="saveApp()"],html[data-cabinet-view] [onclick="resetAll()"]{display:none!important}
+html[data-cabinet-view]:not([data-cabinet-view=trainer]) body > :is(.top,#nav){display:none}
+html:is([data-cabinet-view=solution],[data-cabinet-view=enumeration],[data-cabinet-view=tools],[data-cabinet-view=memo]) body > main{display:none}
+html:is([data-cabinet-view=solution],[data-cabinet-view=enumeration],[data-cabinet-view=tools],[data-cabinet-view=memo]) #modal.show{display:block;position:static;background:none;padding:0;overflow:visible}
+html:is([data-cabinet-view=solution],[data-cabinet-view=enumeration],[data-cabinet-view=tools],[data-cabinet-view=memo]) #modal .mbox{width:100%;max-width:none;max-height:none;overflow:visible;margin:0}
+html[data-cabinet-view]:not([data-cabinet-view=trainer]) button[onclick*="go(\'task\'"]{display:none}
+html[data-can-answer=false] [data-graph-answer]{display:none}
 </style>
 </head>
 <body>
@@ -147,7 +156,10 @@ const MAIN_IDS = PROTOS.map(t=>t.id);
 
 /* ===== состояние ===== */
 const KEY='oge_task4_graphs_v74';
+const insideCabinet=parent!==window;
+let cabinetView='trainer',cabinetCanAnswer=false;
 function load(){
+  if(insideCabinet)return null;
   try{
     const emb=document.getElementById('embedded-state');
     if(emb&&emb.textContent&&emb.textContent!=='null'){return JSON.parse(emb.textContent)}
@@ -156,10 +168,16 @@ function load(){
   return null;
 }
 function fresh(name){
-  return {name:name||'Ученик',view:'theory',cur:'25',step:0,thSteps:{},thDone:false,te:{},teI:0,done:{},answers:{},attempts:{},skipped:{},visited:{},drawings:{},positions:{},zoom:{},comments:{},theme:'light',rate:1.5,voice:''};
+  return {name:name||'Ученик',view:'theory',cur:'25',step:0,thSteps:{},thDone:false,te:{},teI:0,done:{},answers:{},attempts:{},skipped:{},visited:{},drawings:{},positions:{},zoom:{},comments:{},theme:'light',rate:1.25,voice:''};
 }
 let S=Object.assign(fresh(),load()||{});
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){
+  if(insideCabinet){
+    if(cabinetView==='tools')sendCabinet('notes',{positions:S.positions[S.cur],strokes:S.drawings[S.cur]});
+    return;
+  }
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 function toast(t){const el=$('toast');el.textContent=t;el.style.display='block';setTimeout(()=>el.style.display='none',1800)}
@@ -174,14 +192,14 @@ function setVoice(n){S.voice=n;save()}
 function setRate(v){S.rate=Number(v);save();document.querySelectorAll('.rv').forEach(e=>e.textContent='×'+S.rate);document.querySelectorAll('.rsel').forEach(e=>e.value=S.rate);if(PL)PL.rate()}
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>document.querySelectorAll('.vsel').forEach(s=>s.innerHTML=voiceOpts())}catch(e){}
 function stopTTS(){TTS.cur=null;clearTimeout(TTS.t);try{speechSynthesis.cancel()}catch(e){}}
-function speak(t,done,from){stopTTS();from=from||0;TTS.ch=from;const txt=String(t).replace(/∞/g,' бесконечность ').replace(/\bINF\b/g,' бесконечность ').slice(from),fb=()=>{TTS.t=setTimeout(()=>done&&done(),Math.max(800,txt.length*55/(+S.rate||1.5)))};
+function speak(t,done,from){stopTTS();from=from||0;TTS.ch=from;const txt=graphSpeech(t).slice(from),fb=()=>{TTS.t=setTimeout(()=>done&&done(),Math.max(800,txt.length*55/(+S.rate||1.25)))};
  if(!window.speechSynthesis){fb();return}
- const u=new SpeechSynthesisUtterance(txt);u.lang='ru-RU';const v=pickVoice();if(v)u.voice=v;u.rate=Math.min(2.8,Math.max(1.2,+S.rate||1.5));
+ const u=new SpeechSynthesisUtterance(txt);u.lang='ru-RU';const v=pickVoice();if(v)u.voice=v;u.rate=Math.min(2.8,Math.max(1,+S.rate||1.25));
  u.onboundary=e=>{TTS.ch=from+e.charIndex};u.onend=()=>{if(TTS.cur===u){TTS.cur=null;done&&done()}};u.onerror=()=>{if(TTS.cur===u){TTS.cur=null;fb()}};
  TTS.cur=u;speechSynthesis.speak(u)}
 function stopSay(){stopTTS();speaking=null;document.querySelectorAll('.say.on').forEach(b=>b.classList.remove('on'));if(PL)PL.halt()}
 function say(key,text,btn){if(speaking===key){stopSay();return}stopSay();speaking=key;if(btn)btn.classList.add('on');speak(String(text).replace(/<[^>]+>/g,''),()=>{if(speaking===key)stopSay()})}
-const speedUI=()=>`<label class="spd">🔊 <input type="range" min="1.2" max="2.5" step="0.1" value="${S.rate}" oninput="setRate(this.value)"><b class="rv">×${S.rate}</b></label><label class="spd">🎙️ <select class="vsel" onchange="setVoice(this.value)">${voiceOpts()}</select></label>`;
+const speedUI=()=>`<label class="spd">🔊 <input type="range" min="1" max="2.5" step="0.05" value="${S.rate}" oninput="setRate(this.value)"><b class="rv">×${S.rate}</b></label><label class="spd">🎙️ <select class="vsel" onchange="setVoice(this.value)">${voiceOpts()}</select></label>`;
 
 /* ===== Dijkstra core ===== */
 function buildAdj(g){
@@ -203,11 +221,12 @@ function dijkstra(g,start,end,opts){
     open.forEach(n=>{if(dist[n]<best){best=dist[n];u=n}});
     if(u===null||best===INF)break;
     open.delete(u);closed[u]=true;
-    const snap={u,dist:Object.assign({},dist),prev:Object.assign({},prev),closed:Object.assign({},closed),updates:[]};
-    (adj[u]||[]).forEach(({to,w})=>{
+    const snap={u,dist:Object.assign({},dist),prev:Object.assign({},prev),closed:Object.assign({},closed),checks:[]};
+    if(u!==end)(adj[u]||[]).forEach(({to,w})=>{
       if(closed[to])return;
-      const nd=dist[u]+w;
-      if(nd<dist[to]){dist[to]=nd;prev[to]=u;snap.updates.push({to,from:u,w,nd})}
+      const previous=dist[to],candidate=dist[u]+w,improved=candidate<previous;
+      snap.checks.push({to,w,previous,candidate,improved});
+      if(improved){dist[to]=candidate;prev[to]=u}
     });
     steps.push(snap);
     if(u===end)break;
@@ -234,31 +253,37 @@ function shortestWithConstraints(g){
   // with simpleVertices or eachRoadOnce: DFS/BFS enumeration of simple paths
   return enumPaths(g);
 }
-function enumPaths(g){
-  const adj=buildAdj(g),{start,end,via,avoid,simpleVertices,eachRoadOnce}=g;
-  let best=null,bestPath=null;
-  function rec(u,len,path,usedV,usedE){
-    if(best!==null&&len>=best)return;
-    if(u===end){
-      if(via&&!path.includes(via))return;
-      best=len;bestPath=path.slice();return;
+function enumerateRoutes(g){
+  const adjacency=buildAdj(g);
+  function between(start,end,mustVisit,allowRepeat){
+    const routes=[];
+    function walk(node,vertices,weights,roads){
+      if(node===end){
+        if(!mustVisit||vertices.includes(mustVisit))routes.push({path:vertices.slice(),weights:weights.slice(),length:weights.reduce((sum,w)=>sum+w,0)});
+        return;
+      }
+      for(const {to,w} of adjacency[node]||[]){
+        if(to===g.avoid||(!allowRepeat&&vertices.includes(to)))continue;
+        const edge=[node,to].sort().join("|");
+        if(roads.has(edge))continue;
+        roads.add(edge);vertices.push(to);weights.push(w);
+        walk(to,vertices,weights,roads);
+        roads.delete(edge);vertices.pop();weights.pop();
+      }
     }
-    (adj[u]||[]).forEach(({to,w})=>{
-      if(avoid&&to===avoid)return;
-      if(simpleVertices&&usedV.has(to))return;
-      const ek=u<to?u+'|'+to:to+'|'+u;
-      if(eachRoadOnce&&usedE.has(ek))return;
-      usedV.add(to);usedE.add(ek);path.push(to);
-      rec(to,len+w,path,usedV,usedE);
-      path.pop();usedV.delete(to);usedE.delete(ek);
-    });
+    if(start!==g.avoid&&end!==g.avoid)walk(start,[start],[],new Set());
+    return routes;
   }
-  const usedV=new Set([start]),usedE=new Set();
-  if(avoid)usedV.add(avoid); // just mark
-  rec(start,0,[start],usedV,usedE);
-  return {path:bestPath||[],length:best,steps:[],enum:true};
+  const split=g.via&&!g.simpleVertices&&!g.eachRoadOnce;
+  const routes=split?between(g.start,g.via).flatMap(first=>between(g.via,g.end).map(second=>({
+    path:first.path.concat(second.path.slice(1)),weights:first.weights.concat(second.weights),length:first.length+second.length,
+  }))):between(g.start,g.end,g.via,g.eachRoadOnce&&!g.simpleVertices);
+  return routes.sort((a,b)=>a.length-b.length||a.path.length-b.path.length||a.path.join("").localeCompare(b.path.join("")));
 }
-
+function enumPaths(g){
+  const options=enumerateRoutes(g),best=options[0];
+  return {path:best?.path||[],length:best?.length??null,steps:[],enum:true,options:options.slice(0,10)};
+}
 /* ===== positions ===== */
 function defaultPos(nodes){
   const layouts={
@@ -324,12 +349,12 @@ function graphSVG(id,opts){
     if(isClosed){fill='#9ca3af';stroke='#6b7280';sw=3;}
     if(isNbr && !isClosed){fill='#bfdbfe';stroke='#1d4ed8';sw=4;}
     if(onPath && !isClosed){fill='#bbf7d0';stroke='#16a36a';sw=4;}
-    if(isCur){fill='#9ca3af';stroke='#ca8a04';sw=5;} // только что закрыли: серая заливка + жёлтая рамка
+    if(isCur){fill=isClosed?'#9ca3af':'#fff3bf';stroke='#ca8a04';sw=5;} // только что закрыли: серая заливка + жёлтая рамка
     let dLab='';
     if(dist){
       const d=dist[n];
       const txt=(d===undefined||d>=1e9)?'\u221E':String(d);
-      dLab='<text class="dist-label" y="44">'+txt+'</text>';
+      dLab='<text class="dist-label'+((opts.flashNodes||[]).includes(n)?' updated':'')+'" y="44">'+txt+'</text>';
     }
     const tcol=isClosed?'#f9fafb':'#1d3554';
     return '<g class="graph-node" data-n="'+n+'" transform="translate('+p[n].x+','+p[n].y+')">'
@@ -358,7 +383,7 @@ function paintDijkstra(id,opts){
   const host=ensureDjHost();
   if(!host){return}
   // полная перерисовка содержимого без анимации появления сцены
-  host.innerHTML=graphSVG(id,Object.assign({hideInk:true},opts));
+  host.innerHTML=graphSVG(id,Object.assign({hideInk:true},opts))+(opts.note?'<p class="dj-note">'+esc(opts.note)+'</p>':'');
   // вспышка у обновлённых чисел
   (opts.flashNodes||[]).forEach(n=>{
     const el=host.querySelector('.graph-node[data-n="'+n+'"] .dist-label');
@@ -386,13 +411,14 @@ const DEMO_POS={A:{x:320,y:50},B:{x:500,y:160},C:{x:430,y:320},D:{x:210,y:320},E
 function demoSVG(state){
   state=state||{};
   const p=DEMO_POS,g=DEMO;
-  const dist=state.dist||{},closed=state.closed||{},u=state.u,path=state.path||[];
+  const dist=state.dist||{},closed=state.closed||{},u=state.cur||state.u,path=state.path||[];
+  const highlighted=new Set((state.glowEdges||[]).map(edge=>edge.slice().sort().join('|')));
   const pathSet=new Set();
   for(let i=0;i<path.length-1;i++){pathSet.add(path[i]+'|'+path[i+1]);pathSet.add(path[i+1]+'|'+path[i]);}
   const lines=g.edges.map(([a,b,w])=>{
     const ua=p[a],vb=p[b],dx=vb.x-ua.x,dy=vb.y-ua.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
-    const on=pathSet.has(a+'|'+b);
-    return '<line x1="'+ua.x+'" y1="'+ua.y+'" x2="'+vb.x+'" y2="'+vb.y+'" stroke="'+(on?'#16a36a':'#94a3b8')+'" stroke-width="'+(on?6:3.5)+'" stroke-linecap="round"/>'
+    const on=pathSet.has(a+'|'+b)||pathSet.has(b+'|'+a),glow=highlighted.has([a,b].sort().join('|'));
+    return '<line x1="'+ua.x+'" y1="'+ua.y+'" x2="'+vb.x+'" y2="'+vb.y+'" stroke="'+(glow?'#f59e0b':on?'#16a36a':'#94a3b8')+'" stroke-width="'+(glow?7:on?6:3.5)+'" stroke-linecap="round"/>'
       +'<g transform="translate('+((ua.x+vb.x)/2+nx*12)+','+((ua.y+vb.y)/2+ny*12)+')">'
       +'<rect x="-14" y="-11" width="28" height="22" rx="6" fill="#fff" stroke="#4f6bff" stroke-width="1.5"/>'
       +'<text y="5" font-size="14" font-weight="800" text-anchor="middle" fill="#1e3a8a">'+w+'</text></g>';
@@ -402,13 +428,14 @@ function demoSVG(state){
     let fill='#ffffff',stroke='#334155';
     if(isC){fill='#9ca3af';stroke='#6b7280';}
     if(onP&&!isC){fill='#bbf7d0';stroke='#16a36a';}
-    if(isU){fill='#9ca3af';stroke='#ca8a04';}
+    if((state.neighbors||[]).includes(n)&&!isC){fill='#bfdbfe';stroke='#1d4ed8';}
+    if(isU){fill=isC?'#9ca3af':'#fff3bf';stroke='#ca8a04';}
     const label=d===undefined||d>=1e9?'\u221E':d;
     const tcol=isC?'#f9fafb':'#0f172a';
-    return '<g transform="translate('+p[n].x+','+p[n].y+')">'
+    return '<g data-n="'+n+'" transform="translate('+p[n].x+','+p[n].y+')">'
       +'<circle r="28" style="fill:'+fill+';stroke:'+stroke+';stroke-width:3"></circle>'
       +'<text y="6" font-size="20" font-weight="900" text-anchor="middle" style="fill:'+tcol+'">'+n+'</text>'
-      +'<text y="44" font-size="13" font-weight="800" text-anchor="middle" fill="#b45309">'+label+'</text></g>';
+      +'<text y="44" font-size="13" font-weight="800" text-anchor="middle" fill="'+((state.flashNodes||[]).includes(n)?'#b91c1c':'#b45309')+'">'+label+'</text></g>';
   }).join('');
   return '<svg class="dj-svg" viewBox="0 0 640 380">'+lines+nodes+'</svg>';
 }
@@ -419,28 +446,120 @@ function distTable(dist,closed,u,nodes){
     <tr><th>Расстояние</th>${nodes.map(n=>{const d=dist[n];return `<td class="${n===u?'cur':closed[n]?'done':''}">${d===undefined||d>=1e9?'∞':d}</td>`}).join('')}</tr></table>`;
 }
 
+const letterNames={
+  A:'а́',B:'бэ',C:'цэ',D:'дэ',E:'е́',F:'эф',G:'гэ',H:'аш',I:'и́',J:'йот',K:'ка',
+  L:'эль',M:'эм',N:'эн',O:'о́',P:'пэ',Q:'ку',R:'эр',S:'эс',T:'тэ',U:'у́',V:'вэ',
+  W:'дубль-вэ',X:'икс',Y:'игрек',Z:'зэт',
+};
+function graphSpeech(text){
+  return String(text)
+    .replace(/(?<![\p{L}\d])[A-Z](?![\p{L}\d])/gu,letter=>letterNames[letter])
+    .replace(/∞/g,' бесконечность ')
+    .replace(/→/g,' затем ')
+    .replace(/\s+\+\s+/g,' плюс ')
+    .replace(/\s+=\s+/g,' равно ')
+    .replace(/\s+/g,' ').trim();
+}
+
+function routeCaption(path){return path.join(' → ');}
+function graphValue(value){return value>=1e9?'∞':String(value);}
+function lengthBeats(graph,result,paint){
+  const {start,end,via,avoid}=graph;
+  const beats=[];
+  const add=(line,state,note)=>beats.push([line,()=>paint(state,note)]);
+  const forbidden=avoid?{[avoid]:true}:{};
+  add('Ищем кратчайший маршрут из пункта '+start+' в пункт '+end+
+    (via?' через пункт '+via:'')+(avoid?', минуя пункт '+avoid:'')+
+    '. Число под каждой вершиной показывает лучшее известное расстояние от старта.',{closed:forbidden});
+  if(avoid){
+    add('Пункт '+avoid+' запрещён по условию. Его кружок сразу серый. Дороги через этот пункт из поиска исключаем.',
+      {closed:forbidden,cur:avoid},'Запрещённая вершина · '+avoid);
+  }
+  function segment(from,to,steps){
+    const dist=Object.fromEntries(graph.nodes.map(node=>[node,node===from?0:1e9]));
+    add('Начинаем поиск от пункта '+from+' до пункта '+to+'. Под стартовой вершиной ставим ноль. Под остальными пока бесконечность.',
+      {dist:{...dist},closed:forbidden,cur:from,path:[from]},'Старт · '+from+' → '+to);
+    for(const step of steps){
+      const {u,closed,prev,checks}=step;
+      const path=[];
+      for(let node=u;node;node=prev[node])path.unshift(node);
+      const open={...closed};
+      delete open[u];
+      add('Выбираем открытую вершину '+u+'. Под ней стоит '+dist[u]+': это наименьшее из известных расстояний среди открытых вершин. Смотри на жёлтую рамку.',
+        {dist:{...dist},closed:open,cur:u,path},'Выбираем '+u+' · '+dist[u]);
+      add('Теперь закрываем вершину '+u+'. Её кружок стал серым. Расстояние '+dist[u]+' зафиксировано.'+
+        (u===to?' Это цель, поэтому останавливаем поиск на этом участке.':' Проверяем дороги от неё к открытым соседям.'),
+        {dist:{...dist},closed,cur:u,path},'Закрываем '+u+' · '+dist[u]);
+      for(const check of checks){
+        const {to:neighbor,w,previous,candidate,improved}=check;
+        const focus={closed,cur:u,path,neighbors:[neighbor],glowEdges:[[u,neighbor]]};
+        const formula=dist[u]+' + '+w+' = '+candidate;
+        add('Подсвечена дорога из пункта '+u+' в пункт '+neighbor+'. Её длина '+w+'. Прибавляем её к расстоянию '+dist[u]+' под вершиной '+u+' и получаем '+candidate+'.',
+          {...focus,dist:{...dist}},u+' → '+neighbor+' · '+formula);
+        const old=previous>=1e9?'бесконечность':String(previous);
+        if(improved)dist[neighbor]=candidate;
+        const text=improved
+          ? 'Под вершиной '+neighbor+' меняем '+old+' на '+candidate+'. Новое число выделено. Запоминаем, что короткий путь в '+neighbor+' идёт через '+u+'.'
+          : 'Под вершиной '+neighbor+' уже стоит '+old+'. Через '+u+' получилось '+candidate+', поэтому оставляем '+old+'.';
+        add(text,{...focus,dist:{...dist},flashNodes:improved?[neighbor]:[]},
+          neighbor+' · '+(improved?graphValue(previous)+' → '+candidate:'оставляем '+old));
+      }
+    }
+  }
+  if(result.enum){
+    add('Здесь важно соблюдать ограничения на повтор. Проверяем допустимые маршруты перебором.',{closed:forbidden});
+    for(const option of result.options||[]){
+      add('Маршрут '+routeCaption(option.path)+'. Сумма длин дорог: '+option.weights.join(' + ')+' = '+option.length+'.',
+        {path:option.path,closed:forbidden},routeCaption(option.path)+' · '+option.length);
+    }
+  }else if(result.viaSplit){
+    const [first,second]=result.parts;
+    segment(start,via,first.steps);
+    add('До обязательного пункта '+via+' найден маршрут '+routeCaption(first.path)+'. Его длина '+first.length+'. Теперь этот пункт будет стартом для поиска до цели.',
+      {path:first.path,dist:first.dist,closed:forbidden},'До '+via+' · '+first.length);
+    segment(via,end,second.steps);
+    add('Складываем длины двух участков: '+first.length+' + '+second.length+' = '+result.length+'.',
+      {path:result.path,closed:forbidden},first.length+' + '+second.length+' = '+result.length);
+  }else{
+    segment(start,end,result.steps);
+  }
+  if(result.length==null){
+    add('Допустимого маршрута до пункта '+end+' нет.',{closed:forbidden},'Маршрут не найден');
+  }else{
+    add('Кратчайший маршрут выделен зелёным: '+routeCaption(result.path)+'. Его длина '+result.length+'.',
+      {path:result.path,closed:forbidden},'Ответ · '+result.length);
+  }
+  return beats;
+}
+
+function enumerationHTML(task,options){
+  const info=options.length?options.map(({path,weights,length})=>'<li><b>'+esc(routeCaption(path))+'</b> · '+
+    weights.join(' + ')+' = <b>'+length+'</b></li>').join(''):'';
+  return info
+    ? '<p>'+esc(ruleText(task.graph))+'</p><p>Сравним суммы длин допустимых маршрутов.</p><ol>'+info+'</ol><p><b>Кратчайший маршрут</b> · '+esc(routeCaption(options[0].path))+'</p><p><b>Ответ</b> · '+options[0].length+'</p>'
+    : '<p>Допустимого маршрута нет.</p>';
+}
+
+function paintDemo(state,note){
+  const host=ensureDjHost();
+  if(host)host.innerHTML=demoSVG(state)+(state.dist?distTable(state.dist,state.closed||{},state.cur):"")+(note?'<p class="dj-note">'+esc(note)+"</p>":"");
+}
 const LEC=[
 {e:'🗺️',h:'Что такое граф',b:[
 ['В задании 4 населённые пункты — это вершины графа, а дороги между ними — рёбра с длиной (весом).',()=>{CLR();A(demoSVG());A('<div class="pcap">Вершины A–E, рёбра с километрами</div>')}],
 ['Таблица в условии — это матрица смежности: число показывает длину прямой дороги, прочерк — дороги нет.',()=>{A(matrixHTML(DEMO))}],
-['Маршрут — цепочка рёбер. Длина маршрута = сумма весов. Нужен самый короткий.',()=>A('<div class="stmt">A → B → C → E = 1+2+3 = 6</div>')]
+['Зелёным показан маршрут из A в E через B и C. Складываем длины трёх дорог: один плюс два плюс три. Длина маршрута — шесть километров.',()=>{CLR();A(demoSVG({path:['A','B','C','E']}));A('<div class="stmt">A → B → C → E = 1+2+3 = 6</div>')}]
 ]},
 {e:'🎯',h:'Идея алгоритма Дейкстры',b:[
 ['Дейкстра ищет кратчайшие пути от стартовой вершины ко всем остальным. Работает, когда длины дорог неотрицательные.',()=>{CLR();A('<div class="stmt">Старт: A. Цель: найти кратчайший путь до E</div>');A(demoSVG({dist:{A:0,B:1e9,C:1e9,D:1e9,E:1e9}}))}],
 ['У каждой вершины храним «лучшее известное расстояние от старта». Сначала у старта 0, у всех остальных — бесконечность.',()=>{A(distTable({A:0,B:1e9,C:1e9,D:1e9,E:1e9},{},null));A('<div class="pcap">∞ значит «ещё не знаем»</div>')}],
 ['На каждом шаге берём «открытую» вершину с самым маленьким расстоянием и «закрываем» её — дальше её расстояние уже не улучшится.',()=>A('<div class="pcap"><span class="dj-badge pick">выбираем</span> → <span class="dj-badge closed">закрыли</span></div>')]
 ]},
-{e:'🚶',h:'Шаг за шагом на примере',b:[
-['Шаг 1. Берём A (расстояние 0). Смотрим соседей: до B можно дойти за 1. Записываем.',()=>{CLR();const d={A:0,B:1,C:1e9,D:1e9,E:1e9};A(demoSVG({dist:d,closed:{A:1},u:'A'}));A(distTable(d,{A:1},'A'))}],
-['Шаг 2. Среди открытых самое маленькое у B (=1). Закрываем B. Из B есть дороги в C (1+2=3), D (1+2=3), E (1+7=8).',()=>{const d={A:0,B:1,C:3,D:3,E:8};A(demoSVG({dist:d,closed:{A:1,B:1},u:'B'}));A(distTable(d,{A:1,B:1},'B'))}],
-['Шаг 3. Открытые C и D оба с 3. Берём, например, C. Из C в E: 3+3=6 — лучше, чем 8! Обновляем E до 6.',()=>{const d={A:0,B:1,C:3,D:3,E:6};A(demoSVG({dist:d,closed:{A:1,B:1,C:1},u:'C'}));A(distTable(d,{A:1,B:1,C:1},'C'))}],
-['Шаг 4. D с 3. Из D в E: 3+4=7 — хуже, чем 6. Не обновляем. Закрываем D.',()=>{const d={A:0,B:1,C:3,D:3,E:6};A(demoSVG({dist:d,closed:{A:1,B:1,C:1,D:1},u:'D'}));A(distTable(d,{A:1,B:1,C:1,D:1},'D'))}],
-['Шаг 5. Осталась E с 6. Закрываем. Путь восстановлен: A→B→C→E, длина 6.',()=>{const d={A:0,B:1,C:3,D:3,E:6};A(demoSVG({dist:d,closed:{A:1,B:1,C:1,D:1,E:1},u:'E',path:['A','B','C','E']}));A(distTable(d,{A:1,B:1,C:1,D:1,E:1},'E'));A('<div class="stmt" style="color:var(--ok)">Ответ: 6</div>');FX()}]
-]},
+{e:'🚶',h:'Шаг за шагом на примере',b:lengthBeats(DEMO,dijkstra(DEMO,DEMO.start,DEMO.end),paintDemo)},
 {e:'🧩',h:'Ограничения в условии',b:[
 ['Иногда нужно пройти через конкретный пункт. Тогда ищем кратчайший путь «старт → через → финиш» как сумму двух путей.',()=>{CLR();A('<div class="stmt">A → … → C → … → E</div>');A('<div class="pcap">Дейкстра от A до C + Дейкстра от C до E</div>')}],
 ['«Каждую вершину один раз» — простой путь, без циклов. «Каждую дорогу один раз» — нельзя повторно по одному ребру.',()=>A('<div class="pcap">Читай условие внимательно: via / avoid / simple / once</div>')],
-['«Не проходить через D» — просто убираем вершину D из графа перед поиском.',()=>A('<div class="pcap">avoid = D → вершина закрыта с самого начала</div>')]
+['Если через пункт D идти нельзя, сразу отмечаем эту вершину серым и исключаем примыкающие дороги.',()=>{CLR();A(demoSVG({closed:{D:true},u:'D'}));A('<div class="pcap">D исключена из поиска</div>')}]
 ]},
 {e:'🏁',h:'Алгоритм руками',b:[
 ['1) Нарисуй граф или пользуйся таблицей. 2) Выпиши текущие расстояния. 3) По очереди «закрывай» вершину с минимумом. 4) Обновляй соседей, если нашёл короче.',()=>{CLR();A('<ol style="text-align:left;max-width:480px;margin:0 auto;font-weight:700"><li>Старт = 0, остальные ∞</li><li>Выбрать минимум среди открытых</li><li>Обновить соседей</li><li>Повторять, пока не закроем финиш</li><li>Восстановить путь по «предкам»</li></ol>')}],
@@ -482,9 +601,10 @@ function mountPlayer(root,beats,o){
   const run=(n,st)=>{STG=stg;STILL=st;try{beats[n][1]&&beats[n][1]()}catch(e){console.error(e)}STILL=false};
   const mark=()=>{dots.innerHTML=beats.map((_,j)=>`<i class="${j<k?'on':''} ${j==k?'cur':''}" onclick="PL.go(${j})"></i>`).join('');sub.textContent=k>=0?beats[k][0]:'Нажми «Слушать и смотреть» — объяснение пойдёт шаг за шагом.';tg.textContent=playing&&!paused?'⏸ Пауза':paused?'▶ Продолжить':k>=beats.length-1&&k>=0?'🔁 Ещё раз':'▶ Слушать и смотреть'};
   const fin=()=>{playing=false;paused=false;mark();o.onEnd&&o.onEnd()};
-  const talk=from=>{const my=++tk;speak(beats[k][0],()=>{if(my!==tk||!playing||paused)return;T=setTimeout(()=>{if(my!==tk||!playing||paused)return;k<beats.length-1?nxt(true):fin()},300)},from)};
-  const show=(n,sp)=>{if(n<0||n>=beats.length)return;stg.innerHTML='';for(let j=0;j<n;j++)run(j,true);k=n;run(n,false);mark();if(sp&&playing&&!paused)talk()};
-  const nxt=sp=>{if(k<0)return show(0,sp);if(k>=beats.length-1)return;k++;run(k,false);mark();if(sp&&playing&&!paused)talk()};
+  const talk=from=>{const my=++tk;speak(beats[k][0],()=>{if(my!==tk||!playing||paused)return;T=setTimeout(()=>{if(my!==tk||!playing||paused)return;k<beats.length-1?nxt(true):fin()},520)},from)};
+  const speakAfterPaint=()=>{const token=tk;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(token===tk&&stg.isConnected&&playing&&!paused)talk()}))};
+  const show=(n,sp)=>{if(n<0||n>=beats.length)return;stg.innerHTML='';for(let j=0;j<n;j++)run(j,true);k=n;run(n,false);mark();if(sp&&playing&&!paused)speakAfterPaint()};
+  const nxt=sp=>{if(k<0)return show(0,sp);if(k>=beats.length-1)return;k++;run(k,false);mark();if(sp&&playing&&!paused)speakAfterPaint()};
   const cut=()=>{tk++;clearTimeout(T);stopTTS();TTS.ch=0};
   const me=PL={modal:!!o.modal,halt(){playing=false;cut()},refresh(){mark()},
     toggle(){if(!stg.isConnected)return;if(playing&&!paused){const c=TTS.ch;paused=true;tk++;clearTimeout(T);stopTTS();TTS.ch=c;mark();return}
@@ -519,7 +639,7 @@ function navHTML(){
   });
   return h;
 }
-function go(v,k){stopSay();closeModal();S.view=v;if(k)S.cur=String(k);save();render();scrollTo(0,0)}
+function go(v,k){if(v==="task"&&insideCabinet&&cabinetView!=="trainer"){sendCabinet("close");return;}stopSay();closeModal();S.view=v;if(k)S.cur=String(k);save();render();scrollTo(0,0)}
 function render(){
   document.documentElement.dataset.theme=S.theme;stat();$('nav').innerHTML=navHTML();
   if(S.view==='theory')$('view').innerHTML=theoryView();
@@ -537,7 +657,7 @@ function theoryView(){
   <div class="pl">${plHTML()}</div>
   <div class="row"><button class="btn" ${i?'':'disabled'} onclick="lstep(-1)">← Назад</button>
   <button id="nxt" class="btn pri" onclick="lstep(1)">${i<n-1?'Дальше →':'К тесту →'}</button></div>
-  <div class="skipbar"><button onclick="memoOpen()">📚 Памятки</button><button onclick="go('test')">⏭ К тесту</button><button onclick="go('task','25')">✏️ Сразу к задачам</button></div></div>`;
+  <div class="skipbar"><button onclick="go('test')">⏭ К тесту</button><button onclick="go('task','25')">✏️ Сразу к задачам</button></div></div>`;
 }
 function lstep(d){stopSay();const n=S.step+d;if(n>=LEC.length){go('test');return}S.step=Math.max(0,n);save();render();scrollTo(0,0)}
 function qModal(q){openModal(`<div style="text-align:center"><div style="font-size:48px">🧐</div><h2>Проверь себя</h2><p style="font-size:20px;font-weight:800">${esc(q.q)}</p><div class="opts">${q.o.map((x,j)=>`<button class="opt" onclick="qpick(this,${j})">${esc(x)}</button>`).join('')}</div><div id="qf" style="min-height:28px;font-weight:800;margin-top:10px"></div></div>`)}
@@ -574,9 +694,8 @@ function taskView(){
   <div class="cond">${esc(t.text).replace(/\n/g,'<br>')}${matrixHTML(g)}<div class="graph-rule">${esc(ruleText(g))}</div></div>
   <div class="row">
     <button class="btn pri" onclick="openGraphEditor(${id})">✏️ Граф и ответ</button>
-    <button class="btn" onclick="showDijkstra(${id})">🎬 Разбор Дейкстрой</button>
-    ${!analog?`<button class="btn" onclick="showHint(${id})">💡 Краткая подсказка</button>`:''}
-    <button class="btn" onclick="memoOpen()">📚 Памятки</button>
+    <button class="btn" onclick="showEnumeration(${id})">Разбор перебором</button>
+    <button class="btn" onclick="showDijkstra(${id})">Разбор Дейкстрой</button>
   </div>
   <div class="ans"><input id="ans" inputmode="decimal" placeholder="Длина кратчайшего пути…" value="${esc(S.answers[id]||'')}" onkeydown="if(event.key==='Enter')checkAns()" oninput="S.answers[${id}]=this.value;save()">
   <button class="btn pri" onclick="checkAns()">Проверить ✔️</button></div>
@@ -592,6 +711,7 @@ function checkAns(fromModal){
   const id=Number(S.cur),t=task(id),D=dn(id);
   const input=fromModal?$('gAns'):$('ans');
   if(!input)return;const v=input.value.trim();if(!v)return;
+  if(insideCabinet&&cabinetView==="tools"){if(cabinetCanAnswer)sendCabinet("answer",{answer:v});return;}
   S.answers[id]=v;D.att=(D.att||0)+1;
   const n=Number(String(v).replace(',','.'));
   const ok=Number.isFinite(n)&&Math.abs(n-Number(t.answer))<0.01;
@@ -599,7 +719,7 @@ function checkAns(fromModal){
   if(ok){
     D.ok=true;D.skip=false;D.first=D.att===1&&!D.hint;save();confetti();stat();$('nav').innerHTML=navHTML();
     if(fb)fb.innerHTML=`<div class="fb ok">🎉 Верно! Ответ ${t.answer}</div>`;
-    setTimeout(()=>{if(fromModal)closeModal();advanceAfter(id)},900);
+    setTimeout(()=>{if(S.view!=="task"||Number(S.cur)!==id)return;if(fromModal)closeModal();advanceAfter(id)},900);
   }else{
     save();if(fb)fb.innerHTML=`<div class="fb bad">❌ Пока неверно. Попробуй ещё или открой «Разбор Дейкстрой».</div>`;
   }
@@ -630,160 +750,27 @@ function prevTask(){
   if(isAnalog(id)){go('task',ANALOGS[id]);return}
   const idx=MAIN_IDS.indexOf(id);if(idx>0)go('task',MAIN_IDS[idx-1]);
 }
-function showHint(id){
-  const t=task(id),r=shortestWithConstraints(t.graph);
-  dn(id).hint=true;save();
-  openModal(`<h2>💡 Подсказка</h2>
-  <p>Кратчайший подходящий путь: <b>${(r.path||[]).join(' → ')||'—'}</b></p>
-  <p>Длина: <b>${r.length??'?'}</b> (это и есть ответ, если нет ошибки в ограничениях).</p>
-  <p class="pcap">Лучше понять шаги — открой «Разбор Дейкстрой».</p>
-  <div class="row"><button class="btn pri" onclick="closeModal();showDijkstra(${id})">🎬 Разбор</button><button class="btn" onclick="closeModal()">Закрыть</button></div>`);
+function closeGraphSubview(id,fromEditor){
+  if(fromEditor){openGraphEditor(id);return;}
+  closeModal();
+  if(insideCabinet&&cabinetView!=="trainer")sendCabinet("close");
 }
-
-/* ===== Dijkstra animated solution ===== */
+function showEnumeration(id){
+  const t=task(id);if(!t)return;const fromEditor=Boolean($('gedit'));
+  dn(id).hint=true;save();
+  const options=enumerateRoutes(t.graph);
+  openModal('<h2>Разбор перебором</h2>'+enumerationHTML(t,options.slice(0,12))
+    +(options.length>12?'<p>Показаны 12 маршрутов с наименьшими длинами из '+options.length+'.</p>':"")
+    +'<div class="row"><button class="btn" onclick="closeGraphSubview('+id+','+fromEditor+')">Закрыть</button></div>');
+}
 function showDijkstra(id){
-  id=Number(id);const t=task(id),g=t.graph;
+  const t=task(id);if(!t)return;const fromEditor=Boolean($('gedit'));
   dn(id).hint=true;save();
-  const result=shortestWithConstraints(g);
-  const beats=[];
-  const adj=buildAdj(g);
-  // одна сцена: только перекрашиваем граф, без выплывания
-  const showG=(opts)=>{paintDijkstra(id,opts)};
-
-  function distBefore(st, prevDist){
-    const d=Object.assign({}, st.dist);
-    (st.updates||[]).forEach(u=>{
-      if(prevDist && prevDist[u.to]!==undefined) d[u.to]=prevDist[u.to];
-      else d[u.to]=1e9;
-    });
-    return d;
-  }
-
-  function pushClassicSteps(full, titlePrefix){
-    const initDist={};g.nodes.forEach(n=>initDist[n]=1e9);initDist[full.path&&full.path[0]?full.path[0]:g.start]=0;
-    // если prefix пустой — обычный старт от g.start
-    if(!titlePrefix){
-      const startNode=g.start;
-      const idist={};g.nodes.forEach(n=>idist[n]=1e9);idist[startNode]=0;
-      beats.push(['Старт — пункт '+startNode+': ставим ноль. У всех остальных пока бесконечность: путь ещё не найден.',()=>{
-        showG({dist:idist,cur:startNode,path:[startNode]});
-      }]);
-    }
-    let prevDist=null;
-    if(!titlePrefix){
-      prevDist={};g.nodes.forEach(n=>prevDist[n]=1e9);prevDist[g.start]=0;
-    }else{
-      prevDist={};g.nodes.forEach(n=>prevDist[n]=1e9);
-      // for via first part start is g.start
-      prevDist[g.start]=0;
-    }
-    (full.steps||[]).forEach((st,idx)=>{
-      const openNbrs=(adj[st.u]||[]).filter(x=>!st.closed[x.to]).map(x=>x.to);
-      const glowEdges=(adj[st.u]||[]).filter(x=>!st.closed[x.to]).map(x=>[st.u,x.to]);
-      const upd=st.updates||[];
-      const before=distBefore(st, prevDist);
-      const pathTo=[];let c=st.u;while(c){pathTo.unshift(c);c=st.prev[c]}
-      const dNow=before[st.u]<1e9?before[st.u]:st.dist[st.u];
-
-      let msgA=(titlePrefix?titlePrefix+' ':'')+'Шаг '+(idx+1)+'. Берём пункт '+st.u+' — расстояние '+dNow+'. Закрываем: кружок серый.';
-      if(openNbrs.length) msgA+=' Смотрим соседей: '+openNbrs.join(', ')+'.';
-      beats.push([msgA,()=>{
-        showG({path:pathTo,dist:before,closed:st.closed,cur:st.u,neighbors:openNbrs,glowEdges:glowEdges});
-      }]);
-
-      if(upd.length){
-        const list=upd.map(u=>'у '+u.to+' стало '+u.nd).join(', ');
-        beats.push(['Меняем числа на этом же графе: '+list+'.',()=>{
-          showG({path:pathTo,dist:st.dist,closed:st.closed,cur:st.u,neighbors:upd.map(u=>u.to),glowEdges:upd.map(u=>[u.from,u.to]),flashNodes:upd.map(u=>u.to)});
-        }]);
-      }else{
-        beats.push(['Через '+st.u+' улучшить никого нельзя — числа те же.',()=>{
-          showG({path:pathTo,dist:st.dist,closed:st.closed,cur:st.u});
-        }]);
-      }
-      prevDist=Object.assign({}, st.dist);
-    });
-  }
-
-  beats.push(['Ищем самый короткий путь из '+g.start+' в '+g.end+(g.via?' через '+g.via:'')+(g.avoid?', минуя '+g.avoid:'')+'. Числа под кружками — длина пути от старта.',()=>{
-    showG({path:[]});
-  }]);
-
-  if(result.viaSplit&&result.parts){
-    const [pa,pb]=result.parts;
-    beats.push(['Сначала путь до '+g.via+', потом от него до '+g.end+'.',()=>showG({path:[]})]);
-    // part 1 from g.start
-    const initA={};g.nodes.forEach(n=>initA[n]=1e9);initA[g.start]=0;
-    beats.push(['Часть 1. Старт '+g.start+': ноль, у остальных бесконечность.',()=>showG({dist:initA,cur:g.start,path:[g.start]})]);
-    let prevA=Object.assign({},initA);
-    (pa.steps||[]).forEach((st,idx)=>{
-      const openNbrs=(adj[st.u]||[]).filter(x=>!st.closed[x.to]).map(x=>x.to);
-      const glowEdges=(adj[st.u]||[]).filter(x=>!st.closed[x.to]).map(x=>[st.u,x.to]);
-      const upd=st.updates||[];
-      const before=distBefore(st, prevA);
-      const pathTo=[];let c=st.u;while(c){pathTo.unshift(c);c=st.prev[c]}
-      beats.push(['Часть 1. Шаг '+(idx+1)+'. Берём '+st.u+' ('+(before[st.u]<1e9?before[st.u]:st.dist[st.u])+'), закрываем серым.'+(openNbrs.length?' Соседи: '+openNbrs.join(', ')+'.':''),()=>{
-        showG({path:pathTo,dist:before,closed:st.closed,cur:st.u,neighbors:openNbrs,glowEdges:glowEdges});
-      }]);
-      if(upd.length){
-        beats.push(['На этом же рисунке меняем числа: '+upd.map(u=>u.to+' → '+u.nd).join(', ')+'.',()=>{
-          showG({path:pathTo,dist:st.dist,closed:st.closed,cur:st.u,neighbors:upd.map(u=>u.to),glowEdges:upd.map(u=>[u.from,u.to]),flashNodes:upd.map(u=>u.to)});
-        }]);
-      }
-      prevA=Object.assign({}, st.dist);
-    });
-    beats.push(['До '+g.via+' дошли: '+(pa.path||[]).join(' — ')+', длина '+pa.length+'.',()=>showG({path:pa.path,dist:pa.dist})]);
-
-    const initB={};g.nodes.forEach(n=>initB[n]=1e9);initB[g.via]=0;
-    beats.push(['Часть 2. Старт теперь '+g.via+': ноль, у остальных бесконечность.',()=>showG({dist:initB,cur:g.via,path:[g.via]})]);
-    let prevB=Object.assign({},initB);
-    (pb.steps||[]).forEach((st,idx)=>{
-      const openNbrs=(adj[st.u]||[]).filter(x=>!st.closed[x.to]).map(x=>x.to);
-      const glowEdges=(adj[st.u]||[]).filter(x=>!st.closed[x.to]).map(x=>[st.u,x.to]);
-      const upd=st.updates||[];
-      const before=distBefore(st, prevB);
-      const pathTo=[];let c=st.u;while(c){pathTo.unshift(c);c=st.prev[c]}
-      beats.push(['Часть 2. Шаг '+(idx+1)+'. Берём '+st.u+', закрываем.'+(openNbrs.length?' Соседи: '+openNbrs.join(', ')+'.':''),()=>{
-        showG({path:pathTo,dist:before,closed:st.closed,cur:st.u,neighbors:openNbrs,glowEdges:glowEdges});
-      }]);
-      if(upd.length){
-        beats.push(['Меняем числа: '+upd.map(u=>u.to+' → '+u.nd).join(', ')+'.',()=>{
-          showG({path:pathTo,dist:st.dist,closed:st.closed,cur:st.u,neighbors:upd.map(u=>u.to),glowEdges:upd.map(u=>[u.from,u.to]),flashNodes:upd.map(u=>u.to)});
-        }]);
-      }
-      prevB=Object.assign({}, st.dist);
-    });
-    beats.push(['Складываем '+pa.length+' + '+pb.length+' = '+result.length+'. Путь: '+(result.path||[]).join(' — ')+'.',()=>{
-      showG({path:result.path});
-      const host=ensureDjHost();
-      if(host){
-        const cap=document.createElement('div');
-        cap.className='stmt';cap.style.color='var(--ok)';cap.textContent='Ответ: '+result.length;
-        host.appendChild(cap);
-      }
-    }]);
-  }else if(result.enum){
-    beats.push(['Из‑за ограничений перебираем допустимые маршруты.',()=>showG({path:[]})]);
-    beats.push(['Самый короткий: '+(result.path||[]).join(' — ')+'. Длина '+result.length+'.',()=>{
-      showG({path:result.path||[]});
-      const host=ensureDjHost();
-      if(host){const cap=document.createElement('div');cap.className='stmt';cap.style.color='var(--ok)';cap.textContent='Ответ: '+result.length;host.appendChild(cap);}
-    }]);
-  }else{
-    const full=dijkstra(g,g.start,g.end,{avoid:g.avoid});
-    pushClassicSteps(full, '');
-    beats.push(['Готово. Путь: '+(full.path||[]).join(' — ')+'. Длина '+full.length+'.',()=>{
-      showG({path:full.path||[],dist:full.dist,closed:Object.fromEntries(g.nodes.map(n=>[n,true]))});
-      const host=ensureDjHost();
-      if(host){const cap=document.createElement('div');cap.className='stmt';cap.style.color='var(--ok)';cap.textContent='Ответ: '+full.length;host.appendChild(cap);}
-    }]);
-  }
-
-  openModal('<h2>🎬 Разбор на графе</h2><div class="pl">'+plHTML()+'</div><div class="row"><button class="btn" onclick="closeModal()">Закрыть</button></div>');
-  const mbox=document.querySelector('.mbox');if(mbox)mbox.classList.add('wide');
-  mountPlayer($('mbody').querySelector('.pl'),beats,{modal:1,auto:true});
+  const beats=lengthBeats(t.graph,shortestWithConstraints(t.graph),(state,note)=>paintDijkstra(id,{...state,note}));
+  openModal('<h2>Разбор Дейкстрой</h2><div class="pl">'+plHTML()+'</div><div class="row"><button class="btn" onclick="closeGraphSubview('+id+','+fromEditor+')">Закрыть</button></div>');
+  document.querySelector(".mbox")?.classList.add("wide");
+  mountPlayer($("mbody").querySelector(".pl"),beats,{modal:true});
 }
-
 /* ===== graph editor modal ===== */
 let graphMode='move',graphDrag=null,graphDrawing=null;
 function openGraphEditor(id){
@@ -810,11 +797,11 @@ function openGraphEditor(id){
     <button class="btn" onclick="resetPos(${id})">Сбросить вершины</button>
   </div>
   <div class="legend"><span><i class="legend-road"></i>дорога</span><span><i class="legend-ink"></i>твой маршрут</span><span style="color:#9ca3af;font-weight:800">● серый = закрыт в разборе</span></div>
-  <div class="ans" style="margin-top:12px"><input id="gAns" inputmode="decimal" placeholder="Длина пути…" value="${esc(S.answers[id]||'')}" onkeydown="if(event.key==='Enter')checkAns(true)">
+  <div class="ans" data-graph-answer style="margin-top:12px"><input id="gAns" inputmode="decimal" placeholder="Длина пути…" value="${esc(S.answers[id]||'')}" onkeydown="if(event.key==='Enter')checkAns(true)">
   <button class="btn pri" onclick="checkAns(true)">Проверить ✔️</button>
-  <button class="btn" onclick="showDijkstra(${id})">🎬 Разбор на графе</button></div>
+  </div><div class="row"><button class="btn" onclick="showEnumeration(${id})">Разбор перебором</button><button class="btn" onclick="showDijkstra(${id})">Разбор Дейкстрой</button></div>
   <div id="gFb"></div>
-  <div class="row"><button class="btn pri" onclick="closeModal()">Готово</button></div>
+  <div class="row"><button class="btn pri" onclick="closeGraphSubview(${id},false)">Готово</button></div>
   </div>`);
   const mbox=document.querySelector('.mbox');if(mbox)mbox.classList.add('wide');
   bindGraphEvents(id);
@@ -925,7 +912,9 @@ function openModal(h){$('mbody').innerHTML=h;$('modal').classList.add('show');co
 function closeModal(){const was=$('modal').classList.contains('show');stopTTS();if(PL&&PL.modal){PL.halt();if(PLL){PL=PLL;PLL=null;PL.refresh()}}else if(PL)PL.halt();$('modal').classList.remove('show');const m=document.querySelector('.mbox');if(m)m.classList.remove('wide')}
 
 /* ===== memo / report / save ===== */
-function memoOpen(){stopSay();openModal(`<h2>📚 Памятки</h2><div class="row">${speedUI()}</div><div class="stk">${MEMO.map((m,i)=>`<div class="st"><h4>${m[0]} <button class="say" onclick="say('m${i}',MEMO[${i}][1],this)">🔊</button></h4><div>${esc(m[1])}</div></div>`).join('')}</div>`)}
+function memoOpen(){
+  stopSay();openModal('<h2>Памятки</h2><div class="stk">'+MEMO.map(([title,text])=>'<div class="st"><h4>'+esc(title)+'</h4><div>'+esc(text)+'</div></div>').join("")+"</div>");
+}
 function reportOpen(){
   const rows=TASKS.map(t=>{
     const d=S.done[t.id]||{};
@@ -1015,9 +1004,45 @@ function saveApp(){
   toast('💾 Файл сохранён');
 }
 
-/* init */
+function sendCabinet(type,data={}){
+  if(insideCabinet)parent.postMessage({type:"oge-informatics-"+type,...data},location.origin);
+}
+window.addEventListener("message",event=>{
+  if(!insideCabinet||event.source!==parent||event.origin!==location.origin)return;
+  const message=event.data;
+  if(message?.type==="oge-informatics-feedback"&&cabinetView==="tools"){
+    const target=$("gFb");if(target)target.textContent=message.feedback;
+    return;
+  }
+  if(message?.type!=="oge-informatics-context")return;
+  cabinetView=message.mode||"trainer";
+  cabinetCanAnswer=message.canAnswer===true;
+  document.documentElement.dataset.cabinetView=cabinetView;
+  document.documentElement.dataset.canAnswer=String(cabinetCanAnswer||cabinetView==="trainer");
+  if(cabinetView==="trainer")return;
+  if(cabinetView==="lesson"||cabinetView==="test"){go(cabinetView==="lesson"?"theory":"test");return;}
+  if(cabinetView==="memo"){memoOpen();return;}
+  const t=task(message.taskId);if(!t)return sendCabinet("close");
+  S.cur=String(t.id);
+  if(cabinetView==="solution")showDijkstra(t.id);
+  if(cabinetView==="enumeration")showEnumeration(t.id);
+  if(cabinetView==="tools"){
+    if(message.notes?.positions)S.positions[t.id]=message.notes.positions;
+    if(Array.isArray(message.notes?.strokes))S.drawings[t.id]=message.notes.strokes;
+    openGraphEditor(t.id);
+  }
+});
+document.addEventListener("keydown",event=>{
+  if(event.key!=="Escape")return;
+  if($("modal").classList.contains("show")){
+    closeModal();
+    if(!insideCabinet||["trainer","lesson","test"].includes(cabinetView))return;
+  }
+  sendCabinet("close");
+});
+window.addEventListener("pagehide",stopSay);
 render();
-if(!S.name||S.name==='Ученик')askName();
+sendCabinet("ready");
 </script>
 </body>
 </html>
