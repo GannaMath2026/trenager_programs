@@ -1,951 +1,629 @@
 <!doctype html>
 <html lang="ru">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>ОГЭ Информатика — Задание 6 (Пары чисел)</title>
-    <style>
-        :root { --bg: #f1f4f9; --panel: #fff; --ink: #1c2c45; --muted: #60738e; --line: #d7e1ec; --blue: #3267e8; --good: #187447; --bad: #b42318; --shadow: 0 8px 26px #18304b0b; }
-        * { box-sizing: border-box; }
-        body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Arial; }
-        header { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid var(--line); padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-        .brand strong { display: block; font-size: 19px; }
-        .brand small { color: var(--blue); font-weight: 800; letter-spacing: .1em; }
-        .buttons { display: flex; gap: 7px; flex-wrap: wrap; }
-        .btn { border: 1px solid var(--line); border-radius: 9px; padding: 9px 12px; background: #fff; color: #2c405e; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: .2s; }
-        .btn:hover { background: #f8fafc; }
-        .btn.primary { background: var(--blue); color: white; border-color: var(--blue); }
-        .btn.primary:hover { background: #2554c7; }
-        .btn.danger { background: #fff0f0; color: var(--bad); border-color: #fecaca; }
-        .btn.danger:hover { background: #fee2e2; }
-        .layout { max-width: 1500px; margin: auto; padding: 14px; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 14px; }
-        .side, .main { background: #fff; border: 1px solid var(--line); border-radius: 15px; box-shadow: var(--shadow); }
-        .side { position: sticky; top: 90px; max-height: calc(100vh - 105px); overflow: auto; padding: 14px; }
-        .main { padding: clamp(16px, 2vw, 28px); min-height: 75vh; position: relative; }
-        .side h2 { font-size: 15px; margin: 4px 0 10px; display: flex; justify-content: space-between; align-items: center; }
-        .tasknav { display: grid; gap: 4px; }
-        .tasknav button { display: flex; gap: 8px; text-align: left; width: 100%; border: 1px solid transparent; border-radius: 8px; background: transparent; padding: 8px; font: inherit; font-size: 13px; cursor: pointer; transition: .2s; }
-        .tasknav button:hover { background: #f8fafc; }
-        .tasknav button.active { background: #eef3ff; border-color: #c3d3fa; font-weight: bold; }
-        .tasknav button.status-done { background: #e8f8ee; border-color: #b7e4c7; }
-        .tasknav button.status-skipped { background: #fff5db; border-color: #f0d17a; }
-        .statusmark { font-size: 16px; min-width: 20px; }
-        .progress { height: 8px; background: #e8edf4; border-radius: 99px; overflow: hidden; margin: 8px 0 14px; }
-        .progress div { height: 100%; background: var(--blue); width: 0; transition: width .3s; }
-        .badge { display: inline-block; background: #eaf0ff; color: #2d55b8; border-radius: 7px; padding: 4px 8px; font-size: 12px; font-weight: 800; }
-        .task-title { font-size: clamp(20px, 2.5vw, 28px); line-height: 1.25; margin: 12px 0; }
-        
-        /* Условие */
-        .condition-wrapper { background: #f7f9fc; border: 1px solid var(--line); border-left: 4px solid var(--blue); border-radius: 12px; margin: 15px 0; padding: 16px; }
-        
-        .pairs-box { font-size: 1.2em; font-weight: bold; background: #fff; border: 1px solid #e2e8f0; padding: 10px; border-radius: 8px; margin: 10px 0; line-height: 1.8; letter-spacing: 0.5px; color: #1e293b; }
-        .code-block { background: #f8fafc; border: 1px solid #cbd5e1; color: #1e293b; padding: 12px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 15px; overflow-x: auto; margin: 10px 0; white-space: pre; }
-        
-        .label { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 900; color: #647690; margin-bottom: 8px;}
-        .answerrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 16px 0; }
-        .answerrow input { flex: 1; min-width: 180px; padding: 12px; border: 2px solid #cbd5e1; border-radius: 9px; font: inherit; font-size: 18px; font-weight: bold; }
-        .feedback { margin: 12px 0; font-weight: 700; font-size: 18px; }
-        
-        /* Рисовалка */
-        .canvas-container { border: 2px solid #cbd5e1; border-radius: 12px; background: #fff; margin: 15px 0; position: relative; overflow: hidden; }
-        .draw-canvas { display: block; width: 100%; height: 350px; cursor: crosshair; touch-action: none; }
-        
-        .draw-tools { display: flex; gap: 8px; margin-bottom: 10px; justify-content: flex-end; flex-wrap: wrap; }
-        .tool-btn { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; font-size: 13px; cursor: pointer; font-weight: bold; color: #333; display: flex; align-items: center; gap: 5px; transition: 0.2s; }
-        .tool-btn:hover { background: #f1f5f9; }
-        .tool-btn.danger { color: var(--bad); }
-        .tool-btn.danger:hover { background: #fee2e2; border-color: #fecaca; }
-        
-        /* Подсказка */
-        .steps-box { border: 2px solid #e2e8f0; border-radius: 12px; padding: 16px; margin: 15px 0; background: #f8fafc; display: none; }
-        .steps-box.show { display: block; }
-        .step-item { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px dashed #cbd5e1; }
-        .step-item:last-child { border: none; margin: 0; padding: 0; }
-        .step-title { font-weight: bold; color: var(--blue); margin-bottom: 4px; }
-        
-        /* Комментарий */
-        .comment-box { margin-top: 15px; }
-        .comment-box textarea { width: 100%; height: 70px; padding: 10px; border: 1px solid #cbd5e1; border-radius: 9px; font: inherit; resize: vertical; }
-
-        .actions { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 16px; margin-top: 20px; }
-        
-        /* Модалка и теория */
-        .overlay { display: none; position: fixed; inset: 0; background: #17263dd0; z-index: 20; align-items: center; justify-content: center; padding: 18px; }
-        .overlay.show { display: flex; }
-        .modal { background: white; border-radius: 15px; padding: 22px; max-width: 950px; width: 100%; max-height: 90vh; overflow: auto; }
-        
-        .sticker-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 15px 0; }
-        .sticker { padding: 15px; border-radius: 12px; box-shadow: 2px 4px 10px rgba(0,0,0,0.1); position: relative; font-size: 14px; }
-        .sticker:nth-child(1) { background: #fff9c4; border: 2px solid #fbc02d; transform: rotate(-1deg); }
-        .sticker:nth-child(2) { background: #e1f5fe; border: 2px solid #4fc3f7; transform: rotate(1deg); }
-        .sticker:nth-child(3) { background: #e8f5e9; border: 2px solid #81c784; transform: rotate(-1deg); grid-column: span 2; }
-        .sticker h4 { margin: 0 0 8px 0; font-size: 16px; }
-        .sticker .math { font-size: 18px; font-weight: bold; text-align: center; margin: 10px 0; font-family: monospace; }
-
-        /* Отчёт */
-        .report { font-size: 13px; }
-        .report table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-        .report th, .report td { border: 1px solid #cbd5e1; padding: 6px; text-align: left; vertical-align: top; }
-        .report th { background: #f4f7fb; }
-        .report .status-cell { font-weight: bold; text-align: center; }
-        .report .status-ok { color: var(--good); background: #e8f8ee; }
-        .report .status-bad { color: var(--bad); background: #fee2e2; }
-        .report .status-skip { color: #b45309; background: #fef3c7; }
-        .report .status-hint { color: #7c3aed; font-size: 11px; display: block; }
-        
-        .report-axis-snap { width: 100%; max-width: 400px; border: 1px solid #cbd5e1; border-radius: 6px; display: block; margin-bottom: 5px; }
-        .report textarea { width: 100%; height: 60px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px; font: inherit; resize: vertical; }
-        
-        @media(max-width: 850px) { 
-            .layout { grid-template-columns: 1fr; } 
-            .side { position: static; max-height: none; } 
-            .sticker-grid { grid-template-columns: 1fr; }
-            .sticker:nth-child(3) { grid-column: span 1; }
-        }
-        @media print {
-            body { background: #fff !important; }
-            header, .side, .actions, .buttons, .draw-tools { display: none !important; }
-            .layout { display: block; padding: 0; margin: 0; }
-            .main { border: none; box-shadow: none; padding: 0; }
-            .overlay.show { display: block !important; position: static !important; background: transparent !important; padding: 0 !important; }
-            .overlay.show .modal { display: block !important; position: static !important; max-width: none !important; max-height: none !important; overflow: visible !important; box-shadow: none !important; padding: 0 !important; }
-            .report th, .report td { padding: 4px; font-size: 11px; }
-            .report .report-actions { display: none !important; }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ОГЭ · Информатика · Задание 6</title>
+<style>
+:root{--surface:#fff;--bg:#f4f6fb;--ink:#17243a;--muted:#52647e;--line:#dce4ef;--primary:#405c9d;--blue-bg:#edf3fd;--ok:#20704a;--ok-bg:#e9f5ef;--warn:#795020;--warn-bg:#fbf1dc;--wrong:#963b49;--wrong-bg:#faedf0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.48 'Segoe UI',system-ui,sans-serif}
+h1,h2,h3,p{margin:0 0 .65em}h1{font-size:clamp(23px,3vw,30px)}h2{font-size:22px}h3{font-size:17px}
+button,select,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #576cb8;outline-offset:3px}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px clamp(14px,4vw,36px);background:var(--surface);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:grid;font-weight:750}.brand small{font-size:11px;letter-spacing:.07em;color:var(--primary)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:650;border-radius:10px;padding:8px 12px}.btn:hover:not(:disabled){background:var(--blue-bg)}.btn.primary{background:var(--primary);color:white;border-color:var(--primary)}
+.layout{max-width:1340px;margin:auto;padding:20px;display:grid;grid-template-columns:252px minmax(0,1fr);gap:18px}
+.panel{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:clamp(12px,2.2vw,24px)}
+.side{align-self:start;max-height:82dvh;overflow:auto;position:sticky;top:78px}.side h2{font-size:17px}.side h3{margin:13px 0 5px}
+.tasks{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:5px}.tasks button{padding:5px 6px;font-size:13px}.tasks [aria-current=true]{border-color:var(--primary);background:var(--blue-bg)}.tasks .solved{color:var(--ok);background:var(--ok-bg)}
+.pill,.status{display:inline-block;padding:3px 8px;border-radius:7px;background:var(--blue-bg);color:#354e78;font-size:13px;font-weight:650}.ok{background:var(--ok-bg);color:var(--ok)}.no{background:var(--wrong-bg);color:var(--wrong)}.pending{background:var(--warn-bg);color:var(--warn)}
+.condition{background:#f8fafd;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0 15px}
+.condition-head{font-size:14px;color:var(--muted);margin-bottom:6px}.question{font-weight:700;margin:10px 0 0}
+.pairs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.pair{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:4px 8px;white-space:nowrap;line-height:1.55}.pair b{font-variant-numeric:tabular-nums}.pair b[data-highlight=true]{background:#e2ebfc;color:#243f78;border-radius:4px;padding:0 3px}.pair .index{color:var(--muted);font-size:12px}.pair .status{font-size:12px;padding:1px 5px;border-radius:5px}
+pre.code-six{background:#222831;color:#e3e8ef;border:1px solid #303946;border-radius:10px;overflow:auto;padding:12px 15px;margin:10px 0;font:500 14px/1.55 Consolas,monospace;tab-size:4}
+.code-six .kw{color:#c6a9dc}.code-six .builtin{color:#9ebbdc}.code-six .str{color:#b4c694}.code-six .num{color:#d8b38f}.code-six .op{color:#c1cbd9}
+.answerrow{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0 6px}.answerrow input{border:1px solid #c8d3e2;border-radius:9px;padding:8px 12px;min-width:140px}.note,.summary{padding:10px 12px;background:var(--blue-bg);border-radius:9px;margin:9px 0}.feedback{min-height:26px;margin:5px 0 12px}
+dialog{border:1px solid var(--line);border-radius:16px;width:min(96vw,1200px);max-width:96vw;max-height:93dvh;padding:18px;color:var(--ink);background:var(--surface);overflow:auto}dialog::backdrop{background:#17243a88}.modalhead{display:flex;gap:10px;justify-content:space-between;align-items:start}.modalhead button{flex:none}
+.stage{border:1px solid var(--line);border-radius:12px;background:#fbfcfe;padding:12px;margin:10px 0}.stage .question{margin:5px 0}.stage .note{margin:6px 0}.ray{overflow-x:auto;margin:8px 0}.ray svg{display:block;width:100%;min-width:360px}.ray-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ray-controls input{flex:1;min-width:140px}.ray-dot circle{fill:#7385a5}.ray-dot[data-hit=true] circle{fill:#298259}.ray-dot text{fill:white;font-weight:650;font-size:11px}
+.transfer{position:fixed;z-index:20;padding:2px 6px;border-radius:6px;background:#dce8fa;color:#233e75;font-weight:700;pointer-events:none;border:1px solid #8199c4}
+.memo-table{border-collapse:collapse;width:100%;margin-bottom:16px}.memo-table th,.memo-table td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}.memo-table th{background:var(--blue-bg)}.guide-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.guide-grid section{padding:12px;background:var(--bg);border-radius:9px}.guide-grid ol{padding-left:22px;margin:0}
+.embedded:not([data-view=trainer]) .top,.embedded:not([data-view=trainer]) .layout{display:none}
+.embedded:not([data-view=trainer]) dialog[open]{position:static;inset:auto;width:auto;max-width:none;max-height:none;min-height:100vh;margin:0;border:0;border-radius:0}.embedded:not([data-view=trainer]) dialog::backdrop{background:transparent}
+@media(max-width:750px){.layout{grid-template-columns:1fr;padding:10px;gap:10px}.side{position:static;max-height:190px}.top{position:static}.panel{padding:12px}dialog{padding:12px}.actions .btn{padding:7px 8px}}
+@media print{body>*:not(dialog){display:none!important}dialog[open]{position:static;width:auto;max-width:none;max-height:none;border:0}.no-print{display:none!important}}
+</style>
 </head>
 <body>
-
-<header>
-    <div class="brand">
-        <small>ОГЭ • ИНФОРМАТИКА</small>
-        <strong>Задание 6: Пары чисел</strong>
-        <span id="studentNameDisplay" style="font-size: 13px; color: var(--blue);">Ученик</span>
-    </div>
-    <div class="buttons">
-        <button class="btn" id="guideBtn">📚 Методичка</button>
-        <button class="btn" id="saveBtn">💾 Сохранить</button>
-        <button class="btn" id="resetBtn" style="color: var(--bad);">🔄 Сброс</button>
-        <button class="btn primary" id="reportBtn">📋 Отчёт</button>
-    </div>
+<header class="top">
+  <div class="brand"><small>ОГЭ · ИНФОРМАТИКА · №6</small><span>Пары чисел</span></div>
+  <div class="actions">
+    <a class="btn" id="return-link" href="../../СТРУКТУРА ЕГЭ МАТЕМАТИКА/ЕГЭ математика — доработка/dist/oge/index.html?subject=informatics">Все номера</a>
+    <button class="btn" data-action="theory">Мини-лекции</button>
+    <button class="btn" data-action="memo">Памятка и методичка</button>
+    <button class="btn" data-action="report">Отчёт</button>
+  </div>
 </header>
-
-<div class="layout">
-    <aside class="side">
-        <h2>Все задания</h2>
-        <div class="progress"><div id="progressbar"></div></div>
-        <div id="tasknav" class="tasknav"></div>
-    </aside>
-    <main class="main" id="view"></main>
-</div>
-
-<div class="overlay" id="modal">
-    <div class="modal" id="modalcontent"></div>
-</div>
-
+<div class="layout"><aside class="panel side" id="task-nav"></aside><main class="panel" id="task"></main></div>
+<dialog id="modal"><div id="view"></div></dialog>
 <script>
-const TASKS = [
-    { id:1, type:'p', answer:"4", text:"Было проведено 9 запусков программы. В качестве значений переменных s и t вводились пары чисел:", pairs:"(6, 8); (3, 5); (-7, 2); (7, 7); (9, 8); (-1, 3); (-4, 5); (6, 9); (2, -1)", code:"s = int(input())\nt = int(input())\nif s > 5 and t > 5:\n    print(\"YES\")\nelse:\n    print(\"NO\")", question:"Сколько было запусков, при которых программа напечатала «YES»?", axisValues: [], steps:[{t:"Разбор условия", c:"Программа печатает YES, если <b>s > 5 И t > 5</b> (оба условия)."},{t:"Проверка пар", c:"(6, 8) - да, (7, 7) - да, (9, 8) - да, (6, 9) - да.<br>Остальные не проходят."},{t:"Ответ", c:"Всего 4 раза."}]},
-    { id:101, type:'a', answer:"2", text:"Было проведено 9 запусков программы. В качестве значений переменных s и t вводились пары чисел:", pairs:"(3, 4); (8, 6); (5, 5); (2, 7); (-2, 9); (10, 3); (6, 6); (1, 8); (7, 4)", code:"s = int(input())\nt = int(input())\nif s > 5 and t > 5:\n    print(\"YES\")\nelse:\n    print(\"NO\")", question:"Сколько было запусков, при которых программа напечатала «YES»?", axisValues: []},
-    { id:2, type:'p', answer:"4", text:"Было проведено 9 запусков программы. В качестве значений переменных s и t вводились пары чисел:", pairs:"(6, 8); (3, 5); (-7, 2); (7, 7); (9, 8); (-1, 3); (-4, 5); (6, 9); (2, -1)", code:"s = int(input())\nt = int(input())\nif s > 5 or t > 5:\n    print(\"YES\")\nelse:\n    print(\"NO\")", question:"Сколько было запусков, при которых программа напечатала «YES»?", axisValues: [], steps:[{t:"Разбор условия", c:"Программа печатает YES, если <b>s > 5 ИЛИ t > 5</b> (хотя бы одно)."},{t:"Проверка", c:"(6,8) да, (3,5) нет, (-7,2) нет, (7,7) да, (9,8) да, (-1,3) нет, (-4,5) нет, (6,9) да, (2,-1) нет."},{t:"Ответ", c:"4 раза."}]},
-    { id:102, type:'a', answer:"6", text:"Было проведено 9 запусков программы. В качестве значений переменных s и t вводились пары чисел:", pairs:"(3, 4); (8, 1); (5, 6); (2, 7); (-2, 4); (10, 3); (6, 6); (1, 8); (4, 5)", code:"s = int(input())\nt = int(input())\nif s > 5 or t > 5:\n    print(\"YES\")\nelse:\n    print(\"NO\")", question:"Сколько было запусков, при которых программа напечатала «YES»?", axisValues: []},
-    { id:3, type:'p', answer:"4", text:"Было проведено 9 запусков программы. В качестве значений переменных s и k вводились пары чисел:", pairs:"(1, 1); (8, 4); (14, 10); (20, 1); (7, 3); (10, 5); (10, 2); (4, 1); (1, 0)", code:"s = int(input())\nk = int(input())\nif s // 2 == k:\n    print(\"ДА\")\nelse:\n    print(\"НЕТ\")", question:"Сколько было запусков, при которых программа напечатала «ДА»?", axisValues: [], steps:[{t:"Разбор", c:"Проверяем <b>s // 2 == k</b> (целочисленное деление)."},{t:"Проверка", c:"(1,1) 0==1 нет<br>(8,4) 4==4 да<br>(14,10) 7==10 нет<br>(20,1) 10==1 нет<br>(7,3) 3==3 да<br>(10,5) 5==5 да<br>(10,2) 5==2 нет<br>(4,1) 2==1 нет<br>(1,0) 0==0 да"},{t:"Ответ", c:"4 раза."}]},
-    { id:103, type:'a', answer:"9", text:"Было проведено 9 запусков программы. В качестве значений переменных s и k вводились пары чисел:", pairs:"(6, 3); (9, 4); (2, 1); (12, 6); (5, 2); (8, 4); (7, 3); (3, 1); (10, 5)", code:"s = int(input())\nk = int(input())\nif s // 2 == k:\n    print(\"ДА\")\nelse:\n    print(\"НЕТ\")", question:"Сколько было запусков, при которых программа напечатала «ДА»?", axisValues: []},
-    { id:4, type:'p', answer:"4", text:"Было проведено 9 запусков программы. В качестве значений переменных s и k вводились пары чисел:", pairs:"(1, 2); (8, 4); (6, -12); (-5, -5); (3, 11); (-10, 12); (-10, -2); (4, 1); (2, 5)", code:"s = int(input())\nk = int(input())\nif s >= 2 * k:\n    print(\"ДА\")\nelse:\n    print(\"НЕТ\")", question:"Сколько было запусков, при которых программа напечатала «ДА»?", axisValues: [], steps:[{t:"Разбор", c:"Проверяем <b>s >= 2 * k</b>."},{t:"Проверка", c:"1>=4 нет<br>8>=8 да<br>6>=-24 да<br>-5>=-10 да<br>3>=22 нет<br>-10>=24 нет<br>-10>=-4 нет<br>4>=2 да<br>2>=10 нет"},{t:"Ответ", c:"4 раза."}]},
-    { id:104, type:'a', answer:"4", text:"Было проведено 9 запусков программы. В качестве значений переменных s и k вводились пары чисел:", pairs:"(2, 3); (10, 5); (4, -6); (-7, -4); (5, 10); (-8, 9); (-12, -3); (6, 2); (1, 4)", code:"s = int(input())\nk = int(input())\nif s >= 2 * k:\n    print(\"ДА\")\nelse:\n    print(\"НЕТ\")", question:"Сколько было запусков, при которых программа напечатала «ДА»?", axisValues: []},
-    { id:5, type:'p', answer:"5", text:"Было проведено 9 запусков программы. В качестве значений переменных s и k вводились пары чисел:", pairs:"(1, 2); (5, 0); (18, 3); (21, 1); (10, 2); (12, 1); (9, 4); (5, 5); (3, 3)", code:"s = int(input())\nk = int(input())\nif s % 5 == k:\n    print(\"YES\")\nelse:\n    print(\"NO\")", question:"Сколько было запусков, при которых программа напечатала «YES»?", axisValues: [], steps:[{t:"Разбор", c:"Проверяем остаток от деления <b>s % 5 == k</b>."},{t:"Проверка", c:"1%5=1 (1!=2)<br>5%5=0 (да)<br>18%5=3 (да)<br>21%5=1 (да)<br>10%5=0 (0!=2)<br>12%5=2 (2!=1)<br>9%5=4 (да)<br>5%5=0 (0!=5)<br>3%5=3 (да)"},{t:"Ответ", c:"5 раз."}]},
-    { id:105, type:'a', answer:"8", text:"Было проведено 9 запусков программы. В качестве значений переменных s и k вводились пары чисел:", pairs:"(2, 3); (7, 2); (16, 1); (23, 3); (11, 1); (14, 4); (8, 3); (6, 1); (4, 4)", code:"s = int(input())\nk = int(input())\nif s % 5 == k:\n    print(\"YES\")\nelse:\n    print(\"NO\")", question:"Сколько было запусков, при которых программа напечатала «YES»?", axisValues: []},
-    { id:6, type:'p', answer:"2", text:"Было проведено 9 запусков программы. В качестве значений переменных s и t вводились пары чисел:", pairs:"(-5, -2); (5, 3); (-14, 3); (-12, 5); (5, -7); (10, 3); (-4, 3); (3, 0); (-4, 9)", code:"s = int(input())\nt = int(input())\nif not ((s < -4) and (t >= 3)):\n    print(\"YES\")\nelse:\n    print(\"NO\")", question:"Сколько было запусков, при которых программа напечатала «NO»?", axisValues: [], steps:[{t:"Упрощение", c:"NO печатается, если условие внутри True, то есть <b>(s < -4) И (t >= 3)</b>."},{t:"Проверка", c:"(-5, -2) - t<3 (нет)<br>(5, 3) - s>-4 (нет)<br>(-14, 3) - ДА<br>(-12, 5) - ДА<br>Остальные не подходят."},{t:"Ответ", c:"2 раза."}]},
-    { id:106, type:'a', answer:"2", text:"Было проведено 9 запусков программы. В качестве значений переменных s и t вводились пары чисел:", pairs:"(-6, -1); (4, 2); (-15, 2); (-13, 4); (4, -8); (11, 2); (-5, 2); (2, -1); (-5, 8)", code:"s = int(input())\nt = int(input())\nif not ((s < -4) and (t >= 3)):\n    print(\"YES\")\nelse:\n    print(\"NO\")", question:"Сколько было запусков, при которых программа напечатала «NO»?", axisValues: []},
-    { id:7, type:'p', answer:"6", text:"Было проведено 9 запусков. Пары (s, t):", pairs:"(13, 2); (11, 12); (-12, 12); (2, -2); (-10, -10); (6, -5); (2, 8); (9, 10); (1, 13)", code:"s = int(input())\nt = int(input())\nA = int(input())\nif (s > A) or (t > 12):\n    print(\"YES\")\nelse:\n    print(\"NO\")", question:"Укажите наименьшее целое значение параметра A, при котором программа напечатает «YES» 4 раза.", axisValues: [13, 11, -12, 2, -10, 6, 2, 9], steps:[{t:"Анализ параметра", c:"Условие: <b>(s > A) или (t > 12)</b>."},{t:"Ищем t > 12", c:"Подходит только пара (1, 13). Это уже 1 YES."},{t:"Строим луч", c:"Нам нужно еще 3 YES за счет (s > A). Выпишем значения s, где t не > 12: 13, 11, -12, 2, -10, 6, 2, 9.<br>Чтобы получить 3 YES, нужно отсечь 3 наибольших: 13, 11, 9. Значит A = 6 (тогда 13>6, 11>6, 9>6)."},{t:"Ответ", c:"A = 6."}]},
-    { id:107, type:'a', answer:"5", text:"Было проведено 9 запусков. Пары (s, t):", pairs:"(14, 1); (10, 11); (-11, 11); (3, -3); (-9, -11); (5, -6); (3, 7); (8, 9); (2, 14)", code:"s = int(input())\nt = int(input())\nA = int(input())\nif (s > A) or (t > 12):\n    print(\"YES\")\nelse:\n    print(\"NO\")", question:"Укажите наименьшее целое значение параметра A, при котором программа напечатает «YES» 4 раза.", axisValues: [14, 10, -11, 3, -9, 5, 3, 8]},
-    { id:8, type:'p', answer:"3", text:"Было проведено 9 запусков. Пары (s, t):", pairs:"(1, 2); (11, 2); (1, 12); (11, 12); (-11, -12); (-11, 12); (-12, 11); (10, 10); (10, 5)", code:"s = int(input())\nt = int(input())\nA = int(input())\nif (s > 10) or (t > A):\n    print(\"YES\")\nelse:\n    print(\"NO\")", question:"Укажите количество целых значений параметра A, при которых программа напечатает «YES» 7 раз.", axisValues: [2, 12, -12, 12, 11, 10, 5], steps:[{t:"Анализ", c:"Условие: <b>(s > 10) или (t > A)</b>."},{t:"Ищем s > 10", c:"Пары (11, 2) и (11, 12) дают 2 YES."},{t:"Ищем t > A", c:"Нужно еще 5 YES. Выпишем t для остальных 7 пар: 2, 12, -12, 12, 11, 10, 5.<br>Отсекаем 5 наибольших: 12, 12, 11, 10, 5. Значит t > A должно выполняться для них. Если A = 5, то t > 5. Подходят: 12, 12, 11, 10. А 5 > 5 - нет. Значит нужно A=5, 6, 7, 8, 9. При A=10 останется только 3 YES."},{t:"Ответ", c:"5 значений (A=5,6,7,8,9)."}]},
-    { id:108, type:'a', answer:"11", text:"Было проведено 9 запусков. Пары (s, t):", pairs:"(2, 3); (12, 3); (2, 13); (12, 13); (-12, -13); (-12, 13); (-13, 12); (11, 11); (11, 6)", code:"s = int(input())\nt = int(input())\nA = int(input())\nif (s > 10) or (t > A):\n    print(\"YES\")\nelse:\n    print(\"NO\")", question:"Укажите наибольшее целое значение параметра A, при котором программа напечатает «YES» ровно 7 раз.", axisValues: [3, 13, -13, 13, 12, 11, 6]},
-    { id:9, type:'p', answer:"8", text:"Было проведено 9 запусков. Пары (s, t):", pairs:"(-9, 11); (2, 7); (5, 12); (2, -2); (7, -9); (12, 6); (9, -1); (7, 11); (11, -5)", code:"s = int(input())\nt = int(input())\nA = int(input())\nif (s > A) or (t > 11):\n    print(\"YES\")\nelse:\n    print(\"NO\")", question:"Укажите наибольшее целое значение параметра A, при котором программа напечатает «YES» 4 раза.", axisValues: [-9, 2, 2, 7, 12, 9, 7, 11], steps:[{t:"Анализ", c:"Условие: <b>(s > A) или (t > 11)</b>."},{t:"Ищем t > 11", c:"Только (5, 12) дает YES (1 раз)."},{t:"Ищем s > A", c:"Нужно еще 3 YES. Значения s для остальных 8: -9, 2, 2, 7, 12, 9, 7, 11.<br>Отсекаем 3 наибольших: 12, 11, 9. Значит A = 8 (тогда s > 8 для них)."},{t:"Ответ", c:"A = 8."}]},
-    { id:109, type:'a', answer:"11", text:"Было проведено 9 запусков. Пары (s, t):", pairs:"(-8, 10); (3, 8); (6, 13); (3, -1); (8, -8); (13, 7); (10, 0); (8, 12); (12, -4)", code:"s = int(input())\nt = int(input())\nA = int(input())\nif (s > A) or (t > 11):\n    print(\"YES\")\nelse:\n    print(\"NO\")", question:"Укажите наибольшее целое значение параметра A, при котором программа напечатает «YES» четыре раза.", axisValues: [-8, 3, 3, 8, 13, 10, 8, 12]},
-    { id:10, type:'p', answer:"3", text:"Было проведено 9 запусков. Пары (s, k):", pairs:"(7, 1); (8, 2); (5, 2); (11, 2); (6, 0); (9, 1); (4, 0); (10, 1); (3, 0)", code:"s = int(input())\nk = int(input())\nA = int(input())\nif not ((s % 3 == k) and (s // 2 > A)):\n    print(\"YES\")\nelse:\n    print(\"NO\")", question:"Укажите наибольшее целое значение параметра A, при котором программа напечатает «YES» 6 раз.", axisValues: [3, 4, 2, 5, 3, 5, 1], steps:[{t:"Упрощение", c:"not(A и B) = (не A) или (не B). YES, если <b>(s % 3 != k) или (s // 2 <= A)</b>."},{t:"Ищем s%3 != k", c:"Пары: (9,1) - 9%3=0 !=1 (да), (4,0) - 4%3=1 !=0 (да). Итого 2 YES."},{t:"Ищем s//2 <= A", c:"Нужно еще 4 YES. Выпишем s//2 для остальных 7: 7//2=3, 8//2=4, 5//2=2, 11//2=5, 6//2=3, 10//2=5, 3//2=1.<br>Нужно 4 наименьших: 1, 2, 3, 3. Значит A = 3 (при A=3: 1<=3, 2<=3, 3<=3, 3<=3)."},{t:"Ответ", c:"A = 3."}]},
-    { id:110, type:'a', answer:"2", text:"Было проведено 9 запусков. Пары (s, k):", pairs:"(6, 2); (9, 3); (4, 1); (12, 3); (7, 1); (8, 2); (5, 1); (11, 2); (3, 1)", code:"s = int(input())\nk = int(input())\nA = int(input())\nif not ((s % 3 == k) and (s // 2 > A)):\n    print(\"YES\")\nelse:\n    print(\"NO\")", question:"Укажите наибольшее целое значение параметра A, при котором программа напечатает «YES» 6 раз.", axisValues: [3, 4, 2, 6, 3, 4, 5, 1]},
-    { id:11, type:'p', answer:"1", text:"Было проведено 9 запусков. Пары (s, k):", pairs:"(10, 2); (7, 1); (12, 3); (5, 0); (9, 2); (14, 1); (8, 0); (6, 2); (11, 3)", code:"s = int(input())\nk = int(input())\nA = int(input())\nif not ((s % 4 == k) or (s // 3 < A)):\n    print(\"YES\")\nelse:\n    print(\"NO\")", question:"Укажите количество натуральных значений параметра A, при которых программа напечатает «YES» ровно 5 раз.", axisValues: [2, 4, 1, 3, 4], steps:[{t:"Упрощение", c:"not(A или B) = (не A) и (не B). YES, если <b>(s % 4 != k) и (s // 3 >= A)</b>."},{t:"Ищем s%4 != k", c:"(10,2) 2=2 нет<br>(7,1) 3!=1 да<br>(12,3) 0!=3 да<br>(5,0) 1!=0 да<br>(9,2) 1!=2 да<br>(14,1) 2!=1 да<br>(8,0) 0=0 нет<br>(6,2) 2=2 нет<br>(11,3) 3=3 нет.<br>Итого 5 пар, где первое условие True."},{t:"Анализ", c:"Остальные 4 пары дают NO. Нам нужно ровно 5 YES, значит все 5 оставшихся пар должны пройти по второму условию <b>s // 3 >= A</b>."},{t:"Строим луч", c:"Значения s//3: 7//3=2, 12//3=4, 5//3=1, 9//3=3, 14//3=4.<br>Чтобы все 5 были >= A, A должно быть <= 1. Так как A натуральное, A = 1."},{t:"Ответ", c:"1 значение."}]},
-    { id:111, type:'a', answer:"0", text:"Было проведено 9 запусков. Пары (s, k):", pairs:"(4, 0); (5, 1); (3, 2); (4, 3); (5, 0); (2, 2); (1, 3); (7, 3); (12, 4)", code:"s = int(input())\nk = int(input())\nA = int(input())\nif not ((s % 4 == k) or (s // 3 < A)):\n    print(\"YES\")\nelse:\n    print(\"NO\")", question:"Укажите количество натуральных значений параметра A, при которых программа напечатает «YES» ровно 5 раз.", axisValues: [1, 1, 1, 0, 2, 4]}
-];
-
-TASKS.sort((a,b) => a.id - b.id);
-
-let state = {
-    name: 'Ученик',
-    current: 1,
-    done: {}, 
-    drawings: {}, // { id: base64 }
-    comments: {}, 
-    answers: {}
-};
-
-let embeddedData = null;
-try {
-    let scriptTag = document.getElementById('embedded-state');
-    if (scriptTag) embeddedData = JSON.parse(scriptTag.textContent);
-} catch(e) {}
-
-if (embeddedData) {
-    state = { ...state, ...embeddedData };
-} else {
-    try {
-        let old = JSON.parse(localStorage.getItem('oge_task6_v7') || 'null');
-        if(old) state = { ...state, ...old };
-    } catch(e) {}
-}
-
-state.current = Number(state.current) || 1;
-if (!state.done) state.done = {};
-
-const $ = id => document.getElementById(id);
-const getTask = (id) => TASKS.find(t => t.id == id);
-const isAnalog = (id) => Number(id) >= 100;
-const getProtoId = (id) => isAnalog(id) ? (Number(id) % 100) : Number(id);
-
-const PROTO_IDS = TASKS.filter(t => !isAnalog(t.id)).map(t => t.id);
-
-function save() { localStorage.setItem('oge_task6_v7', JSON.stringify(state)); }
-
-function renderNav() {
-    try {
-        $('tasknav').innerHTML = PROTO_IDS.map(pid => {
-            let pStat = state.done[pid] || {};
-            let aStat = state.done[pid + 100] || {};
-            
-            let statusClass = '';
-            let mark = '⚪';
-            
-            if (pStat.correct) { 
-                if (aStat.correct) { statusClass = 'status-done'; mark = '✅'; }
-                else if (pStat.hintUsed) { statusClass = 'status-skipped'; mark = '⚠️'; }
-                else { statusClass = 'status-done'; mark = '✅'; }
-            }
-            else if (pStat.skipped) { statusClass = 'status-skipped'; mark = '⏭️'; }
-
-            let isActive = (state.current === pid) || (state.current === pid + 100);
-
-            return `<button class="${isActive ? 'active' : ''} ${statusClass}" onclick="openTask(${pid})">
-                <span class="statusmark">${mark}</span>
-                <span>Задание ${pid}</span>
-            </button>`;
-        }).join('');
-        
-        let doneCount = PROTO_IDS.filter(pid => state.done[pid] && state.done[pid].correct).length;
-        $('progressbar').style.width = (100 * doneCount / PROTO_IDS.length) + '%';
-    } catch(e) {
-        console.error("Ошибка в renderNav", e);
+'use strict';
+const inverse={'<':'>=','<=':'>','>':'<=','>=':'<','==':'!=','!=':'=='};
+const compare={'<':(a,b)=>a<b,'<=':(a,b)=>a<=b,'>':(a,b)=>a>b,'>=':(a,b)=>a>=b,'==':(a,b)=>a===b,'!=':(a,b)=>a!==b};
+function expression(source){
+  const tokens=source.match(/\/\/|>=|<=|==|!=|[()+\-*/%<>]|\d+|[A-Za-z]+/g)||[];
+  if(tokens.join('')!==source.replace(/\s+/g,''))throw new Error('Unsupported expression '+source);
+  let i=0;
+  const get=()=>tokens[i];
+  const take=()=>tokens[i++];
+  function parse(min=0){
+    const token=take();
+    let node;
+    if(token==='('){
+      node=parse();
+      if(take()!==')')throw new Error('Missing closing parenthesis');
+    }else if(token==='not'||token==='-'||token==='+')node={op:token==='not'?token:token==='-'?'neg':'pos',arg:parse(token==='not'?3:7)};
+    else if(/^\d+$/.test(token||''))node={number:Number(token)};
+    else if(/^[A-Za-z]$/.test(token||''))node={variable:token};
+    else throw new Error('Unexpected operand '+token);
+    const precedence={or:1,and:2,'<':3,'<=':3,'>':3,'>=':3,'==':3,'!=':3,'+':4,'-':4,'*':5,'/':5,'//':5,'%':5};
+    while(precedence[get()]>=min){
+      const op=take();
+      node={op,left:node,right:parse(precedence[op]+1)};
     }
+    return node;
+  }
+  const tree=parse();
+  if(i!==tokens.length)throw new Error('Unexpected remaining expression');
+  return tree;
 }
-
-function openTask(id) {
-    state.current = Number(id);
-    save();
-    render();
-    window.scrollTo(0, 0);
+function evaluate(node,env){
+  if(node.number!==undefined)return node.number;
+  if(node.variable)return env[node.variable];
+  if(node.op==='not')return !evaluate(node.arg,env);
+  if(node.op==='neg'||node.op==='pos')return (node.op==='neg'?-1:1)*evaluate(node.arg,env);
+  const left=evaluate(node.left,env);
+  if(node.op==='or')return left||evaluate(node.right,env);
+  if(node.op==='and')return left&&evaluate(node.right,env);
+  const right=evaluate(node.right,env);
+  if(compare[node.op])return compare[node.op](left,right);
+  return {'+':()=>left+right,'-':()=>left-right,'*':()=>left*right,'/':()=>left/right,
+    '//':()=>Math.floor(left/right),'%':()=>left-Math.floor(left/right)*right}[node.op]();
 }
+function has(node,name){
+  if(!node)return false;
+  return node.variable===name||has(node.arg,name)||has(node.left,name)||has(node.right,name);
+}
+function normalize(node,invert=false){
+  if(node.op==='not')return normalize(node.arg,!invert);
+  if(node.op==='and'||node.op==='or')return {
+    op:invert?(node.op==='and'?'or':'and'):node.op,
+    left:normalize(node.left,invert),right:normalize(node.right,invert),
+  };
+  return invert?{...node,op:inverse[node.op]}:node;
+}
+function formula(node){
+  if(node.number!==undefined)return String(node.number);
+  if(node.variable)return node.variable;
+  if(node.arg)return (node.op==='neg'?'−':node.op==='pos'?'+':'НЕ ')+formula(node.arg);
+  const symbols={and:'И',or:'ИЛИ','==':'=','!=':'≠','>=':'≥','<=':'≤'};
+  const text=formula(node.left)+' '+(symbols[node.op]||node.op)+' '+formula(node.right);
+  return ['and','or'].includes(node.op)?'('+text+')':text;
+}
+function buildModel(task){
+  const condition=task.code.match(/^\s*if\s+(.+)\s*:\s*$/m)?.[1];
+  const outputs=[...task.code.matchAll(/print\(\s*["']([^"']+)["']\s*\)/g)].map(m=>m[1]);
+  const names=[...task.code.matchAll(/^\s*([a-z])\s*=\s*int\s*\(/gm)].map(m=>m[1]);
+  if(!condition||outputs.length!==2||names.length!==2)throw new Error('Invalid exercise code for '+task.id);
+  const ast=expression(condition);
+  const desired=task.question.match(/«(YES|NO|ДА|НЕТ)»/i)?.[1]?.toUpperCase();
+  if(!outputs.includes(desired))throw new Error('Unrecognized output in '+task.id);
+  const desiredRule=normalize(ast,desired===outputs[1]);
+  const pairs=Array.isArray(task.pairs)?task.pairs:[...task.pairs.matchAll(/\((-?\d+),\s*(-?\d+)\)/g)].map(m=>[+m[1],+m[2]]);
+  const env=(pair,A)=>({[names[0]]:pair[0],[names[1]]:pair[1],A});
+  const parameter=has(ast,'A');
+  const shown=desiredRule.op==='and'||desiredRule.op==='or';
+  const fixed=shown?[desiredRule.left,desiredRule.right].find(rule=>!has(rule,'A')):null;
+  const varying=shown?[desiredRule.left,desiredRule.right].find(rule=>has(rule,'A')):desiredRule;
+  const requested=task.question.toLowerCase();
+  const countMatch=requested.match(/(\d+|один|два|две|три|четыре|пять|шесть|семь|восемь|девять|десять)\s+раз/);
+  const goal=countMatch?Number(countMatch[1])||({один:1,два:2,две:2,три:3,четыре:4,пять:5,шесть:6,семь:7,восемь:8,девять:9,десять:10})[countMatch[1]]:null;
+  const mode=!parameter?'outputs':/количество/.test(requested)?'count':/наименьш/.test(requested)?'min':/наибольш/.test(requested)?'max':'value';
+  const natural=/натуральн/.test(requested);
+  const threshold=parameter&&varying?.left?.variable==='A'?varying.right:varying?.right?.variable==='A'?varying.left:null;
+  const fixedIndices=names.map((name,i)=>has(fixed,name)?i:-1).filter(i=>i>=0);
+  const variableIndices=names.map((name,i)=>has(threshold||varying,name)?i:-1).filter(i=>i>=0);
+  let working=pairs.map((pair,index)=>{
+    const known=fixed?Boolean(evaluate(fixed,env(pair))):null;
+    const status=!parameter?Boolean(evaluate(desiredRule,env(pair))):
+      desiredRule.op==='or'&&known===true?true:desiredRule.op==='and'&&known===false?false:null;
+    return {pair,index,status,threshold:threshold?evaluate(threshold,env(pair)):null};
+  });
+  const pending=working.filter(row=>row.status===null),sure=working.filter(row=>row.status===true).length;
+  const at=A=>working.map(row=>{
+    const yes=Boolean(evaluate(ast,env(row.pair,A)));
+    return {...row,output:outputs[yes?0:1],matches:outputs[yes?0:1]===desired};
+  });
+  const count=A=>at(A).filter(row=>row.matches).length;
+  let domain=null,answer=sure,witness=null,matches=[];
+  if(parameter){
+    if(!threshold||goal===null)throw new Error('Unsupported parameter range in '+task.id);
+    const values=working.map(row=>row.threshold).filter(Number.isFinite);
+    const lo=natural?Math.max(1,Math.floor(Math.min(...values))-2):Math.floor(Math.min(...values))-2;
+    const hi=Math.max(lo+1,Math.ceil(Math.max(...values))+2);
+    domain={lo,hi};
+    matches=Array.from({length:hi-lo+1},(_,i)=>i+lo).filter(A=>count(A)===goal);
+    witness=mode==='max'?matches.at(-1):matches[0];
+    if(mode==='count'){
+      const openTail=matches.at(-1)===hi||!natural&&matches[0]===lo;
+      if(openTail)throw new Error('Unbounded answer in '+task.id);
+      answer=matches.length;
+    }else{
+      if(witness===undefined||mode==='min'&&!natural&&witness===lo||mode==='max'&&witness===hi)
+        throw new Error('The task has no finite requested endpoint: '+task.id);
+      answer=witness;
+    }
+  }
+  return {task,parameter,desired,desiredRule,formula:formula(desiredRule),fixed,varying,fixedIndices,variableIndices,
+    names,working,pending,sure,goal,mode,domain,answer,witness,matches,threshold,at,count};
+}
+const Pairs6={buildModel,formula};
+if(typeof module!=='undefined')module.exports=Pairs6;
 
-function goNext() {
-    let currentProto = getProtoId(state.current);
-    let nextProto = currentProto + 1;
-    if (nextProto > 11) nextProto = 1; 
-    
-    if (isAnalog(state.current)) {
-        openTask(nextProto);
-    } else {
-        let pStat = state.done[currentProto] || {};
-        let aStat = state.done[currentProto + 100] || {};
-        
-        if (pStat.hintUsed && !aStat.correct) {
-            openTask(currentProto + 100);
+</script>
+<script>
+const TASKS6=[{"id":"fipi-2F302E","source":"ФИПИ","reference":"2F302E","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[6,6],[7,1],[16,10],[20,2],[10,3],[12,2],[2,2],[0,6],[4,5]],"code":"s = int(input())\nk = int(input())\nif s % 6 == k:\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Сколько было запусков, при которых программа напечатала «YES»?","answer":"3","grade":1},{"id":"fipi-3E3052","source":"ФИПИ","reference":"3E3052","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[1,1],[7,9],[8,-12],[6,6],[8,11],[-10,-12],[-10,11],[7,1],[12,7]],"code":"s = int(input())\nk = int(input())\nif s > 6 and k > 6:\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Сколько было запусков, при которых программа напечатала «YES»?","answer":"3","grade":1},{"id":"fipi-5F2A98","source":"ФИПИ","reference":"5F2A98","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[2,-2],[5,3],[-4,1],[-12,5],[5,-7],[10,3],[-8,12],[3,0],[2,3]],"code":"s = int(input())\nt = int(input())\nif not ((s \u003c= 2) and (t \u003c  3) ):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Сколько было запусков, при которых программа напечатала «YES»?","answer":"7","grade":1},{"id":"fipi-07F3EA","source":"ФИПИ","reference":"07F3EA","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[2,-2],[5,3],[14,1],[-12,5],[5,7],[10,3],[8,2],[3,0],[-4,9]],"code":"s = int(input())\nt = int(input())\nif not (s > -4) or (t \u003c 3):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Сколько было запусков, при которых программа напечатала «YES»?","answer":"6","grade":1},{"id":"fipi-8B69A9","source":"ФИПИ","reference":"8B69A9","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[2,-2],[-2,4],[4,1],[-12,5],[0,-7],[1,3],[8,2],[3,0],[23,1]],"code":"s = int(input())\nt = int(input())\nif (s >  5)  or not (t \u003c  3) :\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Сколько было запусков, при которых программа напечатала «NO»?","answer":"4","grade":1},{"id":"fipi-16DCE2","source":"ФИПИ","reference":"16DCE2","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[1,1],[7,9],[8,-12],[6,6],[3,11],[-10,-12],[-10,11],[7,1],[12,7]],"code":"s = int(input())\nk = int(input())\nif s \u003c 6 and k \u003c 6:\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Сколько было запусков, при которых программа напечатала «YES»?","answer":"2","grade":1},{"id":"fipi-46AA57","source":"ФИПИ","reference":"46AA57","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[2,5],[-2,4],[4,1],[-11,-5],[3,-7],[1,8],[8,2],[3,0],[23,1]],"code":"s = int(input())\nt = int(input())\nif (s \u003c  - 2) or not (t \u003c  4) :\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Сколько было запусков, при которых программа напечатала «YES»?","answer":"4","grade":1},{"id":"fipi-60A8EE","source":"ФИПИ","reference":"60A8EE","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[2,2],[7,0],[14,10],[22,1],[10,3],[12,1],[9,2],[5,1],[2,5]],"code":"s = int(input())\nk = int(input())\nif s % 7 == k:\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Сколько было запусков, при которых программа напечатала «YES»?","answer":"5","grade":1},{"id":6,"source":"ФИПИ","reference":"809053","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[-5,-2],[5,3],[-14,3],[-12,5],[5,-7],[10,3],[-4,3],[3,0],[-4,9]],"code":"s = int(input())\nt = int(input())\nif not ((s \u003c  - 4) and (t >= 3)):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Сколько было запусков, при которых программа напечатала «NO»?","answer":"2","grade":1,"type":"p"},{"id":"fipi-A0712E","source":"ФИПИ","reference":"A0712E","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[2,-2],[5,3],[14,1],[-12,5],[5,-7],[10,3],[8,2],[3,0],[23,9]],"code":"s = int(input())\nt = int(input())\nif not ((s >= 5) and (t \u003c  3) ):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Сколько было запусков, при которых программа напечатала «NO»?","answer":"3","grade":1},{"id":"fipi-A82596","source":"ФИПИ","reference":"A82596","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[1,1],[7,0],[8,-12],[6,6],[3,11],[-10,-12],[10,2],[7,1],[12,6]],"code":"s = int(input())\nk = int(input())\nif s > 6 and k \u003c 6:\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Сколько было запусков, при которых программа напечатала «YES»?","answer":"4","grade":1},{"id":"fipi-ACA7A1","source":"ФИПИ","reference":"ACA7A1","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[1,2],[11,2],[1,12],[11,12],[-11,-12],[-11,12],[-12,11],[10,10],[10,5]],"code":"s = int(input())\nt = int(input())\nif (s >  10)  or (t >  10) :\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Сколько было запусков, при которых программа напечатала «YES»?","answer":"5","grade":1},{"id":"fipi-AD8712","source":"ФИПИ","reference":"AD8712","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[9,0],[10,10],[18,9],[22,4],[27,3],[12,9],[29,2],[4,2],[3,3]],"code":"s = int(input())\nk = int(input())\nif s % 9 == k:\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Сколько было запусков, при которых программа напечатала «YES»?","answer":"4","grade":1},{"id":5,"source":"ФИПИ","reference":"B15DF4","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[1,2],[5,0],[18,3],[21,1],[10,2],[12,1],[9,4],[5,5],[3,3]],"code":"s = int(input())\nk = int(input())\nif s % 5 == k:\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Сколько было запусков, при которых программа напечатала «YES»?","answer":"5","grade":1,"type":"p"},{"id":"fipi-BE18F8","source":"ФИПИ","reference":"BE18F8","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[12,5],[5,3],[-4,1],[2,-5],[5,-7],[10,3],[18,6],[3,0],[2,5]],"code":"s = int(input())\nt = int(input())\nif not ((s >= 2)  and (t \u003c  5) ):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Сколько было запусков, при которых программа напечатала «YES»?","answer":"4","grade":1},{"id":"fipi-D28837","source":"ФИПИ","reference":"D28837","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[0,2],[-1,0],[2,3],[4,2],[3,1],[-2,7],[10,-2],[5,4],[-7,11]],"code":"s = int(input())\nt = int(input())\nif (s \u003c  4)  and not (t \u003c  2) :\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Сколько было запусков, при которых программа напечатала «YES»?","answer":"4","grade":1},{"id":"fipi-DE3F55","source":"ФИПИ","reference":"DE3F55","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[-3,5],[-2,2],[-1,-3],[1,0],[-4,-7],[2,3],[3,5],[5,-3],[6,-7]],"code":"s = int(input())\nt = int(input())\nif (s >  - 3) and not (t >  5) :\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Сколько было запусков, при которых программа напечатала «NO»?","answer":"2","grade":1},{"id":"fipi-E5DF04","source":"ФИПИ","reference":"E5DF04","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[1,11],[5,9],[8,-12],[6,6],[3,11],[-10,-12],[-10,11],[7,1],[-12,7]],"code":"s = int(input())\nk = int(input())\nif s \u003c 6 and k > 6:\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Сколько было запусков, при которых программа напечатала «YES»?","answer":"5","grade":1},{"id":"fipi-EB5DF6","source":"ФИПИ","reference":"EB5DF6","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[2,-2],[-2,4],[4,1],[-12,5],[0,-7],[1,3],[8,2],[3,0],[23,1]],"code":"s = int(input())\nt = int(input())\nif (s \u003c  5)  and not (t >  3) :\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Сколько было запусков, при которых программа напечатала «NO»?","answer":"4","grade":1},{"id":"fipi-1B7480","source":"ФИПИ","reference":"1B7480","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[-9,11],[2,7],[5,12],[2,-2],[7,-9],[12,6],[9,-1],[7,11],[11,-5]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nA = int(input())\nif (s >  A) or (t >  11):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наибольшее целое значение параметра A, при котором для указанных входных данных программа напечатает «YES» три раза","answer":"10","grade":2},{"id":"fipi-2E7C6B","source":"ФИПИ","reference":"2E7C6B","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[13,2],[11,12],[-12,12],[2,-2],[-10,-10],[6,-5],[2,8],[9,10],[1,13]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A ) or (t >  12) :\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наибольшее целое значение параметра A, при котором для указанных входных данных программа напечатает «YES» четыре раза","answer":"8","grade":2},{"id":7,"source":"ФИПИ","reference":"3C5AB1","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[13,2],[11,12],[-12,12],[2,-2],[-10,-10],[6,-5],[2,8],[9,10],[1,13]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A ) or (t >  12) :\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наименьшее целое значение параметра A, при котором для указанных входных данных программа напечатает «YES» четыре раза","answer":"6","grade":2,"type":"p"},{"id":"fipi-3CB92A","source":"ФИПИ","reference":"3CB92A","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[13,2],[11,12],[-12,12],[2,-2],[-10,-10],[6,-5],[2,8],[9,10],[1,13]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A ) or (t >  12) :\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наибольшее целое значение параметра A, при котором для указанных входных данных программа напечатает «NO» семь раз","answer":"12","grade":2},{"id":"fipi-4AC188","source":"ФИПИ","reference":"4AC188","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[-9,11],[2,7],[5,12],[2,-2],[7,-9],[12,6],[9,-1],[7,11],[11,-5]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A) or (t >  11):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наименьшее целое значение параметра A, при котором для указанных входных данных программа напечатает «NO» три раза","answer":"2","grade":2},{"id":9,"source":"ФИПИ","reference":"4AFE17","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[-9,11],[2,7],[5,12],[2,-2],[7,-9],[12,6],[9,-1],[7,11],[11,-5]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A) or (t >  11):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наибольшее целое значение параметра A, при котором для указанных входных данных программа напечатает «YES» четыре раза","answer":"8","grade":2,"type":"p"},{"id":"fipi-4CC3AC","source":"ФИПИ","reference":"4CC3AC","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[13,2],[11,12],[-12,12],[2,-2],[-10,-10],[6,-5],[2,8],[9,10],[1,13]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A ) or (t >  12) :\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наибольшее целое значение параметра A, при котором для указанных входных данных программа напечатает «NO» два раза","answer":"1","grade":2},{"id":"fipi-4EA117","source":"ФИПИ","reference":"4EA117","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[13,2],[11,12],[-12,12],[2,-2],[-10,-10],[6,-5],[2,8],[9,10],[1,13]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A ) or (t >  12) :\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наибольшее целое значение параметра A, при котором для указанных входных данных программа напечатает «NO» пять раз","answer":"8","grade":2},{"id":"fipi-4ED09D","source":"ФИПИ","reference":"4ED09D","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[13,2],[11,12],[-12,12],[2,-2],[-10,-10],[6,-5],[2,8],[9,10],[1,13]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A ) or (t >  12) :\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наименьшее целое значение параметра A, при котором для указанных входных данных программа напечатает «YES» пять раз","answer":"2","grade":2},{"id":"fipi-5EDF5F","source":"ФИПИ","reference":"5EDF5F","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[1,2],[11,2],[1,12],[11,12],[-11,-12],[-11,12],[-12,11],[10,10],[10,5]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  10)  or (t >  A):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите целое значение параметра A, при котором для указанных входных данных программа напечатает «YES» пять раз","answer":"10","grade":2},{"id":"fipi-7B7176","source":"ФИПИ","reference":"7B7176","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[1,2],[11,2],[1,12],[11,12],[-11,-12],[-11,12],[-12,11],[10,10],[10,5]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  10)  or (t >  A):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наибольшее целое значение параметра A, при котором для указанных входных данных программа напечатает «YES» шесть раз","answer":"9","grade":2},{"id":"fipi-7D61A1","source":"ФИПИ","reference":"7D61A1","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[-9,11],[2,7],[5,12],[2,-2],[7,-9],[12,6],[9,-1],[7,11],[11,-5]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A) or (t >  11):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наибольшее целое значение параметра A, при котором для указанных входных данных программа напечатает «YES» шесть раз","answer":"6","grade":2},{"id":"fipi-8E6CC4","source":"ФИПИ","reference":"8E6CC4","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[-9,11],[2,7],[5,12],[2,-2],[7,-9],[12,6],[9,-1],[7,11],[11,-5]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A) or (t >  11):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наибольшее целое значение параметра A, при котором для указанных входных данных программа напечатает «NO» шесть раз","answer":"10","grade":2},{"id":"fipi-9A271F","source":"ФИПИ","reference":"9A271F","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[-9,11],[2,7],[5,12],[2,-2],[7,-9],[12,6],[9,-1],[7,11],[11,-5]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A) or (t >  11):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наименьшее целое значение параметра A, при котором для указанных входных данных программа напечатает «NO» шесть раз","answer":"9","grade":2},{"id":"fipi-9BD91F","source":"ФИПИ","reference":"9BD91F","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[13,2],[11,12],[-12,12],[2,-2],[-10,-10],[6,-5],[2,8],[9,10],[1,13]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A ) or (t >  12) :\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наименьшее целое значение параметра A, при котором для указанных входных данных программа напечатает «YES» один раз","answer":"13","grade":2},{"id":"fipi-9F42EE","source":"ФИПИ","reference":"9F42EE","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[13,2],[11,12],[-12,12],[2,-2],[-10,-10],[6,-5],[2,8],[9,10],[1,13]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A ) or (t >  12) :\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наибольшее целое значение параметра A, при котором для указанных входных данных программа напечатает «NO» четыре раза","answer":"5","grade":2},{"id":"fipi-70B103","source":"ФИПИ","reference":"70B103","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[1,2],[11,2],[1,12],[11,12],[-11,-12],[-11,12],[-12,11],[10,10],[10,5]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  10)  or (t >  A):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наименьшее целое значение параметра A, при котором для указанных входных данных программа напечатает «NO» семь раз","answer":"12","grade":2},{"id":"fipi-82A36E","source":"ФИПИ","reference":"82A36E","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[13,2],[11,12],[-12,12],[2,-2],[-10,-10],[6,-5],[2,8],[9,10],[1,13]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A ) or (t >  12) :\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наименьшее целое значение параметра A, при котором для указанных входных данных программа напечатает «NO» шесть раз","answer":"9","grade":2},{"id":"fipi-99E798","source":"ФИПИ","reference":"99E798","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[-9,11],[2,7],[5,12],[2,-2],[7,-9],[12,6],[9,-1],[7,11],[11,-5]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A) or (t >  11):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наибольшее целое значение параметра A, при котором для указанных входных данных программа напечатает «NO» пять раз","answer":"8","grade":2},{"id":"fipi-528BA9","source":"ФИПИ","reference":"528BA9","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[1,2],[11,2],[1,12],[11,12],[-11,-12],[-11,12],[-12,11],[10,10],[10,5]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  10)  or (t >  A):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наименьшее целое значение параметра A, при котором для указанных входных данных программа напечатает «NO» два раза","answer":"2","grade":2},{"id":"fipi-872BC3","source":"ФИПИ","reference":"872BC3","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[-9,11],[2,7],[5,12],[2,-2],[7,-9],[12,6],[9,-1],[7,11],[11,-5]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A) or (t >  11):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наименьшее целое значение параметра A, при котором для указанных входных данных программа напечатает «NO» пять раз","answer":"7","grade":2},{"id":"fipi-2643B6","source":"ФИПИ","reference":"2643B6","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[-9,11],[2,7],[5,12],[2,-2],[7,-9],[12,6],[9,-1],[7,11],[11,-5]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A) or (t >  11):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наименьшее целое значение параметра A, при котором для указанных входных данных программа напечатает «YES» три раза","answer":"9","grade":2},{"id":"fipi-4907E6","source":"ФИПИ","reference":"4907E6","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[13,2],[11,12],[-12,12],[2,-2],[-10,-10],[6,-5],[2,8],[9,10],[1,13]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A ) or (t >  12) :\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наибольшее целое значение параметра A, при котором для указанных входных данных программа напечатает «YES» три раза","answer":"10","grade":2},{"id":"fipi-8334E6","source":"ФИПИ","reference":"8334E6","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[-9,11],[2,7],[5,12],[2,-2],[7,-9],[12,6],[9,-1],[7,11],[11,-5]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >A) or (t > 11):\nif s >A or  t >  11:\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наименьшее целое значение параметра A, при котором для указанных входных данных программа напечатает «YES» четыре раза","answer":"7","grade":2},{"id":"fipi-59805A","source":"ФИПИ","reference":"59805A","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[-9,11],[2,7],[5,12],[2,-2],[7,-9],[12,6],[9,-1],[7,11],[11,-5]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A) or (t >  11):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наименьшее целое значение параметра A, при котором для указанных входных данных программа напечатает «NO» три раза","answer":"2","grade":2},{"id":"fipi-93329D","source":"ФИПИ","reference":"93329D","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[13,2],[11,12],[-12,12],[2,-2],[-10,-10],[6,-5],[2,8],[9,10],[1,13]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A ) or (t >  12) :\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наибольшее целое значение параметра A, при котором для указанных входных данных программа напечатает «YES» пять раз","answer":"5","grade":2},{"id":"fipi-189292","source":"ФИПИ","reference":"189292","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[13,2],[11,12],[-12,12],[2,-2],[-10,-10],[6,-5],[2,8],[9,10],[1,13]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A ) or (t >  12) :\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наибольшее целое значение параметра A, при котором для указанных входных данных программа напечатает «YES» семь раз","answer":"1","grade":2},{"id":"fipi-890295","source":"ФИПИ","reference":"890295","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[1,2],[11,2],[1,12],[11,12],[-11,-12],[-11,12],[-12,11],[10,10],[10,5]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  10)  or (t >  A):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите целое значение параметра A, при котором для указанных входных данных программа напечатает «NO» четыре раза","answer":"10","grade":2},{"id":"fipi-A95F96","source":"ФИПИ","reference":"A95F96","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[13,2],[11,12],[-12,12],[2,-2],[-10,-10],[6,-5],[2,8],[9,10],[1,13]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A ) or (t >  12) :\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наименьшее целое значение параметра A, при котором для указанных входных данных программа напечатает «NO» семь раз","answer":"11","grade":2},{"id":"fipi-A753F7","source":"ФИПИ","reference":"A753F7","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[13,2],[11,12],[-12,12],[2,-2],[-10,-10],[6,-5],[2,8],[9,10],[1,13]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A ) or (t >  12) :\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наименьшее целое значение параметра A, при котором для указанных входных данных программа напечатает «YES» три раза","answer":"9","grade":2},{"id":"fipi-ABEB0C","source":"ФИПИ","reference":"ABEB0C","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[1,2],[11,2],[1,12],[11,12],[-11,-12],[-11,12],[-12,11],[10,10],[10,5]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  10)  or (t >  A):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наименьшее целое значение параметра A, при котором для указанных входных данных программа напечатает «YES» семь раз","answer":"2","grade":2},{"id":"fipi-B4730C","source":"ФИПИ","reference":"B4730C","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[13,2],[11,12],[-12,12],[2,-2],[-10,-10],[6,-5],[2,8],[9,10],[1,13]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A ) or (t >  12) :\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наименьшее целое значение параметра A, при котором для указанных входных данных программа напечатает «YES» два раза","answer":"11","grade":2},{"id":"fipi-B7252C","source":"ФИПИ","reference":"B7252C","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[13,2],[11,12],[-12,12],[2,-2],[-10,-10],[6,-5],[2,8],[9,10],[1,13]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A ) or (t >  12) :\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наибольшее целое значение параметра A, при котором для указанных входных данных программа напечатает «YES» два раза","answer":"12","grade":2},{"id":"fipi-BA5A68","source":"ФИПИ","reference":"BA5A68","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[1,2],[11,2],[1,12],[11,12],[-11,-12],[-11,12],[-12,11],[10,10],[10,5]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  10)  or (t >  A):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наименьшее целое значение параметра A, при котором для указанных входных данных программа напечатает «YES» шесть раз","answer":"5","grade":2},{"id":"fipi-D00553","source":"ФИПИ","reference":"D00553","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[1,2],[11,2],[1,12],[11,12],[-11,-12],[-11,12],[-12,11],[10,10],[10,5]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  10)  or (t >  A):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наибольшее целое значение параметра A, при котором для указанных входных данных программа напечатает «NO» три раза","answer":"9","grade":2},{"id":"fipi-D49648","source":"ФИПИ","reference":"D49648","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[13,2],[11,12],[-12,12],[2,-2],[-10,-10],[6,-5],[2,8],[9,10],[1,13]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A ) or (t >  12) :\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наименьшее целое значение параметра A, при котором для указанных входных данных программа напечатает «NO» пять раз","answer":"6","grade":2},{"id":"fipi-DDA24D","source":"ФИПИ","reference":"DDA24D","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[1,2],[11,2],[1,12],[11,12],[-11,-12],[-11,12],[-12,11],[10,10],[10,5]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  10)  or (t >  A):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите целое значение параметра A, при котором для указанных входных данных программа напечатает «NO» пять раз","answer":"11","grade":2},{"id":"fipi-DFC815","source":"ФИПИ","reference":"DFC815","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[-9,11],[2,7],[5,12],[2,-2],[7,-9],[12,6],[9,-1],[7,11],[11,-5]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A) or (t >  11):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наибольшее целое значение параметра A, при котором для указанных входных данных программа напечатает «NO» три раза","answer":"6","grade":2},{"id":"fipi-E2A437","source":"ФИПИ","reference":"E2A437","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[1,2],[11,2],[1,12],[11,12],[-11,-12],[-11,12],[-12,11],[10,10],[10,5]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  10)  or (t >  A):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите целое значение параметра A, при котором для указанных входных данных программа напечатает «YES» четыре раза","answer":"11","grade":2},{"id":"fipi-E9F941","source":"ФИПИ","reference":"E9F941","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[1,2],[11,2],[1,12],[11,12],[-11,-12],[-11,12],[-12,11],[10,10],[10,5]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  10)  or (t >  A ):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наименьшее целое значение параметра A, при котором для указанных входных данных программа напечатает «YES» два раза","answer":"12","grade":2},{"id":"fipi-EFDD84","source":"ФИПИ","reference":"EFDD84","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[1,2],[11,2],[1,12],[11,12],[-11,-12],[-11,12],[-12,11],[10,10],[10,5]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  10)  or (t >  A):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наименьшее целое значение параметра A, при котором для указанных входных данных программа напечатает «NO» три раза","answer":"5","grade":2},{"id":"fipi-F0B088","source":"ФИПИ","reference":"F0B088","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[13,2],[11,12],[-12,12],[2,-2],[-10,-10],[6,-5],[2,8],[9,10],[1,13]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A ) or (t >  12) :\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наибольшее целое значение параметра A, при котором для указанных входных данных программа напечатает «NO» шесть раз","answer":"10","grade":2},{"id":"fipi-F78DBB","source":"ФИПИ","reference":"F78DBB","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[1,2],[11,2],[1,12],[11,12],[-11,-12],[-11,12],[-12,11],[10,10],[10,5]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  10)  or (t >  A):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наибольшее целое значение параметра A, при котором для указанных входных данных программа напечатает «YES» восемь раз","answer":"1","grade":2},{"id":"fipi-F470B2","source":"ФИПИ","reference":"F470B2","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[13,2],[11,12],[-12,12],[2,-2],[-10,-10],[6,-5],[2,8],[9,10],[1,13]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A ) or (t >  12) :\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наименьшее целое значение параметра A, при котором для указанных входных данных программа напечатает «NO» четыре раза","answer":"2","grade":2},{"id":8,"source":"ФИПИ","reference":"3A01A3","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[1,2],[11,2],[1,12],[11,12],[-11,-12],[-11,12],[-12,11],[10,10],[10,5]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  10)  or (t >  A):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите количество целых значений параметра A, при которых для указанных входных данных программа напечатает «YES» семь раз","answer":"3","grade":3,"type":"p"},{"id":"fipi-5B58D0","source":"ФИПИ","reference":"5B58D0","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[13,2],[11,12],[-12,12],[2,-2],[-10,-10],[6,-5],[2,8],[9,10],[1,13]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A ) or (t >  12) :\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите количество целых значений параметра A, при которых для указанных входных данных программа напечатает «NO» пять раз","answer":"3","grade":3},{"id":"fipi-8FA506","source":"ФИПИ","reference":"8FA506","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[13,2],[11,12],[-12,12],[2,-2],[-10,-10],[6,-5],[2,8],[9,10],[1,13]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A ) or (t >  12) :\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите количество целых значений параметра A, при которых для указанных входных данных программа напечатает «YES» четыре раза","answer":"3","grade":3},{"id":"fipi-85F235","source":"ФИПИ","reference":"85F235","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[13,2],[11,12],[-12,12],[2,-2],[-10,-10],[6,-5],[2,8],[9,10],[1,13]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A ) or (t >  12) :\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите количество целых значений параметра A, при которых для указанных входных данных программа напечатает «YES» три раза","answer":"2","grade":3},{"id":"fipi-249C36","source":"ФИПИ","reference":"249C36","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[-9,11],[2,7],[5,12],[2,-2],[7,-9],[12,6],[9,-1],[7,11],[11,-5]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A) or (t >  11):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите количество целых значений параметра A, при которых для указанных входных данных программа напечатает «NO» шесть раз","answer":"2","grade":3},{"id":"fipi-451E97","source":"ФИПИ","reference":"451E97","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[13,2],[11,12],[-12,12],[2,-2],[-10,-10],[6,-5],[2,8],[9,10],[1,13]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A ) or (t >  12) :\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите количество целых значений параметра A, при которых для указанных входных данных программа напечатает «YES» пять раз","answer":"4","grade":3},{"id":"fipi-627A25","source":"ФИПИ","reference":"627A25","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[-9,11],[2,7],[5,12],[2,-2],[7,-9],[12,6],[9,-1],[7,11],[11,-5]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A) or (t >  11):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите количество целых значений параметра A, при которых для указанных входных данных программа напечатает «NO» три раза","answer":"5","grade":3},{"id":"fipi-628BD0","source":"ФИПИ","reference":"628BD0","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[1,2],[11,2],[1,12],[11,12],[-11,-12],[-11,12],[-12,11],[10,10],[10,5]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  10)  or (t >  A):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите количество целых значений параметра A, при которых для указанных входных данных программа напечатает «YES» шесть раз","answer":"5","grade":3},{"id":"fipi-0693EB","source":"ФИПИ","reference":"0693EB","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[-9,11],[2,7],[5,12],[2,-2],[7,-9],[12,6],[9,-1],[7,11],[11,-5]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A) or (t >  11):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите количество целых значений параметра A, при которых для указанных входных данных программа напечатает «YES» шесть раз","answer":"5","grade":3},{"id":"fipi-863AB5","source":"ФИПИ","reference":"863AB5","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[-9,11],[2,7],[5,12],[2,-2],[7,-9],[12,6],[9,-1],[7,11],[11,-5]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A) or (t >  11):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите количество целых значений параметра A, при которых для указанных входных данных программа напечатает «NO» пять раз","answer":"2","grade":3},{"id":"fipi-4100CF","source":"ФИПИ","reference":"4100CF","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[13,2],[11,12],[-12,12],[2,-2],[-10,-10],[6,-5],[2,8],[9,10],[1,13]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A ) or (t >  12) :\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите количество целых значений параметра A, при которых для указанных входных данных программа напечатает «NO» шесть раз","answer":"2","grade":3},{"id":"fipi-B718B3","source":"ФИПИ","reference":"B718B3","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[1,2],[11,2],[1,12],[11,12],[-11,-12],[-11,12],[-12,11],[10,10],[10,5]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  10)  or (t >  A):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите количество целых значений параметра A, при которых для указанных входных данных программа напечатает «NO» три раза","answer":"5","grade":3},{"id":"fipi-BB9197","source":"ФИПИ","reference":"BB9197","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[1,2],[11,2],[1,12],[11,12],[-11,-12],[-11,12],[-12,11],[10,10],[10,5]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  10)  or (t >  A):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите количество целых значений параметра A, при которых для указанных входных данных программа напечатает «NO» два раза","answer":"3","grade":3},{"id":"fipi-BE0FEB","source":"ФИПИ","reference":"BE0FEB","text":"Для этих пар чисел выполнены запуски программы.","pairs":[[13,2],[11,12],[-12,12],[2,-2],[-10,-10],[6,-5],[2,8],[9,10],[1,13]],"code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s >  A ) or (t >  12) :\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите количество целых значений параметра A, при которых для указанных входных данных программа напечатает «NO» четыре раза","answer":"4","grade":3},{"id":1,"type":"p","answer":"4","text":"Было проведено 9 запусков программы. В качестве значений переменных s и t вводились пары чисел:","pairs":"(6, 8); (3, 5); (-7, 2); (7, 7); (9, 8); (-1, 3); (-4, 5); (6, 9); (2, -1)","code":"s = int(input())\nt = int(input())\nif s > 5 and t > 5:\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Сколько было запусков, при которых программа напечатала «YES»?","axisValues":[],"steps":[{"t":"Разбор условия","c":"Программа печатает YES, если \u003cb>s > 5 И t > 5\u003c/b> (оба условия)."},{"t":"Проверка пар","c":"(6, 8) - да, (7, 7) - да, (9, 8) - да, (6, 9) - да.\u003cbr>Остальные не проходят."},{"t":"Ответ","c":"Всего 4 раза."}],"source":"Разное","grade":1},{"id":2,"type":"p","answer":"4","text":"Было проведено 9 запусков программы. В качестве значений переменных s и t вводились пары чисел:","pairs":"(6, 8); (3, 5); (-7, 2); (7, 7); (9, 8); (-1, 3); (-4, 5); (6, 9); (2, -1)","code":"s = int(input())\nt = int(input())\nif s > 5 or t > 5:\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Сколько было запусков, при которых программа напечатала «YES»?","axisValues":[],"steps":[{"t":"Разбор условия","c":"Программа печатает YES, если \u003cb>s > 5 ИЛИ t > 5\u003c/b> (хотя бы одно)."},{"t":"Проверка","c":"(6,8) да, (3,5) нет, (-7,2) нет, (7,7) да, (9,8) да, (-1,3) нет, (-4,5) нет, (6,9) да, (2,-1) нет."},{"t":"Ответ","c":"4 раза."}],"source":"Разное","grade":1},{"id":3,"type":"p","answer":"4","text":"Было проведено 9 запусков программы. В качестве значений переменных s и k вводились пары чисел:","pairs":"(1, 1); (8, 4); (14, 10); (20, 1); (7, 3); (10, 5); (10, 2); (4, 1); (1, 0)","code":"s = int(input())\nk = int(input())\nif s // 2 == k:\n    print(\"ДА\")\nelse:\n    print(\"НЕТ\")","question":"Сколько было запусков, при которых программа напечатала «ДА»?","axisValues":[],"steps":[{"t":"Разбор","c":"Проверяем \u003cb>s // 2 == k\u003c/b> (целочисленное деление)."},{"t":"Проверка","c":"(1,1) 0==1 нет\u003cbr>(8,4) 4==4 да\u003cbr>(14,10) 7==10 нет\u003cbr>(20,1) 10==1 нет\u003cbr>(7,3) 3==3 да\u003cbr>(10,5) 5==5 да\u003cbr>(10,2) 5==2 нет\u003cbr>(4,1) 2==1 нет\u003cbr>(1,0) 0==0 да"},{"t":"Ответ","c":"4 раза."}],"source":"Разное","grade":1},{"id":4,"type":"p","answer":"4","text":"Было проведено 9 запусков программы. В качестве значений переменных s и k вводились пары чисел:","pairs":"(1, 2); (8, 4); (6, -12); (-5, -5); (3, 11); (-10, 12); (-10, -2); (4, 1); (2, 5)","code":"s = int(input())\nk = int(input())\nif s >= 2 * k:\n    print(\"ДА\")\nelse:\n    print(\"НЕТ\")","question":"Сколько было запусков, при которых программа напечатала «ДА»?","axisValues":[],"steps":[{"t":"Разбор","c":"Проверяем \u003cb>s >= 2 * k\u003c/b>."},{"t":"Проверка","c":"1>=4 нет\u003cbr>8>=8 да\u003cbr>6>=-24 да\u003cbr>-5>=-10 да\u003cbr>3>=22 нет\u003cbr>-10>=24 нет\u003cbr>-10>=-4 нет\u003cbr>4>=2 да\u003cbr>2>=10 нет"},{"t":"Ответ","c":"4 раза."}],"source":"Разное","grade":1},{"id":101,"type":"a","answer":"2","text":"Было проведено 9 запусков программы. В качестве значений переменных s и t вводились пары чисел:","pairs":"(3, 4); (8, 6); (5, 5); (2, 7); (-2, 9); (10, 3); (6, 6); (1, 8); (7, 4)","code":"s = int(input())\nt = int(input())\nif s > 5 and t > 5:\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Сколько было запусков, при которых программа напечатала «YES»?","axisValues":[],"source":"Разное","grade":1},{"id":102,"type":"a","answer":"6","text":"Было проведено 9 запусков программы. В качестве значений переменных s и t вводились пары чисел:","pairs":"(3, 4); (8, 1); (5, 6); (2, 7); (-2, 4); (10, 3); (6, 6); (1, 8); (4, 5)","code":"s = int(input())\nt = int(input())\nif s > 5 or t > 5:\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Сколько было запусков, при которых программа напечатала «YES»?","axisValues":[],"source":"Разное","grade":1},{"id":103,"type":"a","answer":"9","text":"Было проведено 9 запусков программы. В качестве значений переменных s и k вводились пары чисел:","pairs":"(6, 3); (9, 4); (2, 1); (12, 6); (5, 2); (8, 4); (7, 3); (3, 1); (10, 5)","code":"s = int(input())\nk = int(input())\nif s // 2 == k:\n    print(\"ДА\")\nelse:\n    print(\"НЕТ\")","question":"Сколько было запусков, при которых программа напечатала «ДА»?","axisValues":[],"source":"Разное","grade":1},{"id":104,"type":"a","answer":"4","text":"Было проведено 9 запусков программы. В качестве значений переменных s и k вводились пары чисел:","pairs":"(2, 3); (10, 5); (4, -6); (-7, -4); (5, 10); (-8, 9); (-12, -3); (6, 2); (1, 4)","code":"s = int(input())\nk = int(input())\nif s >= 2 * k:\n    print(\"ДА\")\nelse:\n    print(\"НЕТ\")","question":"Сколько было запусков, при которых программа напечатала «ДА»?","axisValues":[],"source":"Разное","grade":1},{"id":105,"type":"a","answer":"8","text":"Было проведено 9 запусков программы. В качестве значений переменных s и k вводились пары чисел:","pairs":"(2, 3); (7, 2); (16, 1); (23, 3); (11, 1); (14, 4); (8, 3); (6, 1); (4, 4)","code":"s = int(input())\nk = int(input())\nif s % 5 == k:\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Сколько было запусков, при которых программа напечатала «YES»?","axisValues":[],"source":"Разное","grade":1},{"id":106,"type":"a","answer":"2","text":"Было проведено 9 запусков программы. В качестве значений переменных s и t вводились пары чисел:","pairs":"(-6, -1); (4, 2); (-15, 2); (-13, 4); (4, -8); (11, 2); (-5, 2); (2, -1); (-5, 8)","code":"s = int(input())\nt = int(input())\nif not ((s \u003c -4) and (t >= 3)):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Сколько было запусков, при которых программа напечатала «NO»?","axisValues":[],"source":"Разное","grade":1},{"id":107,"type":"a","answer":"5","text":"Было проведено 9 запусков. Пары (s, t):","pairs":"(14, 1); (10, 11); (-11, 11); (3, -3); (-9, -11); (5, -6); (3, 7); (8, 9); (2, 14)","code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s > A) or (t > 12):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наименьшее целое значение параметра A, при котором программа напечатает «YES» 4 раза.","axisValues":[14,10,-11,3,-9,5,3,8],"source":"Разное","grade":2},{"id":108,"type":"a","answer":"11","text":"Было проведено 9 запусков. Пары (s, t):","pairs":"(2, 3); (12, 3); (2, 13); (12, 13); (-12, -13); (-12, 13); (-13, 12); (11, 11); (11, 6)","code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s > 10) or (t > A):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наибольшее целое значение параметра A, при котором программа напечатает «YES» ровно 7 раз.","axisValues":[3,13,-13,13,12,11,6],"source":"Разное","grade":2},{"id":109,"type":"a","answer":"11","text":"Было проведено 9 запусков. Пары (s, t):","pairs":"(-8, 10); (3, 8); (6, 13); (3, -1); (8, -8); (13, 7); (10, 0); (8, 12); (12, -4)","code":"s = int(input())\nt = int(input())\nA = int(input())\nif (s > A) or (t > 11):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наибольшее целое значение параметра A, при котором программа напечатает «YES» четыре раза.","axisValues":[-8,3,3,8,13,10,8,12],"source":"Разное","grade":2},{"id":10,"type":"p","answer":"3","text":"Было проведено 9 запусков. Пары (s, k):","pairs":"(7, 1); (8, 2); (5, 2); (11, 2); (6, 0); (9, 1); (4, 0); (10, 1); (3, 0)","code":"s = int(input())\nk = int(input())\nA = int(input())\nif not ((s % 3 == k) and (s // 2 > A)):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наибольшее целое значение параметра A, при котором программа напечатает «YES» 6 раз.","axisValues":[3,4,2,5,3,5,1],"steps":[{"t":"Упрощение","c":"not(A и B) = (не A) или (не B). YES, если \u003cb>(s % 3 != k) или (s // 2 \u003c= A)\u003c/b>."},{"t":"Ищем s%3 != k","c":"Пары: (9,1) - 9%3=0 !=1 (да), (4,0) - 4%3=1 !=0 (да). Итого 2 YES."},{"t":"Ищем s//2 \u003c= A","c":"Нужно еще 4 YES. Выпишем s//2 для остальных 7: 7//2=3, 8//2=4, 5//2=2, 11//2=5, 6//2=3, 10//2=5, 3//2=1.\u003cbr>Нужно 4 наименьших: 1, 2, 3, 3. Значит A = 3 (при A=3: 1\u003c=3, 2\u003c=3, 3\u003c=3, 3\u003c=3)."},{"t":"Ответ","c":"A = 3."}],"source":"Разное","grade":3},{"id":11,"type":"p","answer":"1","text":"Было проведено 9 запусков. Пары (s, k):","pairs":"(10, 2); (7, 1); (12, 3); (5, 0); (9, 2); (14, 1); (8, 0); (6, 2); (11, 3)","code":"s = int(input())\nk = int(input())\nA = int(input())\nif not ((s % 4 == k) or (s // 3 \u003c A)):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите количество натуральных значений параметра A, при которых программа напечатает «YES» ровно 5 раз.","axisValues":[2,4,1,3,4],"steps":[{"t":"Упрощение","c":"not(A или B) = (не A) и (не B). YES, если \u003cb>(s % 4 != k) и (s // 3 >= A)\u003c/b>."},{"t":"Ищем s%4 != k","c":"(10,2) 2=2 нет\u003cbr>(7,1) 3!=1 да\u003cbr>(12,3) 0!=3 да\u003cbr>(5,0) 1!=0 да\u003cbr>(9,2) 1!=2 да\u003cbr>(14,1) 2!=1 да\u003cbr>(8,0) 0=0 нет\u003cbr>(6,2) 2=2 нет\u003cbr>(11,3) 3=3 нет.\u003cbr>Итого 5 пар, где первое условие True."},{"t":"Анализ","c":"Остальные 4 пары дают NO. Нам нужно ровно 5 YES, значит все 5 оставшихся пар должны пройти по второму условию \u003cb>s // 3 >= A\u003c/b>."},{"t":"Строим луч","c":"Значения s//3: 7//3=2, 12//3=4, 5//3=1, 9//3=3, 14//3=4.\u003cbr>Чтобы все 5 были >= A, A должно быть \u003c= 1. Так как A натуральное, A = 1."},{"t":"Ответ","c":"1 значение."}],"source":"Разное","grade":3},{"id":110,"type":"a","answer":"2","text":"Было проведено 9 запусков. Пары (s, k):","pairs":"(6, 2); (9, 3); (4, 1); (12, 3); (7, 1); (8, 2); (5, 1); (11, 2); (3, 1)","code":"s = int(input())\nk = int(input())\nA = int(input())\nif not ((s % 3 == k) and (s // 2 > A)):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите наибольшее целое значение параметра A, при котором программа напечатает «YES» 6 раз.","axisValues":[3,4,2,6,3,4,5,1],"source":"Разное","grade":3},{"id":111,"type":"a","answer":"0","text":"Было проведено 9 запусков. Пары (s, k):","pairs":"(4, 0); (5, 1); (3, 2); (4, 3); (5, 0); (2, 2); (1, 3); (7, 3); (12, 4)","code":"s = int(input())\nk = int(input())\nA = int(input())\nif not ((s % 4 == k) or (s // 3 \u003c A)):\n    print(\"YES\")\nelse:\n    print(\"NO\")","question":"Укажите количество натуральных значений параметра A, при которых программа напечатает «YES» ровно 5 раз.","axisValues":[1,1,1,0,2,4],"source":"Разное","grade":3}];
+</script>
+<script>
+(() => {
+  const states = new Map();
+  function mount(condition, key) {
+    if (!condition || condition.dataset.inkMounted) return;
+    condition.dataset.inkMounted = 'true';
+    const state = states.get(key) || { enabled: false, strokes: [] };
+    states.set(key, state);
+
+    condition.classList.add('condition-ink');
+    const canvas = document.createElement('canvas');
+    canvas.className = 'condition-ink-layer';
+    canvas.setAttribute('aria-hidden', 'true');
+    condition.append(canvas);
+
+    const tools = document.createElement('div');
+    tools.className = 'condition-ink-tools actions row';
+    const buttons = ['Рисовать по условию', 'Отменить штрих', 'Очистить рисунок'].map(label => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'quiet btn sm';
+      button.textContent = label;
+      tools.append(button);
+      return button;
+    });
+    condition.after(tools);
+    const [toggle, undo, clear] = buttons;
+    toggle.setAttribute('aria-pressed', String(state.enabled));
+    const context = canvas.getContext('2d');
+    let active = null;
+
+    function paint() {
+      const { width, height } = canvas;
+      const density = devicePixelRatio || 1;
+      context.clearRect(0, 0, width, height);
+      context.strokeStyle = '#d12c42';
+      context.fillStyle = '#d12c42';
+      context.lineWidth = 2.7 * density;
+      context.lineCap = 'round';
+      context.lineJoin = 'round';
+      for (const stroke of state.strokes) {
+        const [start, ...rest] = stroke;
+        context.beginPath();
+        if (!rest.length) {
+          context.arc(start[0] * width, start[1] * height, 1.35 * density, 0, Math.PI * 2);
+          context.fill();
         } else {
-            openTask(nextProto);
+          context.moveTo(start[0] * width, start[1] * height);
+          for (const [x, y] of rest) context.lineTo(x * width, y * height);
+          context.stroke();
         }
+      }
     }
-}
-
-function render() {
-    renderNav();
-    $('studentNameDisplay').textContent = state.name;
-    
-    let t = getTask(state.current);
-    if (!t) {
-        state.current = 1;
-        t = getTask(1);
+    function resize() {
+      const density = devicePixelRatio || 1;
+      const rect = condition.getBoundingClientRect();
+      canvas.width = Math.max(1, Math.round(rect.width * density));
+      canvas.height = Math.max(1, Math.round(rect.height * density));
+      paint();
     }
-
-    let stat = state.done[t.id] || {};
-    let isDone = stat.correct;
-    let isRep = isAnalog(t.id);
-    let protoId = getProtoId(t.id);
-    
-    let mainBg = '#fff';
-    let borderStyle = '1px solid var(--line)';
-    if (isDone) { mainBg = '#e8f8ee'; borderStyle = '2px solid #2c9b5d'; }
-    else if (stat.skipped) { mainBg = '#fff5db'; borderStyle = '2px solid #f0d17a'; }
-    else if (stat.attempts > 0) { mainBg = '#fef2f2'; borderStyle = '2px solid #fecaca'; }
-
-    $('view').style.background = mainBg;
-    $('view').style.border = borderStyle;
-    $('view').style.borderRadius = '15px';
-
-    let navHtml = '';
-    if (isRep) {
-        navHtml = `<div style="background: #fef08a; padding: 10px; border-radius: 8px; margin-bottom: 15px; font-weight: bold; color: #854d0e;">
-            📝 Работа над ошибками. Аналог к заданию ${protoId}
-            <button class="btn" style="float: right; padding: 2px 8px;" onclick="openTask(${protoId})">Вернуться</button>
-        </div>`;
+    function updateTools() {
+      canvas.classList.toggle('active', state.enabled);
+      toggle.textContent = state.enabled ? 'Закончить рисование' : 'Рисовать по условию';
+      toggle.setAttribute('aria-pressed', String(state.enabled));
+      undo.disabled = clear.disabled = state.strokes.length === 0;
     }
-
-    let hintBtn = '';
-    if (!isRep) {
-        if (!stat.hintUsed) {
-            hintBtn = `<button class="btn" onclick="useHint()">💡 Показать подсказку</button>`;
-        } else {
-            hintBtn = `<button class="btn" onclick="toggleHint()">🔽 ${stat.hintVisible !== false ? 'Скрыть' : 'Показать'} подсказку</button>`;
-        }
+    function point(event) {
+      const rect = canvas.getBoundingClientRect();
+      return [(event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height];
     }
-
-    $('view').innerHTML = `
-        ${navHtml}
-        <div class="badge">${isRep ? 'Аналог (без подсказок)' : 'Прототип'}</div>
-        <h1 class="task-title">Задание ${t.id}</h1>
-        
-        <div class="condition-wrapper">
-            <div class="condition-content">
-                <div class="label">Условие</div>
-                ${typeof txtOf==='function'?txtOf(model(t)):''}
-            </div>
-        </div>
-
-        <div class="buttons" style="margin-bottom: 15px;">
-            ${hintBtn}
-        </div>
-
-        <div class="steps-box ${stat.hintVisible !== false && stat.hintUsed ? 'show' : ''}" id="stepsBox">
-            ${t.steps ? t.steps.map(s => `
-                <div class="step-item">
-                    <div class="step-title">${s.t}</div>
-                    <div>${s.c}</div>
-                </div>
-            `).join('') : '<p>Нет подсказки.</p>'}
-        </div>
-
-        <div class="answerrow">
-            <input id="answer" value="${state.answers[t.id] || ''}" placeholder="Введите ответ" oninput="state.answers[state.current]=this.value;save()" onkeydown="if(event.key==='Enter') check()">
-            <button class="btn primary" onclick="check()">Проверить</button>
-        </div>
-        <div class="feedback" id="feedback">
-            ${isDone ? '<span style="color:var(--good)">✅ Верно! Задание выполнено.</span>' : 
-              stat.skipped ? '<span style="color:#b45309">⏭️ Пропущено. Попробуйте решить аналог.</span>' : 
-              stat.attempts > 0 ? '<span style="color:var(--bad)">❌ Есть ошибки. Попробуйте ещё раз.</span>' : ''}
-        </div>
-
-        <div class="actions">
-            ${!isDone ? `<div class="buttons"><button class="btn" onclick="skipTask()">Пропустить задание ⏭️</button></div>` : ''}
-        </div>
-    `;
-}
-
-function useHint() {
-    let t = getTask(state.current);
-    if (!t || isAnalog(t.id)) return;
-    if (!state.done[t.id]) state.done[t.id] = { attempts: 0, hintUsed: false, correct: false };
-    if (!state.done[t.id].hintUsed) {
-        state.done[t.id].hintUsed = true;
-        state.done[t.id].hintVisible = true;
-        save();
-        render();
+    canvas.addEventListener('pointerdown', event => {
+      if (active || event.button !== 0) return;
+      event.preventDefault();
+      const stroke = [point(event)];
+      state.strokes.push(stroke);
+      active = { pointer: event.pointerId, stroke };
+      canvas.setPointerCapture(event.pointerId);
+      paint();
+      updateTools();
+    });
+    canvas.addEventListener('pointermove', event => {
+      if (active?.pointer !== event.pointerId) return;
+      active.stroke.push(point(event));
+      paint();
+    });
+    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      canvas.addEventListener(event, e => {
+        if (active?.pointer === e.pointerId) active = null;
+      });
     }
-}
+    toggle.onclick = () => { state.enabled = !state.enabled; updateTools(); };
+    undo.onclick = () => { state.strokes.pop(); paint(); updateTools(); };
+    clear.onclick = () => { state.strokes.length = 0; paint(); updateTools(); };
+    const observer = new ResizeObserver(resize);
+    observer.observe(condition);
+    const removal = new MutationObserver(() => {
+      if (!condition.isConnected) { observer.disconnect(); removal.disconnect(); }
+    });
+    removal.observe(document.body, { childList: true, subtree: true });
+    resize();
+    updateTools();
+  }
+  const style = document.createElement('style');
+  style.textContent = '.condition-ink{position:relative;overflow:hidden}.condition-ink-layer{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:2}.condition-ink-layer.active{pointer-events:auto;touch-action:none;cursor:crosshair}.condition-ink-tools{margin:8px 0 12px}';
+  document.head.append(style);
+  window.InformaticsInk = { mount };
+})();
 
-function toggleHint() {
-    let t = getTask(state.current);
-    if (!t) return;
-    if (!state.done[t.id]) return;
-    state.done[t.id].hintVisible = !state.done[t.id].hintVisible;
-    save();
-    render();
-}
+</script>
+<script>
+(() => {
+  const {buildModel,formula}=Pairs6;
+  const $=(selector,root=document)=>root.querySelector(selector);
+  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const button=(label,action,value='',primary=false)=>'<button type="button" class="btn'+(primary?' primary':'')+'" data-action="'+action+'" data-value="'+esc(value)+'">'+esc(label)+'</button>';
+  const modal=$('#modal'),view=$('#view');
+  const inside=parent!==window,progress=new Map();
+  let active=TASKS6[0],controller=null,rate=1,scene=0,lessonTask,lessonModel,stepped,playing=false;
+  const basicCode='s = int(input())\nt = int(input())\nA = int(input())\n';
+  const pairs=[[1,2],[11,2],[1,12],[11,12],[-5,-3],[12,0],[4,7],[2,9]];
+  const lessons=[
+    {id:'theory-or',title:'ИЛИ и минимальное A',pairs,code:basicCode+'if s > 10 or t > A:\n    print("YES")\nelse:\n    print("NO")',
+      question:'Укажите наименьшее целое значение A, при котором программа напечатает «YES» пять раз.'},
+    {id:'theory-not',title:'НЕ, И и максимальное A',pairs,code:basicCode+'if not ((s > 8) or (t > A)):\n    print("YES")\nelse:\n    print("NO")',
+      question:'Укажите наибольшее целое значение A, при котором программа напечатает «YES» три раза.'}
+  ];
 
-function skipTask() {
-    let id = state.current;
-    if (!state.done[id]) state.done[id] = { attempts: 0, hintUsed: false, correct: false };
-    state.done[id].skipped = true;
-    save();
-    goNext();
-}
-
-function check() {
-    let t = getTask(state.current);
-    if (!t) return;
-    let v = $('answer').value.trim();
-    if (!v) return;
-
-    if (!state.done[t.id]) state.done[t.id] = { attempts: 0, hintUsed: false, correct: false };
-    state.done[t.id].attempts += 1;
-
-    let isCorrect = (v.toLowerCase() === t.answer.toLowerCase());
-
-    if (isCorrect) {
-        state.done[t.id].correct = true;
-        state.done[t.id].skipped = false;
-        state.done[t.id].firstTry = (state.done[t.id].attempts === 1);
-        
-        saveDrawing(t.id);
-        save();
-        
-        $('feedback').innerHTML = '<span style="color:var(--good); font-size: 20px;">✅ Верно! 🎉</span>';
-        $('view').style.background = '#e8f8ee';
-        $('view').style.border = '2px solid #2c9b5d';
-        renderNav();
-
-        setTimeout(() => {
-            goNext();
-        }, 1500);
-
-    } else {
-        $('feedback').innerHTML = '<span style="color:var(--bad); font-size: 18px;">❌ Неверно. Попробуйте ещё раз.</span>';
-        $('view').style.background = '#fef2f2';
-        $('view').style.border = '2px solid #fecaca';
-        save();
-        renderNav();
-    }
-}
-
-/* --- Рисовалка --- */
-let drawCanvas, drawCtx, drawing = false;
-let drawHistory = [];
-
-function initDrawingCanvas(taskId, pairsText, axisValues) {
-    drawCanvas = $('drawBoard');
-    if (!drawCanvas) return;
-    
-    drawCtx = drawCanvas.getContext('2d');
-    drawHistory = [];
-    updateUndoBtn();
-
-    renderBackground(pairsText, axisValues);
-
-    if (state.drawings[taskId]) {
-        let img = new Image();
-        img.onload = () => {
-            drawCtx.drawImage(img, 0, 0);
-            drawHistory.push(drawCanvas.toDataURL());
-            updateUndoBtn();
-            resetBrush(); 
-        };
-        img.src = state.drawings[taskId];
-    }
-
-    resetBrush();
-
-    drawCanvas.onmousedown = (e) => { drawing = true; startDraw(e); };
-    drawCanvas.onmousemove = (e) => { if(drawing) draw(e); };
-    drawCanvas.onmouseup = () => { drawing = false; saveDrawHistory(); };
-    drawCanvas.onmouseout = () => { drawing = false; saveDrawHistory(); };
-
-    drawCanvas.ontouchstart = (e) => { e.preventDefault(); drawing = true; startDraw(e.touches[0]); };
-    drawCanvas.ontouchmove = (e) => { e.preventDefault(); if(drawing) draw(e.touches[0]); };
-    drawCanvas.ontouchend = () => { drawing = false; saveDrawHistory(); };
-}
-
-function resetBrush() {
-    if (!drawCtx) return;
-    drawCtx.lineWidth = 3;
-    drawCtx.lineCap = 'round';
-    drawCtx.strokeStyle = '#e11d48'; // Явно красный
-}
-
-function renderBackground(pairsText, axisValues) {
-    if (!drawCtx) return;
-    
-    // --- Рисуем пары (верхняя часть) ---
-    drawCtx.font = 'bold 15px Arial'; // Уменьшен шрифт, чтобы влезло в одну строку
-    drawCtx.textAlign = 'left';
-    drawCtx.fillStyle = '#1e293b';
-    
-    // Выводим все пары одной строкой
-    drawCtx.fillText(pairsText, 40, 45);
-
-    // --- Рисуем луч (нижняя часть) ---
-    let axisY = 220;
-    drawCtx.strokeStyle = '#647690';
-    drawCtx.lineWidth = 2;
-    drawCtx.beginPath(); 
-    drawCtx.moveTo(40, axisY); 
-    drawCtx.lineTo(760, axisY); 
-    drawCtx.stroke();
-    
-    drawCtx.beginPath(); 
-    drawCtx.moveTo(750, axisY - 5); 
-    drawCtx.lineTo(760, axisY); 
-    drawCtx.lineTo(750, axisY + 5); 
-    drawCtx.stroke();
-
-    // --- Рисуем точки ---
-    if (axisValues && axisValues.length > 0) {
-        let counts = {};
-        axisValues.forEach(v => counts[v] = (counts[v] || 0) + 1);
-        let uniqueVals = [...new Set(axisValues)].sort((a, b) => a - b);
-        
-        let startX = 80;
-        let endX = 720;
-        let step = (endX - startX) / (uniqueVals.length - 1 || 1);
-        if (uniqueVals.length === 1) { step = 0; startX = 400; }
-
-        drawCtx.font = '14px Arial';
-        drawCtx.textAlign = 'center';
-        drawCtx.fillStyle = '#1e293b';
-
-        uniqueVals.forEach((val, index) => {
-            let baseX = startX + index * step;
-            let count = counts[val];
-            
-            for (let i = 0; i < count; i++) {
-                let x = baseX;
-                if (count > 1) {
-                    x = baseX + (i - (count - 1) / 2) * 14; 
-                }
-                drawCtx.beginPath();
-                drawCtx.arc(x, axisY, 5, 0, Math.PI * 2);
-                drawCtx.fillStyle = '#e11d48';
-                drawCtx.fill();
-            }
-            drawCtx.fillStyle = '#1e293b';
-            drawCtx.fillText(val, baseX, axisY + 25);
-        });
-    }
-}
-
-function updateUndoBtn() {
-    let btn = $('undoBtn');
-    if (btn) btn.style.display = (drawHistory.length > 1) ? 'inline-block' : 'none';
-}
-
-function saveDrawHistory() {
-    if (!state.drawings[state.current]) state.drawings[state.current] = {};
-    if (drawCanvas) {
-        let data = drawCanvas.toDataURL();
-        if (drawHistory[drawHistory.length - 1] !== data) {
-            drawHistory.push(data);
-            state.drawings[state.current] = data;
-            save();
-        }
-        updateUndoBtn();
-    }
-}
-
-function saveDrawing(taskId) {
-    if (!state.drawings[taskId] && drawCanvas) {
-        state.drawings[taskId] = drawCanvas.toDataURL();
-    }
-}
-
-function undoDraw() {
-    if (drawHistory.length <= 1) return;
-    
-    drawHistory.pop();
-    let prevData = drawHistory[drawHistory.length - 1];
-    let t = getTask(state.current);
-    
-    drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
-    
-    renderBackground(t.pairs, t.axisValues);
-    
-    if (prevData !== 'data:,') {
-        let img = new Image();
-        img.onload = () => {
-            drawCtx.drawImage(img, 0, 0);
-            resetBrush();
-        };
-        img.src = prevData;
-    } else {
-        resetBrush();
-    }
-    
-    state.drawings[state.current] = prevData;
-    save();
-    updateUndoBtn();
-}
-
-function clearCanvas() {
-    if (!confirm('Очистить все рисунки?')) return;
-    
-    let id = state.current;
-    let t = getTask(id);
-    
-    if (state.drawings[id]) {
-        delete state.drawings[id];
-        save();
-    }
-    
-    if (drawCtx) {
-        drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
-        renderBackground(t.pairs, t.axisValues);
-        drawHistory = [];
-        resetBrush(); 
-    }
-    
-    updateUndoBtn();
-}
-
-function getPos(e) {
-    let rect = drawCanvas.getBoundingClientRect();
-    return {
-        x: (e.clientX - rect.left) * (drawCanvas.width / rect.width),
-        y: (e.clientY - rect.top) * (drawCanvas.height / rect.height)
-    };
-}
-
-function startDraw(e) {
-    resetBrush(); 
-    let pos = getPos(e);
-    drawCtx.beginPath();
-    drawCtx.moveTo(pos.x, pos.y);
-}
-
-function draw(e) {
-    let pos = getPos(e);
-    drawCtx.lineTo(pos.x, pos.y);
-    drawCtx.stroke();
-}
-
-/* --- Модалки и Отчёт --- */
-function openModal(content) { $('modalcontent').innerHTML = content; $('modal').classList.add('show'); }
-function closeModal() { $('modal').classList.remove('show'); }
-
-document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') {
-        closeModal();
-    }
-});
-
-$('guideBtn').onclick = () => {
-    openModal(`
-        <h2 style="text-align:center;">📚 Методичка: Задание 6</h2>
-        <div class="sticker-grid">
-            <div class="sticker">
-                <h4>🎯 Как решать задачи с параметром A?</h4>
-                <p>1. Посмотрите на условие. Разделите его на две части: одна связана с A, другая — нет.</p>
-                <p>2. Выясните, сколько раз срабатывает часть <b>без A</b>.</p>
-                <p>3. Выпишите значения из пар, которые проверяются в части <b>с A</b>.</p>
-                <p>4. Нарисуйте числовой луч и отметьте на нём эти значения. Определите, где должна проходить граница A, чтобы получить нужное количество «YES».</p>
-            </div>
-            <div class="sticker">
-                <h4>🤔 Операторы not, and, or</h4>
-                <p><b>and</b> — истинно, если <u>оба</u> условия верны.</p>
-                <p><b>or</b> — истинно, если <u>хотя бы одно</u> верно.</p>
-                <p><b>not</b> — меняет истину на ложь и наоборот. По закону де Моргана: <code>not (A and B) = (not A) or (not B)</code>.</p>
-            </div>
-            <div class="sticker">
-                <h4>📐 Деление и остаток</h4>
-                <p><b>s // 2</b> — целочисленное деление (отбрасываем дробную часть). 7 // 2 = 3.</p>
-                <p><b>s % 5</b> — остаток от деления. 7 % 5 = 2.</p>
-                <p>Будьте внимательны: если в условии <b>s // 2 > A</b>, то на луч наносим не s, а результат s // 2!</p>
-            </div>
-        </div>
-        <div style="text-align:center;">
-            <button class="btn primary" onclick="closeModal()">Закрыть</button>
-        </div>
-    `);
-};
-
-$('resetBtn').onclick = () => {
-    if(confirm('Вы уверены, что хотите сбросить весь прогресс? Все рисунки, ответы и комментарии будут удалены.')) {
-        localStorage.removeItem('oge_task6_v7');
-        location.reload();
-    }
-};
-
-$('saveBtn').onclick = () => {
-    let clone = document.documentElement.cloneNode(true);
-    
-    let script = document.createElement('script');
-    script.id = 'embedded-state';
-    script.type = 'application/json';
-    script.textContent = JSON.stringify(state);
-    clone.querySelector('body').appendChild(script);
-    
-    let overlay = clone.querySelector('#modal');
-    if (overlay) overlay.classList.remove('show');
-    
-    let htmlStr = '<!doctype html>\n' + clone.outerHTML;
-    let blob = new Blob([htmlStr], {type: 'text/html'});
-    let url = URL.createObjectURL(blob);
-    let a = document.createElement('a');
-    a.href = url;
-    a.download = 'oge_task6_saved.html';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-};
-
-$('reportBtn').onclick = () => {
-    let rows = PROTO_IDS.map(pid => {
-        let t = getTask(pid);
-        let stat = state.done[pid] || {};
-        let analogStat = state.done[pid + 100] || {};
-        
-        let statusText = 'Не решено';
-        let statusClass = 'status-bad';
-        
-        if (stat.correct) {
-            statusText = '✅ Решено';
-            statusClass = 'status-ok';
-            if (stat.hintUsed) statusText += '<br><span class="status-hint">(была подсказка)</span>';
-            if (stat.firstTry) statusText += '<br><span style="font-size:11px; color:green;">(с 1-й попытки)</span>';
-            else statusText += `<br><span style="font-size:11px; color:orange;">(попыток: ${stat.attempts})</span>`;
-        } else if (stat.skipped) {
-            statusText = '⏭️ Пропущено';
-            statusClass = 'status-skip';
-        } else if (stat.attempts > 0) {
-            statusText = `❌ Ошибки (${stat.attempts})`;
-        }
-
-        let imgHtml = '';
-        if (state.drawings[pid]) {
-            imgHtml = `<img src="${state.drawings[pid]}" style="width:100%; max-width: 400px; border: 1px solid #cbd5e1; border-radius: 6px; display:block; margin-bottom: 5px;">`;
-        } else {
-            imgHtml = '<span style="color:#94a3b8;">Нет рисунка</span>';
-        }
-        
-        let commentVal = state.comments[pid] || '';
-        let analogStatus = analogStat.correct ? '<span style="color:green; font-size:11px; display:block; margin-top:4px;">✅ Аналог решён</span>' : '';
-
-        return `<tr>
-            <td style="text-align:center;"><b>${pid}</b></td>
-            <td style="font-size:12px;">${t.text.replace(/\n/g, '<br>')}<br><b>${t.pairs}</b></td>
-            <td style="text-align:center; font-weight:bold;">${state.answers[pid] || '—'}</td>
-            <td class="status-cell ${statusClass}">${statusText} ${analogStatus}</td>
-            <td>
-                ${imgHtml}
-                <textarea placeholder="Комментарий..." onchange="state.comments['${pid}']=this.value; save();">${commentVal}</textarea>
-            </td>
-        </tr>`;
+  function syntax(code){
+    return [...code.matchAll(/"[^"\n]*"|'[^'\n]*'|\b(?:if|else|and|or|not)\b|\b(?:input|int|print)\b|\b\d+\b|[<>=!%+*\/-]+|[^]/g)].map(([token])=>{
+      const kind=/^["']/.test(token)?'str':/^(if|else|and|or|not)$/.test(token)?'kw':/^(input|int|print)$/.test(token)?'builtin':/^\d+$/.test(token)?'num':/^[<>=!%+*/-]+$/.test(token)?'op':'';
+      return kind?'<span class="'+kind+'">'+esc(token)+'</span>':esc(token);
     }).join('');
+  }
 
-    openModal(`
-        <div class="report">
-            <h2 style="text-align:center; margin-top:0;">Отчёт для учителя</h2>
-            <p style="text-align:center; margin-bottom: 10px;">Ученик: <b>${state.name}</b> · ${new Date().toLocaleDateString('ru-RU')}</p>
-            <table>
-                <thead>
-                    <tr>
-                        <th style="width: 30px;">№</th>
-                        <th>Условие</th>
-                        <th style="width: 60px;">Ответ</th>
-                        <th style="width: 110px;">Статус</th>
-                        <th style="width: 420px;">Черновик и Комментарий</th>
-                    </tr>
-                </thead>
-                <tbody>${rows}</tbody>
-            </table>
-            <div class="report-actions" style="margin-top:20px; text-align:center;">
-                <button class="btn primary" onclick="window.print()">🖨️ Печать / PDF</button>
-                <button class="btn" onclick="closeModal()">Закрыть</button>
-            </div>
-        </div>
-    `);
-};
+  function pairList(rows,highlights=[],label=()=>null,current=-1){
+    return '<div class="pairs">'+rows.map(row=>{
+      const status=label(row);
+      return '<div class="pair" data-pair="'+row.index+'"><span class="index">'+(row.index+1)+')</span><span>('+row.pair.map((number,i)=>
+        '<b data-side="'+i+'" data-highlight="'+(highlights.includes(i)&&(current<0||row.index===current))+'">'+number+'</b>').join('; ')+') </span>'+
+        (status?'<span class="status '+status.kind+'">'+esc(status.text)+'</span>':'')+'</div>';
+    }).join('')+'</div>';
+  }
 
-function init() {
-    if(!localStorage.getItem('oge_task6_v7') && !embeddedData) {
-        openModal(`
-            <h2>Начало работы</h2>
-            <p>Введите имя ученика:</p>
-            <input id="studentName" value="Ученик" style="padding:10px; width:100%; margin-bottom:15px; font-size:16px; border: 1px solid #ccc; border-radius: 6px;">
-            <button class="btn primary" onclick="state.name=document.getElementById('studentName').value.trim()||'Ученик'; save(); closeModal(); render();">Начать</button>
-        `);
+  function condition(task,rows){
+    return '<section class="condition"><p class="condition-head">'+esc(task.text||'Вводим пары чисел и проверяем условие программы.')+'</p>'+
+      '<div data-pairs>'+rows+'</div><pre class="code-six"><code>'+syntax(task.code)+'</code></pre><p class="question">'+esc(task.question)+'</p></section>';
+  }
+
+  function section(title,body){
+    stop();
+    view.innerHTML='<header class="modalhead"><h2>'+esc(title)+'</h2>'+button('Закрыть','close')+'</header>'+body;
+    if(!modal.open)modal.showModal();
+  }
+
+  function stop(){
+    controller?.abort();
+    controller=null;
+    playing=false;
+    if(window.speechSynthesis?.speaking||window.speechSynthesis?.pending)window.speechSynthesis.cancel();
+  }
+
+  function close(){
+    stop();
+    if(modal.open)modal.close();
+    if(inside&&document.documentElement.dataset.view!=='trainer')parent.postMessage({type:'oge-informatics-close'},location.origin);
+  }
+
+  function spoken(text){
+    const words={YES:'йес',NO:'ноу',A:'а́',s:'эс',t:'тэ',k:'ка',x:'икс',y:'игрек'};
+    return text.replace(/\b(YES|NO|A|s|t|k|x|y)\b/g,word=>words[word]);
+  }
+
+  function say(text,signal){
+    if(!window.speechSynthesis||!window.SpeechSynthesisUtterance||signal.aborted)return Promise.resolve();
+    return new Promise(resolve=>{
+      const utterance=new SpeechSynthesisUtterance(spoken(text));
+      utterance.lang='ru-RU';
+      utterance.rate=rate;
+      utterance.voice=window.speechSynthesis.getVoices().find(voice=>/pavel|павел/i.test(voice.name))||
+        window.speechSynthesis.getVoices().find(voice=>voice.lang==='ru-RU')||null;
+      const done=()=>{signal.removeEventListener('abort',done);resolve();};
+      signal.addEventListener('abort',done,{once:true});
+      utterance.onend=utterance.onerror=done;
+      window.speechSynthesis.speak(utterance);
+    });
+  }
+
+  function wait(ms,signal){
+    return new Promise(resolve=>{
+      if(signal.aborted){resolve();return;}
+      const done=()=>{clearTimeout(timer);signal.removeEventListener('abort',done);resolve();};
+      const timer=setTimeout(done,ms);
+      signal.addEventListener('abort',done,{once:true});
+    });
+  }
+
+  function ray(model,target,onUpdate){
+    const {lo,hi}=model.domain;
+    const min=Math.min(lo,...model.pending.map(row=>row.threshold)),max=Math.max(hi,...model.pending.map(row=>row.threshold));
+    const x=(value)=>36+708*(value-min)/(max-min||1);
+    const stacks=new Map();
+    const counts=Map.groupBy(model.pending,row=>row.threshold);
+    const spread=Math.max(0,...[...counts.values()].map(rows=>rows.length-4))*24;
+    const points=model.pending.map(row=>{
+      const slot=stacks.get(row.threshold)||0;
+      stacks.set(row.threshold,slot+1);
+      return '<g class="ray-dot" data-dot="'+row.index+'" transform="translate('+x(row.threshold)+' '+(99+spread-slot*24)+')"><circle r="11"></circle><text y="4" text-anchor="middle">'+(row.index+1)+'</text></g>';
+    });
+    const tickValues=[...new Set([min,max,...model.pending.map(row=>row.threshold)])].sort((a,b)=>a-b);
+    const ticks=tickValues.map(v=>'<text x="'+x(v)+'" y="144" text-anchor="middle" fill="#435570">'+v+'</text>').join('');
+    target.innerHTML='<div class="ray"><svg viewBox="0 0 775 ' +(154+spread)+'" role="img" aria-label="Числовой луч с номерами пар"><path d="M24 '+(121+spread)+' H755 l-8 -5 m8 5 l-8 5" fill="none" stroke="#64748b"/>'+
+      '<path data-marker d="M0 16 V'+(128+spread)+'" stroke="#375bb0" stroke-width="2"/>'+points.join('')+'<g transform="translate(0 '+spread+')">'+ticks+'</g>'+'</svg></div>'+
+      '<div class="ray-controls"><label for="parameter-six">Значение A</label><input id="parameter-six" type="range" min="'+lo+'" max="'+hi+'" value="'+lo+'"><b data-ray-count></b></div>';
+    const slider=$('input',target);
+    function show(value){
+      slider.value=value;
+      target.dataset.a=value;
+      const result=model.at(value),hit=result.filter(row=>row.status===null&&row.matches).length;
+      $('[data-marker]',target).setAttribute('transform','translate('+x(value)+' 0)');
+      for(const row of model.pending)$('[data-dot="'+row.index+'"]',target).dataset.hit=result[row.index].matches;
+      $('[data-ray-count]',target).textContent='A = '+value+' · точек подходит '+hit+' из '+model.pending.length+' · всего '+model.desired+': '+(model.sure+hit)+(model.goal===model.sure+hit?' ✓':'');
     }
-    render();
-}
+    slider.addEventListener('input',()=>{
+      const value=Number(slider.value);
+      show(value);
+      onUpdate?.(value);
+    });
+    show(lo);
+    return {show,slider};
+  }
 
-init();
+  async function transfer(model,target,signal){
+    const dots=model.pending.map(row=>({row,dot:$('[data-dot="'+row.index+'"]',target)}));
+    for(const {dot} of dots)dot.style.visibility='hidden';
+    await Promise.all(dots.map(async({row,dot},index)=>{
+      const number=$('[data-pair="'+row.index+'"] [data-side="'+model.variableIndices[0]+'"]',view);
+      if(!number||!dot)return;
+      await wait(index*95,signal);
+      if(signal.aborted)return;
+      number.dataset.highlight='true';
+      const source=number.getBoundingClientRect(),to=dot.getBoundingClientRect();
+      const clone=document.createElement('span');
+      clone.className='transfer';
+      clone.textContent=row.threshold;
+      Object.assign(clone.style,{left:source.left+'px',top:source.top+'px'});
+      modal.append(clone);
+      const move=clone.animate([{opacity:.55},{opacity:1,offset:.22},{opacity:1,transform:'translate('+(to.x-source.x)+'px,'+(to.y-source.y)+'px)'}],
+        {duration:590,easing:'ease-in-out',fill:'forwards'});
+      const cancel=()=>move.cancel();
+      signal.addEventListener('abort',cancel,{once:true});
+      try{await move.finished;}catch{}
+      signal.removeEventListener('abort',cancel);
+      clone.remove();
+      dot.style.visibility='';
+    }));
+    for(const {dot} of dots)dot.style.visibility='';
+  }
+
+  const otherOutput=model=>model.at(model.witness).find(row=>!row.matches)?.output||
+    [...model.task.code.matchAll(/print\(\s*["']([^"']+)["']/g)].map(([,word])=>word).find(word=>word!==model.desired);
+  const classifier=(row,model,ok=false)=>row.status===null?{kind:'pending',text:'Зависит от A'}:
+    row.status?{kind:'ok',text:(ok?'OK · ':'')+model.desired}:{kind:'no',text:otherOutput(model)};
+  const resultLabel=row=>({kind:row.matches?'ok':'no',text:row.output});
+  const resultText=model=>model.mode==='count'?'Подходят значения A: '+model.matches.join(', ')+'.':
+    model.parameter?'При A = '+model.witness+' программа печатает '+model.desired+' '+model.goal+' раз.':'Программа печатает '+model.desired+' '+model.answer+' раз.';
+  function answer(model){
+    return '<p class="summary">'+esc(resultText(model))+' <b>Ответ — '+model.answer+'.</b></p>';
+  }
+  function review(task){
+    const model=buildModel(task),rows=model.at(model.witness);
+    section('Разбор',condition(task,pairList(rows,[],resultLabel))+
+      '<p><b>'+esc(model.desired)+'</b> получается, если выполняется <b>'+esc(model.formula)+'</b>.</p>'+
+      (model.parameter?'<div data-ray></div>':'')+answer(model));
+    if(model.parameter)ray(model,$('[data-ray]',view),value=>{
+      $('[data-pairs]',view).innerHTML=pairList(model.at(value),[],resultLabel);
+    }).show(model.witness);
+  }
+
+  function steps(task){
+    stepped={task,model:buildModel(task),index:0};
+    renderStep();
+  }
+
+  function renderStep(message=''){
+    const {task,model,index}=stepped;
+    const row=model.working[index];
+    const rows=pairList(model.working,model.parameter?model.fixedIndices:[0,1],p=>p.index<index?classifier(p,model):null,index);
+    const controls=row?'<div class="actions">'+button('Напечатает '+model.desired,'classify','yes')+
+      button('Напечатает '+otherOutput(model),'classify','no')+(model.parameter?button('Зависит от A','classify','pending'):'')+'</div>':'';
+    const prompt=model.parameter?(model.fixed?'Сначала проверьте часть без A. Решите, достаточно ли её для определения вывода.':'Проверьте, зависит ли итог от A.'):'Проверьте условие для обоих чисел пары.';
+    section('Разбор по шагам',condition(task,rows)+'<p><b>Условие для '+esc(model.desired)+'</b> · '+esc(model.formula)+'</p>'+
+      (row?'<p>'+esc(prompt)+' Сейчас проверяем пару № '+(index+1)+'.</p>'+controls+'<p class="feedback" aria-live="polite">'+esc(message)+'</p>':
+        model.parameter?'<p>Перенесите числа из пар, которые ещё зависят от A, на луч. Там отмечен номер каждой пары.</p><div data-ray></div><div class="actions">'+button('Перенести числа','step-ray')+button('Показать итог','step-answer')+'</div><div data-step-result></div>':answer(model)));
+  }
+
+  const starts=[
+    model=>'Сначала посмотрим на первые числа в парах. Подставим их в часть условия без параметра.',
+    model=>model.desiredRule.op==='or'?
+      'Если первое число подходит, ставим окей. Программа уже печатает '+model.desired+'. Иначе результат зависит от второго числа в паре.':
+      'Если первое число не подходит, '+model.desired+' не получится. Если подходит, результат зависит от второго числа в паре.',
+    ()=> 'На числовой луч перенесём только вторые числа из тех пар, которые ещё не обработаны до конца и зависят от параметра.',
+    ()=> 'Подвинем бегунок слева направо. На каждом шаге посчитаем, сколько точек на луче подходит, и прибавим пары, которые уже дали нужный ответ.',
+    model=>resultText(model)+' Ответ — '+model.answer+'.'
+  ];
+
+  function theory(index=0){
+    lessonTask=lessons[index];
+    lessonModel=buildModel(lessonTask);
+    scene=0;
+    section('Мини-лекции','<div class="actions">'+lessons.map((task,i)=>button(task.title,'lesson',i,i===index)).join('')+
+      '</div><div class="stage">'+condition(lessonTask,'')+'<p class="note" data-goal aria-live="polite">Запустите объяснение или пройдите шаги самостоятельно.</p><div data-ray></div><div data-lesson-result></div></div>'+
+      '<div class="actions">'+button('Слушать','listen','',true)+button('Пауза','pause')+button('Следующий шаг без звука','next')+
+      '<label>Скорость <select id="speech-rate"><option value="1">×1</option><option value="1.25">×1,25</option><option value="1.5">×1,5</option></select></label></div>');
+    $('#speech-rate').value=rate;
+    $('#speech-rate').onchange=event=>{rate=Number(event.target.value);};
+  }
+
+  async function runLesson(withVoice){
+    if(playing||scene>=starts.length)return;
+    playing=true;
+    controller=new AbortController();
+    const {signal}=controller;
+    const model=lessonModel;
+    while(scene<starts.length&&!signal.aborted){
+      const goal=starts[scene](model);
+      $('[data-goal]',view).textContent=goal;
+      if(withVoice)await say(goal,signal);
+      if(signal.aborted)return;
+      if(scene===0)$('[data-pairs]',view).innerHTML=pairList(model.working,[0]);
+      if(scene===1)$('[data-pairs]',view).innerHTML=pairList(model.working,[0],row=>classifier(row,model,true));
+      if(scene===2){
+        ray(model,$('[data-ray]',view));
+        await transfer(model,$('[data-ray]',view),signal);
+      }
+      if(scene===3){
+        const axis=ray(model,$('[data-ray]',view));
+        axis.slider.disabled=true;
+        for(let value=model.domain.lo;value<=model.witness&&!signal.aborted;value++){
+          axis.show(value);
+          await wait(240/rate,signal);
+        }
+        axis.slider.disabled=false;
+      }
+      if(signal.aborted)return;
+      if(scene===4)$('[data-lesson-result]',view).innerHTML=answer(model);
+      scene++;
+      if(!withVoice)break;
+      await wait(430/rate,signal);
+    }
+    if(!signal.aborted){playing=false;controller=null;}
+  }
+
+  function memo(){
+    const rows=[['and · И','Обе части истинны'],['or · ИЛИ','Истинна хотя бы одна часть'],['not · НЕ','Меняет истину на ложь и наоборот'],
+      ['== / !=','Равно / не равно'],['// / %','Целая часть от деления вниз / остаток'],['НЕ (A И B)','(НЕ A) ИЛИ (НЕ B)'],['НЕ (A ИЛИ B)','(НЕ A) И (НЕ B)']];
+    section('Памятка и методичка','<table class="memo-table"><thead><tr><th>Запись</th><th>Что означает</th></tr></thead><tbody>'+
+      rows.map(row=>'<tr><th scope="row">'+esc(row[0])+'</th><td>'+esc(row[1])+'</td></tr>').join('')+'</tbody></table>'+
+      '<div class="guide-grid"><section><h3>Посчитать число запусков</h3><ol><li>Определите, какое слово спрашивают.</li><li>Подставьте числа каждой пары и отметьте вывод программы.</li><li>Посчитайте пары с нужным выводом.</li></ol></section>'+
+      '<section><h3>Найти значение A</h3><ol><li>Запишите условие для нужного вывода.</li><li>Проверьте часть без A. Отделите пары, чей результат уже известен.</li><li>Перенесите границы оставшихся пар на луч.</li><li>Проверьте, сколько пар подходит при каждом A. Выберите значение или посчитайте их количество по вопросу.</li></ol></section></div>');
+  }
+
+  function hint(task){
+    const model=buildModel(task);
+    const instruction=model.parameter?'Сначала проверьте часть без A для каждой пары. Отдельно запишите значения из пар, которые ещё зависят от A.':'По очереди подставьте числа каждой пары, отметьте вывод программы и посчитайте нужные результаты.';
+    section('Подсказка','<p>Для вывода <b>'+esc(model.desired)+'</b> должно выполняться <b>'+esc(model.formula)+'</b>.</p><p>'+esc(instruction)+'</p>');
+  }
+
+  function render(){
+    const model=buildModel(active);
+    $('#task-nav').innerHTML='<h2>Задачи</h2>'+['ФИПИ','Разное'].map(source=>{
+      const tasks=TASKS6.filter(row=>row.source===source&&(!inside||document.documentElement.dataset.allowAnalog==='true'||row.type!=='a'||row.source==='ФИПИ'));
+      return '<h3>'+source+'</h3><div class="tasks">'+tasks.map((task,index)=>'<button type="button" data-action="task" data-value="'+esc(task.id)+
+        '" aria-current="'+(task===active)+'" class="'+(progress.get(task.id)?.done?'solved':'')+'" title="'+esc(task.reference||'Задача '+(index+1))+'">'+
+        esc(index+1)+'</button>').join('')+'</div>';
+    }).join('');
+    $('#task').innerHTML='<h2>'+esc(active.reference?'ФИПИ · '+active.reference:model.parameter?'Пары с параметром A':'Подсчёт результатов программы')+'</h2>'+
+      condition(active,pairList(model.working))+'<form class="answerrow" id="answer-form"><input name="answer" aria-label="Ответ" placeholder="Ответ" required inputmode="numeric" autocomplete="off">'+
+      '<button class="btn primary">Проверить</button></form><p class="feedback" aria-live="polite"></p><div class="actions">'+button('Подсказка','hint')+
+      button('Разбор (+ штрафная задача)','review')+button('Разбор по шагам (+ штрафная задача)','steps')+'</div>';
+    window.InformaticsInk?.mount($('#task .condition'),'pairs6-'+active.id);
+  }
+
+  function report(){
+    const done=[...progress].filter(([,entry])=>entry.done).length;
+    section('Отчёт тренировки','<p>Решено задач · '+done+'</p><p>Проверено ответов · '+[...progress.values()].reduce((sum,entry)=>sum+entry.attempts,0)+'</p>');
+  }
+
+  document.addEventListener('click',event=>{
+    const trigger=event.target.closest('[data-action]');
+    if(!trigger)return;
+    const {action,value}=trigger.dataset;
+    const actions={close,theory:()=>theory(),lesson:()=>theory(Number(value)),memo,hint:()=>hint(active),review:()=>review(active),steps:()=>steps(active),report,
+      task:()=>{active=TASKS6.find(task=>String(task.id)===value)||active;render();},listen:()=>{if(scene===starts.length)theory(lessons.indexOf(lessonTask));return runLesson(true);},pause:stop,next:()=>runLesson(false),
+      classify:()=>{
+        const row=stepped.model.working[stepped.index];
+        const expected=row.status===null?'pending':row.status?'yes':'no';
+        if(value!==expected){$('.feedback',view).textContent='Проверьте эту пару ещё раз.';return;}
+        stepped.index++;
+        renderStep();
+      },
+      'step-ray':async()=>{
+        stop();controller=new AbortController();
+        const target=$('[data-ray]',view);
+        ray(stepped.model,target);
+        await transfer(stepped.model,target,controller.signal);
+      },
+      'step-answer':()=>{
+        stop();
+        const target=$('[data-ray]',view);
+        ray(stepped.model,target).show(stepped.model.witness);
+        $('[data-step-result]',view).innerHTML=pairList(stepped.model.at(stepped.model.witness),[],resultLabel)+answer(stepped.model);
+      }
+    };
+    actions[action]?.();
+  });
+
+  document.addEventListener('submit',event=>{
+    if(event.target.id!=='answer-form')return;
+    event.preventDefault();
+    const task=active,provided=String(new FormData(event.target).get('answer')).trim().replace('−','-');
+    const correct=/^[+-]?\d+$/.test(provided)&&Number(provided)===Number(task.answer);
+    const entry=progress.get(task.id)||{attempts:0,done:false};
+    entry.attempts++;
+    entry.done||=correct;
+    progress.set(task.id,entry);
+    $('.feedback').textContent=correct?'Верно.':'Ответ пока неверный.';
+    if(correct)setTimeout(()=>{
+      if(active!==task||modal.open)return;
+      const next=TASKS6.slice(TASKS6.indexOf(task)+1).find(row=>!progress.get(row.id)?.done);
+      if(next){active=next;render();}
+    },650);
+  });
+  modal.addEventListener('cancel',event=>{event.preventDefault();close();});
+  window.addEventListener('pagehide',stop);
+  if(inside){
+    document.documentElement.classList.add('embedded');
+    window.addEventListener('message',event=>{
+      if(event.source!==parent||event.origin!==location.origin||event.data?.type!=='oge-informatics-context')return;
+      const {mode,taskId,nativeTask,allowAnalog}=event.data;
+      document.documentElement.dataset.view=mode;
+      document.documentElement.dataset.allowAnalog=String(Boolean(allowAnalog));
+      const task=nativeTask||TASKS6.find(row=>String(row.id)===String(taskId))||active;
+      if(mode==='trainer'){active=task;render();}
+      if(mode==='lesson'||mode==='test')theory();
+      if(mode==='memo')memo();
+      if(mode==='solution')review(task);
+      if(mode==='steps')steps(task);
+    });
+    parent.postMessage({type:'oge-informatics-ready'},location.origin);
+  }else render();
+})();
+
 </script>
-<style>body{background:linear-gradient(160deg,#fff1c9,#ffe0f0 45%,#d9ecff) fixed}.hlp{background:linear-gradient(100deg,#6a2cff,#ff2e93)!important;color:#fff!important;font-weight:800}.cnd{background:#fff3b0;color:#1a2340;border-radius:12px;padding:10px}.cnd pre{background:#fff;padding:8px;overflow:auto}.fx{color:#fff;background:#6a2cff;border-radius:6px;padding:1px 7px}.st{font-size:20px;font-weight:800;color:#c2185b;margin:8px 0}.pr{margin:6px 0;font-size:18px}.pr .btn{margin-left:4px}.msg{font-weight:700}.mm td{border:1px solid #ccc;padding:6px}#modalcontent{max-height:90vh;overflow:auto}</style><script>
-const INV={'>':'<=','<=':'>','<':'>=','>=':'<','==':'!=','!=':'=='};
-const jsx=e=>e.replace(/(\w) \/\/ (\d+)/g,'Math.floor($1/$2)').replace(/(\w) % (\d+)/g,'((($1%$2)+$2)%$2)');
-const nice=s=>s.replace(/>=/g,'≥').replace(/<=/g,'≤').replace(/==/g,'=').replace(/!=/g,'≠').replace(/ and /g,' И ').replace(/ or /g,' ИЛИ ').replace(/not /g,'НЕ ');
-function model(t){const cond=t.code.match(/if (.*):/)[1],no=/«(NO|НЕТ)»/.test(t.question),has=cond.startsWith('not ');
- let body=has?cond.slice(4).trim().slice(1,-1):cond;const op=/\) and \(| and /.test(body)?'and':/ or /.test(body)?'or':'';
- let atoms=(op?body.split(' '+op+' '):[body]).map(a=>{const m=a.replace(/^\((.*)\)$/,'$1').match(/^(.+?) (>=|<=|==|!=|>|<) (.+)$/);return{l:m[1],o:m[2],r:m[3]}});
- const inv=has!==no;let op2=op;if(inv){atoms=atoms.map(a=>({...a,o:INV[a.o]}));op2=op&&(op==='and'?'or':'and')}
- const v=/\bk\b/.test(cond)?'k':'t',pairs=[...t.pairs.matchAll(/\((-?\d+), (-?\d+)\)/g)].map(m=>[+m[1],+m[2]]);
- const ai=atoms.findIndex(a=>a.r==='A'),N=(t.question.match(/(\d+) раз/)||[])[1]||(/четыре/.test(t.question)?4:null);
- const ev=(a,p,A)=>Function('s',v,'A',`return ${jsx(a.l)} ${a.o} ${jsx(a.r)}`)(p[0],p[1],A);
- const P=(p,A)=>{const r=atoms.map(a=>ev(a,p,A));return op2==='and'?r.every(Boolean):r.some(Boolean)};
- const kind=p=>{if(ai<0)return P(p)?'T':'F';if(atoms.length<2)return'?';const f=ev(atoms[1-ai],p);return op2==='or'?(f?'T':'?'):(f?'?':'F')};
- const und=pairs.map((p,i)=>i).filter(i=>kind(pairs[i])==='?');
- const val=i=>Function('s',v,`return ${jsx(atoms[ai].l)}`)(...pairs[i]);
- const str=(as,o)=>as.map(a=>`(${a.l} ${a.o} ${a.r})`).join(o?' '+o+' ':'');
- return{t,cond,no,has,inv,atoms,op:op2,v,pairs,ai,N:+N,ev,P,kind,und,val,sure:pairs.filter(p=>kind(p)==='T').length,final:str(atoms,op2),
- wrong:str(atoms,op2==='and'?'or':'and')}}
-const num=x=>x.replace(/-?\d+/g,'<b class="n">$&</b>');
-const hl=c=>c.replace(/("[^"]*")|\b(if|else|elif|and|or|not)\b|\b(print|int|input)\b|(\b\d+\b)|([<>=!%+*\/-]+)|([&<>])/g,(x,str,kw,fn,d,op)=>{const e=x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');return `<span class="${str?'ps':kw?'pk':fn?'pf':d?'pn':'po'}">${e}</span>`});
-const txtOf=m=>`<div>${num(m.t.text)}</div><div class="prs">${m.pairs.map((p,i)=>`<span><i>${i+1})</i> (<b class="n">${p[0]}</b>; <b class="n">${p[1]}</b>)</span>`).join('')}</div><pre class="py">${hl(m.t.code)}</pre><div class="q">❓ ${num(m.t.question)}</div>`;
-const colored=(m,i)=>{const p=m.pairs[i],fx=m.ai<0?'s '+m.v:m.atoms.length>1?m.atoms[1-m.ai].l+' '+m.atoms[1-m.ai].r:'';return `<i class="pi">${i+1})</i> (`+p.map((x,j)=>new RegExp('\\b'+['s',m.v][j]+'\\b').test(fx)?`<b class="fx">${x}</b>`:x).join('; ')+')'};
-function line(m,ids,A){const vs=m.und.map(m.val),lo=Math.min(...vs)-2,hi=Math.max(...vs)+2,W=Math.max(340,(hi-lo)*24+40),X=x=>20+(x-lo)*(W-40)/(hi-lo),n={};let h=`<line x1="5" y1="150" x2="${W-5}" y2="150" stroke="#6a2cff" stroke-width="4"/>`;
- for(let x=lo;x<=hi;x++)h+=`<text x="${X(x)}" y="170" text-anchor="middle" font-size="11" fill="currentColor">${x}</text>`;
- ids.forEach(i=>{const x=m.val(i);n[x]=(n[x]||0)+1;const ok=A!==null&&m.ev(m.atoms[m.ai],m.pairs[i],A);h+=`<circle cx="${X(x)}" cy="${160-n[x]*26}" r="11" fill="${ok?'#00b56a':'#ff2e93'}"/><text x="${X(x)}" y="${164-n[x]*26}" text-anchor="middle" font-size="11" fill="#fff">${x}</text>`});
- if(A!==null)h+=`<line x1="${X(A)}" y1="5" x2="${X(A)}" y2="180" stroke="#ff7a00" stroke-width="4" stroke-dasharray="7 6"/><text x="${X(A)+5}" y="16" font-weight="900" fill="#ff7a00">A=${A}</text>`;
- h+=`<text x="${W-6}" y="140" text-anchor="end" font-size="16" font-weight="900" fill="#d6006c">${m.atoms[m.ai].l}</text>`;
- return`<div style="overflow-x:auto"><svg width="${W}" height="185">${h}</svg></div>`}
-let H;
-function help(){const t=getTask(state.current),m=model(t);H={m,tr:!m.inv,done:{},need:false,put:[],A:null,msg:''};openModal('<div id="hb"></div>');hd()}
-function hd(){const m=H.m,A=m.ai>=0,all=Object.keys(H.done).length===m.pairs.length;let h=`<h2>🧭 Помощник</h2><div class="cnd">${txtOf(m)}</div>`;
- if(m.has||m.no){h+=`<h3>1. Переделываем условие</h3><p>${m.no?'Нужно «NO»: накладываем отрицание на всё условие.':'Нужно «YES»: берём условие как есть.'} ${m.has?'В программе уже есть «not».':''}</p><div class="st">${m.no?'НЕ (':''}${nice(m.cond)}${m.no?')':''} = истина</div><p>Упрости: какое выражение без «НЕ» должно быть истинным?</p>`;
-  h+=H.tr?`<div class="st">${nice(m.final)} = истина</div>`:variants(m).map(x=>`<button class="btn" style="display:block;margin:5px 0" onclick="pickF(${x===m.final})">${nice(x)}</button>`).join(' ')}
- else h+=`<div class="st">${nice(m.final)} = истина</div>`;
- if(H.tr){h+=`<h3>2. Разбираем пары (s; ${m.v})</h3>${fxNote(m)}`+m.pairs.map((p,i)=>`<div class="pr">${colored(m,i)} <span class="sub">${subst(m,i)}</span> ${H.done[i]?({T:'✅ истина',F:'❌ ложь','?':'❓ зависит от A'})[H.done[i]]:`<button class="btn" onclick="mark(${i},'T')">истина</button><button class="btn" onclick="mark(${i},'F')">ложь</button>`+(A?`<button class="btn" onclick="mark(${i},'?')">непонятно</button>`:'')}</div>`).join('')}
- if(all&&A){h+=`<h3>3. Цель</h3><p>Нужно истинных: <b>${m.N}</b>. Уже есть: <b>${m.sure}</b>. Сколько ещё добрать с луча?</p>`+(H.need?`<div class="st">ещё ${m.N-m.sure}</div>`:`<input id="nd" type="number" onkeydown="if(event.key==='Enter')needOk()"><button class="btn" onclick="needOk()">OK</button>`)}
- if(H.need){const left=m.und.filter(i=>!H.put.includes(i)),a=m.atoms[m.ai];h+=`<h3>4. Луч: заносим ${a.l} из пар «непонятно»</h3>`+(left.length?`<button class="btn primary" onclick="flyToLine()">📍 Расставить числа ${a.l} на луч</button>`:'')+line(m,H.put,H.A);
-  if(!left.length){const vs=m.und.map(m.val);if(H.A===null)H.A=Math.min(...vs)-2;h=h.replace(line(m,H.put,null),'')+`<h3>5. Двигаем пунктир</h3><p>Условие: <b>${nice(a.l+' '+a.o+' A')}</b>. Зелёные кружки подходят.</p><div id="ln"></div><input type="range" style="width:100%" min="${Math.min(...vs)-2}" max="${Math.max(...vs)+2}" value="${H.A}" oninput="slide(+this.value)"><div class="q">❓ ${num(m.t.question)}</div>`}}
- if(all&&(!A||H.put.length===m.und.length))h+=`<h3>Ответ</h3><input id="ha" onkeydown="if(event.key==='Enter')send()"><button class="btn primary" onclick="send()">Проверить</button>`;
- const box=$('modalcontent'),y=box.scrollTop;$('hb').innerHTML=h+`<p class="msg">${H.msg}</p><button class="btn" onclick="closeModal()">Закрыть</button>`;box.scrollTop=y;if($('ln'))slide(H.A)}
-function slide(A){H.A=A;const m=H.m,c=m.und.filter(i=>m.ev(m.atoms[m.ai],m.pairs[i],A)).length;$('ln').innerHTML=line(m,H.put,A)+`<div class="st">A = ${A}: на луче подходит ${c}, нужно ${m.N-m.sure}</div>`}
-const say=(ok,bad)=>{H.msg=ok?'👍 Верно!':'🤔 '+bad;hd()};
-function pickF(ok){if(ok)H.tr=true;say(ok,'При отрицании меняется знак, а И меняется на ИЛИ.')}
-function mark(i,k){const ok=H.m.kind(H.m.pairs[i])===k;if(ok)H.done[i]=k;say(ok,H.m.op==='or'?'Для ИЛИ хватает одной истины.':'Для И одна ложь уже всё решает.')}
-function needOk(){const ok=+$('nd').value===H.m.N-H.m.sure;H.need=ok;say(ok,'Из цели вычти уже найденные истины.')}
-function putV(i,x){const ok=x===H.m.val(i);if(ok&&!H.put.includes(i))H.put.push(i);say(ok,'Нужно число, которое сравнивают с A.')}
-function send(){const v=$('ha').value.trim();if(!v)return;if(v===H.m.t.answer){closeModal();$('answer').value=v;state.answers[state.current]=v;check()}else say(false,'Ответ пока не тот. Проверь положение пунктира и что спрашивают.')}
-const oldR=render;render=function(){oldR();const a=$('answer');if(a)a.parentNode.insertAdjacentHTML('beforebegin','<button class="btn hlp" onclick="help()">🧭 Помощник</button>')};
-/* лекция */
-const EX=[{text:'Программа получает пары (s, t):',pairs:'(1, 2); (11, 2); (1, 12); (11, 12); (-5, -3); (12, 0); (4, 7); (2, 9)',code:'if s > 10 or t > A:\n    print("YES")\nelse:\n    print("NO")',question:'Найдите наименьшее целое A, при котором «YES» напечатано 5 раз.'},
-{text:'Программа получает пары (s, t):',pairs:'(1, 2); (11, 2); (1, 12); (11, 12); (-5, -3); (12, 0); (4, 7); (2, 9)',code:'if not ((s > 8) or (t > A)):\n    print("YES")\nelse:\n    print("NO")',question:'Найдите наибольшее целое A, при котором «YES» напечатано 3 раза.'}];
-function frames(e,ans,n){const m=model(e),c=`<div class="cnd">${txtOf(m)}</div>`,F=[];const add=(say,h)=>F.push([say,c+h]);
- add(`Задача ${n}. Давай сначала спокойно прочитаем всё условие, чтобы понять, чего от нас хотят. Программе дают восемь пар чисел эс и тэ. Условие: ${n===1?'эс больше десяти или тэ больше а':'неверно, что эс больше восьми или тэ больше а'}. ${e.question}`,'');
- const f=`<div class="st">${nice(m.final)} = истина</div>`;
- if(m.inv)add('Ого, здесь есть слово «не». Не пугайся! Сначала просто избавимся от него. Это закон де Моргана: или превращается в и, а каждый знак меняется на противоположный.',f);
- const rows=k=>m.pairs.slice(0,k).map((p,i)=>`<div class="pr">${colored(m,i)} ${({T:'✅ истина',F:'❌ ложь','?':'❓ зависит от A'})[m.kind(p)]}</div>`).join('');
- add('Теперь выпишем пары. Видишь цветное число? С ним всё можно проверить сразу, без всякого параметра. Давай попробуем на первых четырёх.',f+rows(4));
- add(m.op==='or'?'Где цветное число подходит, там уже истина, второе можно не смотреть. Где не подходит, всё решит второе число.':'Где цветное число не подходит, там сразу ложь. Где подходит, всё решит второе число.',f+rows(8));
- add(`А теперь остановимся и поставим цель. Нам нужно ${m.N} истины. Уже есть ${m.sure}. Значит, добрать надо ${m.N-m.sure}.`,f+rows(8)+`<div class="st">${m.N} − ${m.sure} = ${m.N-m.sure}</div>`);
- add('Что делать с непонятными парами? Нарисуем луч и посадим на него их тэ. Если число повторяется, ставим кружок ещё раз, этажом выше.',line(m,m.und,null));
- const vs=m.und.map(m.val),start=n===1?ans+2:ans-3;
- add('А вот теперь самое красивое. Берём пунктир, ведём его по лучу и смотрим, сколько кружков нам подходит.',line(m,m.und,start));
- add(`Останавливаемся, когда подходит ровно ${m.N-m.sure}. Нас просят ${n===1?'наименьшее':'наибольшее'} значение, поэтому выбираем крайнее положение. Ответ: ${ans}.`,line(m,m.und,ans)+`<div class="st">Ответ: ${ans}</div>`);
- return F}
-let LF,li=0,auto=false;
-function theory(){LF=[...frames(EX[0],7,1),...frames(EX[1],8,2)];li=0;auto=false;openModal('<div id="lc"></div>');ld()}
-let rate=1.5,pos=0,playing=false,U=null;
-function stopV(){playing=false;U=null;window.speechSynthesis&&speechSynthesis.cancel()}
-function hush(){stopV();pos=0}
-function ld(){const f=LF[li];$('lc').innerHTML=`<h2>🎓 Теория · ${li+1}/${LF.length}</h2>${f[1]}<p class="msg">${f[0]}</p><button class="btn" onclick="go(-1)">←</button><button class="btn primary" onclick="play()">▶ Слушать</button><button class="btn" onclick="stopV()">⏸ Пауза</button><button class="btn" onclick="go(1)">→</button><p>Скорость: ${[1.5,2,2.5,3].map(r=>`<button class="btn ${r===rate?'primary':''}" onclick="setR(${r})">×${r}</button>`).join(' ')}</p><button class="btn" onclick="hush();closeModal()">К задачам</button>`}
-function go(d){const was=playing;hush();li=Math.max(0,Math.min(LF.length-1,li+d));ld();if(was)play()}
-function setR(r){const was=playing;stopV();rate=r;ld();if(was)play()}
-function play(){if(!window.speechSynthesis)return;stopV();playing=true;const text=lat(LF[li][0].replace(/«|»/g,'')),from=pos<text.length?pos:0,u=U=new SpeechSynthesisUtterance(text.slice(from));u.lang='ru-RU';u.rate=rate;const vs=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('ru'));u.voice=vs.find(v=>/pavel|павел/i.test(v.name))||vs[0]||null;u.onboundary=e=>{if(U===u)pos=from+e.charIndex};u.onend=()=>{if(U!==u)return;pos=0;if(playing&&$('modal').classList.contains('show')&&li<LF.length-1){li++;ld();play()}else playing=false};speechSynthesis.speak(u)}
-function memo(){openModal(`<h2>📐 Памятка по логике</h2><table class="mm">${[['A И B','истина, только если обе истинны'],['A ИЛИ B','ложь, только если обе ложны'],['НЕ (A И B)','НЕ A ИЛИ НЕ B'],['НЕ (A ИЛИ B)','НЕ A И НЕ B'],['НЕ (x > a)','x ≤ a'],['НЕ (x ≥ a)','x < a'],['НЕ (x < a)','x ≥ a'],['НЕ (x ≤ a)','x > a'],['НЕ (x = a)','x ≠ a'],['a // b','частное без остатка: 7 // 2 = 3'],['a % b','остаток: 7 % 5 = 2'],['Нужно «NO»','переворачиваем условие и требуем истину']].map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('')}</table><button class="btn" onclick="closeModal()">Закрыть</button>`)}
-$('guideBtn').insertAdjacentHTML('beforebegin','<button class="btn hlp" onclick="theory()">🎓 Теория</button><button class="btn hlp" onclick="memo()">📐 Памятка</button>');
-render();
-</script>
-<style>body,.condition-content,.modal{color:#0b0f2e;font-weight:600}.n{color:#d6006c;font-weight:900}.q{font-size:19px;font-weight:900;color:#4b00d1;background:#ffe45c;border-radius:10px;padding:10px;margin:8px 0}.prs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.prs span{background:#fff;border:2px solid #6a2cff;border-radius:10px;padding:3px 8px;font-size:18px}.prs i,.pi{color:#6a2cff;font-weight:900;font-style:normal}
-pre.py{background:#1e1e2e!important;color:#f8f8f2!important;border-radius:10px;padding:12px;font:700 17px Consolas,monospace;overflow:auto}.pk{color:#ff79c6}.pf{color:#50e3ff}.ps{color:#f1fa8c}.pn{color:#ffb86c}.po{color:#7CFC8A}</style><script>saveDrawing=clearCanvas=undoDraw=()=>{};render();</script>
-<script>
-function variants(m){const j=(as,o)=>as.map(a=>`(${a.l} ${a.o} ${a.r})`).join(o?' '+o+' ':''),flip=m.atoms.map(a=>({...a,o:INV[a.o]}));
- let v;if(m.op){const o2=m.op==='and'?'or':'and';v=[j(m.atoms,m.op),j(m.atoms,o2),j(flip,m.op),j(flip,o2)]}
- else{const a=m.atoms[0];v=[...new Set([a.o,INV[a.o],'>','<=','>=','<'])].slice(0,4).map(o=>j([{...a,o}]))}
- return v.sort()}
-/* озвучка помощника */
-let auto6=true,lastKey='',vtext='',vpos=0,vu=null;
-function vStop(){vu=null;window.speechSynthesis&&speechSynthesis.cancel()}
-function vPlay(){if(!window.speechSynthesis)return;stopV();vStop();const from=vpos<vtext.length?vpos:0,u=vu=new SpeechSynthesisUtterance(vtext.slice(from));u.lang='ru-RU';u.rate=rate;const vs=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('ru'));u.voice=vs.find(v=>/pavel|павел/i.test(v.name))||vs[0]||null;u.onboundary=e=>{if(vu===u)vpos=from+e.charIndex};u.onend=()=>{if(vu===u)vpos=0};speechSynthesis.speak(u)}
-function vSet(t){vtext=lat(t);vpos=0}
-const vBar=()=>`<div style="margin:6px 0"><button class="btn" onclick="auto6=true;vPlay()">🔊 Слушать</button> <button class="btn" onclick="auto6=false;vStop()">⏸ Пауза</button> <select class="btn" onchange="rate=+this.value;if(vu)vPlay()">${[1.5,2,2.5,3].map(r=>`<option value="${r}" ${r===rate?'selected':''}>×${r}</option>`).join('')}</select></div>`;
-const oldHd=hd;
-hd=function(){oldHd();const m=H.m,A=m.ai>=0,all=Object.keys(H.done).length===m.pairs.length;let k,t;
- const f=fixed(m),P=f?words(f):'';
- if(!H.tr){k='f';t=`Смотри, какое тут условие. ${m.no?'Программа должна напечатать ноу, поэтому накладываем на всё условие отрицание и требуем истину. ':'Нам нужно йес, значит, условие должно быть истинным. '}${m.has&&m.no?'Но в программе уже есть одно «не». Два отрицания подряд друг друга уничтожают. ':m.inv?'Теперь убираем отрицание: каждый знак меняем на противоположный'+(m.op?', а и меняем на или, или на и':'')+'. ':'Отрицаний здесь нет, переписываем без изменений. '}Выбери верный вариант из четырёх.`}
- else if(!all){k='p';t=!A?'Давай пройдём по парам вместе. Бери первую, подставляй числа в условие и спрашивай себя: это правда или нет?':`Теперь самое интересное. В условии есть кусочек, где никакого параметра нет: ${P}. Его мы можем проверить прямо сейчас! Подставь числа из пары. ${m.op==='or'?'Получилась правда? Отлично, вся пара уже истинна. Не получилась? Тогда всё зависит от параметра, жми непонятно.':'Получилась неправда? Всё, пара ложна, про неё можно забыть. А если правда, то ещё рано радоваться: жми непонятно.'}`}
- else if(!A){k='c';t='Молодец, все пары разобраны. Теперь вернись к вопросу задачи и посчитай то, о чём спрашивают.'}
- else if(!H.need){k='g';t='А теперь остановись и подумай, чего мы хотим. Сколько раз по условию должна получиться истина? И сколько у нас уже есть? Разницу нам и надо добрать.'}
- else if(H.put.length<m.und.length){k='l';t='Остались пары, про которые мы пока ничего не знаем. Давай посадим их числа на луч, тогда всё будет видно. Нажимай кнопку.'}
- else{k='s';t=`Вот наши кружочки. Возьми бегунок и тихонько веди пунктир. Смотри, как они загораются зелёным. Тебе нужно, чтобы загорелось ровно ${m.N-m.sure}. А потом загляни в вопрос: просят самое маленькое значение, самое большое или сколько их всего?`}
- if(H.msg.startsWith('🤔')){k+=H.msg+Object.keys(H.done).length;t='Подожди, давай подумаем ещё разок. '+H.msg.slice(2)}
- $('hb').querySelector('h2').insertAdjacentHTML('afterend',vBar());if(k!==lastKey){lastKey=k;vSet(t);if(auto6)vPlay()}};
-/* штраф */
-function penalty(){const id=state.current;if(isAnalog(id))return;const d=state.done[id]||(state.done[id]={attempts:0,hintUsed:false,correct:false});if(!d.correct&&!d.hintUsed){d.hintUsed=true;save();render()}}
-const oldHelp=help;help=function(){lastKey='';oldHelp();H.tr=false;hd()};
-const oldClose=closeModal;closeModal=function(){vStop();oldClose()};
-/* подсказки: только общие советы */
-function hintShow(n){const m=model(getTask(state.current)),c=m.t.code;const tips=n===1?[
- /\/\//.test(c)?'a // b — делим и отбрасываем остаток.':'',/%/.test(c)?'a % b — остаток от деления.':'',m.op?(m.op==='and'?'«И»: истина, только когда верны обе части.':'«ИЛИ»: хватает одной верной части.'):'',m.inv?'Условие надо переделать: каждый знак меняем на противоположный, «И» и «ИЛИ» меняются местами.':'Переделывать условие не нужно.','Требуем истину: <b>'+nice(m.final)+'</b>']
- :['Шаг 1. Иди по парам по порядку.',m.ai>=0?'Сначала проверь часть без A.':'Подставляй оба числа в условие.',m.ai<0?'Отмечай: истина или ложь.':m.op==='or'?'Если она верна, пара уже даёт истину. Если нет, ответ зависит от части с A.':m.op==='and'?'Если она неверна, пара уже даёт ложь. Если верна, ответ зависит от части с A.':'Вся пара зависит от A.','Дальше посчитай, что уже известно, и сравни с тем, что спрашивают.'];
- const list=tips.filter(Boolean);const F=fixed(m);vSet(n===1?`Давай разберёмся с самим условием. ${/\/\//.test(c)?'Две косые черты это деление нацело: делим и хвостик отбрасываем. ':''}${/%/.test(c)?'Значок процента это остаток: что осталось после деления. ':''}${m.op==='and'?'Между частями стоит и, значит, обе должны быть правдой. ':m.op==='or'?'Между частями стоит или, значит, нам хватит хотя бы одной правды. ':''}${m.inv?'А ещё тут надо всё перевернуть. Посмотри на экран: вот что получается, и теперь мы ищем истину.':'Переворачивать ничего не нужно, нам повезло.'}`:`Как начать? Не хватайся за всё сразу, иди по парам по порядку. ${m.ai<0?'Подставляй оба числа и решай, правда это или нет.':F?'Сначала проверь кусочек без параметра: '+words(F)+'. Он часто сразу всё решает.':'Здесь вся пара зависит от параметра.'} А потом посчитай, что уже известно наверняка.`);lastKey='';
- openModal(`<h2>💡 Подсказка ${n}</h2>${vBar()}${list.map(x=>`<p>${x}</p>`).join('')}${n===1?'<button class="btn primary" onclick="hintShow(2)">Подсказка 2</button> ':''}<button class="btn" onclick="closeModal()">Закрыть</button>`);if(auto6)vPlay()}
-useHint=toggleHint=function(){penalty();hintShow(1)};
-/* штрафные задачи в конце списка */
-const pens=()=>PROTO_IDS.filter(p=>(state.done[p]||{}).hintUsed).map(p=>p+100).filter(getTask);
-const oldNav=renderNav;renderNav=function(){oldNav();$('tasknav').insertAdjacentHTML('beforeend',pens().map(i=>`<button class="btn" style="background:${(state.done[i]||{}).correct?'#b9f2cf':'#ffd0d0'};${state.current===i?'outline:3px solid #6a2cff':''}" onclick="openTask(${i})">⚠️ Штраф ${i-100}</button>`).join(''))};
-goNext=function(){const q=[...PROTO_IDS,...pens()],at=q.indexOf(state.current),left=i=>!(state.done[i]||{}).correct;openTask(q.slice(at+1).find(left)||q.find(left)||state.current)};
-const oldRender=render;render=function(){oldRender();if(isAnalog(state.current))document.querySelectorAll('#view .hlp').forEach(b=>b.remove())};
-render();
-</script>
-<style>.steps-box{display:none!important}</style>
-<script>
-const fixed=m=>m.ai<0||m.atoms.length<2?null:m.atoms[1-m.ai];
-const words=a=>{const w=x=>x.replace(/(\w) % (\d+)/,'остаток от деления $1 на $2').replace(/(\w) \/\/ (\d+)/,'$1, делённое нацело на $2').replace(/\bs\b/g,'эс').replace(/\bt\b/g,'тэ').replace(/\bk\b/g,'ка').replace(/\*/g,'умножить на').replace(/-/g,'минус ');return `${w(a.l)} ${{'>':'больше','<':'меньше','>=':'не меньше','<=':'не больше','==':'равно','!=':'не равно'}[a.o]} ${w(a.r)}`};
-function fxNote(m){const f=fixed(m);if(!f)return '';const v=['s',m.v].filter(x=>new RegExp('\\b'+x+'\\b').test(f.l+' '+f.r));return `<p>Часть без A: <b class="fx">${nice(f.l+' '+f.o+' '+f.r)}</b>. ${v.length>1?`В ней участвуют <b>оба числа</b> (${v.join(' и ')}), поэтому оба цветные.`:`В ней участвует только <b>${v[0]}</b>, его и красим.`}</p>`}
-function subst(m,i){const f=fixed(m);if(!f)return '';const p=m.pairs[i];return nice(`${f.l} ${f.o} ${f.r}`).replace(/\bs\b/g,p[0]).replace(new RegExp('\\b'+m.v+'\\b','g'),p[1])+' ?'}
-</script>
-<style>.sub{font-size:15px;color:#4b00d1;margin:0 6px}</style>
-<script>
-/* рисование на карточке: живёт, пока открыта эта задача */
-let penOn=false,sheet=null,sheetId=null;
-function penBar(){let b=$('penbar');if(!b){$('view').insertAdjacentHTML('afterbegin','<div id="penbar" style="position:relative;z-index:6;margin-bottom:8px"></div>');b=$('penbar')}b.innerHTML=`<button class="btn ${penOn?'primary':''}" onclick="penToggle()">✏️ ${penOn?'Рисование включено':'Рисовать'}</button> <button class="btn" onclick="penClear()">🧽 Стереть</button>`}
-function penClear(){if(sheet)sheet.getContext('2d').clearRect(0,0,sheet.width,sheet.height)}
-function penToggle(){penOn=!penOn;penBar();penMount()}
-function penMount(){const v=$('view');if(sheetId!==state.current){sheet=null;sheetId=state.current}if(!sheet&&!penOn)return;
- if(!sheet){const c=sheet=document.createElement('canvas');c.width=v.clientWidth;c.height=v.scrollHeight;let last=null;const at=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
-  c.onpointerdown=e=>{last=at(e);c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!last)return;const p=at(e),g=c.getContext('2d');g.strokeStyle='#e6007a';g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(...last);g.lineTo(...p);g.stroke();last=p};c.onpointerup=c.onpointercancel=()=>last=null}
- v.style.position='relative';sheet.style.cssText=`position:absolute;left:0;top:0;width:100%;height:${sheet.height}px;z-index:5;pointer-events:${penOn?'auto':'none'};touch-action:${penOn?'none':'auto'};cursor:crosshair`;v.appendChild(sheet)}
-const prePen=render;render=function(){prePen();penBar();penMount()};
-render();
-</script>
-<script>
-const LAT={a:'а',A:'а',b:'бэ',B:'бэ',k:'ка',s:'эс',t:'тэ',x:'икс'};
-function lat(x){return x.replace(/(?<![A-Za-z])[aAbBkstx](?![A-Za-z])/g,c=>LAT[c])}
-/* луч: пунктир, заштрихованная область, граничная точка */
-line=function(m,ids,A){const at=m.atoms[m.ai],o=at.o,vs=m.und.map(m.val),lo=Math.min(...vs)-2,hi=Math.max(...vs)+2,W=Math.max(360,(hi-lo)*28+60),X=x=>26+(x-lo)*(W-66)/(hi-lo),n={};
- let h=`<defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="#ffb300" opacity=".22"/><line x1="0" y1="0" x2="0" y2="9" stroke="#ff7a00" stroke-width="3" opacity=".6"/></pattern></defs>`;
- const zone=(a,b)=>`<rect x="${a}" y="30" width="${b-a}" height="128" fill="url(#hatch)"/>`,arrow=(x,d)=>`<path d="M${x} 150 l${-14*d} -9 v18z" fill="#ff7a00"/>`;
- if(A!==null){if(o[0]==='>'||o==='!=')h+=zone(X(A),W-6);if(o[0]==='<'||o==='!=')h+=zone(6,X(A))}
- h+=`<line x1="5" y1="160" x2="${W-5}" y2="160" stroke="#6a2cff" stroke-width="4"/><text x="${W-6}" y="24" text-anchor="end" font-size="16" font-weight="900" fill="#d6006c">${at.l}</text>`;
- for(let x=lo;x<=hi;x++)h+=`<text x="${X(x)}" y="182" text-anchor="middle" font-size="12" fill="currentColor">${x}</text>`;
- ids.forEach(i=>{const x=m.val(i);n[x]=(n[x]||0)+1;const ok=A!==null&&m.ev(at,m.pairs[i],A),y=171-n[x]*25;h+=`<g data-i="${i}"><circle cx="${X(x)}" cy="${y}" r="11" fill="${ok?'#00b56a':'#8f7ac8'}" stroke="${ok?'#ffd60a':'#fff'}" stroke-width="${ok?5:2}"/><text x="${X(x)}" y="${y+4}" text-anchor="middle" font-size="11" fill="#fff">${x}</text></g>`});
- if(A!==null){const full=o==='>='||o==='<='||o==='==';if(o[0]==='>'||o==='!=')h+=arrow(W-4,1);if(o[0]==='<'||o==='!=')h+=arrow(4,-1);
-  h+=`<line x1="${X(A)}" y1="28" x2="${X(A)}" y2="160" stroke="#ff7a00" stroke-width="3" stroke-dasharray="7 6"/><circle cx="${X(A)}" cy="160" r="8" fill="${full?'#ff7a00':'#fff'}" stroke="#ff7a00" stroke-width="4"/><text x="${X(A)}" y="24" text-anchor="middle" font-weight="900" fill="#ff7a00">A=${A}</text>`}
- return`<div style="overflow-x:auto"><svg width="${W}" height="190">${h}</svg></div>`};
-/* перелёт чисел из пар на луч */
-function flyToLine(){const m=H.m,rows=[...$('hb').querySelectorAll('.pr')].slice(0,m.pairs.length),from=m.und.map(i=>rows[i].getBoundingClientRect());H.put=m.und.slice();H.msg='Числа на луче. Двигай бегунок!';hd();
- const dots=[...$('hb').querySelectorAll('g[data-i]')];if(!dots.length||!document.body.animate)return;dots[0].closest('svg').scrollIntoView({block:'center'});
- const now=[...$('hb').querySelectorAll('.pr')];
- m.und.forEach((i,k)=>{const g=$('hb').querySelector(`g[data-i="${i}"]`),b=g.getBoundingClientRect(),a=now[i].getBoundingClientRect(),c=document.createElement('div');c.className='clone';c.textContent=m.val(i);c.style.left=a.left+40+'px';c.style.top=a.top+'px';document.body.appendChild(c);g.style.opacity=0;
-  c.animate([{transform:'none'},{transform:`translate(${b.left-a.left-40}px,${b.top-a.top}px)`}],{duration:900,delay:k*250,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>{c.remove();const d=$('hb').querySelector(`g[data-i="${i}"]`);if(d)d.style.opacity=1;g.style.opacity=1}})}
-/* разбор пар: две кнопки по смыслу */
-const hd6=hd;hd=function(){hd6();const m=H.m,rows=[...$('hb').querySelectorAll('.pr')].slice(0,m.pairs.length);if(!H.tr||!rows.length)return;
- if(m.ai>=0){const keep=m.op==='or'?'истина':m.op==='and'?'ложь':'';rows.forEach(r=>r.querySelectorAll('button').forEach(b=>{if(b.textContent!=='непонятно'&&b.textContent!==keep)b.remove()}));
-  const note=m.op==='or'?'Между частями <b>ИЛИ</b>: если цветная часть верна, вся пара уже истинна — жми «истина». Если неверна, результат зависит от части с A — жми «непонятно».':m.op==='and'?'Между частями <b>И</b>: если цветная часть неверна, вся пара уже ложна — жми «ложь». Если верна, результат зависит от части с A — жми «непонятно».':'Здесь всё выражение зависит от A, поэтому каждая пара пока «непонятно».';
-  rows[0].insertAdjacentHTML('beforebegin',`<div class="note">💬 ${note}</div>`)}
- if(Object.keys(H.done).length===m.pairs.length)m.und.forEach(i=>rows[i].classList.add('und'))};
-/* подсказка прямо в карточке */
-let hintFor=null,hintHTML='';
-const rawHint=hintShow;hintShow=n=>{const o=openModal;openModal=h=>{hintHTML=h.replace('<button class="btn" onclick="closeModal()">Закрыть</button>','')};rawHint(n);openModal=o;render()};
-useHint=toggleHint=()=>{if(hintFor===state.current){hintFor=null;vStop();render()}else{hintFor=state.current;hintHTML='';penalty();hintShow(1)}};
-const openT=openTask;openTask=id=>{hintFor=null;vStop();openT(id)};
-const r7=render;render=function(){r7();const b=$('view').querySelector('[onclick^="useHint"],[onclick^="toggleHint"]');if(b){const on=hintFor===state.current;b.textContent=on?'🙈 Скрыть подсказку':'💡 Подсказка';if(on)b.parentNode.insertAdjacentHTML('afterend',`<div class="note">${hintHTML}</div>`)}
- const p=$('penbar');if(p&&penOn)p.querySelector('button').textContent='🚫 Отключить рисование'};
-const pb=penBar;penBar=function(){pb();if(penOn)$('penbar').querySelector('button').textContent='🚫 Отключить рисование'};
-/* теория: бегунок действительно едет */
-const fr=frames;frames=function(e,ans,n){const F=fr(e,ans,n),m=model(e),start=n===1?ans+2:ans-3;F[F.length-2][2]={m,from:start,to:ans};F[F.length-1][2]={m,from:ans,to:ans};return F};
-let slideTimer=null;
-const ld7=ld;ld=function(){clearInterval(slideTimer);ld7();const f=LF[li][2];if(!f)return;const box=[...$('lc').querySelectorAll('svg')].pop().parentNode,vs=f.m.und.map(f.m.val);
- box.outerHTML=`<div id="tl"></div><input id="tr7" type="range" style="width:100%" min="${Math.min(...vs)-2}" max="${Math.max(...vs)+2}">`;
- const show=A=>{$('tr7').value=A;$('tl').innerHTML=line(f.m,f.m.und,A)+`<div class="st">Подходит: ${f.m.und.filter(i=>f.m.ev(f.m.atoms[f.m.ai],f.m.pairs[i],A)).length}</div>`};
- let A=f.from;show(A);$('tr7').oninput=function(){clearInterval(slideTimer);show(+this.value)};
- slideTimer=setInterval(()=>{if(!$('tr7')||A===f.to)return clearInterval(slideTimer);A+=Math.sign(f.to-A);show(A)},900)};
-render();
-</script>
-<style>#view button,#view input,#view select{position:relative;z-index:7}.note{background:#efe7ff;border-left:6px solid #6a2cff;border-radius:8px;padding:10px;margin:8px 0}.pr.und{background:#ffe45c;border-radius:10px;padding:4px}.clone{position:fixed;z-index:9999;width:30px;height:30px;line-height:30px;border-radius:50%;background:#ff2e93;color:#fff;text-align:center;font-weight:900;pointer-events:none}</style>
-</body>
-</html>
+</body></html>

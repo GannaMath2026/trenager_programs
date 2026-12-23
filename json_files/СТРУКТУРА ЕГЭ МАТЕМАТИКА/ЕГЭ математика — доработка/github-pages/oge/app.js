@@ -99,11 +99,13 @@ function sourceOptions(active){
   return '<option value="">Все источники</option>'+sourceGroups.map(([key,label])=>
     '<option value="'+key+'"'+(active===key?' selected':'')+'>'+(key==='fipi'&&num===18?'ФИПИ и реальные экзамены':key==='real-ege'&&num===1?'Реальные экзамены':label)+'</option>').join('');
 }
-function taskNumber(t){return t.sourceMeta?t.sourceMeta.sequence+' · №'+t.sourceMeta.originalNumber:t.number;}
+function taskNumber(t){return num===10?t.sourceMeta?.sequence??t.number:t.sourceMeta?t.sourceMeta.sequence+' · №'+t.sourceMeta.originalNumber:t.number;}
 function taskTags(t){
   if(!t)return '';
   const keys=sourceKeys(t);
   const verified=keys.includes('real-ege');
+  if(num===10)return tag(t.kind==='a'?'Аналог':'Прототип')
+    +'<span class="tag source-'+(keys.includes('fipi')?'fipi':'other')+'">'+h(t.source||'Разное')+'</span>';
   if(t.sourceMeta){
     const meta=t.sourceMeta;
     const refs=meta.sources||[];
@@ -144,6 +146,7 @@ function route({keep=false}={}) {
   const q=new URLSearchParams();
   if(num) q.set('n',app()?.number||num);
   if(workId) q.set('w',workId);
+  if(num&&informaticsView&&!teacher()&&!workId&&tab!=='works')q.set('practice','1');
   const target=location.pathname+location.search+(q.size?'#'+q:'');
   if(keep) history.replaceState(null,'',target); else history.pushState(null,'',target);
 }
@@ -216,8 +219,8 @@ async function restoreRoute() {
       const requested=record?.works.find(w=>w.id===params.get('w'));
       if(linked&&!params.has('w')){if(teacher())lesson=true;await openPractice(linked);}
       else if(requested && (teacher()||openable(requested))) await enterWork(requested,false);
-      else if(!teacher() && (informaticsView||record?.works.some(outstanding))) await showAssignments(false);
-      else if(!teacher()) await firstPractice();
+      else if(!teacher() && !params.has('practice') && record?.works.some(outstanding)) await showAssignments(false);
+      else if(!teacher()&&!informaticsView) await firstPractice();
     } else await loadOverview();
   }
   render();
@@ -230,21 +233,21 @@ function renderHeader() {
   if(identity?.role){
     if(num) {
       nav+=action('Все номера','home');
-      if(!informaticsView||teacher())nav+=action(teacher()?'Карточки':'Тренировка',teacher()?'cards':'native-full','','quiet'+(['cards','native'].includes(tab)?' selected':''));
+      nav+=action(teacher()?'Карточки':'Тренировка',teacher()?'cards':'native-full','','quiet'+(['cards','native'].includes(tab)?' selected':''));
       if(informaticsView){
-        nav+=action('Мини-лекции','informatics-lesson')+action('Тест по теории','informatics-test')+action('Памятка','informatics-memo');
+        nav+=action('Мини-лекции','informatics-lesson')+(num===106?'':action('Тест по теории','informatics-test'))+action(num===106?'Памятка и методичка':'Памятка','informatics-memo');
         if(teacher())nav+=action('Тренажёр','informatics-trainer');
       }
       if(originalLessons.has(num))nav+=action(false?'Иллюстрации':'Тренажёр с разбором','oge-original');if(num===11)nav+=action('Сцены','oge-scenes');if(num===8||num===9)nav+=action('Теория раздела','math-memo');else if(![1,6,7].includes(num)&&window.OgeLessons[num])nav+=action('Теория','oge-theory')+action('Тест','oge-test');
       if(teacher())nav+=action('Заниматься вместе','study-together')+action('Разрешения','permissions');
     }
-    if(num && record){
+    if(num && record && !identity.practice){
       const size=record.works.filter(outstanding).length;
       nav+=action((teacher()?'Работы':'ДЗ')+(size?' · '+size:''),'works','','primary'
         +(record.works.some(assignedHomework)?' assigned':'')+(tab==='works'||workId?' current':''))+reportShortcut();
     }
     if(teacher()) nav+=(api.local&&studentId?action('Принять отчёт','report-receive'):'')+action('Ученики','profiles')+(api.local?action((informaticsView&&assignmentDrafts.size?'Назначить ДЗ и сохранить':'Сохранить прогресс')+(assignmentDrafts.size?' · '+assignmentDrafts.size:''),'save-pages','','primary'):'');
-    nav+='<span class="identity">'+h(teacher()?(lesson?'Занятие · '+info.name:'Учитель'):info?.name||'Ученик')+'</span>'+action('Выйти','exit','','quiet');
+    nav+='<span class="identity">'+h(teacher()?(lesson?'Занятие · '+info.name:'Учитель'):info?.name||'Ученик')+'</span>'+action(identity.practice?'Войти за ДЗ':'Выйти','exit','','quiet');
   } else if(api.local) nav='<span class="tag slate">Локальная версия</span>';
   nav='<a class="quiet" href="../index.html">Главная</a>'+nav;
   $('#head').innerHTML='<div class="top"><div class="brand">'+title+'</div><nav aria-label="Основная навигация">'+nav+'</nav></div>';
@@ -273,9 +276,9 @@ function renderLogin() {
     return;
   }
   if(api.pages){
-    shell('<div class="login-layout"><section class="login-intro"><h1>ОГЭ · '+subjectTitle+'</h1><p>Войдите, чтобы увидеть свои домашние задания.</p></section>'
+    shell('<div class="login-layout"><section class="login-intro"><h1>ОГЭ · '+subjectTitle+'</h1><p>Войдите по коду учителя, чтобы увидеть свои домашние задания. Вы также можете открыть тренировку.</p></section>'
       +'<section class="panel login"><h2>Вход ученика</h2><form id="pupil-login"><label>Код для входа<input name="login" required autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" placeholder="Код, который выдал учитель"></label>'
-      +'<button class="primary">Войти</button></form></section></div>');
+      +'<button class="primary">Войти</button></form><hr>'+action('Тренироваться без кода','free-practice')+'</section></div>');
     return;
   }
   shell('<div class="login-layout"><section class="login-intro"><h1>ОГЭ · '+subjectTitle+'</h1><p>Откройте нужный номер задания. В каждом тренажёре — свои домашние работы и прогресс.</p></section>'
@@ -283,7 +286,7 @@ function renderLogin() {
     +(api.local?'<p class="note">Для пробы введите <b>Маша-17</b>.</p>':'<label class="inline"><input name="shared" type="checkbox"> Чужое устройство</label>')
     +'<button class="primary">Войти</button></form><hr><h2>Вход учителя</h2><div class="actions">'
     +action(api.local?'Войти в пробный режим':'Войти через Google','google','','quiet')
-    +(!api.local?action('Получить ссылку на почту','email'): '')+'</div></section></div>');
+    +(!api.local?action('Получить ссылку на почту','email'): '')+'</div><hr>'+action('Тренироваться без кода','free-practice')+'</section></div>');
 }
 function pupilSelect() {
   if(!teacher())return '';
@@ -294,7 +297,7 @@ function pupilSelect() {
 }
 function renderHome() {
   const due=apps.reduce((n,entry)=>n+(summary[entry.num]?.count||0),0);
-  shell('<div class="hero"><div>'+title('Выберите номер задания', teacher()?'Откройте тренажёр и назначьте ДЗ на карточках.':informaticsView?'Выберите номер, чтобы открыть назначенное ДЗ.':'Внутри каждого номера доступны тренировка и отдельное ДЗ.')+'</div>'
+  shell('<div class="hero"><div>'+title('Выберите номер задания', teacher()?'Откройте тренажёр и назначьте ДЗ на карточках.':identity.practice?'Выберите номер для самостоятельной тренировки.':'Внутри каждого номера доступны тренировка и отдельное ДЗ.')+'</div>'
     +(due?'<span class="tag assigned">Назначено работ · '+due+'</span>':'')+'</div>'+pupilSelect()
      +(informaticsView?[1]:[1,2]).map(part=>'<section class="catalog-part"><h2>Часть '+part+'</h2><div class="number-grid">'+apps.filter(entry=>(entry.number||entry.num<=19?1:2)===part).map(entry=>{
       const s=summary[entry.num];
@@ -304,10 +307,10 @@ function renderHome() {
         + (entry.file?'<a href="#n='+(entry.number||entry.num)+'" data-action="trainer" data-value="'+entry.num+'">':'<div aria-disabled="true">')
         +'<span class="number-mark">'+(entry.num===1?'1–5':String(entry.number||entry.num).padStart(2,'0'))+'</span><h2>'+h(entry.name)+'</h2>'
         +'<span class="number-foot">'+(!entry.file?'Тренажёра пока нет':label?tag(label)+(s.count?' <span>Работ: '+s.count+'</span>':''):entry.count+' задач')+'</span>'
-        +(entry.file?'</a><div class="number-actions actions">'
+        +(entry.file?(identity.practice?'</a>':'</a><div class="number-actions actions">'
           +action(teacher()?'Работы':'ДЗ','overview-works',entry.num)
           +action('Отчёт учителю','report-list',entry.num)
-          +'</div>':'</div>')+'</article>';
+          +'</div>'):'</div>')+'</article>';
     }).join('')+'</div></section>').join(''));
 }
 const statusPairs=[['home','ДЗ','Не ДЗ'],['favorite','Избранное','Не избранное'],['solved','Решено','Не решено']];
@@ -352,7 +355,7 @@ function filteredCatalogOrder(list){
 function trainerNavigationRows(){
   const filtered=visibleTrainerTasks();
   const w=work();
-  if(!w)return num===19?filtered:inTopicOrder(filtered,[...new Set(tasks.map(t=>t.topic))]);
+  if(!w)return num===19||informaticsView?filtered:inTopicOrder(filtered,[...new Set(tasks.map(t=>t.topic))]);
   const allowed=new Set(filtered.map(favoriteKey));
   return w.items.filter(i=>allowed.has(favoriteKey({id:i.taskId,variant:i.variant})));
 }
@@ -406,13 +409,15 @@ function filterTasks(activeWork=null) {
   const inWork=t=>activeWork?.items.some(i=>i.taskId===t.id&&i.variant===t.variant);
   const visible=tasks.filter(t=>(!activeWork||inWork(t))&&(!q || [t.number,t.title,t.originalTitle,t.topic,t.source,...Object.values(t.provenance||{}).map(ref=>ref.reference),t.question.replace(/<[^>]*>/g,' ')].join(' ').toLocaleLowerCase('ru').includes(q))
     && (!filter.topic||t.topic===filter.topic) && (!filter.kind||t.kind===filter.kind)
+    && (activeWork||!informaticsView||teacher()||t.variant==='original'&&(t.kind!=='a'||sourceGroup(t)==='ФИПИ'))
     && (activeWork||num!==17||filter.topic!=='Вписанная окружность'||sourceKeys(t).includes('real-ege'))
     && matchesSource(t,filter.source)
     && ['type','method','difficulty'].every(key=>!filter[key]||String(t[key])===filter[key])
     && matchesStatus(filter.home,activeWork?inWork(t):cardHomework(t)||(!teacher()&&personalMark(t)))
     && matchesStatus(filter.favorite,record.favorites[favoriteKey(t)])
     && matchesStatus(filter.solved,solvedMark(t)));
-  if(informaticsView)visible.sort((a,b)=>Number(a.difficulty||3)-Number(b.difficulty||3)||(a.rank??0)-(b.rank??0)||taskNumberOrder.compare(String(a.number),String(b.number)));
+  if(informaticsView)visible.sort((a,b)=>Number(sourceGroup(b)==='ФИПИ')-Number(sourceGroup(a)==='ФИПИ')
+    ||Number(a.difficulty||3)-Number(b.difficulty||3)||(a.rank??0)-(b.rank??0)||taskNumberOrder.compare(String(a.number),String(b.number)));
   if(num===21)visible.sort(wordTaskOrder);
   if(num===19)visible.sort((a,b)=>taskNumberOrder.compare(String(a.sourceMeta?.sequence??a.number),String(b.sourceMeta?.sequence??b.number)));
   return visible;
@@ -503,7 +508,8 @@ function renderCardList() {
   if(num===21){
     while(visible[end]&&visible[end-1]?.id===visible[end].id)end++;
   }
-  const shown=one?visible.slice(catalogIndex,catalogIndex+1):filtered?visible:informaticsView?['fipi','other'].flatMap(source=>visible.filter(t=>sourceKeys(t).includes(source)).slice(0,end)):visible.slice(0,end);
+  const shown=one?visible.slice(catalogIndex,catalogIndex+1):filtered?visible:informaticsView?['fipi','other'].flatMap(source=>visible.filter(t=>sourceKeys(t).includes(source)).slice(0,end))
+    :sourceSections()?['ФИПИ','Разное'].flatMap(source=>visible.filter(t=>sourceGroup(t)===source).slice(0,end)):visible.slice(0,end);
   const groupOf=sourceSections()?sourceGroup:t=>t.topic;
   const topics=[...new Set(shown.map(groupOf))];
   const total=$('#card-filter-count');
@@ -519,7 +525,7 @@ function renderCardList() {
     const cards=shown.filter(t=>sourceKeys(t).includes(source));if(!cards.length)return '';
     return '<section class="task-section"><h2>'+(source==='fipi'?'ФИПИ':'Разное')+' <span>'+visible.filter(t=>sourceKeys(t).includes(source)).length+'</span></h2><div class="card-grid">'+cards.map(card).join('')+'</div></section>';
   }).join(''):'';
-  const markup=storyMenu+(informaticsView?sourceCatalog:num===21?wordCatalog:orderedAcrossTopics?'<div class="card-grid">'+shown.map(card).join('')+'</div>':topics.map(topic=>'<section class="task-section"><h2>'+h(topic)+' <span>'+shown.filter(t=>groupOf(t)===topic).length+'</span></h2>'+'<div class="card-grid">'
+  const markup=storyMenu+(informaticsView?sourceCatalog:num===21?wordCatalog:orderedAcrossTopics?'<div class="card-grid">'+shown.map(card).join('')+'</div>':topics.map(topic=>'<section class="task-section"><h2>'+h(topic)+' <span>'+(sourceSections()?visible:shown).filter(t=>groupOf(t)===topic).length+'</span></h2>'+'<div class="card-grid">'
     +shown.filter(t=>groupOf(t)===topic).map(card).join('')+'</div></section>').join(''))
     +(one&&visible.length?'<nav class="actions catalog-navigation" aria-label="Задачи по фильтру">'
       +action('← Назад','catalog-step','-1','quiet',catalogIndex<=0?'disabled':'')
@@ -1263,7 +1269,7 @@ function drawStory(){
   const statement=box.querySelector('p'),split=statement.textContent.indexOf('Пользуясь описанием');
   if(split>0){const description=document.createElement('details'),head=document.createElement('summary');head.textContent='Описание маршрутов';const routes=document.createElement('p');routes.style.whiteSpace='pre-line';routes.textContent=statement.textContent.slice(0,split);description.append(head,routes);statement.textContent=statement.textContent.slice(split);statement.before(description);}
  }
- if(id==='travel-7')box.insertAdjacentHTML('beforeend','<details><summary>Расстояния по шоссе</summary><p>Антоновка — Доломино: 12 км<br>Доломино — Егорка: 4 км<br>Егорка — Ванютино: 12 км<br>Ванютино — Горюново: 15 км<br>Ванютино — Жилино: 9 км<br>Жилино — Богданово: 12 км</p></details>');
+ if(id==='travel-7'||id==='travel-13')box.insertAdjacentHTML('beforeend','<details><summary>Расстояния по шоссе</summary><p>Антоновка — Доломино: 12 км<br>Доломино — Егорка: 4 км<br>Егорка — Ванютино: 12 км<br>Ванютино — Горюново: 15 км<br>Ванютино — Жилино: 9 км<br>Жилино — Богданово: 12 км</p></details>');
  if(id==='stove-1')box.querySelector('p')?.insertAdjacentHTML('beforeend','<br>Используйте номер каждой печи один раз.');
  const columns=!introPage&&storyColumns[id];
  if(columns){
@@ -1352,21 +1358,21 @@ function renderExercise() {
     +reportShortcut()
     +action(w?'К списку работ':'К задачам',w?'works':'cards')+'</div></div>'
     +(w?renderWorkSteps(w):'')
-    +'</section><div class="trainer-layout with-sidebar"><aside id="trainer-side" class="panel" aria-label="Темы и задачи"></aside><section class="panel exercise"><div class="exercise-title"><div><span class="number-mark tiny">'+h(current.number)+'</span></div>'
+    +'</section><div class="trainer-layout with-sidebar"><aside id="trainer-side" class="panel" aria-label="Темы и задачи"></aside><section class="panel exercise"><div class="exercise-title"><div><span class="number-mark tiny">'+h(num===10?taskNumber(current):current.number)+'</span></div>'
     +'<div class="chips">'+tag(current.topic)+activeTaskTags()+'</div></div>'
     +(originalLessons.has(num)&&!storyHomework()?'<div class="actions">'+action('Открыть тренажёр с разбором','oge-original')+'</div>':'')
     +(informaticsView&&[102,103,104].includes(num)?'<div class="actions">'+action(num===104?'Граф и ответ':num===103?'Числовая прямая':'Помощники','informatics-tools')+'</div>':'')
     +'<div class="condition">'+current.question+'</div>'+([8,9].includes(num)&&!current.json?'<div class="actions">'+action('Памятка к задаче','math-memo',current.id)+'</div>':'')+reviewLinks(current)+(current.figure?'<div class="figure">'+current.figure+'</div>':'')
     +(num===10&&current.probability?'<div class="actions">'+action('Открыть схему','probability-scene')+'</div>':'')
-    + (editable&&!current.reviewMode?'<form id="answer-form"><label>Ответ<input id="answer" name="answer" placeholder="'+(informaticsView?'Введите ответ':'Число или выражение')+'" autocomplete="off" required maxlength="120"></label><button class="primary" type="submit">Проверить</button>'
-      +(calc?action('Калькулятор','calculator'):'')+(current.steps?action((informaticsView||num===10)&&help&&!helpWasSolution&&i.hints>=current.steps?'Свернуть подсказки':(informaticsView||num===10)&&i.hints>=current.steps?'Показать подсказки':(informaticsView||num===10)&&help&&!helpWasSolution&&i.hints>0?'Ещё подсказка':'Подсказка','hint'): '')+(current.hasSolution?informaticsView?informaticsReviewButtons():solutionButton('Разбор'):'')+'</form>':'')
+    + (editable&&!current.reviewMode?'<form id="answer-form"><label>Ответ<input id="answer" name="answer" placeholder="'+(informaticsView?'Введите ответ':num===10&&Array.isArray(current.probability)?'Четыре числа через пробел':'Число или выражение')+'" autocomplete="off" required maxlength="120"></label><button class="primary" type="submit">Проверить</button>'
+      +(calc?action('Калькулятор','calculator'):'')+(num!==10&&current.steps?action(informaticsView&&help&&!helpWasSolution&&i.hints>=current.steps?'Свернуть подсказки':informaticsView&&i.hints>=current.steps?'Показать подсказки':informaticsView&&help&&!helpWasSolution&&i.hints>0?'Ещё подсказка':'Подсказка','hint'): '')+(current.hasSolution?informaticsView?informaticsReviewButtons():solutionButton('Разбор'):'')+'</form>':'')
     +(current.reviewMode?'<div class="actions">'+(current.hasSolution?solutionButton():'')+reviewControl()+'</div>':'')
     +(i.done&&(!teacher()||num===21&&lesson)&&!current.reviewMode&&current.hasSolution?'<div class="actions">'+(informaticsView?informaticsReviewButtons():action('Посмотреть разбор','solution'))+'</div>':'')
     +(teacher()?'<div class="actions">'+(Number.isFinite(current.answer)&&!lesson?'<span class="note">Ответ '+h(String(current.answer).replace('.',','))+'</span>':'')
-      +(num===21&&current.hasSolution&&!lesson?action('Разбор','solution'):current?.edit?.solution&&!lesson?(informaticsView?informaticsReviewButtons(true):action('Решение целиком','oge-read')):'')+(w?.kind==='homework'&&w.state==='assigned'&&!i.done?action('Снять ДЗ','unmark-work',i.id):'')+'</div>':'')
-    +'<p class="note">Ошибок: '+i.wrong+(i.hints?' · была подсказка':'')+'</p>'
+      +(num===21&&current.hasSolution&&!lesson?action('Разбор','solution'):current?.edit?.solution&&!lesson?(num===10?action('Разбор','solution'):informaticsView?informaticsReviewButtons(true):action('Решение целиком','oge-read')):'')+(w?.kind==='homework'&&w.state==='assigned'&&!i.done?action('Снять ДЗ','unmark-work',i.id):'')+'</div>':'')
+    +'<p class="note">Ошибок: '+i.wrong+(num===10?(i.usedSolution?' · открыт разбор':''):(i.hints?' · была подсказка':''))+'</p>'
     +(feedback?'<div id="feedback" role="status" class="feedback '+(i.done?'good':'bad')+'">'+h(feedback)+'</div>':'')
-    +(help?'<div class="help"><div class="actions"><b>'+(helpWasSolution?'Разбор':false?'Формулы':'Подсказка')+'</b>'+((informaticsView||num===10)&&!helpWasSolution&&i.hints>=current.steps?'':action((informaticsView||num===10)&&!helpWasSolution?'Свернуть подсказки':'Скрыть','hide-help'))+'</div><div>'+help+'</div></div>':'')
+    +(num===10&&help?'<section class="probability-solution" aria-labelledby="probability-solution-heading"><div class="prob-solution-header"><h2 id="probability-solution-heading">Разбор</h2>'+action('Свернуть разбор','hide-help')+'</div><div class="prob-solution-steps">'+help+'</div></section>':help?'<div class="help"><div class="actions"><b>'+(helpWasSolution?'Разбор':false?'Формулы':'Подсказка')+'</b>'+(informaticsView&&!helpWasSolution&&i.hints>=current.steps?'':action(informaticsView&&!helpWasSolution?'Свернуть подсказки':'Скрыть','hide-help'))+'</div><div>'+help+'</div></div>':'')
     +'<div class="exercise-footer">'+taskNavigation()+'</div></section></div>');
   renderNativeSidebar();
   if(num===103&&informaticsView)window.InformaticsInk?.mount($('#main .exercise .condition'),studentId+'|'+workId+'|'+(itemId||current.id));
@@ -1387,6 +1393,10 @@ function mountInformaticsCounter(){
   document.addEventListener('selectionchange',update);
 }
 function informaticsReviewButtons(teacherPreview=false){
+  if(num===106&&current.nativeTask){
+    const penalty=homeworkSolutionAddsTask()?' (+ штрафная задача)':'';
+    return action('Разбор'+penalty,'informatics-voice')+action('Разбор по шагам'+penalty,'informatics-steps');
+  }
   if(num===105&&current.nativeTask)return action('Разбор','informatics-voice');
   if(num===104&&(!current.id.startsWith('fipi-')||current.nativeTask))return action('Разбор перебором','informatics-enumeration')+action('Разбор Дейкстрой','informatics-voice');
   const full=teacherPreview?action('Решение целиком','oge-read'):solutionButton(num===105?'Разбор':'Полный разбор');
@@ -1396,7 +1406,7 @@ const graphNotes=new Map();
 const graphNoteKey=()=>[studentId,workId||'practice',itemId||current?.id].join('|');
 function openInformaticsFrame(mode,taskId){
   if(!informaticsView||!app()?.number)return;
-  const titles={trainer:app().name,lesson:'Мини-лекции',test:'Тест по теории',memo:'Памятка',solution:num===104?'Разбор Дейкстрой':'Разбор по шагам',enumeration:'Разбор перебором',tools:num===104?'Граф и ответ':num===103?'Числовая прямая':'Помощники'};
+  const titles={trainer:app().name,lesson:'Мини-лекции',test:'Тест по теории',memo:num===106?'Памятка и методичка':'Памятка',solution:num===104?'Разбор Дейкстрой':num===106?'Разбор':'Разбор по шагам',steps:'Разбор по шагам',enumeration:'Разбор перебором',tools:num===104?'Граф и ответ':num===103?'Числовая прямая':'Помощники'};
   const path=(api.pages?'informatics-trainers/':'../informatics/oge/')+app().number+'.html';
   dialog(titles[mode],'<iframe id="informatics-frame" title="'+h(titles[mode])+'" data-view="'+mode+'" data-task="'+h(taskId||'')+'" src="'+path+'" style="border:0;width:100%;height:84dvh"></iframe>','informatics-dialog');
 }
@@ -1891,7 +1901,7 @@ async function openTrainer(id) {
   if(!target) return;
   num=target.num;resetExercise();await loadTrainer();
   filter={query:'',topic:'',kind:'',source:'',type:'',method:'',difficulty:'',home:'',favorite:'',solved:'',limit:32};
-  tab=teacher()?'cards':informaticsView||record?.works.some(outstanding)?'works':'native';
+  tab=teacher()||informaticsView?'cards':record?.works.some(outstanding)?'works':'native';
   if(tab==='native')await firstPractice();
   else if(tab==='works')await showAssignments(false);
   bankMode=false;trainerFilter={kind:'',source:''};
@@ -1944,6 +1954,7 @@ async function handle(name,value) {
     if(task?.edit?.solution)showWordSolution(task.edit.solution,false,task);
     return;
   }
+  if(name==='oge-read'&&num===10)return handle('solution',value);
   if(name==='oge-read'&&num===21){showWordSolution(current.edit?.solution||current.solution,false);return;}
   if(name==='oge-read'){dialog('Разбор',current.edit?.solution||current.solution||'');return;}
 
@@ -1951,7 +1962,7 @@ async function handle(name,value) {
   if(informaticsView&&['informatics-lesson','informatics-test','informatics-memo'].includes(name)){
     openInformaticsFrame(name.slice('informatics-'.length),current?.id);return;
   }
-  if(informaticsView&&name==='informatics-tools'&&current&&[102,103,104].includes(num)&&(teacher()||work())){
+  if(informaticsView&&name==='informatics-tools'&&current&&[102,103,104].includes(num)){
     openInformaticsFrame('tools',current.id);return;
   }
   if(name==='trainer'){catalogIndex=0;await openTrainer(value);}
@@ -2045,7 +2056,6 @@ async function handle(name,value) {
   else if(name==='home'){lesson=false;num=0;tab='cards';resetExercise();await loadOverview();route();}
   else if(name==='works'||name==='cards'){if(name==='cards')lesson=false;tab=name;resetExercise();route({keep:true});await loadTrainer();}
   else if(name==='native-full'){
-    if(informaticsView&&!teacher())return;
     resetExercise();catalogIndex=0;tab='cards';
     filter={query:'',topic:'',kind:'',source:'',type:'',method:'',difficulty:'',home:'',favorite:'',solved:'',limit:32};
     route({keep:true});
@@ -2059,7 +2069,6 @@ async function handle(name,value) {
   }
   else if(name==='native-return'){sendNative();return;}
   else if(name==='trainer-task'){
-    if(informaticsView&&!teacher())return;
     const selected=tasks.find(t=>t.cardId===value);
     if(!selected)return;
     if($('#work-board'))$('#dialog').close();
@@ -2179,6 +2188,7 @@ async function handle(name,value) {
   }
   else if(name==='google') await initialize(await api.google());
   else if(name==='email'){dialog('Вход по почте','<form id="email-form"><label>Email учителя<input name="email" type="email" required></label><button class="primary">Отправить ссылку</button></form>');return;}
+  else if(name==='free-practice'){await initialize(await api.practice());}
   else if(name==='exit'){assignmentDrafts.clear();await api.signout();await initialize(null);}
   else if(name==='card-status'){
     const [key,choice]=value.split('|');
@@ -2292,19 +2302,23 @@ async function handle(name,value) {
     return;
   }
   else if(name==='hide-help'){help='';render();return;}
-  else if((name==='informatics-voice'||name==='informatics-enumeration'&&num===104)&&informaticsView&&current?.hasSolution){
-    if(!teacher()&&!work())return;
+  else if((name==='informatics-voice'||name==='informatics-steps'&&num===106||name==='informatics-enumeration'&&num===104)&&informaticsView&&current?.hasSolution){
     if(!teacher()||lesson){await change('solution',workId?{workId,itemId}:{taskId:current.id,variant:current.variant});render();}
-    openInformaticsFrame(name==='informatics-enumeration'?'enumeration':'solution',current.id);return;
+    openInformaticsFrame(name==='informatics-enumeration'?'enumeration':name==='informatics-steps'?'steps':'solution',current.id);return;
   }
   else if(name==='hint'||name==='solution'){
-    if(help&&helpWasSolution===(name==='solution')&&(!informaticsView&&num!==10||name==='solution'||exerciseItem()?.hints>=current.steps)){help='';render();return;}
-    const result=await change(name,workId?{workId,itemId}:{taskId:current.id,variant:current.variant});
+    if(help&&helpWasSolution===(name==='solution')&&(!informaticsView||name==='solution'||exerciseItem()?.hints>=current.steps)){help='';render();return;}
+    const target=workId?{workId,itemId}:{taskId:current.id,variant:current.variant};
+    const result=num===10&&name==='solution'&&teacher()&&!lesson?{help:current.edit?.solution}:await change(name,target);
+    if(num===10&&name==='solution'&&result.help){
+      help=result.help;helpWasSolution=true;render();
+      $('.probability-solution')?.scrollIntoView({block:'nearest'});
+      return;
+    }
     if(num===21&&result.help){showWordSolution(result.help,result.storyPenalty);return;}
     if(num===1&&result.help&&window.OgeRecipes[current.id]){
       showStoryHelp('Разбор',result.help,result.storyPenalty,window.OgeStorySolutions[current.id]);return;
     }
-    if(num===10&&name==='solution'&&result.help){dialog('Весь разбор','<div class="full-solution">'+result.help+'</div>','reading-dialog');return;}
     help=result.help||'';helpWasSolution=name==='solution';
   }
   render();

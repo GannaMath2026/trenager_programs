@@ -13,6 +13,17 @@
   let identity;
   let published,geometryReviews={};
   let publishedKey;
+  let practice;
+  const practiceSession = localKey + ':practice';
+  const practiceKey = practiceSession + ':progress';
+
+  function startPractice() {
+    let apps = {};
+    try { apps = JSON.parse(localStorage.getItem(practiceKey) || '{}') || {}; } catch {}
+    practice = {info:{id:'guest-practice',name:'Свободная тренировка'},apps,bank:{},permissions:{}};
+    sessionStorage.setItem(practiceSession,'yes');
+    return identity = {role:'student',studentId:practice.info.id,practice:true};
+  }
 
   function script(src) {
     return new Promise((resolve,reject)=>{
@@ -62,7 +73,7 @@
       model=window.PlatformModel;
       if(pages){
         const code=sessionStorage.getItem(pageSession);
-        if(!code)return null;
+        if(!code)return sessionStorage.getItem(practiceSession)?startPractice():null;
         try{return await openPublished(code);}catch{sessionStorage.removeItem(pageSession);return null;}
       }
       openLocal();
@@ -70,7 +81,7 @@
         const response=await fetch('geometry-reviews.json',{cache:'no-store'});
         if(response.ok)geometryReviews=await response.json();
       }catch{}
-      return setIdentity();
+      return await setIdentity() || (sessionStorage.getItem(practiceSession)?startPractice():null);
     }
     if(!firebaseConfigured){
       throw new Error('По этому адресу нет готовой сборки GitHub Pages. Опубликуйте содержимое папки github-pages, включая index.html и assignments.json.');
@@ -89,7 +100,11 @@
       if(!email) return {confirmEmail:true};
       return finishEmail(email);
     }
-    try{return await setIdentity();}catch {await sdk.signOut(auth);return null;}
+    try{
+      const user=await setIdentity();
+      if(user||!sessionStorage.getItem(practiceSession))return user;
+      return window.PlatformAPI.practice();
+    }catch{await sdk.signOut(auth);return null;}
   }
   async function pupil(name,shared) {
     if(pages)return openPublished(name);
@@ -111,7 +126,7 @@
     if(!response.ok)throw new Error('Пока нет опубликованных назначений.');
     const index=await response.json();
     const payload=index.version===1&&await pagesData.open(index,code);
-    if(!payload)throw new Error('Проверьте код, который выдал учитель. Новый код работает после публикации ДЗ.');
+    if(!payload)throw new Error('Проверьте код, который выдал учитель. Новый код работает после публикации кабинета учителем.');
     published=payload;
     publishedKey='ege-pupil-progress:'+location.pathname.replace(/index\.html$/,'')+':'+payload.info.id;
     try{
@@ -157,13 +172,15 @@
     try{return await setIdentity();}catch {await sdk.signOut(auth);throw new Error('Этот адрес не добавлен в список учителей.');}
   }
   async function signout() {
+    sessionStorage.removeItem(practiceSession);
+    if(identity?.practice){practice=null;identity=null;return;}
     if(pages){sessionStorage.removeItem(pageSession);identity=null;published=null;return;}
     if(local) return cacheIdentity(null);
     await sdk.signOut(auth);
     identity=null;
   }
   function watch(onChange) {
-    if(local||pages||identity?.role!=='student') return () => {};
+    if(local||pages||identity?.practice||identity?.role!=='student') return () => {};
     const watchVersion=(...path)=>{
       let seen;
       return fsApi.onSnapshot(fsApi.doc(firebaseDb,...path),snapshot=>{
@@ -180,16 +197,22 @@
     const links=materials?.[num];
     return {tasks:links?tasks.map(task=>({...task,reviewLinks:links[task.id]?.links||[]})):tasks,reviewMaterials:links||{}};
   }
-  function pupilCatalog(num,record,bankState){
-    const available=new Set((record?.works||[]).filter(w=>w.visible&&w.state!=='draft').flatMap(w=>w.items.map(i=>i.taskId+"|"+i.variant)));
-    return model.catalog(num,false,bankState).filter(t=>available.has(t.id+"|"+t.variant));
+  function studentCatalog(num,bankState,record){
+    const assigned=new Set((record?.works||[]).filter(work=>work.visible&&work.state!=='draft')
+      .flatMap(work=>work.items.map(item=>item.taskId+'|'+item.variant)));
+    return model.catalog(num,false,bankState).filter(task=>(
+      task.variant==='original'&&(task.kind!=='a'||/^ФИПИ/i.test(task.source))
+    )||assigned.has(task.id+'|'+task.variant));
   }
-  function publishedCall(action,data){
-    const {info,apps,bank,permissions}=published;
+  function publishedCall(action,data,practiceMode=false){
+    const dataset=practiceMode?practice:published;
+    const {info,apps,bank,permissions}=dataset;
+    if(practiceMode&&(data.workId||data.variant&&data.variant!=='original'))
+      throw new Error('В свободной тренировке доступны только основные задачи.');
     const num=data.num;
     const bankState=bank[num];
     if(action==='overview')return {info,summary:Object.fromEntries(Object.entries(apps).map(([num,rec])=>[num,model.digest(rec)]))};
-    if(action==='catalog')return withReviews(num,window.OgeInformatics?.banks[num]?pupilCatalog(num,apps[num],bankState):model.catalog(num,false,bankState),published.geometryReviews);
+    if(action==='catalog')return withReviews(num,practiceMode||window.OgeInformatics?.banks[num]?studentCatalog(num,bankState,practiceMode?null:apps[num]):model.catalog(num,false,bankState),dataset.geometryReviews);
     const record=apps[num] ||= model.empty();
     const rules={autoCalc:permissions[num]?.autoCalc===true,penaltyErrors:permissions[num]?.penaltyErrors!==false};
     const project=()=>{
@@ -199,9 +222,9 @@
     };
     if(action==='read')return {info,record:project()};
     if(!['open','answer','hint','solution','assistance','native-progress','review-complete','favorite','task-flag'].includes(action))throw new Error('Доступно решение задач и скачивание отчёта.');
-    const result=model.apply(record,'student',num,action,data,{...info,...rules,bankState,reportOnly:true});
+    const result=model.apply(record,'student',num,action,data,{...info,...rules,bankState,reportOnly:!practiceMode});
     let stored=true;
-    try{localStorage.setItem(publishedKey,JSON.stringify(apps));}catch{stored=false;}
+    try{localStorage.setItem(practiceMode?practiceKey:publishedKey,JSON.stringify(apps));}catch{stored=false;}
     return {...result,record:project(),stored};
   }
   function importLegacy(db,payload){
@@ -287,6 +310,7 @@
   }
   async function call(action,data={}) {
     if(!identity) throw new Error('Войдите в приложение.');
+    if(identity.practice)return publishedCall(action,data,true);
     if(pages)return publishedCall(action,data);
     if(!local) return (await invoke({...data,action,requestId:crypto.randomUUID()})).data;
     const db=openLocal();
@@ -361,7 +385,7 @@
       const result=model.copyHomework(bucket[num]||model.empty(),targetRecord,num,data.workId,bankState);
       save();return result;
     }
-    if(action==='catalog') return {...withReviews(num,!serverTeacher&&window.OgeInformatics?.banks[num]?pupilCatalog(num,bucket[num],bankState):model.catalog(num,serverTeacher,bankState),geometryReviews),...(serverTeacher?{bankArchive:model.bankArchive(num,bankState)}:{})};
+    if(action==='catalog') return {...withReviews(num,!serverTeacher&&window.OgeInformatics?.banks[num]?studentCatalog(num,bankState,bucket[num]):model.catalog(num,serverTeacher,bankState),geometryReviews),...(serverTeacher?{bankArchive:model.bankArchive(num,bankState)}:{})};
     if(serverTeacher && ['bank-save','bank-archive','bank-delete','bank-restore'].includes(action)){
       model.editBank(num,bankState,action,data);save();return {};
     }
@@ -381,5 +405,8 @@
     return {...result,record:project()};
   }
 
-  window.PlatformAPI={get local(){return local;},get pages(){return pages;},localKey,start,pupil,google,sendEmail,finishEmail,signout,watch,call};
+  window.PlatformAPI={get local(){return local;},get pages(){return pages;},localKey,start,pupil,practice:async()=>{
+    if(!model){await script('platform-demo.js'+assetsVersion);model=window.PlatformModel;}
+    return startPractice();
+  },google,sendEmail,finishEmail,signout,watch,call};
 })();

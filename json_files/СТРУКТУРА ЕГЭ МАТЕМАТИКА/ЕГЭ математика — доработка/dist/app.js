@@ -205,13 +205,13 @@ function renderHeader() {
       if(num===17&&tab==='cards')nav+=action('Все факты','plan-scenes');
       if(teacher())nav+=action('Заниматься вместе','study-together')+action('Разрешения','permissions');
     }
-    if(num && record){
+    if(num && record && !identity.practice){
       const size=record.works.filter(outstanding).length;
       nav+=action((teacher()?'Работы':'ДЗ')+(size?' · '+size:''),'works','','primary'
         +(record.works.some(assignedHomework)?' assigned':'')+(tab==='works'||workId?' current':''))+reportShortcut();
     }
     if(teacher()) nav+=(api.local&&studentId?action('Принять отчёт','report-receive'):'')+action('Ученики','profiles')+(api.local?action('Сохранить прогресс'+(assignmentDrafts.size?' · '+assignmentDrafts.size:''),'save-pages','','primary'):'');
-    nav+='<span class="identity">'+h(teacher()?(lesson?'Занятие · '+info.name:'Учитель'):info?.name||'Ученик')+'</span>'+action('Выйти','exit','','quiet');
+    nav+='<span class="identity">'+h(teacher()?(lesson?'Занятие · '+info.name:'Учитель'):info?.name||'Ученик')+'</span>'+action(identity.practice?'Войти за ДЗ':'Выйти','exit','','quiet');
   } else if(api.local) nav='<span class="tag slate">Локальная версия</span>';
   nav='<a class="quiet" href="index.html">Главная</a>'+nav;
   $('#head').innerHTML='<div class="top"><div class="brand">'+title+'</div><nav aria-label="Основная навигация">'+nav+'</nav></div>';
@@ -240,9 +240,9 @@ function renderLogin() {
     return;
   }
   if(api.pages){
-    shell('<div class="login-layout"><section class="login-intro"><h1>ЕГЭ-ПРОФИЛЬ</h1><p>Войдите, чтобы увидеть свои домашние задания.</p></section>'
+    shell('<div class="login-layout"><section class="login-intro"><h1>ЕГЭ-ПРОФИЛЬ</h1><p>Войдите по коду учителя, чтобы увидеть свои домашние задания. Вы также можете открыть тренировку.</p></section>'
       +'<section class="panel login"><h2>Вход ученика</h2><form id="pupil-login"><label>Код для входа<input name="login" required autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" placeholder="Код, который выдал учитель"></label>'
-      +'<button class="primary">Войти</button></form></section></div>');
+      +'<button class="primary">Войти</button></form><hr>'+action('Тренироваться без кода','free-practice')+'</section></div>');
     return;
   }
   shell('<div class="login-layout"><section class="login-intro"><h1>ЕГЭ-ПРОФИЛЬ</h1><p>Откройте нужный номер задания. В каждом тренажёре — свои домашние работы и прогресс.</p></section>'
@@ -250,7 +250,7 @@ function renderLogin() {
     +(api.local?'<p class="note">Для пробы введите <b>Маша-17</b>.</p>':'<label class="inline"><input name="shared" type="checkbox"> Чужое устройство</label>')
     +'<button class="primary">Войти</button></form><hr><h2>Вход учителя</h2><div class="actions">'
     +action(api.local?'Войти в пробный режим':'Войти через Google','google','','quiet')
-    +(!api.local?action('Получить ссылку на почту','email'): '')+'</div></section></div>');
+    +(!api.local?action('Получить ссылку на почту','email'): '')+'</div><hr>'+action('Тренироваться без кода','free-practice')+'</section></div>');
 }
 function pupilSelect() {
   if(!teacher())return '';
@@ -261,7 +261,7 @@ function pupilSelect() {
 }
 function renderHome() {
   const due=Object.values(summary).reduce((n,r)=>n+(r.count||0),0);
-  shell('<div class="hero"><div>'+title('Выберите номер задания', teacher()?'Откройте тренажёр и назначьте ДЗ на карточках.':'Внутри каждого номера доступны тренировка и отдельное ДЗ.')+'</div>'
+  shell('<div class="hero"><div>'+title('Выберите номер задания', teacher()?'Откройте тренажёр и назначьте ДЗ на карточках.':identity.practice?'Выберите номер для самостоятельной тренировки.':'Внутри каждого номера доступны тренировка и отдельное ДЗ.')+'</div>'
     +(due?'<span class="tag assigned">Назначено работ · '+due+'</span>':'')+'</div>'+pupilSelect()
     +[1,2].map(part=>'<section class="catalog-part"><h2>Часть '+part+'</h2><div class="number-grid">'+apps.filter(entry=>(entry.num<=12?1:2)===part).map(entry=>{
       const s=summary[entry.num];
@@ -271,10 +271,10 @@ function renderHome() {
         + (entry.file?'<a href="#n='+entry.num+'" data-action="trainer" data-value="'+entry.num+'">':'<div aria-disabled="true">')
         +'<span class="number-mark">'+String(entry.num).padStart(2,'0')+'</span><h2>'+h(entry.name)+'</h2>'
         +'<span class="number-foot">'+(!entry.file?'Тренажёра пока нет':label?tag(label)+(s.count?' <span>Работ: '+s.count+'</span>':''):entry.count+' задач')+'</span>'
-        +(entry.file?'</a><div class="number-actions actions">'
+        +(entry.file?(identity.practice?'</a>':'</a><div class="number-actions actions">'
           +action(teacher()?'Работы':'ДЗ','overview-works',entry.num)
           +action('Отчёт учителю','report-list',entry.num)
-          +'</div>':'</div>')+'</article>';
+          +'</div>'):'</div>')+'</article>';
     }).join('')+'</div></section>').join(''));
 }
 const statusPairs=[['home','ДЗ','Не ДЗ'],['favorite','Избранное','Не избранное'],['solved','Решено','Не решено']];
@@ -1744,6 +1744,7 @@ async function handle(name,value) {
   }
   else if(name==='google') await initialize(await api.google());
   else if(name==='email'){dialog('Вход по почте','<form id="email-form"><label>Email учителя<input name="email" type="email" required></label><button class="primary">Отправить ссылку</button></form>');return;}
+  else if(name==='free-practice'){await initialize(await api.practice());}
   else if(name==='exit'){assignmentDrafts.clear();await api.signout();await initialize(null);}
   else if(name==='card-status'){
     const [key,choice]=value.split('|');

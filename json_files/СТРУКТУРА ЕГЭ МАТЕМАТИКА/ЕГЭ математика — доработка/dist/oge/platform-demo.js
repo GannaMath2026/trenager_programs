@@ -192,6 +192,13 @@ function question(num, item, teacher = false, bankState) {
     delete safe.realEge;
     if(v.provenance)safe.provenance=v.provenance;else delete safe.provenance;
   }
+  if(num===10){
+    safe.question=v.question.split(/(<(?:[^>"']|"[^"]*"|'[^']*')+>|&(?:#\d+|#x[0-9a-f]+|[a-z][a-z0-9]*);|\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\])/gi).map((part,index)=>{
+      if(index%2===0)return part.replace(/[−+]?\d+(?:[,.]\d+)?/g,number=>'<strong>'+number+'</strong>');
+      if(part.startsWith('\\(')||part.startsWith('\\['))return part.replace(/-?\d+(?:(?:\{,\}|\.)\d+)?/g,number=>'{\\mathbf{'+number+'}}');
+      return part;
+    }).join('');
+  }
   if(num===21){
     safe.wordSheet=wordSheet(v.solution);
     safe.question=v.question.split(/(<[^>]+>|\\\([\s\S]*?\\\))/).map((part,index)=>{
@@ -396,9 +403,11 @@ function apply(rec, role, num, action, data, info, now=Date.now()) {
     item=w.items.find(i=>i.id===data.itemId);
     if(!item||(!item.done&&!visibleTask(num,item.taskId,info.bankState))) fail('Задача недоступна.');
   } else {
-    if(isInformatics(num)&&role==='student'&&!info.withTeacher)fail('Откройте назначенное домашнее задание.');
     const t=visibleTask(num,data.taskId,info.bankState);
     const variant=data.variant||'original';
+    if(isInformatics(num)&&role==='student'&&!info.withTeacher&&(
+      variant!=='original'||t?.kind==='a'&&!/^ФИПИ/i.test(t.source)
+    ))fail('Этот вариант доступен в назначенном ДЗ или на занятии с учителем.');
     if(!t?.variants[variant]||t.variants[variant].legacy) fail('Задача недоступна.');
     const key=variant==='original'?t.id:t.id+'|'+variant;
     item=rec.practice[key] ||= itemFor(num,t.id,variant,t.id,now,info.bankState);
@@ -416,14 +425,14 @@ function apply(rec, role, num, action, data, info, now=Date.now()) {
     item.storyPenalty=w.id;
   };
   if(action==='open') return {question:question(num,item,false,info.bankState)};
-  if([1,105].includes(num) && (action==='assistance'||action==='solution') && (!w||w.state==='assigned'||item.done)){
+  if(([1,105,106].includes(num) && (action==='assistance'||action==='solution')||num===106&&action==='hint') && (!w||w.state==='assigned'||item.done)){
     if(action==='solution'&&!v.solution)fail('Разбор недоступен.');
     if(!item.done){
       item.hints=Math.max(1,item.hints);item.touchedAt=now;
       if(action==='solution')item.usedSolution=true;
       addHomeworkPenalty();
     }
-    return {help:action==='solution'?v.solution:'',storyPenalty:Boolean(independentHomework&&item.storyPenalty)};
+    return {help:action==='solution'?v.solution:action==='hint'?v.hints[0]||'':'',storyPenalty:Boolean(independentHomework&&item.storyPenalty)};
   }
   if(num===1&&action==='answer'&&item.done&&Array.isArray(data.storyCells)){
     const cells=data.storyCells;
