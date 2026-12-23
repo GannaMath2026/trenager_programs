@@ -22,7 +22,7 @@ function openBrowser() {
 const server = http.createServer(async (req, res) => {
   try {
     const requested = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
-    if(requested==='/__export-pages'&&req.method==='POST'){
+    if(['/__export-pages','/__export-oge-pages'].includes(requested)&&req.method==='POST'){
       const localHosts=['127.0.0.1:'+port,'localhost:'+port];
       if(!localHosts.includes(req.headers.host)||req.headers.origin!=='http://'+req.headers.host||
         req.headers['content-type']!=='application/json'){
@@ -38,7 +38,7 @@ const server = http.createServer(async (req, res) => {
           if(length>24*1024*1024){res.writeHead(413).end();return;}
           chunks.push(chunk);
         }
-        await writePages(root,pagesOutput,JSON.parse(Buffer.concat(chunks).toString('utf8')));
+        const oge=requested==='/__export-oge-pages';await writePages(oge?path.join(root,'oge'):root,oge?path.join(pagesOutput,'oge'):pagesOutput,JSON.parse(Buffer.concat(chunks).toString('utf8')));
         res.writeHead(204).end();
       }catch(error){
         console.error('Ошибка сборки GitHub Pages:',error.message);

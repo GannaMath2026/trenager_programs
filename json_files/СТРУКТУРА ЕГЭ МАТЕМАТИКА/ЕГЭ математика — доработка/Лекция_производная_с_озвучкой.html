@@ -28,7 +28,7 @@
 <body>
 <div class="app">
 <div class="top"><div class="title">Производная</div><div class="sub">предел → производная → график → интеграл → ЕГЭ</div>
-<div class="bar"><button id="auto" class="primary">▶ Авто</button><select id="spd"><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><label><input type="checkbox" id="lec"> режим лекции</label><span id="zb" class="zb"></span></div></div>
+<div class="bar"><button id="auto" class="primary">▶ Авто</button><select id="spd"><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1">1×</option><option value="1.5">1.5×</option><option value="2" selected>2×</option></select><label><input type="checkbox" id="lec"> режим лекции</label><span id="zb" class="zb"></span></div></div>
 <div class="layout"><aside class="menu" id="menu"></aside><main>
 
 <section class="scene active" data-title="1. Функция — или нет?" data-q="Нарисуйте на доске кривую, которая НЕ может быть графиком функции. Подсказка: вертикальная линейка.">
@@ -69,7 +69,7 @@
 </section>
 
 <section class="scene" data-title="8. Знак производной" data-q="Производная — «светофор» для функции: f′>0 — идёт вверх. Где у f горки и ямки, глядя только на нижний график?">
-<div class="head"><span class="tag">СЛЕДСТВИЕ</span><h1>f(x)=x³−3x и её производная f′(x)=3x²−3</h1><div class="theory">Красное — функция возрастает (f′&gt;0), синее — убывает (f′&lt;0). В нулях f′ смена знака — экстремум.</div></div>
+<div class="head"><span class="tag">СЛЕДСТВИЕ</span><h1>f(x)=x³−3x и её производная f′(x)=3x²−3</h1><div class="theory">Зелёное — функция возрастает (f′&gt;0), красное — убывает (f′&lt;0). В нулях f′ смена знака — экстремум.</div></div>
 <div class="dual"><div class="stage"><b>f(x)</b><canvas id="c8f"></canvas></div><div class="stage"><b>f′(x)</b><canvas id="c8d"></canvas></div></div>
 <div class="controls">x₀: <input id="r8" type="range" min="-3" max="3" step=".01" value="-2.5"><span id="i8" class="pill"></span></div>
 </section>
@@ -114,7 +114,7 @@
 </section>
 
 <section class="scene" data-title="16. Правила: произведение, частное, сложная" data-q="Производная произведения — не произведение производных! Проверим: совпадёт ли формула с наклоном касательной?">
-<div class="head"><span class="tag">ПРАВИЛА</span><h1>Правила дифференцирования — проверяем наклоном</h1><div class="theory">Выберите функцию. Жёлтый график — f, красная/синяя касательная — её наклон, голубой график — производная <b>по формуле</b>. Точка на нём должна совпасть с наклоном касательной.</div><div class="formula" id="f16"></div></div>
+<div class="head"><span class="tag">ПРАВИЛА</span><h1>Правила дифференцирования — проверяем наклоном</h1><div class="theory">Выберите функцию. Жёлтый график — f, зелёная или красная касательная — её наклон, голубой график — производная <b>по формуле</b>. Точка на нём должна совпасть с наклоном касательной.</div><div class="formula" id="f16"></div></div>
 <div class="stage"><div class="controls"><span id="b16"></span></div><div class="dual"><canvas id="c16f"></canvas><canvas id="c16d"></canvas></div><div class="controls">x₀: <input id="r16" type="range" min="-3" max="3" step=".01" value="1"><span id="i16" class="pill"></span></div></div>
 </section>
 
@@ -144,12 +144,12 @@ window.addEventListener('resize',drawCur);
 document.addEventListener('keydown',e=>{if(e.target!==document.body)return;if(e.key===' '){e.preventDefault();$('auto').click()}else if(e.key==='ArrowRight')show(idx+1);else if(e.key==='ArrowLeft')show(idx-1)});
 
 /* ---------- авто-режим: сам двигает главный ползунок сцены ---------- */
-let au=0,ph=0,cyc=0,lt=0;
-function tick(now){if(!au)return;const c=CFG[idx];ph+=(now-lt)/1000*(+$('spd').value)/c.d;lt=now;const per=c.m==='pp'?2:1.25,cy=Math.floor(ph/per);cyc=cy;const p=ph%per,u=c.m==='pp'?(p<1?p:2-p):Math.min(1,p),el=$(c.el);el.value=+el.min+(el.max-el.min)*u;el.oninput&&el.oninput();au=requestAnimationFrame(tick)}
+let lecturePaused8=false;let au=0,ph=0,cyc=0,lt=0;
+function tick(now){if(!au)return;if(lecturePaused8){lt=now;au=requestAnimationFrame(tick);return}const c=CFG[idx];ph+=(now-lt)/1000*(+$('spd').value)/c.d;lt=now;const per=1.25,cy=Math.floor(ph/per);cyc=cy;const p=ph%per,u=Math.min(1,p),el=$(c.el);el.value=+el.min+(el.max-el.min)*u;el.oninput&&el.oninput();au=requestAnimationFrame(tick)}
 function startAuto(){if(!CFG[idx])return;ph=0;cyc=0;lt=performance.now();au=requestAnimationFrame(tick);$('auto').textContent='⏸ Стоп'}
 function stopAuto(){cancelAnimationFrame(au);au=0;$('auto').textContent='▶ Авто'}
 $('auto').onclick=()=>au?stopAuto():startAuto();
-function tw(el,a,b,ms){const t0=performance.now();(function f(n){const u=Math.min(1,(n-t0)/ms);el.value=a+(b-a)*u;el.oninput&&el.oninput();if(u<1)requestAnimationFrame(f)})(t0)}
+function tw(el,a,b,ms){let last=performance.now(),elapsed=0;(function f(n){if(!lecturePaused8)elapsed+=Math.max(0,Math.min(100,n-last));last=n;const u=Math.min(1,elapsed/ms);el.value=a+(b-a)*u;el.oninput&&el.oninput();if(u<1)requestAnimationFrame(f)})(last)}
 function mkB(id,names,cb){const el=$(id),set=(i,u)=>{[...el.children].forEach((c,j)=>c.classList.toggle('primary',j===i));cb(i,u)};names.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>set(i,true);el.appendChild(b)});el.children[0].classList.add('primary');return set}
 const reg=(i,d,c)=>{D[i]=d;if(c)CFG[i]=c};
 
@@ -168,7 +168,7 @@ function sg(p,a,b,c,d,col='#fff',w=2,dash=[]){const g=p.g;g.save();g.strokeStyle
 function dt(p,x,y,col='#fff',r=6,open){const g=p.g;g.beginPath();g.arc(p.X(x),p.Y(y),r,0,7);if(open){g.fillStyle='#091017';g.fill();g.strokeStyle=col;g.lineWidth=2.5;g.stroke()}else{g.fillStyle=col;g.fill()}}
 function tx(p,s,x,y,col='#fff',sz=14,dx=0,dy=0){p.g.fillStyle=col;p.g.font='bold '+(sz*FS)+'px Arial';p.g.fillText(s,p.X(x)+dx,p.Y(y)+dy)}
 const der=(f,x)=>{const h=1e-5*Math.max(1,Math.abs(x)),a=f(x-h),b=f(x+h);return Number.isFinite(a)&&Number.isFinite(b)?(b-a)/(2*h):NaN};
-const kc=k=>k>1e-9?'#ff6262':k<-1e-9?'#55aaff':'#fff';
+const kc=k=>k>1e-9?'#83e75d':k<-1e-9?'#ff6572':'#fff';
 function tg(p,f,x,len){const y=f(x),k=der(f,x);if(!Number.isFinite(y)||!Number.isFinite(k))return NaN;sg(p,x-len,y-k*len,x+len,y+k*len,kc(k),3);dt(p,x,y);return k}
 const proj=(p,x,y,col='#fff')=>{sg(p,x,y,x,0,col,1.5,[6,5]);sg(p,x,y,0,y,col,1.5,[6,5])};
 
@@ -188,7 +188,7 @@ reg(1,()=>{const[n,f,v,note]=B[bi],u=+$('r2').value,p=P($('c2'),...v),xe=v[0]+(v
 
 /* ---------- 3. предел ---------- */
 reg(2,()=>{const s=+$('r3').value,d=2*10**(-4*s),f=x=>(x*x-1)/(x-1),p=P($('c3'),-1,3,-1,5);cv(p,f,'#ffd84d');dt(p,1,2,'#ffd84d',7,true);sg(p,-1,2,3,2,'#65d59e66',1.5,[4,6]);tx(p,'предел = 2',-.9,2,'#65d59e',13,0,-6);
-[-1,1].forEach(q=>{const x=1+q*d,y=f(x),col=q<0?'#ff6262':'#55aaff';proj(p,x,y,col);dt(p,x,y,col,6)});
+[-1,1].forEach(q=>{const x=1+q*d,y=f(x),col=q<0?'#83e75d':'#ff6572';proj(p,x,y,col);dt(p,x,y,col,6)});
 $('i3').innerHTML='d = '+fmt(d)+' &nbsp; f(1−d) = '+f(1-d).toFixed(6)+' &nbsp; f(1+d) = '+f(1+d).toFixed(6)+' &nbsp; ⇒ f → 2, хотя f(1) не существует'},{el:'r3',m:'loop',d:12});
 
 /* ---------- 4. замечательные пределы ---------- */
@@ -201,7 +201,7 @@ const s4=mkB('b4',L4.map(l=>l.n),i=>{l4=i;D[3]()});
 mkB('b4m',['Показ 1: график дроби → предельное значение','Показ 2: функция и «двойник» вместе → лупа'],i=>{md4=i;$('r4').value=0;D[3]()});
 reg(3,()=>{const m=L4[l4],u=+$('r4').value,c=m.c,G=x=>c*m.Dn(x),a=Math.min(1,u/.3),z=Math.max(0,(u-.3)/.7),w=2.8*10**(-3.6*z),cn=$('c4'),f=t=>m.N(t)/m.Dn(t);setH($('f4'),'\\(\\displaystyle '+m.t+'\\)');let p,box;
 if(!md4){const span=w*.857,cy=c+.3*w/2.8;p=P(cn,-w/2,w/2,cy-span/2,cy+span/2);cv(p,f);sg(p,-w/2,c,w/2,c,'#65d59e',1.5,[6,6]);dt(p,0,c,'#ffd84d',7,true);box=[-.3,.3,c-.3,c+.3];
-[-1,1].forEach(q=>{const x=q*.4*w,col=q<0?'#ff6262':'#55aaff';if(Number.isFinite(f(x))){proj(p,x,f(x),col);dt(p,x,f(x),col)}});const x=.4*w;
+[-1,1].forEach(q=>{const x=q*.4*w,col=q<0?'#83e75d':'#ff6572';if(Number.isFinite(f(x))){proj(p,x,f(x),col);dt(p,x,f(x),col)}});const x=.4*w;
 $('i4').innerHTML=z<=0?'1) весь график дроби. Где «проблема»? В точке x=0 — дробь не определена (дырка)':'2) приближаем: x = ±'+fmt(x)+' &nbsp; f(−x) = '+f(-x).toFixed(7)+' &nbsp; f(x) = '+f(x).toFixed(7)+' → '+fmt(c)}
 else{const h=Math.abs(G(w/2)),yL=[m.ev?-.25*h:-1.4*h,1.4*h],y0=m.yv[0]*(1-z)+yL[0]*z,y1=m.yv[1]*(1-z)+yL[1]*z;p=P(cn,-w/2,w/2,y0,y1);p.g.setLineDash([12,9]);cv(p,G,'#55aaff',6,undefined,undefined,500);p.g.setLineDash([]);cv(p,m.N,'#ffd84d',2.5,undefined,undefined,500);dt(p,0,0,'#fff',5);const hh=Math.abs(G(.3));box=[-.3,.3,m.ev?-.25*hh:-1.4*hh,1.4*hh];
 $('i4').innerHTML=z<=0?'1) оба графика целиком. Они похожи только возле x=0':'2) лупа ×'+Math.round(2.8/w)+' &nbsp; на краю: '+m.N(w/2).toExponential(3)+' и '+G(w/2).toExponential(3)+' &nbsp; отношение = '+(m.N(w/2)/G(w/2)).toFixed(6)}
@@ -250,8 +250,8 @@ reg(6,()=>{const[,t,L,f,d]=PF[pf],r=+$('r7').value,n=Math.min(L.length,Math.floo
 $('i7').textContent=f&&n===L.length?'числом, x=1,3: (f(x+h)−f(x))/h при h=0,0001 → '+fmt((f(1.3001)-f(1.3))/1e-4)+'; формула → '+fmt(d(1.3)):''},{el:'r7',m:'loop',d:14});s7(0);
 
 /* ---------- 8. знак производной ---------- */
-reg(7,()=>{const f=x=>x**3-3*x,d=x=>3*x*x-3,x0=+$('r8').value,a=P($('c8f'),-3,3,-6,6),b=P($('c8d'),-3,3,-4,10);const z=b.Y(0);b.g.fillStyle='rgba(255,70,70,.12)';b.g.fillRect(48,10,b.w-68,Math.max(0,z-10));b.g.fillStyle='rgba(70,140,255,.14)';b.g.fillRect(48,z,b.w-68,b.h-32-z);
-cv(a,f,'#ff6262',3.5,-3,-1);cv(a,f,'#55aaff',3.5,-1,1);cv(a,f,'#ff6262',3.5,1,3);cv(b,d,'#9cc8ff');[-1,1].forEach(x=>{dt(a,x,f(x),'#fff',7);dt(b,x,0,'#fff',6)});tx(a,'max',-1,f(-1),'#fff',13,-12,-12);tx(a,'min',1,f(1),'#fff',13,-12,22);
+reg(7,()=>{const f=x=>x**3-3*x,d=x=>3*x*x-3,x0=+$('r8').value,a=P($('c8f'),-3,3,-6,6),b=P($('c8d'),-3,3,-4,10);const z=b.Y(0);b.g.fillStyle='rgba(102,219,66,.22)';b.g.fillRect(48,10,b.w-68,Math.max(0,z-10));b.g.fillStyle='rgba(252,88,103,.22)';b.g.fillRect(48,z,b.w-68,b.h-32-z);
+cv(a,f,'#83e75d',3.5,-3,-1);cv(a,f,'#ff6572',3.5,-1,1);cv(a,f,'#83e75d',3.5,1,3);cv(b,d,'#83e75d',3,-3,-1);cv(b,d,'#ff6572',3,-1,1);cv(b,d,'#83e75d',3,1,3);[-1,1].forEach(x=>{dt(a,x,f(x),'#fff',7);dt(b,x,0,'#fff',6)});tx(a,'max',-1,f(-1),'#fff',13,-12,-12);tx(a,'min',1,f(1),'#fff',13,-12,22);
 const k=tg(a,f,x0,.7);sg(b,x0,0,x0,d(x0),'#fff',1.5,[6,5]);sg(b,-3,d(x0),x0,d(x0),'#fff',1.5,[6,5]);dt(b,x0,d(x0),kc(k),7);
 $('i8').textContent='x₀='+fmt(x0)+' · f′(x₀)='+fmt(k)+' · '+(k>1e-6?'f возрастает ↗':k<-1e-6?'f убывает ↘':'касательная горизонтальна — экстремум!')},{el:'r8',m:'pp',d:12});
 
@@ -267,10 +267,10 @@ reg(8,()=>{const pr=PR[pi9],r=+$('r9').value,m=Math.min(7,Math.floor(r)+1),v=pr.
 pr.va.forEach(a=>sg(p,a,v[2],a,v[3],m>=6?'#65d59e':'#7e8c99',2,[8,6]));out.push('1. ОДЗ: '+pr.odz);
 if(m>=2)out.push('2. \\(f^\\prime(x)='+pr.df+'\\)');
 if(m>=3){pr.cr.forEach(c=>{sg(p,c,v[2],c,v[3],'#ffffff66',1.5,[3,5]);dt(p,c,0,'#fff',5)});out.push('3. f′(x)=0 ⇒ x = '+pr.cr.map(fmt).join('; ')+(pr.va.length?' · f′ не существует при x='+pr.va.join(','):''))}
-if(m>=4){const E=[-Infinity,...pts,Infinity],L=[];for(let i=0;i<E.length-1;i++){const a=E[i],b=E[i+1],mid=a===-Infinity?b-1:b===Infinity?a+1:(a+b)/2;if(!Number.isFinite(pr.f(mid)))continue;const k=der(pr.f,mid);L.push('('+IE(a)+'; '+IE(b)+'): '+(k>0?'f′ > 0 ↗':'f′ < 0 ↘'));tx(p,k>0?'↗':'↘',mid,v[2]+(v[3]-v[2])*.1,k>0?'#ff6262':'#55aaff',30,-10,0)}out.push('4. Знаки f′:<br>'+L.join('<br>'))}
-if(m>=5){const ex=[];pr.cr.forEach(c=>{const l=der(f,c-1e-3),q=der(f,c+1e-3),y=f(c);if(l*q<0){const mx=l>0;dt(p,c,y,mx?'#ff6262':'#55aaff',8);tx(p,(mx?'max':'min')+' ('+fmt(c)+'; '+fmt(y)+')',c,y,'#fff',13,10,mx?-12:22);ex.push((mx?'max':'min')+' при x='+fmt(c)+', f='+fmt(y))}});out.push('5. Экстремумы: '+(ex.join('; ')||'нет'))}
+if(m>=4){const E=[-Infinity,...pts,Infinity],L=[];for(let i=0;i<E.length-1;i++){const a=E[i],b=E[i+1],mid=a===-Infinity?b-1:b===Infinity?a+1:(a+b)/2;if(!Number.isFinite(pr.f(mid)))continue;const k=der(pr.f,mid);L.push('('+IE(a)+'; '+IE(b)+'): '+(k>0?'f′ > 0 ↗':'f′ < 0 ↘'));tx(p,k>0?'↗':'↘',mid,v[2]+(v[3]-v[2])*.1,k>0?'#83e75d':'#ff6572',30,-10,0)}out.push('4. Знаки f′:<br>'+L.join('<br>'))}
+if(m>=5){const ex=[];pr.cr.forEach(c=>{const l=der(f,c-1e-3),q=der(f,c+1e-3),y=f(c);if(l*q<0){const mx=l>0;dt(p,c,y,mx?'#83e75d':'#ff6572',8);tx(p,(mx?'max':'min')+' ('+fmt(c)+'; '+fmt(y)+')',c,y,'#fff',13,10,mx?-12:22);ex.push((mx?'max':'min')+' при x='+fmt(c)+', f='+fmt(y))}});out.push('5. Экстремумы: '+(ex.join('; ')||'нет'))}
 if(m>=6){const t=pr.va.map(a=>'x = '+a);if(pr.as){const[k,b]=pr.as;sg(p,v[0],k*v[0]+b,v[1],k*v[1]+b,'#65d59e',2,[8,6]);t.push('y = '+(k?'x':'0'))}out.push('6. Асимптоты (зелёный пунктир): '+(t.join('; ')||'нет'))}
-if(m>=7){const pg=Math.max(0,Math.min(1,r-6)),N=600;for(let i=0;i<N*pg;i++){const a=v[0]+(v[1]-v[0])*i/N,b=v[0]+(v[1]-v[0])*(i+1)/N,ya=f(a),yb=f(b);if(!Number.isFinite(ya)||!Number.isFinite(yb)||Math.abs(p.Y(ya)-p.Y(yb))>p.h/2)continue;sg(p,a,ya,b,yb,der(f,(a+b)/2)>0?'#ff6262':'#55aaff',4)}out.push('7. Собираем график: ↗ красным, ↘ синим')}
+if(m>=7){const pg=Math.max(0,Math.min(1,r-6)),N=600;for(let i=0;i<N*pg;i++){const a=v[0]+(v[1]-v[0])*i/N,b=v[0]+(v[1]-v[0])*(i+1)/N,ya=f(a),yb=f(b);if(!Number.isFinite(ya)||!Number.isFinite(yb)||Math.abs(p.Y(ya)-p.Y(yb))>p.h/2)continue;sg(p,a,ya,b,yb,der(f,(a+b)/2)>0?'#83e75d':'#ff6572',4)}out.push('7. Собираем график: ↗ зелёным, ↘ красным')}
 setH($('s9'),out.map(t=>'<div class="step">'+t+'</div>').join(''))},{el:'r9',m:'loop',d:30,w:()=>s9((pi9+1)%PR.length)});
 
 /* ---------- 10. ЕГЭ ---------- */
@@ -279,9 +279,9 @@ function gen(){const t=ri(0,2);if(t<2){let ys;do{ys=[];let s=R()<.5?1:-1;for(let
 else{const m=ri(-2,2),n=ri(-3,-1),j=(R()<.5?-1:1)*ri(1,3);T={t,m,n,j,x0:m+2*j,ans:j};$('q10').innerHTML='На рисунке изображены график функции y = f(x) и касательная к нему в точке с абсциссой x₀. Найдите значение производной f′(x₀).'}
 $('r10').value=0;$('a10').value='';$('v10').textContent='';$('v10').className=''}
 const yi=(ys,x)=>{const i=Math.max(0,Math.min(9,Math.floor(x+5)));return ys[i]+(ys[i+1]-ys[i])*(x+5-i)};
-reg(9,()=>{if(!T)gen();const r=+$('r10').value;if(T.t<2){const p=P($('c10'),-6,6,-5,5,[1,1]),ys=T.ys,xs=-5+10*r;for(let x=-5;x<xs;x+=.1){const y=yi(ys,x);p.g.fillStyle=y>0?'rgba(255,98,98,.28)':'rgba(85,170,255,.28)';p.g.fillRect(p.X(x),p.Y(Math.max(y,0)),p.X(x+.1)-p.X(x)+1,Math.abs(p.Y(y)-p.Y(0)))}
+reg(9,()=>{if(!T)gen();const r=+$('r10').value;if(T.t<2){const p=P($('c10'),-6,6,-5,5,[1,1]),ys=T.ys,xs=-5+10*r;for(let x=-5;x<xs;x+=.1){const y=yi(ys,x);p.g.fillStyle=y>0?'rgba(102,219,66,.30)':'rgba(252,88,103,.30)';p.g.fillRect(p.X(x),p.Y(Math.max(y,0)),p.X(x+.1)-p.X(x)+1,Math.abs(p.Y(y)-p.Y(0)))}
 ys.forEach((y,i)=>{if(i<10)sg(p,i-5,y,i-4,ys[i+1],'#ffd84d',3.5)});ys.forEach((y,i)=>dt(p,i-5,y,'#ffd84d',4));const B_=[-5];ys.slice(1).forEach((y,i)=>{if(ys[i]*y<0){const xr=i-5+ys[i]/(ys[i]-y);B_.push(xr);if(xr<=xs){const mx=ys[i]>0;dt(p,xr,0,'#fff',6);tx(p,mx?'max':'min',xr,0,'#fff',14,-14,mx?-12:24)}}});B_.push(5);
-B_.slice(1).forEach((b,i)=>{const a=B_[i],mid=(a+b)/2;if(mid<=xs)tx(p,yi(ys,mid)>0?'↗':'↘',mid,4.2,yi(ys,mid)>0?'#ff6262':'#55aaff',30,-10,0)});if(r>0)sg(p,xs,-5,xs,5,'#fff',1.5,[4,5])}
+B_.slice(1).forEach((b,i)=>{const a=B_[i],mid=(a+b)/2;if(mid<=xs)tx(p,yi(ys,mid)>0?'↗':'↘',mid,4.2,yi(ys,mid)>0?'#83e75d':'#ff6572',30,-10,0)});if(r>0)sg(p,xs,-5,xs,5,'#fff',1.5,[4,5])}
 else{const p=P($('c10'),-8,8,-5,10,[1,1]),{m,n,j,x0}=T,f=x=>(x-m)**2/4+n,y0=j*j+n;cv(p,f);sg(p,-8,y0-j*(x0+8),8,y0+j*(8-x0),'#ff6262',3);sg(p,x0,y0,x0,0,'#fff',1.5,[5,5]);dt(p,x0,y0,'#fff',7);tx(p,'x₀',x0,0,'#fff',14,4,-8);
 if(r>.1){sg(p,x0,y0,x0+1,y0,'#fff',2.5);tx(p,'Δx = 1',x0+.1,y0,'#fff',14,0,18)}if(r>.4){sg(p,x0+1,y0,x0+1,y0+j,'#fff',2.5);tx(p,'Δy = '+j,x0+1,y0+j/2,'#ffd84d',14,8,0)}if(r>.8)tx(p,'f′(x₀) = Δy/Δx = '+j,-7.5,9,'#65d59e',18)}},{el:'r10',m:'loop',d:12,w:()=>{gen();D[9]()}});
 $('n10').onclick=()=>{gen();D[9]()};
@@ -292,7 +292,7 @@ const N=101,xsG=Array.from({length:N},(_,i)=>-5+i/10);let G=xsG.map(x=>2.5*Math.
 const PS=[['f′ = cos x',x=>2.5*Math.cos(x)],['f′ = x²/3 − 2',x=>x*x/3-2],['f′ = 2sin 2x',x=>2*Math.sin(2*x)],['чистый лист',()=>0]];
 const s11=mkB('b11',PS.map(p=>p[0]),(i,u)=>{G=xsG.map(PS[i][1]);$('r11').value=i===3?1:0;if(u&&i<3)tw($('r11'),0,1,3500);D[10]()});
 function d11(){const r=+$('r11').value,n=Math.round(r*(N-1)),F=[0];for(let i=1;i<N;i++)F.push(F[i-1]+(G[i]+G[i-1])*.05);let lo=Math.min(-3,...F)-.5,hi=Math.max(3,...F)+.5;
-const a=P($('c11a'),-5,5,-4,4,[1,1]),b=P($('c11b'),-5,5,lo,hi);for(let i=1;i<=n;i++){const c=G[i]+G[i-1]>0?'#ff6262':'#55aaff';sg(a,xsG[i-1],G[i-1],xsG[i],G[i],c,3.5);sg(b,xsG[i-1],F[i-1],xsG[i],F[i],c,3.5);if(G[i-1]*G[i]<0){const t=G[i-1]/(G[i-1]-G[i]),xr=xsG[i-1]+t*.1,fy=F[i-1]+(F[i]-F[i-1])*t,mx=G[i-1]>0;dt(a,xr,0,'#fff',6);dt(b,xr,fy,'#fff',7);tx(b,mx?'max':'min',xr,fy,'#fff',14,-14,mx?-12:24)}}}
+const a=P($('c11a'),-5,5,-4,4,[1,1]),b=P($('c11b'),-5,5,lo,hi);for(let i=1;i<=n;i++){const c=G[i]+G[i-1]>0?'#83e75d':'#ff6572';sg(a,xsG[i-1],G[i-1],xsG[i],G[i],c,3.5);sg(b,xsG[i-1],F[i-1],xsG[i],F[i],c,3.5);if(G[i-1]*G[i]<0){const t=G[i-1]/(G[i-1]-G[i]),xr=xsG[i-1]+t*.1,fy=F[i-1]+(F[i]-F[i-1])*t,mx=G[i-1]>0;dt(a,xr,0,'#fff',6);dt(b,xr,fy,'#fff',7);tx(b,mx?'max':'min',xr,fy,'#fff',14,-14,mx?-12:24)}}}
 reg(10,d11,{el:'r11',m:'loop',d:14,w:()=>s11(Math.floor(R()*3))});
 const c11a=$('c11a');const pos=e=>{const r=c11a.getBoundingClientRect();return[-5+(e.clientX-r.left-48)/(r.width-68)*10,-4+(r.height-32-(e.clientY-r.top))/(r.height-48)*8]};
 function mv(e){const[x,y]=pos(e),i=Math.round((x+5)*10);if(i<0||i>=N)return;const yy=Math.max(-4,Math.min(4,y));if(last>=0&&Math.abs(i-last)>1)for(let j=Math.min(i,last);j<=Math.max(i,last);j++)G[j]=G[last]+(yy-G[last])*(j-last)/(i-last);G[i]=yy;last=i;$('r11').value=1;d11()}
@@ -345,7 +345,7 @@ const s17=mkB('b17',M17.map(m=>m.n),i=>{m17=i;$('r17').max=M17[i].l.length+1;$('
 reg(16,()=>{const m=M17[m17],L=m.l,r=+$('r17').value,n=Math.min(L.length,Math.floor(r)+1),u=Math.max(0,Math.min(1,r-L.length)),p=P($('c17'),...m.v),f=m.f;cv(p,f);
 if(m.a===Infinity)sg(p,m.v[0],m.lim,m.v[1],m.lim,'#65d59e',2,[8,6]);else{sg(p,m.v[0],m.lim,m.v[1],m.lim,'#65d59e66',1.5,[4,6]);dt(p,m.a,m.lim,'#ffd84d',7,true)}
 let t;if(m.a===Infinity){const x=2*10**(1.4*u);proj(p,x,f(x),'#55aaff');dt(p,x,f(x),'#55aaff');t='x = '+fmt(x)+' &nbsp; f(x) = '+f(x).toFixed(6)+' → '+fmt(m.lim)}
-else{const d=2*10**(-3.5*u);[-1,1].forEach(q=>{const x=m.a+q*d,col=q<0?'#ff6262':'#55aaff';if(Number.isFinite(f(x))){proj(p,x,f(x),col);dt(p,x,f(x),col)}});t='d = '+fmt(d)+' &nbsp; f(a−d) = '+f(m.a-d).toFixed(6)+' &nbsp; f(a+d) = '+f(m.a+d).toFixed(6)+' → '+fmt(m.lim)}
+else{const d=2*10**(-3.5*u);[-1,1].forEach(q=>{const x=m.a+q*d,col=q<0?'#83e75d':'#ff6572';if(Number.isFinite(f(x))){proj(p,x,f(x),col);dt(p,x,f(x),col)}});t='d = '+fmt(d)+' &nbsp; f(a−d) = '+f(m.a-d).toFixed(6)+' &nbsp; f(a+d) = '+f(m.a+d).toFixed(6)+' → '+fmt(m.lim)}
 $('i17').innerHTML=t;setH($('t17'),'<div class="step"><b>'+m.n+'</b></div>'+L.slice(0,n).map(x=>'<div class="ln">\\(\\displaystyle '+x+'\\)</div>').join(''))},{el:'r17',m:'loop',d:26});s17(0);
 
 /* ---------- размер шрифта ---------- */
@@ -356,7 +356,7 @@ show(0);
 <style>.lh{outline:4px solid #ffd84d;box-shadow:0 0 28px #ffd84d;border-radius:8px;transition:.3s}
 #lbar{position:fixed;left:0;right:0;bottom:0;z-index:99;background:#14213d;color:#fff;padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #lbar button,#lbar select{font:inherit;padding:6px 10px;border-radius:8px}#sub{flex-basis:100%;min-height:1.4em;color:#ffe680}body{padding-bottom:150px}</style>
-<div id="lbar"><button id="p1">▶ Лекция, часть 1: графики</button><button id="p2">▶ Часть 2: макс и мин</button><button id="p0">🔊 Эта страница</button><button id="pz">⏸ Пауза</button><select id="vs"></select><select id="vr"><option value="0.85">медленно</option><option value="0.97" selected>обычно</option><option value="1.12">быстрее</option></select><div id="sub" aria-live="polite"></div></div>
+<div id="lbar"><button id="p1">▶ Лекция, часть 1: графики</button><button id="p2">▶ Часть 2: макс и мин</button><button id="p0">🔊 Эта страница</button><button id="pz">⏸ Пауза</button><select id="vs"></select><label>Скорость <select aria-label="Скорость озвучки лекции" id="vr"><option value="1">1×</option><option value="1.5">1,5×</option><option value="2" selected>2×</option><option value="2.5">2,5×</option><option value="3">3×</option></select></label><div id="sub" aria-live="polite"></div></div>
 <script>(()=>{
 const E18=[
 {n:'Многочлен',f:x=>x**3-3*x*x-9*x+5,a:-2,b:4,v:[-3,5,-27,17],c:[-1,3],t:['y = x³ − 3x² − 9x + 5 на отрезке [−2; 4]','y′ = 3x² − 6x − 9 = 3(x + 1)(x − 3)','y′ = 0: x = −1 и x = 3','знаки y′: + , − , + → x = −1 точка максимума, x = 3 точка минимума','y(−2)=3, y(−1)=10, y(3)=−22, y(4)=−15. Наибольшее 10, наименьшее −22']},
@@ -365,7 +365,7 @@ const E18=[
 let e=0,st=0;
 function d18(){const q=E18[e];$('f18').innerHTML=q.t.slice(0,st+1).map((t,i)=>i===st?'<b class="lh">'+t+'</b>':t).join('<br>');
 const p=P($('c18'),...q.v),g=p.g,z=p.Y(q.v[2]),h=p.Y(q.v[3]);g.fillStyle='rgba(255,216,77,.16)';g.fillRect(p.X(q.a),h,p.X(q.b)-p.X(q.a),z-h);
-if(st>2){const c=[q.a,...q.c.filter(x=>x>q.a&&x<q.b),q.b];for(let i=0;i<c.length-1;i++){const up=q.f(c[i+1])>q.f(c[i]);cv(p,q.f,up?'#ff6262':'#55aaff',7,c[i],c[i+1])}}else cv(p,q.f,'#ffd84d',3,Math.max(q.v[0],e===2?-2.94:-9));
+if(st>2){const c=[q.a,...q.c.filter(x=>x>q.a&&x<q.b),q.b];for(let i=0;i<c.length-1;i++){const up=q.f(c[i+1])>q.f(c[i]);cv(p,q.f,up?'#83e75d':'#ff6572',7,c[i],c[i+1])}}else cv(p,q.f,'#ffd84d',3,Math.max(q.v[0],e===2?-2.94:-9));
 if(st>1)q.c.forEach(x=>{dt(p,x,q.f(x),'#fff',7);sg(p,x,q.f(x),x,0,'#fff',1.5,[6,5])});
 if(st>3)[q.a,q.b,...q.c.filter(x=>x>q.a&&x<q.b)].forEach(x=>{dt(p,x,q.f(x),'#ffd84d',6);tx(p,fmt(q.f(x)),x,q.f(x),'#ffd84d',15,6,-8)})}
 reg(17,d18);
@@ -385,7 +385,7 @@ const N=[
 [['Главная идея. Проведём секущую через две точки графика. Её наклон это дельта игрек делить на дельта икс.',all(chk(['t5s','t5r','t5d']),look('c5'))],['Двигаем вторую точку к первой. Смотри, как секущая поворачивается.',sl('r5',0,1,8000)],['И превращается в касательную! Её угловой коэффициент и есть производная в точке.',chk(['t5t'])]],
 [['Включаем микроскоп. Берём гладкий график и увеличиваем.',all(btn('b6',0),sl('r6',0,1,6000))],['Видишь? Кривая стала почти прямой. Наклон этой прямой и есть производная.',look('c6')],['А у модуля в нуле острый угол. Сколько ни увеличивай, он не выпрямится. Производной там нет.',all(btn('b6',2),sl('r6',0,1,6000))]],
 [['Откуда берутся формулы из таблицы? Все они получаются через предел. Начнём с константы: она не меняется, значит производная ноль.',all(btn('b7',0),sl('r7',0,1,7000))]],
-[['Теперь самое важное для ЕГЭ. Производная это светофор. Плюс: функция растёт. Минус: убывает.',look('c8f')],['Веду точку. Следи за наклоном касательной и за тем, где находится график производной: выше оси или ниже.',sl('r8',0,1,9000)],['Где производная меняет плюс на минус, там максимум. Минус на плюс, минимум.',sl('r8',1,0,7000)]],
+[['Теперь самое важное для ЕГЭ. Производная это светофор. Плюс: функция растёт. Минус: убывает.',look('c8f')],['Веду точку. Следи за наклоном касательной и за тем, где находится график производной: выше оси или ниже.',sl('r8',0,1,9000)],['Где производная меняет плюс на минус, там максимум. Минус на плюс, минимум.',sl('r8',0,1,7000)]],
 [['Соберём график сами. Сначала область определения, потом производная и точки, где она равна нулю.',all(btn('b9',0),sl('r9',0,.5))],['Расставляем знаки, и по ним рисуем: вверх, вниз, вверх.',sl('r9',.5,1,6000)]],
 [['А вот задания как на экзамене. Первый вопрос всегда один: что нарисовано, функция или её производная?',look('c10')],['Если это производная, смотри не на подъёмы, а на знак: выше оси или ниже. Выше оси значит функция растёт.',sl('r10',0,1,7000)],['Если дана сама функция, всё наоборот: смотри, где она идёт вверх. Теперь реши и нажми проверить.',look('a10')]],
 [['Попробуй сам: нарисуй производную мышкой или пальцем, и увидишь, какой получится функция.',look('c11a')]],
@@ -395,23 +395,23 @@ const N=[
 [['На экзамене площадь фигуры это эф большое от бэ минус эф большое от а. Потренируйся.',look('c15')]],
 [['Чтобы искать максимум по формуле, нужны правила. Для произведения: производная первого на второй плюс первый на производную второго.',look('b16')],['Для сложной функции: производная внешней умножается на производную внутренней.',look('b16')]],
 [['Если подстановка даёт ноль на ноль, не пугайся: разложи на множители или умножь на сопряжённое.',look('b17')]],
-[['Часть вторая. Максимум и минимум без готового графика. Алгоритм из четырёх шагов: производная, нули, знаки, значения.',go(0,0)],['Шаг первый. Берём производную и сразу раскладываем на множители.',go(0,1)],['Шаг второй. Приравниваем к нулю. Получаем минус один и три.',go(0,2)],['Шаг третий. Знаки. Красное растёт, синее убывает. Минус один это точка максимума, три точка минимума.',go(0,3)],['Шаг четвёртый. Считаем значения в концах и критических точках. Наибольшее десять, наименьшее минус двадцать два. Запомни: точка это икс, а значение это игрек!',go(0,4)],
+[['Часть вторая. Максимум и минимум без готового графика. Алгоритм из четырёх шагов: производная, нули, знаки, значения.',go(0,0)],['Шаг первый. Берём производную и сразу раскладываем на множители.',go(0,1)],['Шаг второй. Приравниваем к нулю. Получаем минус один и три.',go(0,2)],['Шаг третий. Знаки. Плюсу соответствует возрастание, минусу — убывание. Минус один это точка максимума, три точка минимума.',go(0,3)],['Шаг четвёртый. Считаем значения в концах и критических точках. Наибольшее десять, наименьшее минус двадцать два. Запомни: точка это икс, а значение это игрек!',go(0,4)],
 ['Теперь с экспонентой. Ищем наименьшее значение.',go(1,0)],['Производная произведения, и выносим е в степени икс.',go(1,1)],['Экспонента всегда положительна, поэтому нули дают только скобки.',go(1,2)],['Ноль не входит в отрезок. Остаётся двойка, это минимум.',go(1,3)],['Подставляем двойку и получаем ноль.',go(1,4)],
 ['И логарифм. Сначала обязательно область определения: икс больше минус трёх.',go(2,0)],['Берём производную.',go(2,1)],['Она равна нулю при икс равном минус двум.',go(2,2)],['Минус сменился на плюс, значит минимум.',go(2,3)],['Логарифм единицы равен нулю, ответ минус шесть. Отлично, ты справился!',go(2,4)]]];
 const sy=window.speechSynthesis;let q=[],pos=0,run=0,paused=false,tm;
-function voices(){if(!sy)return;const v=sy.getVoices().filter(v=>v.lang.startsWith('ru')).sort((a,b)=>/natural|neural|online|google/i.test(b.name)-/natural|neural|online|google/i.test(a.name));el('vs').innerHTML=v.map(v=>'<option>'+v.name+'</option>').join('')}
+function voices(){if(!sy)return;const v=sy.getVoices().filter(v=>v.lang.startsWith('ru')).sort((a,b)=>/natural|neural|online|google/i.test(b.name)-/natural|neural|online|google/i.test(a.name));const chosen=el('vs').value;el('vs').innerHTML=v.map(v=>'<option>'+v.name+'</option>').join('');el('vs').value=(v.find(x=>x.name===chosen)||v.find(x=>/pavel|павел/i.test(x.name))||v[0])?.name||''}
 voices();if(sy)sy.onvoiceschanged=voices;
 function stop(){run++;clearTimeout(tm);sy&&sy.cancel()}
-function play(){stop();const id=run,it=q[pos];if(!it){lit();el('sub').textContent='Конец. Молодец!';return}
+function play(){if(paused){tm=setTimeout(play,100);return}stop();const id=run,it=q[pos];if(!it){lit();el('sub').textContent='Конец. Молодец!';return}
 const[s,[text,act]]=it,move=idx!==s;if(move)show(s);
 tm=setTimeout(()=>{act();el('sub').textContent=text;const parts=text.match(/[^.!?]+[.!?]*/g);let k=0;const t0=Date.now();
 const next=()=>{if(id!==run)return;tm=setTimeout(()=>{pos++;play()},Math.max(900,(act?4000:0)-(Date.now()-t0)))};
-const say=()=>{if(id!==run)return;if(k>=parts.length)return next();const t=parts[k++];const v=sy&&sy.getVoices().find(v=>v.name===el('vs').value);
-if(!v){tm=setTimeout(say,t.length*75);return}const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=+el('vr').value;u.pitch=1.05;u.onend=u.onerror=say;sy.speak(u)};say()},move?500:100)}
-function start(list){q=list.flatMap(s=>N[s].map(x=>[s,x]));pos=0;paused=false;el('pz').textContent='⏸ Пауза';play()}
+const say=()=>{if(id!==run)return;if(paused){tm=setTimeout(say,100);return}if(k>=parts.length)return next();const t=parts[k++];const v=sy&&sy.getVoices().find(v=>v.name===el('vs').value);
+if(!v){tm=setTimeout(say,t.length*75);return}const u=new SpeechSynthesisUtterance(t.replace(/производн/gi,s=>s.slice(0,7)+"\u0301дн"));u.voice=v;u.lang=v.lang;u.rate=+el('vr').value;u.pitch=1.05;u.onend=u.onerror=()=>{if(id===run)tm=setTimeout(say,380)};sy.speak(u)};say()},move?500:100)}
+function start(list){q=list.flatMap(s=>N[s].map(x=>[s,x]));pos=0;paused=false;lecturePaused8=false;sy?.resume();el('pz').textContent='⏸ Пауза';play()}
 el('p1').onclick=()=>start([0,1,2,3,4,5,6,7,8,9,10,11]);el('p2').onclick=()=>start([15,17]);el('p0').onclick=()=>start([idx]);
-el('pz').onclick=()=>{paused=!paused;el('pz').textContent=paused?'▶ Дальше':'⏸ Пауза';paused?stop():play()};
-const hand=x=>{if(x.isTrusted&&!x.target.closest('#lbar')&&!paused&&q[pos]){paused=true;stop();el('pz').textContent='▶ Дальше'}};
+el('pz').onclick=()=>{paused=!paused;el('pz').textContent=paused?'▶ Дальше':'⏸ Пауза';lecturePaused8=paused;if(paused)sy?.pause();else sy?.resume()};
+const hand=x=>{if(x.isTrusted&&!x.target.closest('#lbar')&&!paused&&q[pos]){paused=true;lecturePaused8=true;sy?.pause();el('pz').textContent='▶ Дальше'}};
 document.addEventListener('pointerdown',hand,true);
 })();</script>
 </body>

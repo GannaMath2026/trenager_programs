@@ -29,18 +29,24 @@ async function writePages(source,output,manifest) {
     fs.readFile(path.join(source,'index.html'),'utf8'),
     fs.readFile(path.join(source,'api.js')),
   ]);
+  const isOge=path.basename(source)==='oge';
   const apiVersion=createHash('sha256').update(api).digest('hex').slice(0,12);
-  const index=sourceIndex.replace('<html lang="ru">','<html lang="ru" data-cabinet-mode="pages">')
+  const modeIndex=isOge?sourceIndex.replace('src="../mathjax.js"','src="mathjax.js"')
+    .replace('src="../informatics/oge/condition-ink.js"','src="informatics-trainers/condition-ink.js"'):sourceIndex;
+  const index=modeIndex.replace('<html lang="ru">','<html lang="ru" data-cabinet-mode="pages">')
+    .replace(/^.* data-local-sections(?:[ >]).*\r?\n/gm,'')
     .replace('<script defer id="cabinet-mode" src="firebase-config.js"></script>','<script>window.EGE_PAGES = true;</script>')
     .replace('src="api.js"','src="api.js?v='+apiVersion+'"');
   await fs.mkdir(output,{recursive:true});
   await Promise.all([
-    ...publicFiles.map(name=>fs.copyFile(path.join(source,name),path.join(output,name))),
+    ...publicFiles.map(name=>fs.copyFile(path.join(isOge&&name==='mathjax.js'?path.dirname(source):source,name),path.join(output,name))),
+    ...(isOge?[fs.cp(path.join(path.dirname(source),'informatics','oge'),path.join(output,'informatics-trainers'),{recursive:true})]:[]),
+    ...(isOge?['informatics-bank.js','drawings.js','lessons.js','speech-oge.js','story-board.css','apartment-plan.js'].map(name=>fs.copyFile(path.join(source,name),path.join(output,name))):[]),
     fs.cp(path.join(source,'native'),path.join(output,'native'),{recursive:true}),
     fs.writeFile(path.join(output,'index.html'),index,'utf8'),
-    fs.writeFile(path.join(output,'platform-demo.js'),browserModel({includeCardFigures:false}),'utf8'),
+    path.basename(source)==='oge'?fs.copyFile(path.join(source,'platform-demo.js'),path.join(output,'platform-demo.js')):fs.writeFile(path.join(output,'platform-demo.js'),browserModel({includeCardFigures:false}),'utf8'),
     fs.writeFile(path.join(output,'.nojekyll'),''),
-    writeFigures(output),
+    path.basename(source)==='oge'?Promise.resolve():writeFigures(output),
   ]);
   const oldMode=path.join(output,'firebase-config.js');
   try{

@@ -8,6 +8,14 @@ const part2Bridge=path.join(__dirname,'dist','native-part2.source.js');
 const dist=path.join(__dirname,'dist');
 const dest=path.join(dist,'native');
 const asset=name=>name+'?v='+createHash('sha256').update(fs.readFileSync(path.join(dist,name))).digest('hex').slice(0,12);
+const sharedMathJax=fs.readFileSync(path.join(dist,'mathjax.js'),'utf8').replace(/\r\n/g,'\n').trim();
+function writeNative(name,html){
+  const source='../mathjax.js';
+  const shared=html.replace(/(<script\b[^>]*)(>)([\s\S]*?)<\/script>/gi,(match,tag,end,body)=>
+    body.replace(/\r\n/g,'\n').trim()===sharedMathJax?tag+' src="'+source+'"></script>':match)
+    .replace(/\bsrc=(["'])(?:\.\/)?mathjax-tex-svg-3\.2\.2\.js\1/g,'src="'+source+'"');
+  fs.writeFileSync(path.join(dest,name),shared);
+}
 const focusAsset=asset('native-focus.css');
 const bridgeAsset=asset('native-bridge.js');
 const transientStorage=`if(window.__egePart2||new URLSearchParams(location.search).get("ephemeral")==="1"){
@@ -168,14 +176,14 @@ for(const app of reg.filter(a=>a.file&&(!selected.size||selected.has(a.num)))){
   if(app.num===13){
     const reviewed=path.join(__dirname,'github-pages','native','13.html');
     if(fs.existsSync(reviewed)&&fs.readFileSync(reviewed,'utf8').includes('paper-aligned-cards')){
-      fs.copyFileSync(reviewed,path.join(dest,'13.html'));
+      writeNative('13.html',fs.readFileSync(reviewed,'utf8'));
       continue;
     }
   }
   if(app.num===18){
     const reviewed=path.join(__dirname,'github-pages','native','18.html');
     if(fs.existsSync(reviewed)&&fs.readFileSync(reviewed,'utf8').includes('function openReflectionProof(')){
-      fs.copyFileSync(reviewed,path.join(dest,'18.html'));
+      writeNative('18.html',fs.readFileSync(reviewed,'utf8'));
       continue;
     }
   }
@@ -184,7 +192,7 @@ for(const app of reg.filter(a=>a.file&&(!selected.size||selected.has(a.num)))){
     if(fs.existsSync(reviewed)){
       const lesson=fs.readFileSync(reviewed,'utf8');
       if(lesson.includes('id="stereo-lesson-review"')){
-        fs.writeFileSync(path.join(dest,'14.html'),lesson);
+        writeNative('14.html',lesson);
         if(lesson.includes('stereo-theory14.js')){
           const book=path.dirname(reviewed);
           for(const name of ['stereo-theory14.js','stereo-theory14-models.js','stereo-theory14.css','stereo-theory14-source.css','stereo-assets']){
@@ -196,6 +204,12 @@ for(const app of reg.filter(a=>a.file&&(!selected.size||selected.has(a.num)))){
     }
   }
   let html=fs.readFileSync(path.join(app.num>=13?part2Originals:originals,app.file),'utf8');
+  if(app.num===8){
+    html=html.replace(/(id="mathLoader8" data-local=")[^"]+"/,'$1../mathjax.js"');
+    const lecture=fs.readFileSync(path.join(__dirname,'Лекция_производная_с_озвучкой.html'),'utf8');
+    html=html.replace(/const lectureBytes='[^']*';/,()=> "const lectureBytes='"+Buffer.from(lecture).toString('base64')+"';");
+    writeNative('derivative-lecture.html',lecture.replace('https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js','../mathjax.js'));
+  }
   if(app.num>=13)html=part2Source(html,app.num);
   const head='<script>window.__noLogin=true;window.__egePart2='+String(app.num>=13)+';window.__nativeScope="ege-part1-native-'+app.num+':"+(new URLSearchParams(location.search).get("profile")||"guest").replace(/[^a-zA-Z0-9_-]/g,"").slice(0,80);'+transientStorage+'</script>';
   html=html.replace(/<head\b[^>]*>/i,tag=>tag+head);
@@ -228,5 +242,5 @@ for(const app of reg.filter(a=>a.file&&(!selected.size||selected.has(a.num)))){
   const bridge=focus+(app.num>=13
     ?'<script data-num="'+app.num+'">'+fs.readFileSync(part2Bridge,'utf8')+'</script>\n'
     :'<script src="../'+bridgeAsset+'" data-num="'+app.num+'"></script>\n');
-  fs.writeFileSync(path.join(dest,app.num+'.html'),html.slice(0,end)+bridge+html.slice(end));
+  writeNative(app.num+'.html',html.slice(0,end)+bridge+html.slice(end));
 }

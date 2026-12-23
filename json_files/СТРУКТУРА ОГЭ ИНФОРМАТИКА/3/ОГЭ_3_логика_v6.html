@@ -70,10 +70,126 @@ table.rep{border-collapse:collapse;width:100%;font-size:14px}table.rep td,table.
 .fml{display:block;text-align:center;font-size:24px;font-weight:900;background:var(--card);border:2px solid var(--c);border-radius:12px;padding:6px;margin:8px 0}
 .stp{counter-reset:s;list-style:none!important;padding:0!important;margin:0}.stp li{counter-increment:s;display:flex;gap:10px;align-items:flex-start}.stp li:before{content:counter(s);background:var(--c);color:#fff;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:900;flex:none}
 .spk{margin-top:8px;border:0;border-radius:10px;background:var(--c);color:#fff;font-weight:800;padding:5px 12px}
+[data-analog][hidden],html[data-in-cabinet=true] .top a[href*="subject=informatics"]{display:none!important}
+html[data-in-cabinet]:not([data-cabinet-view=trainer]) .top,html[data-in-cabinet]:not([data-cabinet-view=trainer]) body > #nav{display:none}
+html[data-cabinet-view=lesson] .side,html[data-cabinet-view=test] .side{display:none}
+html[data-cabinet-view=lesson] .wrap,html[data-cabinet-view=test] .wrap{display:block;padding:8px}
+html:is([data-cabinet-view=solution],[data-cabinet-view=memo],[data-cabinet-view=tools]) body > :is(.wrap,#view){display:none}
+html:is([data-cabinet-view=solution],[data-cabinet-view=memo],[data-cabinet-view=tools]) #modal.show{display:block;position:static;background:none;padding:0;overflow:visible}
+html:is([data-cabinet-view=solution],[data-cabinet-view=memo],[data-cabinet-view=tools]) #modal :is(.modal,.mbox){width:100%;max-width:none;max-height:none;overflow:visible;margin:0}
+html[data-in-cabinet]:not([data-cabinet-view=trainer]) [data-cabinet-practice]{display:none!important}
 </style></head><body>
 <div class="top"><span class="ttl">🧠 Задание 3 · Логика</span><span class="who" id="who" onclick="askName()"></span><div class="pw"><div class="pbar"><i id="pb"></i></div><div class="ptxt" id="pt"></div></div><button class="hb" onclick="memoOpen()">📚 Памятки</button><button class="hb" onclick="reportOpen()">📊 Отчёт</button><button class="hb" onclick="resetAll()">🔄 Сброс</button><button class="hb" onclick="toggleTheme()">🌗</button></div>
 <div id="nav"></div><main id="view"></main>
 <div id="modal"><div class="mbox"><button class="mx" onclick="closeModal()">✕</button><div id="mbody"></div></div></div><div id="toast"></div>
+<script>
+(() => {
+  const states = new Map();
+  function mount(condition, key) {
+    if (!condition || condition.dataset.inkMounted) return;
+    condition.dataset.inkMounted = 'true';
+    const state = states.get(key) || { enabled: false, strokes: [] };
+    states.set(key, state);
+
+    condition.classList.add('condition-ink');
+    const canvas = document.createElement('canvas');
+    canvas.className = 'condition-ink-layer';
+    canvas.setAttribute('aria-hidden', 'true');
+    condition.append(canvas);
+
+    const tools = document.createElement('div');
+    tools.className = 'condition-ink-tools actions row';
+    const buttons = ['Рисовать по условию', 'Отменить штрих', 'Очистить рисунок'].map(label => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'quiet btn sm';
+      button.textContent = label;
+      tools.append(button);
+      return button;
+    });
+    condition.after(tools);
+    const [toggle, undo, clear] = buttons;
+    toggle.setAttribute('aria-pressed', String(state.enabled));
+    const context = canvas.getContext('2d');
+    let active = null;
+
+    function paint() {
+      const { width, height } = canvas;
+      const density = devicePixelRatio || 1;
+      context.clearRect(0, 0, width, height);
+      context.strokeStyle = '#d12c42';
+      context.fillStyle = '#d12c42';
+      context.lineWidth = 2.7 * density;
+      context.lineCap = 'round';
+      context.lineJoin = 'round';
+      for (const stroke of state.strokes) {
+        const [start, ...rest] = stroke;
+        context.beginPath();
+        if (!rest.length) {
+          context.arc(start[0] * width, start[1] * height, 1.35 * density, 0, Math.PI * 2);
+          context.fill();
+        } else {
+          context.moveTo(start[0] * width, start[1] * height);
+          for (const [x, y] of rest) context.lineTo(x * width, y * height);
+          context.stroke();
+        }
+      }
+    }
+    function resize() {
+      const density = devicePixelRatio || 1;
+      const rect = condition.getBoundingClientRect();
+      canvas.width = Math.max(1, Math.round(rect.width * density));
+      canvas.height = Math.max(1, Math.round(rect.height * density));
+      paint();
+    }
+    function updateTools() {
+      canvas.classList.toggle('active', state.enabled);
+      toggle.textContent = state.enabled ? 'Закончить рисование' : 'Рисовать по условию';
+      toggle.setAttribute('aria-pressed', String(state.enabled));
+      undo.disabled = clear.disabled = state.strokes.length === 0;
+    }
+    function point(event) {
+      const rect = canvas.getBoundingClientRect();
+      return [(event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height];
+    }
+    canvas.addEventListener('pointerdown', event => {
+      if (active || event.button !== 0) return;
+      event.preventDefault();
+      const stroke = [point(event)];
+      state.strokes.push(stroke);
+      active = { pointer: event.pointerId, stroke };
+      canvas.setPointerCapture(event.pointerId);
+      paint();
+      updateTools();
+    });
+    canvas.addEventListener('pointermove', event => {
+      if (active?.pointer !== event.pointerId) return;
+      active.stroke.push(point(event));
+      paint();
+    });
+    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      canvas.addEventListener(event, e => {
+        if (active?.pointer === e.pointerId) active = null;
+      });
+    }
+    toggle.onclick = () => { state.enabled = !state.enabled; updateTools(); };
+    undo.onclick = () => { state.strokes.pop(); paint(); updateTools(); };
+    clear.onclick = () => { state.strokes.length = 0; paint(); updateTools(); };
+    const observer = new ResizeObserver(resize);
+    observer.observe(condition);
+    const removal = new MutationObserver(() => {
+      if (!condition.isConnected) { observer.disconnect(); removal.disconnect(); }
+    });
+    removal.observe(document.body, { childList: true, subtree: true });
+    resize();
+    updateTools();
+  }
+  const style = document.createElement('style');
+  style.textContent = '.condition-ink{position:relative;overflow:hidden}.condition-ink-layer{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:2}.condition-ink-layer.active{pointer-events:auto;touch-action:none;cursor:crosshair}.condition-ink-tools{margin:8px 0 12px}';
+  document.head.append(style);
+  window.InformaticsInk = { mount };
+})();
+</script>
 <script id="embedded-state" type="application/json">null</script>
 <script>
 "use strict";
@@ -81,9 +197,9 @@ const PT=[{"n": 1, "text": "Напишите наибольшее целое ч�
 /* ===== состояние ===== */
 const KEY='oge_logic_v14',$=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let S={name:'',view:'theory',cur:'1',step:0,thSteps:{},thDone:false,te:{},teI:0,done:{},drawings:{},comments:{},gen:{},theme:'light',rate:1.5,voice:''};
-try{const emb=JSON.parse($('embedded-state').textContent);const ls=localStorage.getItem(KEY);const src=emb||(ls&&JSON.parse(ls));if(src)Object.assign(S,src)}catch(e){}
+try{const emb=JSON.parse($('embedded-state').textContent);const ls=localStorage.getItem(KEY);const src=emb||(ls&&JSON.parse(ls));if(src&&parent===window)Object.assign(S,src)}catch(e){}
 if(!(S.rate>=1.5))S.rate=1.5;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){if(parent!==window)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',2200)}
 function confetti(){const em=['🎉','✨','🟢','⭐','💜','🔷'];for(let i=0;i<28;i++){const e=document.createElement('span');e.className='cf';e.textContent=em[i%em.length];e.style.left=Math.random()*100+'vw';e.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),3200)}}
 /* ===== вычислитель логических условий ===== */
@@ -129,7 +245,19 @@ function setVoice(n){S.voice=n;save();if(PL)PL.rate()}
 function setRate(v){S.rate=Number(v);save();document.querySelectorAll('.rv').forEach(e=>e.textContent='×'+S.rate);document.querySelectorAll('.rsel').forEach(e=>e.value=S.rate);if(PL)PL.rate()}
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>document.querySelectorAll('.vsel').forEach(s=>s.innerHTML=voiceOpts())}catch(e){}
 function stopTTS(){TTS.cur=null;clearTimeout(TTS.t);try{speechSynthesis.cancel()}catch(e){}}
-function speak(t,done,from){stopTTS();from=from||0;TTS.ch=from;const txt=t.slice(from),fb=()=>{TTS.t=setTimeout(()=>done&&done(),Math.max(900,txt.length*60/(+S.rate||1.5)))};
+const speechLetters={A:"а́",B:"бэ",C:"цэ",D:"дэ",E:"э́",X:"икс"};
+const speechSigns={"¬":"знак «не́»","∧":"знак «и́»","∨":"знак «и́ли»","→":"следует","↔":"равносильно","⊕":"исключающее и́ли","≤":"меньше или равно","≥":"больше или равно","≠":"не равно","<":"меньше",">":"больше","=":"равно"};
+function speechText(text){
+  return text.replace(/(?<![\p{L}\p{N}])[ABCDEХXхx](?![\p{L}\p{N}])/gu,letter=>speechLetters[letter.toUpperCase()]||"икс")
+    .replace(/(условие|выражение|буква) ([АВСДЕ])(?=[ ,.:!?]|$)/gi,(_,word,letter)=>word+" "+({А:"а́",В:"бэ",С:"цэ",Д:"дэ",Е:"э́"})[letter.toUpperCase()])
+    .replace(/[¬∧∨→↔⊕≤≥≠<>=]/g,sign=>" "+speechSigns[sign]+" ")
+    .replace(/«не»/gi,"«не́»").replace(/«и»/gi,"«и́»").replace(/ИЛИ/g,"и́ли")
+    .replace(/(?<!\p{L})НЕ(?!\p{L})/gu,"не́").replace(/(?<!\p{L})И(?!\p{L})/gu,"и́")
+    .replace(/((?:подходят|подходящие|первые|отметим|только) )числа(?!\p{L})/giu,"$1чи́сла")
+    .replace(/(?<!\p{L})числа(?=, которые| от | вне )/giu,"чи́сла")
+    .replace(/\s+/g," ").trim();
+}
+function speak(t,done,from){t=speechText(t);stopTTS();from=from||0;TTS.ch=from;const txt=t.slice(from),fb=()=>{TTS.t=setTimeout(()=>done&&done(),Math.max(900,txt.length*60/(+S.rate||1.5)))};
  if(!window.speechSynthesis){fb();return}
  const u=new SpeechSynthesisUtterance(txt);u.lang='ru-RU';const v=pickVoice();if(v)u.voice=v;u.rate=Math.min(3,Math.max(1.5,+S.rate||1.5));
  u.onboundary=e=>{TTS.ch=from+e.charIndex};u.onend=()=>{if(TTS.cur===u){TTS.cur=null;done&&done()}};u.onerror=()=>{if(TTS.cur===u){TTS.cur=null;fb()}};
@@ -214,26 +342,26 @@ const LEC=[
 ['Высказывание бывает истинным, это единица, или ложным, это ноль. Например: икс больше пяти.',()=>{CLR();A('<div class="stmt">x > 5</div>')}],
 ['Если икс равен семи, то семь больше пяти — верно. Лампочка зелёная: истина.',()=>A('<div class="lmp">x = 7 ➜ <span class="lb t">ИСТИНА</span></div>')],
 ['А если икс равен трём, то три не больше пяти. Лампочка красная: ложь.',()=>A('<div class="lmp">x = 3 ➜ <span class="lb f">ЛОЖЬ</span></div>')],
-['Отрицание — это «не», знак ¬. Оно переворачивает истину в ложь, а ложь в истину.',()=>{CLR();A(`<table class="tt"><tr><th>A</th><th>¬A</th></tr><tr><td>0</td><td class="t">1</td></tr><tr style="animation-delay:.5s"><td>1</td><td class="f">0</td></tr></table>`)}],
+['Отрицание — это знак «не́». Читаем: «не́». Отрицание меняет истину на ложь, а ложь на истину.',()=>{CLR();A(`<table class="tt"><tr><th>A</th><th>¬A</th></tr><tr><td>0</td><td class="t">1</td></tr><tr style="animation-delay:.5s"><td>1</td><td class="f">0</td></tr></table>`)}],
 ...dbeats(parseExpr('¬(x > 5)'),false,'А что значит «не икс больше пяти»? Смотри, как переворачивается знак сравнения.').map((b,i)=>i===0?[b[0],()=>{CLR();b[1]()}]:b),
 ['На числовой ленте: синим — икс больше пяти, оранжевым — всё остальное, то есть икс меньше или равно пяти.',()=>{CLR();A(NS2(RG(1,10)));LIT(n=>n>5,'ka');LIT(n=>n<=5,'kb')}],
 ['Чётное становится нечётным, делится становится не делится. Запомни: строгое неравенство превращается в нестрогое противоположное, а нестрогое — в строгое.',()=>{CLR();A(`<table class="tt">${[['¬(x > a)','x ≤ a'],['¬(x < a)','x ≥ a'],['¬(x ≥ a)','x < a'],['¬(x ≤ a)','x > a']].map((r,i)=>`<tr style="animation-delay:${i*.4}s"><td>${esc(r[0])}</td><td class="t">${esc(r[1])}</td></tr>`).join('')}</table>`)}]],
 q:{q:'Чему равно ¬(x < 7)?',o:['x > 7','x ≥ 7','x ≤ 7'],a:1}},
 {e:'🤝',h:'И (∧): пересечение',b:[
-['Конъюнкция — это «И», знак ∧. Она истинна только тогда, когда истинны оба высказывания.',()=>{CLR();A('<div class="stmt">A ∧ B</div>')}],
-['В таблице только одна единица: когда и A, и B равны единице. Во всех остальных строках — ноль.',()=>A(TTB(['A','B','A ∧ B'],(a,b)=>a&b))],
+['Конъюнкция — это знак «и́». Читаем: «и́». Конъюнкция истинна, когда истинны оба высказывания.',()=>{CLR();A('<div class="stmt">A ∧ B</div>')}],
+['В таблице только одна единица: когда высказывание а́ истинно, и высказывание бэ тоже истинно. Во всех остальных строках — ноль.',()=>A(TTB(['A','B','A ∧ B'],(a,b)=>a&b))],
 ['Теперь на числах. Условие A: икс больше трёх. Подсветим синим.',()=>{CLR();A('<div class="stmt">(x > 3) ∧ (x < 9)</div>');A(NS2(RG(1,12)));LIT(n=>n>3,'ka')}],
 ['Условие B: икс меньше девяти. Подсветим оранжевым.',()=>LIT(n=>n<9,'kb')],
 ['«И» — это пересечение: подходят числа, у которых выполнены оба условия. Это числа от четырёх до восьми.',()=>{DIM(n=>n>3&&n<9);OKS()}]],
 q:{q:'Для (x > 3) ∧ (x < 9) подходит число…',o:['3','5','9'],a:1}},
 {e:'🔀',h:'ИЛИ (∨): объединение',b:[
-['Дизъюнкция — это «ИЛИ», знак ∨. Она истинна, если истинно хотя бы одно высказывание. Ложна только когда оба ложны.',()=>{CLR();A('<div class="stmt">A ∨ B</div>')}],
+['Дизъюнкция — это знак «и́ли». Она истинна, если истинно хотя бы одно высказывание. Ложна, если оба высказывания ложны.',()=>{CLR();A('<div class="stmt">A ∨ B</div>')}],
 ['В таблице ноль только в первой строке, где оба нули.',()=>A(TTB(['A','B','A ∨ B'],(a,b)=>a|b))],
 ['На числах. Условие A: икс меньше трёх. Условие B: икс больше девяти.',()=>{CLR();A('<div class="stmt">(x < 3) ∨ (x > 9)</div>');A(NS2(RG(1,12)));LIT(n=>n<3,'ka');LIT(n=>n>9,'kb')}],
 ['«ИЛИ» — это объединение: подходит всё, что подсвечено хотя бы одним цветом.',()=>{DIM(n=>n<3||n>9);OKS()}]],
 q:{q:'Когда A ∨ B ложно?',o:['Когда оба ложны','Когда хотя бы одно ложно','Когда оба истинны'],a:0}},
 {e:'🧮',h:'Порядок действий',b:[
-['В выражении без скобок сначала выполняется НЕ, потом И, потом ИЛИ.',()=>{CLR();A('<div class="stmt">¬A ∧ B ∨ C</div>');A(`<table class="tt"><tr style="animation-delay:.3s"><td>1</td><td>НЕ</td><td>¬</td></tr><tr style="animation-delay:.8s"><td>2</td><td>И</td><td>∧</td></tr><tr style="animation-delay:1.3s"><td>3</td><td>ИЛИ</td><td>∨</td></tr></table>`)}],
+['Без скобок выполняй операции в таком порядке. Сначала — знак «не́». Затем — знак «и́». В конце — знак «и́ли».',()=>{CLR();A('<div class="stmt">¬A ∧ B ∨ C</div>');A(`<table class="tt"><tr style="animation-delay:.3s"><td>1</td><td>НЕ</td><td>¬</td></tr><tr style="animation-delay:.8s"><td>2</td><td>И</td><td>∧</td></tr><tr style="animation-delay:1.3s"><td>3</td><td>ИЛИ</td><td>∨</td></tr></table>`)}],
 ['Скобки главнее всего. Поэтому в задачах всё записано в скобках, и мы идём изнутри наружу.',()=>A('<div class="pcap">( ) — высший приоритет</div>')]],
 q:{q:'Что выполняется первым?',o:['НЕ','И','ИЛИ'],a:0}},
 {e:'🔄',h:'Законы де Моргана',b:[
@@ -292,29 +420,35 @@ function tagOf(text){try{const m=parseTask(text);if(m.list)return'list';if(m.neg
 function mkTask(tag){const L=GEN.filter(g=>!tag||g.tag===tag);for(let t=0;t<300;t++){const g=R(L.length?L:GEN),text=g.f();try{const m=parseTask(text);const a=m.ans;if(!m.sol.length)continue;if(m.mode==='find'&&!m.list&&m.sol.length!==1)continue;if((m.mode==='max'||m.mode==='min')&&Math.abs(+a)>=19990)continue;if(m.list&&m.sol.length!==1)continue;if(m.mode==='count'&&(+a<2||+a>400))continue;return{text,ans:String(a)}}catch(e){}}return{text:PT[0].text,ans:PT[0].ans}}
 const genFor=p=>mkTask(tagOf(p.text));
 let GT=null;
-function genModal(tag){GT=mkTask(tag||(S.view==='task'?tagOf(PT[parseInt(S.cur)-1].text):''));renderGen()}
+function genModal(tag){if(!canGenerateAnalog)return;GT=mkTask(tag||(S.view==='task'?tagOf(PT[parseInt(S.cur)-1].text):''));renderGen()}
 function renderGen(){openModal(`<h2>🎲 Новая задача для тренировки</h2><div class="cond">${esc(GT.text).replace(/\n/g,'<br>')}</div><div class="ans"><input id="gAns" autocomplete="off" placeholder="Твой ответ…" onkeydown="if(event.key==='Enter')gCheck()"><button class="btn pri" onclick="gCheck()">Проверить ✔️</button></div><div id="gFb"></div><div class="row"><button class="btn" onclick="gSolve()">🎬 Разбор с анимацией</button><button class="btn" onclick="genModal(tagOf(GT.text))">🎲 Ещё одну</button><button class="btn" onclick="closeModal()">Закрыть</button></div>`)}
 const nz=s=>String(s).replace(/\s+/g,'').toLowerCase();
 function gCheck(){const ok=nz($('gAns').value)===nz(GT.ans);if(!$('gAns').value.trim())return;$('gFb').innerHTML=ok?'<div class="fb ok">🎉 Верно! Жми «Ещё одну» или смотри разбор</div>':'<div class="fb bad">🤔 Пока не то. Посмотри разбор и попробуй ещё</div>';if(ok)confetti()}
 function gSolve(){solveModal(GT,'renderGen()')}
 /* ===== задания ===== */
+function cabinetTask(id){
+  const match=String(id).match(/^(\d+)(?:a(\d+))?$/);
+  if(!match)return null;
+  const prototype=PT[Number(match[1])-1];
+  return match[2]?prototype?.an[Number(match[2])-1]:prototype;
+}
 function getT(key){key=String(key);const isA=key.endsWith('a'),n=parseInt(key),p=PT[n-1];if(!isA)return{key,n,isA,text:p.text,ans:p.ans,sol:p.sol};const an=p.an[0]||S.gen[n]||(S.gen[n]=genFor(p));save();return{key,n,isA,text:an.text,ans:an.ans,sol:''}}
 const dn=k=>S.done[k]||(S.done[k]={att:0,hint:false,ok:false,skip:false,first:false});
 function stat(){const ok=PT.filter(p=>S.done[p.n]&&S.done[p.n].ok).length;$('pb').style.width=ok/PT.length*100+'%';$('pt').textContent=`решено ${ok} из ${PT.length}`;$('who').textContent='👤 '+(S.name||'Ученик')}
-function navHTML(){return `<button class="chip2 ${S.view==='theory'?'cur':''}" onclick="go('theory')">📖 Теория${S.thDone?' ✓':''}</button><button class="chip2 ${S.view==='test'?'cur':''}" onclick="go('test')">🧠 Тест</button>`+PT.map(p=>{const d=S.done[p.n],a=S.done[p.n+'a'],c=a&&a.ok?'d':d&&d.ok?(d.hint?'w':'d'):d&&d.skip?'s':'';return `<button class="chip2 ${c} ${S.view==='task'&&parseInt(S.cur)===p.n?'cur':''}" onclick="go('task','${p.n}')">${p.n}</button>`}).join('')}
-function go(v,k){stopSay();closeModal();S.view=v;if(k)S.cur=String(k);save();render();scrollTo(0,0)}
-function render(){document.documentElement.dataset.theme=S.theme;stat();$('nav').innerHTML=navHTML();$('view').innerHTML=S.view==='theory'?theoryView():S.view==='test'?testView():taskView();if(S.view==='theory'){const r=document.querySelector('#view .pl');if(r){const i=Math.min(S.step,LEC.length-1),sc=LEC[i];mountPlayer(r,sc.b,{auto:AUTO,onEnd(){if(sc.q&&!QOK)qModal(sc.q);else{const b=$('nxt');if(b)b.classList.add('glow')}}})}}if(S.view==='task')cvInit()}
+function navHTML(){return `<button class="chip2 ${S.view==='theory'?'cur':''}" onclick="go('theory')">📖 Теория${S.thDone?' ✓':''}</button><button class="chip2 ${S.view==='test'?'cur':''}" onclick="go('test')">🧠 Тест</button>`+PT.map(p=>{const d=S.done[p.n],a=S.done[p.n+'a'],c=a&&a.ok?'d':d&&d.ok?(d.hint?'w':'d'):d&&d.skip?'s':'';return `<button data-cabinet-practice class="chip2 ${c} ${S.view==='task'&&parseInt(S.cur)===p.n?'cur':''}" onclick="go('task','${p.n}')">${p.n}</button>`}).join('')}
+function go(v,k){if(v==="task"&&insideCabinet&&cabinetView!=="trainer"){returnToCabinet();return;}stopSay();closeModal();S.view=v;if(k)S.cur=String(k);save();render();scrollTo(0,0)}
+function render(){document.documentElement.dataset.theme=S.theme;stat();$('nav').innerHTML=navHTML();$('view').innerHTML=S.view==='theory'?theoryView():S.view==='test'?testView():taskView();if(S.view==='theory'){const r=document.querySelector('#view .pl');if(r){const i=Math.min(S.step,LEC.length-1),sc=LEC[i];mountPlayer(r,sc.b,{auto:AUTO,onEnd(){if(sc.q&&!QOK)qModal(sc.q);else{const b=$('nxt');if(b)b.classList.add('glow')}}})}}if(S.view==='task'){cvInit();window.InformaticsInk?.mount($('cond'),S.cur)}}
 function theoryView(){const i=Math.min(S.step,LEC.length-1),s=LEC[i],n=LEC.length;S.thSteps[i]=1;if(Object.keys(S.thSteps).length>=n)S.thDone=true;save();QOK=false;
  return `<div class="card"><span class="pill">📖 Мини-лекция · шаг ${i+1} из ${n}</span><div class="dots">${LEC.map((x,k)=>`<i class="${S.thSteps[k]?'d':''} ${k===i?'c':''}"></i>`).join('')}</div><h2><span class="e">${s.e}</span>${s.h}</h2><div class="pl">${plHTML()}</div>
  <div class="row"><button class="btn" ${i?'':'disabled'} onclick="lstep(-1)">← Назад</button><button id="nxt" class="btn pri" onclick="lstep(1)">${i<n-1?'Дальше →':'К тесту →'}</button></div>
- <div class="skipbar"><button onclick="genModal('bounds')">🎲 Потренироваться</button><button onclick="go('task','1')">✏️ Сразу к задачам</button></div></div>`}
+ <div class="skipbar"><button data-analog${canGenerateAnalog?"":" hidden"} onclick="genModal('bounds')">🎲 Потренироваться</button><button data-cabinet-practice onclick="go('task','1')">✏️ Сразу к задачам</button></div></div>`}
 function lstep(d){stopSay();const n=S.step+d;if(n>=LEC.length){go('test');return}S.step=Math.max(0,n);save();render();scrollTo(0,0)}
 function qModal(q){openModal(`<div class="qm"><div style="font-size:52px">🧐</div><h2>Проверь себя</h2><p style="font-size:21px;font-weight:800">${esc(q.q)}</p><div class="opts">${q.o.map((x,j)=>`<button class="opt" onclick="qpick(this,${j})">${esc(x)}</button>`).join('')}</div><div id="qf" style="min-height:30px;font-weight:800;margin-top:10px"></div></div>`)}
 function qpick(b,j){const i=Math.min(S.step,LEC.length-1),q=LEC[i].q,ok=j===q.a;b.classList.add(ok?'ok':'bad');$('qf').textContent=ok?'🎉 Верно! Идём дальше…':'🤔 Подумай ещё раз';if(ok){QOK=true;confetti();setTimeout(()=>{if(!$('modal').classList.contains('show'))return;closeModal();if(S.view==='theory'&&Math.min(S.step,LEC.length-1)===i){if(i<LEC.length-1)lstep(1);else{const nb=$('nxt');if(nb)nb.classList.add('glow')}}},1200)}else{b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),500)}}
 function testView(){let a=0,ok=0;TEST.forEach((q,i)=>{if(S.te[i]!==undefined){a++;if(S.te[i]===q.a)ok++}});const n=TEST.length,c=Math.min(S.teI||0,n-1),q=TEST[c],an=S.te[c]!==undefined;
  return `<div class="card"><span class="pill">🧠 Тест · вопрос ${c+1} из ${n}</span><h2>Проверь себя${a?` · отвечено ${a}/${n}, верно ${ok}`:''}</h2><div class="dots">${TEST.map((x,k)=>`<i class="${S.te[k]!==undefined?'d':''} ${k===c?'c':''}"></i>`).join('')}</div>
  <div class="qh"><span class="qn">${c+1}</span><b>${esc(q.q)}</b></div><div class="illbox">${q.ill}</div><div class="opts">${q.o.map((o,j)=>`<button class="opt ${an?(j===q.a?'ok':j===S.te[c]?'bad':'dim'):''}" ${an?'disabled':''} onclick="pick(${c},${j})">${an&&j===q.a?'✅ ':an&&j===S.te[c]?'❌ ':''}${esc(o)}</button>`).join('')}</div>${an?`<div class="why ${S.te[c]===q.a?'ok':'bad'}">${S.te[c]===q.a?'🎉 Верно! ':'🙈 Не совсем. '}${esc(q.why)}</div>`:''}
- <div class="row"><button class="btn" ${c?'':'disabled'} onclick="tnav(-1)">← Назад</button>${c<n-1?`<button class="btn pri ${an?'glow':''}" onclick="tnav(1)">Дальше →</button>`:`<button class="btn pri ${an?'glow':''}" onclick="go('task','1')">К задачам →</button>`}${a?'<button class="btn" onclick="teReset()">↺ Заново</button>':''}</div><div class="skipbar"><button onclick="go('task','1')">⏭ Пропустить тест, к задачам</button></div></div>`}
+ <div class="row"><button class="btn" ${c?'':'disabled'} onclick="tnav(-1)">← Назад</button>${c<n-1?`<button class="btn pri ${an?'glow':''}" onclick="tnav(1)">Дальше →</button>`:`<button data-cabinet-practice class="btn pri ${an?'glow':''}" onclick="go('task','1')">К задачам →</button>`}${a?'<button class="btn" onclick="teReset()">↺ Заново</button>':''}</div><div class="skipbar"><button data-cabinet-practice onclick="go('task','1')">⏭ Пропустить тест, к задачам</button></div></div>`}
 function pick(i,j){if(S.te[i]!==undefined)return;S.te[i]=j;if(j===TEST[i].a)confetti();save();const y=scrollY;render();scrollTo(0,y)}
 function tnav(d){S.teI=Math.max(0,Math.min(TEST.length-1,(S.teI||0)+d));save();render();scrollTo(0,0)}
 function teReset(){S.te={};S.teI=0;save();render()}
@@ -330,16 +464,18 @@ function taskView(){const T=getT(S.cur),D=dn(T.key);
 function nextKey(){const n=parseInt(S.cur);return n<PT.length?String(n+1):null}
 function hint(){dn(S.cur).hint=true;save();render()}
 function solveTask(){const T=getT(S.cur);dn(S.cur).hint=true;save();solveModal(T)}
-function check(){const T=getT(S.cur),D=dn(T.key),v=$('ans').value;if(!v.trim())return;D.att++;const ok=nz(v)===nz(T.ans),f=$('fb');
+function check(){const T=getT(S.cur),D=dn(T.key),v=$('ans').value;if(!v.trim()||D.ok)return;D.att++;const ok=nz(v)===nz(T.ans),f=$('fb');
  if(ok){D.ok=true;D.first=D.att===1;save();confetti();stat();$('nav').innerHTML=navHTML();const nk=nextKey();
-  if(!T.isA&&D.hint)f.innerHTML=`<div class="fb ok">🎉 Верно! Ты пользовался подсказкой, поэтому закрепим на аналоге.</div><div class="row"><button class="btn pri" onclick="go('task','${T.n}a')">🔁 К аналогу →</button></div>`;
-  else f.innerHTML=`<div class="fb ok">${T.isA?'🎉 Аналог решён!':D.first?'🏆 С первой попытки и без подсказок!':'🎉 Верно!'}</div><div class="row">${nk?`<button class="btn pri" onclick="go('task','${nk}')">Следующее задание →</button>`:'<span class="pill">Все задания пройдены! 🎓</span>'}</div>`}
+  const next=!T.isA&&D.hint&&canGenerateAnalog?String(T.n)+"a":nk;
+  f.innerHTML='<div class="fb ok">'+(next?"Верно! Переходим дальше…":"Верно! Все задания пройдены.")+"</div>";
+  if(next)setTimeout(()=>{if(S.view==="task"&&S.cur===T.key)go("task",next);},1000);
+ }
  else{save();f.innerHTML=`<div class="fb bad">🤔 Не совсем. ${D.att>=2?'Посмотри «Разбор с анимацией» — там видно каждый шаг.':'Попробуй ещё раз.'}</div>`}}
 function skip(){const D=dn(S.cur);D.skip=true;save();const nk=nextKey();go('task',nk||S.cur)}
 /* прямая */
 let cvDraw=false;
-function cvInit(){const c=$('cv');if(!c)return;const x=c.getContext('2d'),key=S.cur;
- const axis=()=>{x.fillStyle='#fff';x.fillRect(0,0,900,150);x.strokeStyle='#5b6cff';x.lineWidth=3;x.beginPath();x.moveTo(20,100);x.lineTo(880,100);x.stroke();x.beginPath();x.moveTo(880,100);x.lineTo(868,93);x.moveTo(880,100);x.lineTo(868,107);x.stroke();x.lineWidth=1.5;const m=parseTask(getT(key).text), values=m.list||[...m.exprS.matchAll(/-?\d+/g)].flatMap(match=>{const n=Number(match[0]);return [n-1,n,n+1]}).filter(n=>n>=m.d0&&n<=m.d1);
+function cvInit(T=getT(S.cur)){const c=$('cv');if(!c)return;const x=c.getContext('2d'),key=S.cur;
+ const axis=()=>{x.fillStyle='#fff';x.fillRect(0,0,900,150);x.strokeStyle='#5b6cff';x.lineWidth=3;x.beginPath();x.moveTo(20,100);x.lineTo(880,100);x.stroke();x.beginPath();x.moveTo(880,100);x.lineTo(868,93);x.moveTo(880,100);x.lineTo(868,107);x.stroke();x.lineWidth=1.5;const m=parseTask(T.text), values=m.list||[...m.exprS.matchAll(/-?\d+/g)].flatMap(match=>{const n=Number(match[0]);return [n-1,n,n+1]}).filter(n=>n>=m.d0&&n<=m.d1);
  if(!m.list){
   const first=m.sol[0],last=m.sol.at(-1);
   for(const boundary of [first,last,m.d0,m.d1]){
@@ -370,6 +506,47 @@ function toggleTheme(){S.theme=S.theme==='dark'?'light':'dark';save();render()}
 function resetAll(){if(!confirm('Стереть весь прогресс?'))return;const nm=S.name;localStorage.removeItem(KEY);S={name:nm,view:'theory',cur:'1',step:0,thSteps:{},thDone:false,te:{},teI:0,done:{},drawings:{},comments:{},gen:{},theme:S.theme,rate:S.rate,voice:S.voice};save();render()}
 function saveApp(){stopSay();closeModal();const d=document.documentElement.cloneNode(true);d.querySelector('#embedded-state').textContent=JSON.stringify(S).replace(/</g,'\\u003c');['view','nav','mbody'].forEach(i=>d.querySelector('#'+i).innerHTML='');d.querySelector('#modal').className='';d.querySelector('#toast').style.display='none';
  const b=new Blob(['<!DOCTYPE html>\n'+d.outerHTML],{type:'text/html'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`ОГЭ3_логика_${(S.name||'ученик').replace(/\s+/g,'_')}.html`;a.click();toast('💾 Файл сохранён')}
-render();if(!S.name)askName();
-
+let canGenerateAnalog=false;
+let cabinetView="trainer";
+const insideCabinet=parent!==window;
+function returnToCabinet(){
+  stopSay();
+  if(insideCabinet)parent.postMessage({type:"oge-informatics-close"},location.origin);
+}
+function openCabinetView(mode,id){
+  if(mode==="trainer")return true;
+  if(mode==="lesson"||mode==="test"){go(mode==='test'?'test':'theory');return true;}
+  if(mode==="memo"){
+    memoOpen();return true;
+  }
+  if(mode==="solution"){const t=cabinetTask(id);if(!t)return false;solveModal(t,"returnToCabinet()");return true;}
+  if(mode==="tools"){const t=cabinetTask(id);if(!t)return false;S.cur=id;openModal("<h2>Числовая прямая</h2><canvas id=\"cv\" width=\"900\" height=\"150\"></canvas><div class=\"row\"><button class=\"btn sm\" onclick=\"cvClear()\">Очистить</button></div>");cvInit(t);return true;}
+  return false;
+}
+window.addEventListener("message",event=>{
+  if(!insideCabinet||event.source!==parent||event.origin!==location.origin||event.data?.type!=="oge-informatics-context")return;
+  const {mode="trainer",taskId}=event.data;
+  cabinetView=mode;
+  canGenerateAnalog=mode==="trainer"&&event.data.allowAnalog===true;
+  document.documentElement.dataset.inCabinet="true";
+  document.documentElement.dataset.cabinetView=mode;
+  document.querySelectorAll("[data-analog]").forEach(el=>{el.hidden=!canGenerateAnalog});
+  if(!openCabinetView(mode,taskId))returnToCabinet();
+});
+document.addEventListener("keydown",event=>{
+  if(event.key!=="Escape")return;
+  if(insideCabinet&&cabinetView!=="trainer"&&cabinetView!=="lesson"&&cabinetView!=="test"){
+    event.stopImmediatePropagation();returnToCabinet();return;
+  }
+  if(document.querySelector("#modal.show,#modal.on,#tmodal.on")){closeModal();return;}
+  if(insideCabinet)returnToCabinet();
+},true);
+document.addEventListener("click",event=>{
+  if(!insideCabinet||!["solution","memo","tools"].includes(cabinetView))return;
+  const control=event.target.closest("button");
+  if(control?.getAttribute("onclick")==="closeModal()"){event.stopPropagation();returnToCabinet();}
+},true);
+window.addEventListener("pagehide",stopSay);
+if(insideCabinet)parent.postMessage({type:"oge-informatics-ready"},location.origin);
+render();
 </script></body></html>

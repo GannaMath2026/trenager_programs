@@ -216,6 +216,16 @@ function closeIfComplete(rec,w,num,auto,now,bankState) {
     review.state='assigned';review.visible=true;
   });
 }
+function graphHelpPenalty(rec,w,num,item,info,now){
+  if(Number(num)!==8||!item.hints||item.penaltyOf)return;
+  if(w?.items.some(row=>row.penaltyOf===item.id)||rec.works.some(row=>row.practiceSource===item.id))return;
+  const task=visibleTask(num,item.taskId,info.bankState);
+  const peer=task?.pair&&visibleTask(num,task.pair,info.bankState);
+  const next=peer&&assignable(peer.variants.original)?itemFor(num,peer.id,'original',item.origin,now,info.bankState):alternatives(rec,num,item,now,info.bankState);
+  const penalty={...next,penaltyOf:item.id};
+  if(w)w.items.push(penalty);
+  else rec.works.unshift({id:id(),practiceSource:item.id,kind:'review',round:1,state:'assigned',visible:true,created:now,opens:0,due:0,title:'Штрафная задача · '+task.number,items:[penalty]});
+}
 function finishItem(rec,w,num,item,info,now) {
   if(item.hints>0 || (info.penaltyErrors!==false&&item.wrong>=2)){
     if(w.kind==='homework'&&!item.penaltyOf&&!w.items.some(row=>row.penaltyOf===item.id)){
@@ -381,6 +391,7 @@ function apply(rec, role, num, action, data, info, now=Date.now()) {
     const visible=pending.slice(-delta);
     for(let i=0;i<delta;i++)item.answers.push({answer:visible[i]||'',ok:false,at:now});
     item.wrong=Math.max(item.wrong,wrong);item.hints=Math.max(item.hints,hints);item.touchedAt=now;
+    graphHelpPenalty(rec,w,num,item,info,now);
     if(data.usedFormula)item.usedFormula=true;
     if(data.usedSolution)item.usedSolution=true;
     if(data.done===true){
@@ -393,12 +404,14 @@ function apply(rec, role, num, action, data, info, now=Date.now()) {
   if(action==='hint'){
     if(!v.hints.length) fail('Пошаговая подсказка не предусмотрена. Можно открыть разбор.');
     item.hints++; item.touchedAt=now;
+    graphHelpPenalty(rec,w,num,item,info,now);
     return {help:v.hints[Math.min(item.hints-1,v.hints.length-1)]};
   }
   if(action==='solution'){
     if(!v.solution) fail('Разбор недоступен.');
     if(!item.hints) item.hints=1;
     item.usedSolution=true;
+    graphHelpPenalty(rec,w,num,item,info,now);
     item.touchedAt=now;
     return {help:v.solution};
   }
@@ -428,14 +441,14 @@ function acceptReport(rec,num,report,info,{preview=false}={},now=Date.now()){
     if(!row.penaltyOf||known.has(row.id))continue;
     const origin=w.items.find(i=>i.id===row.penaltyOf&&!i.penaltyOf);
     const originReport=received.get(origin?.id);
-    if(!origin||!originReport?.done||!(originReport.hints>0||originReport.wrong>=2)
+    if(!origin||!originReport||(!originReport.done&&!(Number(num)===8&&originReport.hints>0))||!(originReport.hints>0||originReport.wrong>=2)
       ||pending.some(i=>i.penaltyOf===origin.id))continue;
     const originTask=visibleTask(num,origin.taskId,info.bankState);
     const originVariant=resolveVariant(origin.bankVersion||originTask,origin);
     const originalVerified=Boolean(originVariant?.reviewMode&&originReport.selfReviewed===true)
       || (typeof originReport.answer==='string'&&originReport.answer.length<=120&&Number.isFinite(originVariant?.answer)
         &&Math.abs(evaluate(originReport.answer)-originVariant.answer)<=1e-8*Math.max(1,Math.abs(originVariant.answer)));
-    if(!originalVerified)continue;
+    if(!originalVerified&&!(Number(num)===8&&!originReport.done&&originReport.hints>0))continue;
     const expected=visibleTask(num,row.taskId,info.bankState);
     if(!originTask||!expected||!assignable(expected.variants[row.variant])
       ||(originTask.id!==expected.id&&originTask.topic!==expected.topic))continue;

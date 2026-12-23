@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]},svg:{fontCache:'global'},options:{skipHtmlTags:['script','noscript','style','textarea','pre','canvas']}};</script>
+<script defer src="../mathjax.js"></script>
+<title>Производная и интеграл: от предела до ЕГЭ</title>
+<style>
+:root{--bg:#0c1219;--panel:#151e27;--panel2:#101820;--line:#344555;--text:#edf2f6;--muted:#9eabb8;--y:#ffd84d;--b:#55aaff;--r:#ff6262;--g:#65d59e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}button,input,select{font:inherit}button{cursor:pointer}
+.app{padding:6px 8px}.top{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.title{font-size:24px;font-weight:800}.sub{color:var(--muted);flex:1;min-width:200px}.bar{display:flex;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:8px}.lec .layout{grid-template-columns:1fr}.lec .menu{display:none}
+.menu{position:sticky;top:12px;align-self:start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px}.mitem{display:block;width:100%;text-align:left;border:0;background:transparent;color:#cdd7df;border-radius:8px;padding:8px 9px;margin:2px 0}.mitem:hover{background:#1d2a36}.mitem.active{background:#263a4c;color:#fff;border-left:3px solid var(--y);padding-left:6px}
+.scene{display:none}.scene.active{display:block}.head,.stage{background:var(--panel);border:1px solid var(--line);border-radius:12px}.head{padding:14px;margin-bottom:10px}.tag{display:inline-block;border:1px solid #566a7b;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700;color:#d9e4ed}.head h1{font-size:21px;margin:8px 0}.theory{font-size:16px;line-height:1.5}.formula{font-size:21px;text-align:center;margin:8px 0}
+.q{background:#2a2410;border:1px solid #7a6a20;color:#ffe9a0;border-radius:10px;padding:10px 13px;margin-bottom:10px;font-size:16px}
+.stage{background:var(--panel2);padding:10px}.stage canvas{display:block;width:100%;height:max(340px,calc(100vh - 330px));background:#091017;border-radius:8px;touch-action:none}.dual{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dual canvas{height:max(300px,calc(100vh - 400px))!important}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:9px}.controls button,.bar button,.bar select,.controls input[type=text],.controls input[type=number],.controls select,.presets button{background:#1a2732;color:#eef4f8;border:1px solid #405364;border-radius:7px;padding:7px 10px}.controls input[type=range]{min-width:200px;flex:1;max-width:420px}.primary{background:#315d88!important;border-color:#6092bc!important}
+.nav{display:flex;justify-content:space-between;margin-top:12px}.nav button{background:#243544;color:#fff;border:1px solid #435668;border-radius:8px;padding:9px 14px}.nav button:disabled{opacity:.35}
+.answer{padding:10px;border-radius:8px;background:#0f1a15;border:1px solid #28503f;color:#bcebd2;margin-top:9px;line-height:1.45}.wrong{background:#1c1313;border-color:#633333;color:#ffc1c1}.pill{display:inline-block;background:#182633;border:1px solid #334756;border-radius:8px;padding:6px 10px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:10px}.step,.ln{padding:8px 11px;margin:6px 0;background:#18242e;border-left:3px solid var(--g);border-radius:7px;line-height:1.4;animation:in .5s}.ln{font-size:20px}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.readmore{margin-top:10px;background:#111a23;border:1px solid #344655;border-radius:9px}.readmore summary{padding:9px 11px;cursor:pointer}.readmore div{padding:0 12px 12px;color:#b7c2cc;line-height:1.6}
+.expr{flex:1;min-width:260px;background:#0d151d!important;font-size:18px}.presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.error{color:#ff9999;min-height:20px;margin-top:6px}
+@media(max-width:900px){.layout,.dual,.split{grid-template-columns:1fr}.menu{position:static}}
+:root{--u:1}.theory,.q,.step,.answer,.pill,.controls,.mitem,.sub,.nav button{font-size:calc(16px*var(--u))}.ln{font-size:calc(20px*var(--u))}.formula{font-size:calc(26px*var(--u));overflow-x:auto;overflow-y:hidden}.head h1{font-size:calc(21px*var(--u))}.zb button{background:#1a2732;color:#eef4f8;border:1px solid #405364;border-radius:6px;padding:4px 8px;margin-left:3px}.controls label{display:flex;gap:4px;align-items:center}mjx-container{max-width:100%}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="top"><div class="title">Производная</div><div class="sub">предел → производная → график → интеграл → ЕГЭ</div>
+<div class="bar"><button id="auto" class="primary">▶ Авто</button><select id="spd"><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1">1×</option><option value="1.5">1.5×</option><option value="2" selected>2×</option></select><label><input type="checkbox" id="lec"> режим лекции</label><span id="zb" class="zb"></span></div></div>
+<div class="layout"><aside class="menu" id="menu"></aside><main>
+
+<section class="scene active" data-title="1. Функция — или нет?" data-q="Нарисуйте на доске кривую, которая НЕ может быть графиком функции. Подсказка: вертикальная линейка.">
+<div class="head"><span class="tag">ФАКТ</span><h1>Функция или просто график уравнения?</h1><div class="theory">Функция: каждому <b>x</b> соответствует <b>ровно одно</b> y. Тест вертикали: если вертикаль пересекает кривую более чем в одной точке — это <b>график уравнения</b>, но не график функции. Пунктир показывает, как точка «читается» на осях: абсцисса x и ордината y.</div></div>
+<div class="stage"><canvas id="c1"></canvas><div class="controls"><span id="b1"></span></div><div class="controls">x: <input id="r1" type="range" step=".01"></div><div id="v1"></div></div>
+</section>
+
+<section class="scene" data-title="2. Основные функции" data-q="Угадайте функцию по форме кривой раньше, чем она дорисуется до конца!">
+<div class="head"><span class="tag">ФАКТ</span><h1>Основные графики: рисуем слева направо</h1><div class="theory">Это «алфавит» ЕГЭ. Следите за точкой: как меняются x и y, где функция не определена.</div></div>
+<div class="stage"><canvas id="c2"></canvas><div class="controls"><span id="b2"></span></div><div class="controls">рисуем: <input id="r2" type="range" min="0" max="1" step=".001" value="1"><span id="i2" class="pill"></span></div></div>
+</section>
+
+<section class="scene" data-title="3. Предел: приближаемся" data-q="В точке x=1 функция не существует. Но можно ли узнать, к чему она «стремится»? Как?">
+<div class="head"><span class="tag">ПРЕДЕЛ</span><h1>Предел — это «куда стремится», а не «чему равно»</h1><div class="theory">f(x) = (x²−1)/(x−1). При x=1 — деление на 0, в графике «дырка». Но справа и слева значения подходят к одному числу.</div><div class="formula">\(\displaystyle\lim_{x\to1}\frac{x^2-1}{x-1}=\lim_{x\to1}(x+1)=2\)</div></div>
+<div class="stage"><canvas id="c3"></canvas><div class="controls">приближение: <input id="r3" type="range" min="0" max="1" step=".001" value="0"><span id="i3" class="pill"></span></div></div>
+</section>
+
+<section class="scene" data-title="4. Замечательные пределы" data-q="Почему sin x ≈ x для маленьких углов? Сначала смотрим всю картину, находим «подозрительное» место — и только потом приближаем.">
+<div class="head"><span class="tag">ПРЕДЕЛ</span><h1>Замечательные пределы — двумя способами</h1><div class="formula" id="f4"></div><div class="theory">Переключатель сверху — два отдельных показа. <b>1:</b> график дроби целиком → выделяем место x→0 → приближаем: точки ±x подходят к предельному значению. <b>2:</b> числитель (жёлтый) и «двойник» (синий пунктир) вместе → выделяем x→0 → лупа: графики сливаются. Ещё: \(\left(1+\frac1n\right)^n\to e\), \((1+x)^{1/x}\to e\).</div></div>
+<div class="stage"><div class="controls"><span id="b4m"></span></div><div class="controls"><span id="b4"></span></div><canvas id="c4"></canvas><div class="controls">показ: <input id="r4" type="range" min="0" max="1" step=".001" value="0"><span id="i4" class="pill"></span></div></div>
+</section>
+
+<section class="scene" data-title="5. Секущая → касательная" data-q="Секущая вращается и «прилипает» к кривой. Чему равен предел её наклона? Двигайте точки A и B мышкой — даже левую!">
+<div class="head"><span class="tag">ОПРЕДЕЛЕНИЕ</span><h1>Производная = предел отношения приращений</h1><div class="formula">\(\displaystyle f^\prime(x_0)=\lim_{h\to0}\frac{\Delta y}{\Delta x}=\lim_{h\to0}\frac{f(x_0+h)-f(x_0)}{h}=\operatorname{tg}\alpha\)</div></div>
+<div class="stage"><canvas id="c5"></canvas><div class="controls"><span id="b5"></span></div>
+<div class="controls"><label><input type="checkbox" id="t5s" checked>секущая</label><label><input type="checkbox" id="t5t" checked>касательная в A</label><label><input type="checkbox" id="t5r" checked>треугольник</label><label><input type="checkbox" id="t5d" checked>Δx, Δy</label> &nbsp; h→0: <input id="r5" type="range" min="0" max="1" step=".001" value="0"></div><div class="controls"><span id="i5" class="pill"></span></div></div>
+</section>
+
+<section class="scene" data-title="6. Микроскоп (изюминка)" data-q="Если смотреть в микроскоп на гладкую кривую — что увидим? А на острый угол?">
+<div class="head"><span class="tag">ВАУ</span><h1>Микроскоп: любая гладкая кривая — «почти прямая»</h1><div class="theory">Увеличиваем окрестность точки. У гладкой функции кривая сливается с касательной — отсюда и производная. У острого угла (|x|) увеличение ничего не сглаживает: производной нет.</div></div>
+<div class="stage"><canvas id="c6"></canvas><div class="controls"><span id="b6"></span></div><div class="controls">увеличение: <input id="r6" type="range" min="0" max="1" step=".001" value="0"><span id="i6" class="pill"></span></div><div id="v6"></div></div>
+</section>
+
+<section class="scene" data-title="7. Доказательства формул" data-q="Угадайте следующую строку доказательства до того, как она появится!">
+<div class="head"><span class="tag">ДОКАЗАТЕЛЬСТВО</span><h1>Формулы производных — через предел</h1><div class="theory">Всегда одна схема: Δy → Δy/Δx → h→0.</div>
+<details class="readmore"><summary>Таблица и правила</summary><div>(C)′=0 · (xⁿ)′=n·xⁿ⁻¹ · (u±v)′=u′±v′ · (uv)′=u′v+uv′ · (u/v)′=(u′v−uv′)/v² · (g(f(x)))′=g′(f)·f′ · (eˣ)′=eˣ · (ln x)′=1/x · (sin x)′=cos x · (cos x)′=−sin x · (tg x)′=1/cos²x</div></details></div>
+<div class="stage"><div class="controls"><span id="b7"></span></div><div class="formula" id="f7"></div><div id="t7"></div><div class="controls">шаги: <input id="r7" type="range" min="0" step=".02" value="0"><span id="i7" class="pill"></span></div></div>
+</section>
+
+<section class="scene" data-title="8. Знак производной" data-q="Производная — «светофор» для функции: f′>0 — идёт вверх. Где у f горки и ямки, глядя только на нижний график?">
+<div class="head"><span class="tag">СЛЕДСТВИЕ</span><h1>f(x)=x³−3x и её производная f′(x)=3x²−3</h1><div class="theory">Зелёное — функция возрастает (f′&gt;0), красное — убывает (f′&lt;0). В нулях f′ смена знака — экстремум.</div></div>
+<div class="dual"><div class="stage"><b>f(x)</b><canvas id="c8f"></canvas></div><div class="stage"><b>f′(x)</b><canvas id="c8d"></canvas></div></div>
+<div class="controls">x₀: <input id="r8" type="range" min="-3" max="3" step=".01" value="-2.5"><span id="i8" class="pill"></span></div>
+</section>
+
+<section class="scene" data-title="9. График по производной" data-q="Построим график сложной функции, ни разу не считая её значений — только по знакам производной!">
+<div class="head"><span class="tag">АЛГОРИТМ</span><h1>Строим график непростой функции через производную</h1><div class="theory">ОДЗ → f′ → нули f′ → знаки → экстремумы → асимптоты → график. Выберите функцию — шаги идут по порядку.</div></div>
+<div class="stage"><div class="controls"><span id="b9"></span></div><div class="split"><canvas id="c9"></canvas><div id="s9"></div></div><div class="controls">шаг: <input id="r9" type="range" min="0" max="7" step=".01" value="0"></div></div>
+</section>
+
+<section class="scene" data-title="10. ЕГЭ: задания на графиках" data-q="Сначала решают дети. Потом разбор: бегущая линия закрашивает знаки f′ и ставит max/min.">
+<div class="head"><span class="tag">ЕГЭ</span><h1>Задание: график производной или касательной</h1><div class="theory" id="q10"></div></div>
+<div class="stage"><canvas id="c10"></canvas><div class="controls"><button id="n10">Новое задание</button>ответ: <input id="a10" type="number" step="1" style="width:90px"><button id="k10" class="primary">Проверить</button> разбор: <input id="r10" type="range" min="0" max="1" step=".001" value="0"></div><div id="v10"></div></div>
+</section>
+
+<section class="scene" data-title="11. Нарисуй f′ — получи f" data-q="Нарисуйте производную мышкой — компьютер восстановит функцию. Где у f экстремумы?">
+<div class="head"><span class="tag">ВАУ</span><h1>Рисуем производную — рождается функция</h1><div class="theory">Верхний график — рисуйте мышью (или пальцем). Нижний — функция f, у которой это f′ (f(−5)=0). Нули f′ со сменой знака — экстремумы f.</div></div>
+<div class="stage"><b>f′(x) — рисуйте здесь</b><canvas id="c11a"></canvas><b>f(x) — получается сама</b><canvas id="c11b"></canvas><div class="controls"><span id="b11"></span><input id="r11" type="range" min="0" max="1" step=".001" value="1"></div></div>
+</section>
+
+<section class="scene" data-title="12. Любая функция" data-q="Введите любую функцию. Заранее угадайте, как будет выглядеть график производной!">
+<div class="head"><span class="tag">ТРЕНАЖЁР</span><h1>f(x) и f′(x) для вашей функции</h1><div class="theory">Двигайте точку (или мышь над верхним графиком): касательная, треугольник Δx–Δy и значение f′(x₀) — на нижнем графике.</div></div>
+<div class="stage"><div class="controls"><span>f(x) =</span><input type="text" class="expr" id="expr" value="x+1/x" autocomplete="off" spellcheck="false"><button class="primary" id="go">Построить</button></div>
+<div class="presets" id="pre"></div><div class="error" id="e12"></div>
+<div class="dual"><canvas id="c12f"></canvas><canvas id="c12d"></canvas></div>
+<div class="controls">x₀: <input id="r12" type="range" min="-6" max="6" step=".01" value="1.5"><span id="i12" class="pill"></span></div></div>
+</section>
+
+<section class="scene" data-title="13. Площадь: прямоугольники" data-q="Как найти площадь криволинейной фигуры, если мы умеем считать только прямоугольники? Что будет, если их сделать очень узкими?">
+<div class="head"><span class="tag">ИНТЕГРАЛ</span><h1>Площадь под графиком как предел сумм</h1><div class="theory">f(x)=x²/4+1 на [0; 4]. Жёлтые прямоугольники — сумма «снизу», синий контур — сумма «сверху». Когда n→∞, обе зажимают точную площадь.</div><div class="formula">\(\displaystyle S=\lim_{n\to\infty}\sum_{i=1}^{n}f(x_i)\,\Delta x=\int_0^4 f(x)\,dx\)</div></div>
+<div class="stage"><canvas id="c13"></canvas><div class="controls">число прямоугольников n: <input id="r13" type="range" min="1" max="60" step="1" value="4"><span id="i13" class="pill"></span></div></div>
+</section>
+
+<section class="scene" data-title="14. Первообразная и Ньютон–Лейбниц" data-q="Площадь растёт, пока мы идём вправо. С какой скоростью? Подсказка: посмотрите на высоту графика слева.">
+<div class="head"><span class="tag">ТЕОРЕМА</span><h1>Скорость роста площади = высота графика</h1><div class="theory">S(x)=∫₀ˣ f(t)dt. Наклон касательной к S в точке x равен f(x): S′=f, значит S — первообразная F. Поэтому площадь считают как разность значений F.</div><div class="formula">\(\displaystyle F^\prime(x)=f(x)\ \Rightarrow\ \int_a^b f(x)\,dx=F(b)-F(a)\)</div></div>
+<div class="dual"><div class="stage"><b>f(x) = x(4−x)/2 — закрашена площадь</b><canvas id="c14f"></canvas></div><div class="stage"><b>F(x) = x² − x³/6 — накопленная площадь</b><canvas id="c14F"></canvas></div></div>
+<div class="controls">x: <input id="r14" type="range" min="0" max="4" step=".01" value="1"><span id="i14" class="pill"></span></div>
+</section>
+
+<section class="scene" data-title="15. ЕГЭ: площадь и первообразная" data-q="F(b)−F(a) — это просто площадь со знаком. Считаем клеточки и трапеции!">
+<div class="head"><span class="tag">ЕГЭ</span><h1>Задание на первообразную по графику f</h1><div class="theory" id="q15"></div></div>
+<div class="stage"><canvas id="c15"></canvas><div class="controls"><button id="n15">Новое задание</button>ответ: <input id="a15" type="number" step="1" style="width:90px"><button id="k15" class="primary">Проверить</button> разбор: <input id="r15" type="range" min="0" max="1" step=".001" value="0"></div><div id="v15"></div></div>
+</section>
+
+<section class="scene" data-title="16. Правила: произведение, частное, сложная" data-q="Производная произведения — не произведение производных! Проверим: совпадёт ли формула с наклоном касательной?">
+<div class="head"><span class="tag">ПРАВИЛА</span><h1>Правила дифференцирования — проверяем наклоном</h1><div class="theory">Выберите функцию. Жёлтый график — f, зелёная или красная касательная — её наклон, голубой график — производная <b>по формуле</b>. Точка на нём должна совпасть с наклоном касательной.</div><div class="formula" id="f16"></div></div>
+<div class="stage"><div class="controls"><span id="b16"></span></div><div class="dual"><canvas id="c16f"></canvas><canvas id="c16d"></canvas></div><div class="controls">x₀: <input id="r16" type="range" min="-3" max="3" step=".01" value="1"><span id="i16" class="pill"></span></div></div>
+</section>
+
+<section class="scene" data-title="17. Приёмы вычисления пределов" data-q="Подстановка даёт 0/0 или ∞/∞. Что делать? Подберите приём раньше, чем он появится на экране!">
+<div class="head"><span class="tag">ПРЕДЕЛ</span><h1>Как раскрывать неопределённость</h1><div class="theory">Выберите приём: шаги появляются по очереди, затем точки на графике подходят к предельному значению.</div></div>
+<div class="stage"><div class="controls"><span id="b17"></span></div><div class="split"><canvas id="c17"></canvas><div id="t17"></div></div><div class="controls">ход решения → график: <input id="r17" type="range" min="0" step=".01" value="0"><span id="i17" class="pill"></span></div></div>
+</section>
+<section class="scene" data-title="18. Наибольшее и наименьшее по формуле" data-q="Где функция может достигать наибольшего значения на отрезке?">
+<div class="head"><span class="tag">ЕГЭ</span><h1>Максимум и минимум по формуле</h1></div>
+<div class="stage"><div class="controls"><span id="b18"></span></div><div id="f18" style="font-size:1.25em;line-height:1.7;min-height:7em"></div><canvas id="c18" style="width:100%;height:380px"></canvas><div class="controls"><button id="s18">Следующий шаг</button></div></div>
+</section>
+
+
+<div class="nav"><button id="prev">← Назад</button><span class="sub" style="text-align:center;flex:0">пробел — авто · ← → — листать</span><button id="next">Дальше →</button></div>
+</main></div></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),R=Math.random,D=[],CFG=[];let FS=1;
+function setH(el,h){if(el.dataset.h===h)return;el.dataset.h=h;el.innerHTML=h;if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([el])}
+const scenes=[...document.querySelectorAll('.scene')],menu=$('menu');let idx=0;
+scenes.forEach((s,i)=>{const b=document.createElement('button');b.className='mitem';b.textContent=s.dataset.title;b.onclick=()=>show(i);menu.appendChild(b);if(s.dataset.q){const q=document.createElement('div');q.className='q';q.textContent='💬 '+s.dataset.q;s.querySelector('.head').after(q)}});
+const items=[...document.querySelectorAll('.mitem')];
+function show(i){stopAuto();idx=Math.max(0,Math.min(scenes.length-1,i));scenes.forEach((s,j)=>s.classList.toggle('active',j===idx));items.forEach((b,j)=>b.classList.toggle('active',j===idx));$('prev').disabled=idx===0;$('next').disabled=idx===scenes.length-1;requestAnimationFrame(drawCur)}
+const drawCur=()=>D[idx]&&D[idx]();
+$('prev').onclick=()=>show(idx-1);$('next').onclick=()=>show(idx+1);$('lec').onchange=e=>{document.body.classList.toggle('lec',e.target.checked);setTimeout(drawCur,50)};
+window.addEventListener('resize',drawCur);
+document.addEventListener('keydown',e=>{if(e.target!==document.body)return;if(e.key===' '){e.preventDefault();$('auto').click()}else if(e.key==='ArrowRight')show(idx+1);else if(e.key==='ArrowLeft')show(idx-1)});
+
+/* ---------- авто-режим: сам двигает главный ползунок сцены ---------- */
+let lecturePaused8=false;let au=0,ph=0,cyc=0,lt=0;
+function tick(now){if(!au)return;if(lecturePaused8){lt=now;au=requestAnimationFrame(tick);return}const c=CFG[idx];ph+=(now-lt)/1000*(+$('spd').value)/c.d;lt=now;const per=1.25,cy=Math.floor(ph/per);cyc=cy;const p=ph%per,u=Math.min(1,p),el=$(c.el);el.value=+el.min+(el.max-el.min)*u;el.oninput&&el.oninput();au=requestAnimationFrame(tick)}
+function startAuto(){if(!CFG[idx])return;ph=0;cyc=0;lt=performance.now();au=requestAnimationFrame(tick);$('auto').textContent='⏸ Стоп'}
+function stopAuto(){cancelAnimationFrame(au);au=0;$('auto').textContent='▶ Авто'}
+$('auto').onclick=()=>au?stopAuto():startAuto();
+function tw(el,a,b,ms){let last=performance.now(),elapsed=0;(function f(n){if(!lecturePaused8)elapsed+=Math.max(0,Math.min(100,n-last));last=n;const u=Math.min(1,elapsed/ms);el.value=a+(b-a)*u;el.oninput&&el.oninput();if(u<1)requestAnimationFrame(f)})(last)}
+function mkB(id,names,cb){const el=$(id),set=(i,u)=>{[...el.children].forEach((c,j)=>c.classList.toggle('primary',j===i));cb(i,u)};names.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>set(i,true);el.appendChild(b)});el.children[0].classList.add('primary');return set}
+const reg=(i,d,c)=>{D[i]=d;if(c)CFG[i]=c};
+
+/* ---------- графика ---------- */
+function fit(c){const r=c.getBoundingClientRect(),d=Math.max(1,devicePixelRatio||1),w=Math.max(300,r.width),h=Math.max(240,r.height);c.width=Math.round(w*d);c.height=Math.round(h*d);const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);return[w,h,g]}
+const fmt=v=>!Number.isFinite(v)?'—':Math.abs(v)<1e-12?'0':String(+v.toPrecision(4));
+function ns(s){const e=Math.pow(10,Math.floor(Math.log10(s))),m=s/e;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*e}
+function P(c,x0,x1,y0,y1,S){const[w,h,g]=fit(c),X=x=>48+(x-x0)/(x1-x0)*(w-68),Y=y=>h-32-(y-y0)/(y1-y0)*(h-48);g.fillStyle='#091017';g.fillRect(0,0,w,h);g.font=(11*FS)+'px Arial';
+const sx=S?S[0]:ns((x1-x0)/10),sy=S?S[1]:ns((y1-y0)/6),dx=Math.max(0,-Math.floor(Math.log10(sx)+1e-9)),dy=Math.max(0,-Math.floor(Math.log10(sy)+1e-9));g.lineWidth=1;g.strokeStyle='#22313d';
+for(let k=Math.ceil(x0/sx);k*sx<=x1+1e-9;k++){const x=k*sx;g.strokeStyle='#22313d';g.beginPath();g.moveTo(X(x),10);g.lineTo(X(x),h-32);g.stroke();g.fillStyle='#7e8c99';g.fillText((Math.abs(x)<sx/1e3?0:x).toFixed(dx),X(x)-9,h-14)}
+for(let k=Math.ceil(y0/sy);k*sy<=y1+1e-9;k++){const y=k*sy;g.strokeStyle='#22313d';g.beginPath();g.moveTo(48,Y(y));g.lineTo(w-20,Y(y));g.stroke();g.fillStyle='#7e8c99';g.fillText((Math.abs(y)<sy/1e3?0:y).toFixed(dy),4,Y(y)+4)}
+g.strokeStyle='#8a98a4';g.lineWidth=1.6;if(y0<0&&y1>0){g.beginPath();g.moveTo(48,Y(0));g.lineTo(w-20,Y(0));g.stroke()}if(x0<0&&x1>0){g.beginPath();g.moveTo(X(0),10);g.lineTo(X(0),h-32);g.stroke()}
+g.save();g.beginPath();g.rect(48,10,w-68,h-42);g.clip();return{g,w,h,X,Y,x0,x1,y0,y1}}
+function cv(p,f,col='#ffd84d',wd=3,a=p.x0,b=p.x1,n=800){const g=p.g;g.strokeStyle=col;g.lineWidth=wd;g.beginPath();let o=false,py=0;for(let i=0;i<=n;i++){const x=a+(b-a)*i/n;let y;try{y=f(x)}catch(e){y=NaN}if(!Number.isFinite(y)){o=false;continue}const qx=p.X(x),qy=p.Y(y);if(o&&Math.abs(qy-py)>p.h)o=false;if(!o){g.moveTo(qx,qy);o=true}else g.lineTo(qx,qy);py=qy}g.stroke()}
+function sg(p,a,b,c,d,col='#fff',w=2,dash=[]){const g=p.g;g.save();g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash);g.beginPath();g.moveTo(p.X(a),p.Y(b));g.lineTo(p.X(c),p.Y(d));g.stroke();g.restore()}
+function dt(p,x,y,col='#fff',r=6,open){const g=p.g;g.beginPath();g.arc(p.X(x),p.Y(y),r,0,7);if(open){g.fillStyle='#091017';g.fill();g.strokeStyle=col;g.lineWidth=2.5;g.stroke()}else{g.fillStyle=col;g.fill()}}
+function tx(p,s,x,y,col='#fff',sz=14,dx=0,dy=0){p.g.fillStyle=col;p.g.font='bold '+(sz*FS)+'px Arial';p.g.fillText(s,p.X(x)+dx,p.Y(y)+dy)}
+const der=(f,x)=>{const h=1e-5*Math.max(1,Math.abs(x)),a=f(x-h),b=f(x+h);return Number.isFinite(a)&&Number.isFinite(b)?(b-a)/(2*h):NaN};
+const kc=k=>k>1e-9?'#83e75d':k<-1e-9?'#ff6572':'#fff';
+function tg(p,f,x,len){const y=f(x),k=der(f,x);if(!Number.isFinite(y)||!Number.isFinite(k))return NaN;sg(p,x-len,y-k*len,x+len,y+k*len,kc(k),3);dt(p,x,y);return k}
+const proj=(p,x,y,col='#fff')=>{sg(p,x,y,x,0,col,1.5,[6,5]);sg(p,x,y,0,y,col,1.5,[6,5])};
+
+/* ---------- 1. функция или нет ---------- */
+const C1=[['y = x²/2 + 1',[x=>x*x/2+1],[-5,5,-1,13],1],['x² + y² = 6,25',[x=>Math.sqrt(6.25-x*x),x=>-Math.sqrt(6.25-x*x)],[-7,7,-3.2,3.2],0],['x = y²',[x=>Math.sqrt(x),x=>-Math.sqrt(x)],[-1,7,-3.2,3.2],0],['y = sin x',[Math.sin],[-7,7,-1.8,1.8],1],['y = 1/x',[x=>1/x],[-5,5,-5,5],1]];let c1=0;
+const s1=mkB('b1',C1.map(c=>c[0]),i=>{c1=i;const v=C1[i][2],r=$('r1');r.min=v[0];r.max=v[1];r.value=1.5;D[0]()});
+reg(0,()=>{const[,br,v,F]=C1[c1],x=+$('r1').value,p=P($('c1'),...v);br.forEach(f=>cv(p,f));sg(p,x,v[2],x,v[3],'#ffffff66',1.5);const ys=br.map(f=>f(x)).filter(Number.isFinite);
+ys.forEach(y=>{proj(p,x,y);dt(p,x,y,'#ffd84d');tx(p,'y='+fmt(y),0,y,'#ffd84d',13,6,-5)});tx(p,'x='+fmt(x),x,0,'#fff',13,5,-8);
+const t=ys.length===1?'На вертикали x='+fmt(x)+' одна точка: y='+fmt(ys[0])+' ✔':ys.length>1?'На вертикали x='+fmt(x)+' две точки: y='+ys.map(fmt).join(' и ')+' — одному x два значения y ✘':'При x='+fmt(x)+' точек нет: вне области определения',
+tail=F?'Вывод: это <b>график функции</b> (любая вертикаль даёт не более одной точки).':'Вывод: это <b>не график функции</b>, а график уравнения (есть вертикаль с двумя точками).';
+$('v1').className='answer '+(ys.length>1?'wrong':'');$('v1').innerHTML=t+'<br>'+tail},{el:'r1',m:'pp',d:11,w:()=>s1((c1+1)%C1.length)});s1(0);
+
+/* ---------- 2. основные функции ---------- */
+const B=[['y = x',x=>x,[-5,5,-5,5],'прямая · D=ℝ · E=ℝ'],['y = x²',x=>x*x,[-4,4,-1,9],'парабола · D=ℝ · E=[0;+∞)'],['y = x³',x=>x**3,[-3,3,-10,10],'кубическая парабола · D=ℝ · E=ℝ'],['y = 1/x',x=>1/x,[-5,5,-5,5],'гипербола · x≠0 · y≠0'],['y = √x',Math.sqrt,[-1,9,-1,4],'D=[0;+∞) · E=[0;+∞)'],['y = |x|',Math.abs,[-5,5,-1,6],'«галочка» · в x=0 угол!'],['y = sin x',Math.sin,[-7,7,-1.8,1.8],'период 2π · E=[−1;1]'],['y = cos x',Math.cos,[-7,7,-1.8,1.8],'это синус, сдвинутый на π/2'],['y = tg x',Math.tan,[-4.7,4.7,-5,5],'разрывы в π/2+πn'],['y = eˣ',Math.exp,[-4,4,-1,12],'всегда >0 · через (0;1)'],['y = ln x',Math.log,[-1,9,-4,3],'D=(0;+∞) · через (1;0)']];let bi=0;
+const s2=mkB('b2',B.map(b=>b[0]),(i,u)=>{bi=i;if(u)tw($('r2'),0,1,2200);else D[1]()});
+reg(1,()=>{const[n,f,v,note]=B[bi],u=+$('r2').value,p=P($('c2'),...v),xe=v[0]+(v[1]-v[0])*u;cv(p,f,'#ffd84d',3.5,v[0],xe);const y=f(xe);if(Number.isFinite(y)&&y>=v[2]&&y<=v[3]&&u>0){proj(p,xe,y);dt(p,xe,y,'#55aaff',7)}$('i2').textContent=n+' · '+note+(u>0?' · x='+fmt(xe)+', y='+fmt(y):'')},{el:'r2',m:'loop',d:9,w:()=>s2((bi+1)%B.length)});
+
+/* ---------- 3. предел ---------- */
+reg(2,()=>{const s=+$('r3').value,d=2*10**(-4*s),f=x=>(x*x-1)/(x-1),p=P($('c3'),-1,3,-1,5);cv(p,f,'#ffd84d');dt(p,1,2,'#ffd84d',7,true);sg(p,-1,2,3,2,'#65d59e66',1.5,[4,6]);tx(p,'предел = 2',-.9,2,'#65d59e',13,0,-6);
+[-1,1].forEach(q=>{const x=1+q*d,y=f(x),col=q<0?'#83e75d':'#ff6572';proj(p,x,y,col);dt(p,x,y,col,6)});
+$('i3').innerHTML='d = '+fmt(d)+' &nbsp; f(1−d) = '+f(1-d).toFixed(6)+' &nbsp; f(1+d) = '+f(1+d).toFixed(6)+' &nbsp; ⇒ f → 2, хотя f(1) не существует'},{el:'r3',m:'loop',d:12});
+
+/* ---------- 4. замечательные пределы ---------- */
+const L4=[{n:'sin x / x',N:Math.sin,Dn:x=>x,c:1,ev:0,yv:[-1.6,1.6],t:"\\lim_{x\\to0}\\frac{\\sin x}{x}=1\\qquad \\sin x\\approx x"},
+{n:'tg x / x',N:Math.tan,Dn:x=>x,c:1,ev:0,yv:[-4,4],t:"\\lim_{x\\to0}\\frac{\\operatorname{tg}x}{x}=1\\qquad \\operatorname{tg}x\\approx x"},
+{n:'(1 − cos x) / x²',N:x=>2*Math.sin(x/2)**2,Dn:x=>x*x,c:.5,ev:1,yv:[-.3,1.3],t:"\\lim_{x\\to0}\\frac{1-\\cos x}{x^2}=\\frac12\\qquad 1-\\cos x\\approx\\frac{x^2}{2}"},
+{n:'(eˣ − 1) / x',N:Math.expm1,Dn:x=>x,c:1,ev:0,yv:[-1.3,3.5],t:"\\lim_{x\\to0}\\frac{e^x-1}{x}=1\\qquad e^x-1\\approx x"},
+{n:'ln(1+x) / x',N:Math.log1p,Dn:x=>x,c:1,ev:0,yv:[-2.5,1.8],t:"\\lim_{x\\to0}\\frac{\\ln(1+x)}{x}=1\\qquad \\ln(1+x)\\approx x"}];let l4=0,md4=0;
+const s4=mkB('b4',L4.map(l=>l.n),i=>{l4=i;D[3]()});
+mkB('b4m',['Показ 1: график дроби → предельное значение','Показ 2: функция и «двойник» вместе → лупа'],i=>{md4=i;$('r4').value=0;D[3]()});
+reg(3,()=>{const m=L4[l4],u=+$('r4').value,c=m.c,G=x=>c*m.Dn(x),a=Math.min(1,u/.3),z=Math.max(0,(u-.3)/.7),w=2.8*10**(-3.6*z),cn=$('c4'),f=t=>m.N(t)/m.Dn(t);setH($('f4'),'\\(\\displaystyle '+m.t+'\\)');let p,box;
+if(!md4){const span=w*.857,cy=c+.3*w/2.8;p=P(cn,-w/2,w/2,cy-span/2,cy+span/2);cv(p,f);sg(p,-w/2,c,w/2,c,'#65d59e',1.5,[6,6]);dt(p,0,c,'#ffd84d',7,true);box=[-.3,.3,c-.3,c+.3];
+[-1,1].forEach(q=>{const x=q*.4*w,col=q<0?'#83e75d':'#ff6572';if(Number.isFinite(f(x))){proj(p,x,f(x),col);dt(p,x,f(x),col)}});const x=.4*w;
+$('i4').innerHTML=z<=0?'1) весь график дроби. Где «проблема»? В точке x=0 — дробь не определена (дырка)':'2) приближаем: x = ±'+fmt(x)+' &nbsp; f(−x) = '+f(-x).toFixed(7)+' &nbsp; f(x) = '+f(x).toFixed(7)+' → '+fmt(c)}
+else{const h=Math.abs(G(w/2)),yL=[m.ev?-.25*h:-1.4*h,1.4*h],y0=m.yv[0]*(1-z)+yL[0]*z,y1=m.yv[1]*(1-z)+yL[1]*z;p=P(cn,-w/2,w/2,y0,y1);p.g.setLineDash([12,9]);cv(p,G,'#55aaff',6,undefined,undefined,500);p.g.setLineDash([]);cv(p,m.N,'#ffd84d',2.5,undefined,undefined,500);dt(p,0,0,'#fff',5);const hh=Math.abs(G(.3));box=[-.3,.3,m.ev?-.25*hh:-1.4*hh,1.4*hh];
+$('i4').innerHTML=z<=0?'1) оба графика целиком. Они похожи только возле x=0':'2) лупа ×'+Math.round(2.8/w)+' &nbsp; на краю: '+m.N(w/2).toExponential(3)+' и '+G(w/2).toExponential(3)+' &nbsp; отношение = '+(m.N(w/2)/G(w/2)).toFixed(6)}
+if(z<=0&&a>0){const g=p.g;g.fillStyle='rgba(255,216,77,'+(.22*a)+')';g.strokeStyle='rgba(255,216,77,'+a+')';g.lineWidth=2.5;g.setLineDash([6,5]);const x0=p.X(box[0]),y0=p.Y(box[3]);g.fillRect(x0,y0,p.X(box[1])-x0,p.Y(box[2])-y0);g.strokeRect(x0,y0,p.X(box[1])-x0,p.Y(box[2])-y0);g.setLineDash([]);if(a>.5)tx(p,'сюда! x → 0',.32,box[3],'#ffd84d',17,6,6)}},{el:'r4',m:'loop',d:22});
+
+/* ---------- 5. секущая -> касательная ---------- */
+const F5=[['x²/4',x=>x*x/4,[1,2,14]],['x³/6 − x',x=>x**3/6-x,[0,0,10]],['sin x',Math.sin,[0,0,14]],['e^(x/2)/2',x=>Math.exp(x/2)/2,[1,2,12]],['|x| − 1',x=>Math.abs(x)-1,[0,0,10]]];let f5=0,xa=1.5,xb=3.5,v5=null;
+const syncH=()=>{$('r5').value=Math.max(0,Math.min(1,-Math.log10(Math.abs(xb-xa)/3)/3.5))};
+const s5=mkB('b5',F5.map(f=>f[0]),i=>{f5=i;xa=F5[i][2][0]+.5;xb=xa+2;syncH();D[4]()});
+function d5(){const[,f,[xc,yc,xs]]=F5[f5],c=$('c5'),r=c.getBoundingClientRect(),W=Math.max(300,r.width)-68,H=Math.max(240,r.height)-48,ys=xs*H/W,st=ns(xs/10),p=P(c,xc-xs/2,xc+xs/2,yc-ys/2,yc+ys/2,[st,st]);v5=p;cv(p,f,'#ffd84d',3.5);
+const ya=f(xa),yb=f(xb),dx=xb-xa,dy=yb-ya,k=dy/dx,k0=der(f,xa),ck=id=>$(id).checked;
+if(ck('t5t')&&Number.isFinite(k0))sg(p,xa-xs,ya-k0*xs,xa+xs,ya+k0*xs,'#65d59e',2.5,[8,6]);if(ck('t5s'))sg(p,xa-xs,ya-k*xs,xa+xs,ya+k*xs,'#ff6262',3);
+if(ck('t5r')){sg(p,xa,ya,xb,ya,'#fff',2.5);sg(p,xb,ya,xb,yb,'#fff',2.5)}
+if(ck('t5d')){tx(p,'Δx = '+fmt(dx),(xa+xb)/2,ya,'#fff',17,-34,dy>=0?24:-10);tx(p,'Δy = '+fmt(dy),xb,(ya+yb)/2,'#ffd84d',17,10,5)}
+dt(p,xa,ya,'#fff',8);dt(p,xb,yb,'#ff6262',8);tx(p,'A',xa,ya,'#fff',16,-18,-10);tx(p,'B',xb,yb,'#ff6262',16,10,-10);
+$('i5').innerHTML='Δx = '+fmt(dx)+' &nbsp; Δy = '+fmt(dy)+' &nbsp; Δy/Δx = '+fmt(k)+' &nbsp; f′(A) = '+fmt(k0)}
+$('r5').oninput=()=>{const s=+$('r5').value;xb=xa+(xb>=xa?1:-1)*3*10**(-3.5*s);d5()};
+['t5s','t5t','t5r','t5d'].forEach(i=>$(i).onchange=d5);
+const c5=$('c5');let dg=0;
+c5.onpointerdown=e=>{const r=c5.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,f=F5[f5][1],d=[xa,xb].map(x=>Math.hypot(v5.X(x)-mx,v5.Y(f(x))-my)),i=d[0]<d[1]?0:1;if(d[i]<45){dg=i+1;stopAuto();c5.setPointerCapture(e.pointerId)}};
+c5.onpointermove=e=>{if(!dg)return;const r=c5.getBoundingClientRect(),x=v5.x0+(e.clientX-r.left-48)/(r.width-68)*(v5.x1-v5.x0);if(dg===1)xa=x;else xb=x;if(Math.abs(xb-xa)<1e-5){if(dg===2)xb=xa+1e-5;else xa=xb-1e-5}syncH();d5()};
+c5.onpointerup=()=>dg=0;
+reg(4,d5,{el:'r5',m:'loop',d:13});
+
+/* ---------- 6. микроскоп ---------- */
+const M=[['x³ − 3x, x₀=1,5',x=>x**3-3*x,1.5],['sin x, x₀=1',Math.sin,1],['|x|, x₀=0 (острый угол!)',Math.abs,0]];let m6=0;
+const s6=mkB('b6',M.map(m=>m[0]),i=>{m6=i;D[5]()});
+reg(5,()=>{const s=+$('r6').value,w=8*10**(-3.8*s),[,f,x0]=M[m6],y0=f(x0),p=P($('c6'),x0-w/2,x0+w/2,y0-w*.28,y0+w*.28);if(m6<2){const k=der(f,x0);sg(p,x0-w,y0-k*w,x0+w,y0+k*w,'#65d59e',2.5,[8,6])}cv(p,f,'#ffd84d',3.5,undefined,undefined,500);dt(p,x0,y0,'#fff',5);
+$('i6').textContent='×'+Math.round(8/w);const v=$('v6');if(s>.75){v.className='answer '+(m6===2?'wrong':'');v.textContent=m6===2?'Угол не исчез при любом увеличении — касательной нет, производной в x=0 не существует.':'Кривая неотличима от прямой — это касательная (зелёный пунктир). Её наклон и есть f′(x₀).'}else{v.className='';v.textContent=''}},{el:'r6',m:'loop',d:14,w:()=>s6((m6+1)%M.length)});
+
+/* ---------- 7. доказательства ---------- */
+const PF=[['(C)′',"(C)^\\prime=0",["f(x)=C\\ \\Rightarrow\\ \\Delta y=C-C=0","\\frac{\\Delta y}{\\Delta x}=\\frac{0}{h}=0","\\lim_{h\\to0}0=0\\ \\checkmark"],x=>5,x=>0],
+['(x)′',"(x)^\\prime=1",["\\Delta y=(x+h)-x=h","\\frac{\\Delta y}{\\Delta x}=\\frac hh=1","\\lim_{h\\to0}1=1\\ \\checkmark"],x=>x,x=>1],
+['(x²)′',"(x^2)^\\prime=2x",["\\Delta y=(x+h)^2-x^2=2xh+h^2","\\frac{\\Delta y}{\\Delta x}=\\frac{2xh+h^2}{h}=2x+h","h\\to0:\\ 2x+h\\to2x\\ \\checkmark"],x=>x*x,x=>2*x],
+['(x³)′',"(x^3)^\\prime=3x^2",["\\Delta y=(x+h)^3-x^3=3x^2h+3xh^2+h^3","\\frac{\\Delta y}{\\Delta x}=3x^2+3xh+h^2","h\\to0:\\ \\to3x^2\\ \\checkmark"],x=>x**3,x=>3*x*x],
+['(xⁿ)′',"(x^n)^\\prime=nx^{n-1}",["(x+h)^n=x^n+nx^{n-1}h+\\frac{n(n-1)}{2}x^{n-2}h^2+\\dots","\\Delta y=h\\left(nx^{n-1}+h\\cdot(\\dots)\\right)","\\frac{\\Delta y}{\\Delta x}=nx^{n-1}+h(\\dots)\\to nx^{n-1}\\ \\checkmark\\ \\ (n=5\\text{ в проверке})"],x=>x**5,x=>5*x**4],
+['(1/x)′',"\\left(\\frac1x\\right)^\\prime=-\\frac1{x^2}",["\\Delta y=\\frac1{x+h}-\\frac1x=\\frac{-h}{x(x+h)}","\\frac{\\Delta y}{\\Delta x}=\\frac{-1}{x(x+h)}","h\\to0:\\ \\to-\\frac1{x^2}\\ \\checkmark"],x=>1/x,x=>-1/(x*x)],
+['(√x)′',"(\\sqrt x)^\\prime=\\frac1{2\\sqrt x}",["\\frac{\\Delta y}{\\Delta x}=\\frac{\\sqrt{x+h}-\\sqrt x}{h}\\cdot\\frac{\\sqrt{x+h}+\\sqrt x}{\\sqrt{x+h}+\\sqrt x}","=\\frac{(x+h)-x}{h\\left(\\sqrt{x+h}+\\sqrt x\\right)}=\\frac{1}{\\sqrt{x+h}+\\sqrt x}","h\\to0:\\ \\to\\frac1{2\\sqrt x}\\ \\checkmark"],Math.sqrt,x=>.5/Math.sqrt(x)],
+['(sin x)′',"(\\sin x)^\\prime=\\cos x",["\\sin(x+h)-\\sin x=2\\sin\\frac h2\\cos\\left(x+\\frac h2\\right)","\\frac{\\Delta y}{\\Delta x}=\\frac{\\sin\\frac h2}{\\frac h2}\\cdot\\cos\\left(x+\\frac h2\\right)","h\\to0:\\ \\text{1-й зам. предел}\\to1\\ \\Rightarrow\\ \\cos x\\ \\checkmark"],Math.sin,Math.cos],
+['(cos x)′',"(\\cos x)^\\prime=-\\sin x",["\\cos(x+h)-\\cos x=-2\\sin\\frac h2\\sin\\left(x+\\frac h2\\right)","\\frac{\\Delta y}{\\Delta x}=-\\frac{\\sin\\frac h2}{\\frac h2}\\cdot\\sin\\left(x+\\frac h2\\right)","h\\to0:\\ \\to-\\sin x\\ \\checkmark"],Math.cos,x=>-Math.sin(x)],
+['(eˣ)′',"(e^x)^\\prime=e^x",["\\Delta y=e^{x+h}-e^x=e^x\\left(e^h-1\\right)","\\frac{\\Delta y}{\\Delta x}=e^x\\cdot\\frac{e^h-1}{h}","h\\to0:\\ \\frac{e^h-1}{h}\\to1\\ \\Rightarrow\\ e^x\\ \\checkmark"],Math.exp,Math.exp],
+['(ln x)′',"(\\ln x)^\\prime=\\frac1x",["\\frac{\\Delta y}{\\Delta x}=\\frac1h\\ln\\frac{x+h}{x}=\\frac1h\\ln\\left(1+\\frac hx\\right)","=\\frac1x\\ln\\left(1+\\frac hx\\right)^{x/h}","h\\to0:\\ \\left(1+\\frac hx\\right)^{x/h}\\to e\\ \\Rightarrow\\ \\frac1x\\ln e=\\frac1x\\ \\checkmark"],Math.log,x=>1/x],
+['(uv)′',"(uv)^\\prime=u^\\prime v+uv^\\prime",["\\Delta(uv)=\\left[u(x+h)-u(x)\\right]v(x+h)+u(x)\\left[v(x+h)-v(x)\\right]","\\frac{\\Delta(uv)}{h}=\\frac{\\Delta u}{h}\\,v(x+h)+u\\,\\frac{\\Delta v}{h}","h\\to0:\\ v(x+h)\\to v(x)\\ \\Rightarrow\\ u^\\prime v+uv^\\prime\\ \\checkmark"],null,null]];let pf=0;
+const s7=mkB('b7',PF.map(p=>p[0]),(i,u)=>{pf=i;$('r7').max=PF[i][2].length;$('r7').value=0;D[6]()});
+reg(6,()=>{const[,t,L,f,d]=PF[pf],r=+$('r7').value,n=Math.min(L.length,Math.floor(r)+(r>0?1:0));setH($('f7'),'\\(\\displaystyle '+t+'\\)');setH($('t7'),L.slice(0,n).map(x=>'<div class="ln">\\(\\displaystyle '+x+'\\)</div>').join(''));
+$('i7').textContent=f&&n===L.length?'числом, x=1,3: (f(x+h)−f(x))/h при h=0,0001 → '+fmt((f(1.3001)-f(1.3))/1e-4)+'; формула → '+fmt(d(1.3)):''},{el:'r7',m:'loop',d:14});s7(0);
+
+/* ---------- 8. знак производной ---------- */
+reg(7,()=>{const f=x=>x**3-3*x,d=x=>3*x*x-3,x0=+$('r8').value,a=P($('c8f'),-3,3,-6,6),b=P($('c8d'),-3,3,-4,10);const z=b.Y(0);b.g.fillStyle='rgba(102,219,66,.22)';b.g.fillRect(48,10,b.w-68,Math.max(0,z-10));b.g.fillStyle='rgba(252,88,103,.22)';b.g.fillRect(48,z,b.w-68,b.h-32-z);
+cv(a,f,'#83e75d',3.5,-3,-1);cv(a,f,'#ff6572',3.5,-1,1);cv(a,f,'#83e75d',3.5,1,3);cv(b,d,'#83e75d',3,-3,-1);cv(b,d,'#ff6572',3,-1,1);cv(b,d,'#83e75d',3,1,3);[-1,1].forEach(x=>{dt(a,x,f(x),'#fff',7);dt(b,x,0,'#fff',6)});tx(a,'max',-1,f(-1),'#fff',13,-12,-12);tx(a,'min',1,f(1),'#fff',13,-12,22);
+const k=tg(a,f,x0,.7);sg(b,x0,0,x0,d(x0),'#fff',1.5,[6,5]);sg(b,-3,d(x0),x0,d(x0),'#fff',1.5,[6,5]);dt(b,x0,d(x0),kc(k),7);
+$('i8').textContent='x₀='+fmt(x0)+' · f′(x₀)='+fmt(k)+' · '+(k>1e-6?'f возрастает ↗':k<-1e-6?'f убывает ↘':'касательная горизонтальна — экстремум!')},{el:'r8',m:'pp',d:12});
+
+/* ---------- 9. график по производной ---------- */
+const PR=[{n:'x³ − 3x',f:x=>x**3-3*x,df:'3x^2-3=3(x-1)(x+1)',odz:'x ∈ ℝ',cr:[-1,1],va:[],as:null,v:[-3,3,-5,5]},
+{n:'x + 1/x',f:x=>x+1/x,df:'1-\\frac1{x^2}=\\frac{x^2-1}{x^2}',odz:'x ≠ 0',cr:[-1,1],va:[0],as:[1,0],v:[-4,4,-6,6]},
+{n:'x / (x²+1)',f:x=>x/(x*x+1),df:'\\frac{1-x^2}{(x^2+1)^2}',odz:'x ∈ ℝ',cr:[-1,1],va:[],as:[0,0],v:[-6,6,-.8,.8]},
+{n:'x·e⁻ˣ',f:x=>x*Math.exp(-x),df:'(1-x)e^{-x}',odz:'x ∈ ℝ',cr:[1],va:[],as:[0,0],v:[-2,6,-1.5,1]},
+{n:'ln x / x',f:x=>Math.log(x)/x,df:'\\frac{1-\\ln x}{x^2}',odz:'x > 0',cr:[Math.E],va:[0],as:[0,0],v:[-1,9,-3,1]}];let pi9=0;
+const s9=mkB('b9',PR.map(p=>'f = '+p.n),i=>{pi9=i;$('r9').value=0;D[8]()});
+const IE=x=>x===-Infinity?'−∞':x===Infinity?'+∞':fmt(x);
+reg(8,()=>{const pr=PR[pi9],r=+$('r9').value,m=Math.min(7,Math.floor(r)+1),v=pr.v,p=P($('c9'),...v),f=pr.f,pts=[...pr.cr,...pr.va].sort((a,b)=>a-b),out=[];p.g.fillStyle='#fff';p.g.font='bold 16px Arial';p.g.fillText('f(x) = '+pr.n,60,30);
+pr.va.forEach(a=>sg(p,a,v[2],a,v[3],m>=6?'#65d59e':'#7e8c99',2,[8,6]));out.push('1. ОДЗ: '+pr.odz);
+if(m>=2)out.push('2. \\(f^\\prime(x)='+pr.df+'\\)');
+if(m>=3){pr.cr.forEach(c=>{sg(p,c,v[2],c,v[3],'#ffffff66',1.5,[3,5]);dt(p,c,0,'#fff',5)});out.push('3. f′(x)=0 ⇒ x = '+pr.cr.map(fmt).join('; ')+(pr.va.length?' · f′ не существует при x='+pr.va.join(','):''))}
+if(m>=4){const E=[-Infinity,...pts,Infinity],L=[];for(let i=0;i<E.length-1;i++){const a=E[i],b=E[i+1],mid=a===-Infinity?b-1:b===Infinity?a+1:(a+b)/2;if(!Number.isFinite(pr.f(mid)))continue;const k=der(pr.f,mid);L.push('('+IE(a)+'; '+IE(b)+'): '+(k>0?'f′ > 0 ↗':'f′ < 0 ↘'));tx(p,k>0?'↗':'↘',mid,v[2]+(v[3]-v[2])*.1,k>0?'#83e75d':'#ff6572',30,-10,0)}out.push('4. Знаки f′:<br>'+L.join('<br>'))}
+if(m>=5){const ex=[];pr.cr.forEach(c=>{const l=der(f,c-1e-3),q=der(f,c+1e-3),y=f(c);if(l*q<0){const mx=l>0;dt(p,c,y,mx?'#83e75d':'#ff6572',8);tx(p,(mx?'max':'min')+' ('+fmt(c)+'; '+fmt(y)+')',c,y,'#fff',13,10,mx?-12:22);ex.push((mx?'max':'min')+' при x='+fmt(c)+', f='+fmt(y))}});out.push('5. Экстремумы: '+(ex.join('; ')||'нет'))}
+if(m>=6){const t=pr.va.map(a=>'x = '+a);if(pr.as){const[k,b]=pr.as;sg(p,v[0],k*v[0]+b,v[1],k*v[1]+b,'#65d59e',2,[8,6]);t.push('y = '+(k?'x':'0'))}out.push('6. Асимптоты (зелёный пунктир): '+(t.join('; ')||'нет'))}
+if(m>=7){const pg=Math.max(0,Math.min(1,r-6)),N=600;for(let i=0;i<N*pg;i++){const a=v[0]+(v[1]-v[0])*i/N,b=v[0]+(v[1]-v[0])*(i+1)/N,ya=f(a),yb=f(b);if(!Number.isFinite(ya)||!Number.isFinite(yb)||Math.abs(p.Y(ya)-p.Y(yb))>p.h/2)continue;sg(p,a,ya,b,yb,der(f,(a+b)/2)>0?'#83e75d':'#ff6572',4)}out.push('7. Собираем график: ↗ зелёным, ↘ красным')}
+setH($('s9'),out.map(t=>'<div class="step">'+t+'</div>').join(''))},{el:'r9',m:'loop',d:30,w:()=>s9((pi9+1)%PR.length)});
+
+/* ---------- 10. ЕГЭ ---------- */
+let T=null;const cnt=(ys,d)=>ys.slice(1).filter((y,i)=>ys[i]*d>0&&y*d<0).length,ri=(a,b)=>a+Math.floor(R()*(b-a+1));
+function gen(){const t=ri(0,2);if(t<2){let ys;do{ys=[];let s=R()<.5?1:-1;for(let i=0;i<11;i++){if(R()<.55)s=-s;ys.push(s*ri(1,4))}}while(cnt(ys,1)<1||cnt(ys,-1)<1||cnt(ys,1)+cnt(ys,-1)>5);T={t,ys,ans:cnt(ys,t?-1:1)};$('q10').innerHTML='На рисунке изображён график <b>y = f′(x)</b> — производной функции f(x), определённой на интервале (−5; 5). Найдите количество точек <b>'+(t?'минимума':'максимума')+'</b> функции f(x).'}
+else{const m=ri(-2,2),n=ri(-3,-1),j=(R()<.5?-1:1)*ri(1,3);T={t,m,n,j,x0:m+2*j,ans:j};$('q10').innerHTML='На рисунке изображены график функции y = f(x) и касательная к нему в точке с абсциссой x₀. Найдите значение производной f′(x₀).'}
+$('r10').value=0;$('a10').value='';$('v10').textContent='';$('v10').className=''}
+const yi=(ys,x)=>{const i=Math.max(0,Math.min(9,Math.floor(x+5)));return ys[i]+(ys[i+1]-ys[i])*(x+5-i)};
+reg(9,()=>{if(!T)gen();const r=+$('r10').value;if(T.t<2){const p=P($('c10'),-6,6,-5,5,[1,1]),ys=T.ys,xs=-5+10*r;for(let x=-5;x<xs;x+=.1){const y=yi(ys,x);p.g.fillStyle=y>0?'rgba(102,219,66,.30)':'rgba(252,88,103,.30)';p.g.fillRect(p.X(x),p.Y(Math.max(y,0)),p.X(x+.1)-p.X(x)+1,Math.abs(p.Y(y)-p.Y(0)))}
+ys.forEach((y,i)=>{if(i<10)sg(p,i-5,y,i-4,ys[i+1],'#ffd84d',3.5)});ys.forEach((y,i)=>dt(p,i-5,y,'#ffd84d',4));const B_=[-5];ys.slice(1).forEach((y,i)=>{if(ys[i]*y<0){const xr=i-5+ys[i]/(ys[i]-y);B_.push(xr);if(xr<=xs){const mx=ys[i]>0;dt(p,xr,0,'#fff',6);tx(p,mx?'max':'min',xr,0,'#fff',14,-14,mx?-12:24)}}});B_.push(5);
+B_.slice(1).forEach((b,i)=>{const a=B_[i],mid=(a+b)/2;if(mid<=xs)tx(p,yi(ys,mid)>0?'↗':'↘',mid,4.2,yi(ys,mid)>0?'#83e75d':'#ff6572',30,-10,0)});if(r>0)sg(p,xs,-5,xs,5,'#fff',1.5,[4,5])}
+else{const p=P($('c10'),-8,8,-5,10,[1,1]),{m,n,j,x0}=T,f=x=>(x-m)**2/4+n,y0=j*j+n;cv(p,f);sg(p,-8,y0-j*(x0+8),8,y0+j*(8-x0),'#ff6262',3);sg(p,x0,y0,x0,0,'#fff',1.5,[5,5]);dt(p,x0,y0,'#fff',7);tx(p,'x₀',x0,0,'#fff',14,4,-8);
+if(r>.1){sg(p,x0,y0,x0+1,y0,'#fff',2.5);tx(p,'Δx = 1',x0+.1,y0,'#fff',14,0,18)}if(r>.4){sg(p,x0+1,y0,x0+1,y0+j,'#fff',2.5);tx(p,'Δy = '+j,x0+1,y0+j/2,'#ffd84d',14,8,0)}if(r>.8)tx(p,'f′(x₀) = Δy/Δx = '+j,-7.5,9,'#65d59e',18)}},{el:'r10',m:'loop',d:12,w:()=>{gen();D[9]()}});
+$('n10').onclick=()=>{gen();D[9]()};
+$('k10').onclick=()=>{if($('a10').value==='')return;const ok=+$('a10').value===T.ans,v=$('v10');v.className='answer '+(ok?'':'wrong');v.textContent=(ok?'Верно! ':'Неверно. ')+(T.t<2?'Точки '+(T.t?'минимума':'максимума')+' — там, где f′ меняет знак '+(T.t?'с «−» на «+»':'с «+» на «−»')+'. Их '+T.ans+'.':'Касательная идёт через узлы сетки: f′(x₀) = Δy/Δx = '+T.j+'.');tw($('r10'),0,1,3000)};
+
+/* ---------- 11. рисуем производную ---------- */
+const N=101,xsG=Array.from({length:N},(_,i)=>-5+i/10);let G=xsG.map(x=>2.5*Math.cos(x)),last=-1,drw=false;
+const PS=[['f′ = cos x',x=>2.5*Math.cos(x)],['f′ = x²/3 − 2',x=>x*x/3-2],['f′ = 2sin 2x',x=>2*Math.sin(2*x)],['чистый лист',()=>0]];
+const s11=mkB('b11',PS.map(p=>p[0]),(i,u)=>{G=xsG.map(PS[i][1]);$('r11').value=i===3?1:0;if(u&&i<3)tw($('r11'),0,1,3500);D[10]()});
+function d11(){const r=+$('r11').value,n=Math.round(r*(N-1)),F=[0];for(let i=1;i<N;i++)F.push(F[i-1]+(G[i]+G[i-1])*.05);let lo=Math.min(-3,...F)-.5,hi=Math.max(3,...F)+.5;
+const a=P($('c11a'),-5,5,-4,4,[1,1]),b=P($('c11b'),-5,5,lo,hi);for(let i=1;i<=n;i++){const c=G[i]+G[i-1]>0?'#83e75d':'#ff6572';sg(a,xsG[i-1],G[i-1],xsG[i],G[i],c,3.5);sg(b,xsG[i-1],F[i-1],xsG[i],F[i],c,3.5);if(G[i-1]*G[i]<0){const t=G[i-1]/(G[i-1]-G[i]),xr=xsG[i-1]+t*.1,fy=F[i-1]+(F[i]-F[i-1])*t,mx=G[i-1]>0;dt(a,xr,0,'#fff',6);dt(b,xr,fy,'#fff',7);tx(b,mx?'max':'min',xr,fy,'#fff',14,-14,mx?-12:24)}}}
+reg(10,d11,{el:'r11',m:'loop',d:14,w:()=>s11(Math.floor(R()*3))});
+const c11a=$('c11a');const pos=e=>{const r=c11a.getBoundingClientRect();return[-5+(e.clientX-r.left-48)/(r.width-68)*10,-4+(r.height-32-(e.clientY-r.top))/(r.height-48)*8]};
+function mv(e){const[x,y]=pos(e),i=Math.round((x+5)*10);if(i<0||i>=N)return;const yy=Math.max(-4,Math.min(4,y));if(last>=0&&Math.abs(i-last)>1)for(let j=Math.min(i,last);j<=Math.max(i,last);j++)G[j]=G[last]+(yy-G[last])*(j-last)/(i-last);G[i]=yy;last=i;$('r11').value=1;d11()}
+c11a.onpointerdown=e=>{stopAuto();drw=true;last=-1;c11a.setPointerCapture(e.pointerId);mv(e)};c11a.onpointermove=e=>drw&&mv(e);c11a.onpointerup=()=>drw=false;
+
+/* ---------- 12. любая функция ---------- */
+function comp(src){const s=src.toLowerCase().replace(/π/g,'pi').replace(/√/g,'sqrt').replace(/−/g,'-').replace(/,/g,'.').replace(/\s+/g,'');if(!s)throw Error('Введите функцию');const re=/(\d+\.?\d*|\.\d+)|(sqrt|sin|cos|tan|tg|log|ln|abs|exp|pi|x|e)|([-+*/^()])/y,M={sin:'Math.sin',cos:'Math.cos',tan:'Math.tan',tg:'Math.tan',sqrt:'Math.sqrt',ln:'Math.log',log:'Math.log10',abs:'Math.abs',exp:'Math.exp',pi:'Math.PI',e:'Math.E',x:'x'};let o='',prev='';re.lastIndex=0;
+while(re.lastIndex<s.length){const pos=re.lastIndex,m=re.exec(s);if(!m)throw Error('Не понимаю: «'+s.slice(pos)+'»');const t=m[0],isF=!!m[2]&&/^(sqrt|sin|cos|tan|tg|log|ln|abs|exp)$/.test(t),val=!!m[1]||(!!m[2]&&!isF),start=val||isF||t==='(';if((prev==='v'||prev===')')&&start)o+='*';
+if(t==='-'&&(prev===''||prev==='('))o+='(-1)*';else if(t==='+'&&(prev===''||prev==='('));else o+=m[1]?t:m[2]?M[t]:t==='^'?'**':t;prev=val?'v':t===')'?')':isF?'f':t==='^'?'^':'o'}
+try{const f=new Function('x','"use strict";return ('+o+')');if(typeof f(1)!=='number')throw 0;return f}catch(e){throw Error('Не удалось разобрать выражение')}}
+function nr(f){const v=[];for(let i=0;i<=400;i++){const y=f(-6+12*i/400);if(Number.isFinite(y)&&Math.abs(y)<1e4)v.push(y)}if(v.length<10)return[-5,5];v.sort((a,b)=>a-b);let lo=v[Math.floor(v.length*.04)],hi=v[Math.floor(v.length*.96)];if(hi-lo<1e-6){lo-=1;hi+=1}const pd=(hi-lo)*.15;return[Math.min(-.5,lo-pd),Math.max(.5,hi+pd)]}
+let ff=comp('x+1/x');
+reg(11,()=>{if(!ff)return;const x=+$('r12').value,d=t=>der(ff,t),a=P($('c12f'),-6,6,...nr(ff)),dr=nr(d),b=P($('c12d'),-6,6,...dr);if(dr[0]<0&&dr[1]>0){const z=b.Y(0);b.g.fillStyle='rgba(255,70,70,.12)';b.g.fillRect(48,10,b.w-68,Math.max(0,z-10));b.g.fillStyle='rgba(70,140,255,.14)';b.g.fillRect(48,z,b.w-68,b.h-32-z)}
+cv(a,ff);cv(b,d,'#9cc8ff');const y=ff(x),k=tg(a,ff,x,.8);if(Number.isFinite(k)){const dx=.5;sg(a,x,y,x+dx,y,'#fff',2);sg(a,x+dx,y,x+dx,y+k*dx,'#fff',2);sg(b,-6,k,x,k,'#fff',1.5,[6,5]);dt(b,x,k,kc(k),7);tx(a,'k = '+fmt(k),x,y,'#fff',14,10,-12)}
+$('i12').textContent='f('+fmt(x)+') = '+fmt(y)+' · f′ = k = '+fmt(k)},{el:'r12',m:'pp',d:16});
+$('go').onclick=()=>{try{ff=comp($('expr').value);$('e12').textContent='';D[11]()}catch(e){$('e12').textContent='Ошибка: '+e.message}};
+$('expr').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
+['x+1/x','x^3-3*x','x^2+1','sin(x)','e^x','ln(x)','sqrt(x^2+1)','x*e^(-x)','x/(x^2+1)'].forEach(s=>{const b=document.createElement('button');b.textContent=s;b.onclick=()=>{$('expr').value=s;$('go').click()};$('pre').appendChild(b)});
+$('c12f').onmousemove=e=>{const r=e.target.getBoundingClientRect(),x=-6+(e.clientX-r.left-48)/(r.width-68)*12;if(x>=-6&&x<=6){stopAuto();$('r12').value=x;D[11]()}};
+/* ---------- 13. прямоугольники ---------- */
+reg(12,()=>{const n=+$('r13').value,f=x=>x*x/4+1,p=P($('c13'),0,4.4,0,6),dx=4/n;let lo=0,up=0;for(let i=0;i<n;i++){const a=i*dx,b=a+dx;lo+=f(a)*dx;up+=f(b)*dx;p.g.fillStyle='rgba(255,216,77,.25)';p.g.fillRect(p.X(a),p.Y(f(a)),p.X(b)-p.X(a),p.Y(0)-p.Y(f(a)));p.g.strokeStyle='rgba(255,216,77,.8)';p.g.lineWidth=1;p.g.strokeRect(p.X(a),p.Y(f(a)),p.X(b)-p.X(a),p.Y(0)-p.Y(f(a)));p.g.strokeStyle='rgba(85,170,255,.7)';p.g.strokeRect(p.X(a),p.Y(f(b)),p.X(b)-p.X(a),p.Y(0)-p.Y(f(b)))}cv(p,f,'#fff',3,0,4);
+$('i13').innerHTML='n = '+n+' &nbsp; Δx = '+fmt(dx)+' &nbsp; снизу: '+lo.toFixed(4)+' &nbsp; сверху: '+up.toFixed(4)+' &nbsp; точно: 28/3 ≈ 9,3333'},{el:'r13',m:'loop',d:16});
+/* ---------- 14. первообразная ---------- */
+reg(13,()=>{const f=t=>t*(4-t)/2,F=t=>t*t-t**3/6,x=+$('r14').value,a=P($('c14f'),0,4.4,0,3),b=P($('c14F'),0,4.4,0,6);a.g.fillStyle='rgba(255,216,77,.28)';a.g.beginPath();a.g.moveTo(a.X(0),a.Y(0));for(let i=0;i<=60;i++){const t=x*i/60;a.g.lineTo(a.X(t),a.Y(f(t)))}a.g.lineTo(a.X(x),a.Y(0));a.g.fill();cv(a,f,'#fff',3,0,4);sg(a,x,0,x,f(x),'#ffd84d',3);dt(a,x,f(x),'#ffd84d');
+cv(b,F,'#9cc8ff',3,0,4);const k=f(x);sg(b,x-.8,F(x)-k*.8,x+.8,F(x)+k*.8,'#65d59e',3);dt(b,x,F(x),'#ffd84d');proj(b,x,F(x),'#ffd84d');
+$('i14').innerHTML='площадь = F(x)−F(0) = '+fmt(F(x))+' &nbsp; наклон F = f(x) = '+fmt(k)},{el:'r14',m:'pp',d:12});
+/* ---------- 15. ЕГЭ: F(b)-F(a) ---------- */
+let U=null;
+function gen15(){const ys=Array.from({length:11},()=>2*ri(-2,2));const a=ri(-5,-2),b=ri(a+3,Math.min(5,a+6));let ans=0;for(let i=a;i<b;i++)ans+=(ys[i+5]+ys[i+6])/2;U={ys,a,b,ans};$('q15').innerHTML='На рисунке изображён график функции y = f(x) (ломаная; вершины в узлах сетки). F(x) — одна из первообразных f(x). Найдите разность <b>F('+b+') − F('+a+')</b>.';$('r15').value=0;$('a15').value='';$('v15').textContent='';$('v15').className=''}
+reg(14,()=>{if(!U)gen15();const{ys,a,b}=U,r=+$('r15').value,p=P($('c15'),-6,6,-5,5,[1,1]),xe=a+(b-a)*r;for(let x=a;x<xe;x+=.05){const y=yi(ys,x);p.g.fillStyle=y>0?'rgba(255,98,98,.3)':'rgba(85,170,255,.3)';p.g.fillRect(p.X(x),p.Y(Math.max(y,0)),p.X(x+.05)-p.X(x)+1,Math.abs(p.Y(y)-p.Y(0)))}
+ys.forEach((y,i)=>{if(i<10)sg(p,i-5,y,i-4,ys[i+1],'#ffd84d',3.5)});ys.forEach((y,i)=>dt(p,i-5,y,'#ffd84d',4));[a,b].forEach(t=>{sg(p,t,-5,t,5,'#fff',1.5,[5,5]);tx(p,t===a?'a='+a:'b='+b,t,-4.6,'#fff',14,4,0)});
+if(r>.99){let t='';for(let i=a;i<b;i++)t+=((ys[i+5]+ys[i+6])/2>0?'+':'')+(ys[i+5]+ys[i+6])/2+' ';tx(p,'сумма: '+t+'= '+U.ans,-5.8,4.5,'#65d59e',16)}},{el:'r15',m:'loop',d:12,w:()=>{gen15();D[14]()}});
+$('n15').onclick=()=>{gen15();D[14]()};
+$('k15').onclick=()=>{if($('a15').value==='')return;const ok=+$('a15').value===U.ans,v=$('v15');v.className='answer '+(ok?'':'wrong');v.textContent=(ok?'Верно! ':'Неверно. ')+'F(b)−F(a) = ∫ₐᵇ f dx — площадь со знаком: над осью «+», под осью «−». Ответ: '+U.ans;tw($('r15'),0,1,3500)};
+/* ---------- 16. правила ---------- */
+const RU=[['(u+v)′: x² + sin x',x=>x*x+Math.sin(x),x=>2*x+Math.cos(x),"(u+v)^\\prime=u^\\prime+v^\\prime\\ \\Rightarrow\\ (x^2+\\sin x)^\\prime=2x+\\cos x"],
+['(uv)′: x·sin x',x=>x*Math.sin(x),x=>Math.sin(x)+x*Math.cos(x),"(uv)^\\prime=u^\\prime v+uv^\\prime\\ \\Rightarrow\\ (x\\sin x)^\\prime=\\sin x+x\\cos x"],
+['(u/v)′: x/(x²+1)',x=>x/(x*x+1),x=>(1-x*x)/(x*x+1)**2,"\\left(\\frac uv\\right)^\\prime=\\frac{u^\\prime v-uv^\\prime}{v^2}\\ \\Rightarrow\\ \\left(\\frac{x}{x^2+1}\\right)^\\prime=\\frac{1-x^2}{(x^2+1)^2}"],
+['сложная: sin(x²)',x=>Math.sin(x*x),x=>Math.cos(x*x)*2*x,"\\left(g(f)\\right)^\\prime=g^\\prime(f)\\cdot f^\\prime\\ \\Rightarrow\\ (\\sin x^2)^\\prime=\\cos x^2\\cdot2x"],
+['сложная: e^(−x²/2)',x=>Math.exp(-x*x/2),x=>-x*Math.exp(-x*x/2),"\\left(e^{-x^2/2}\\right)^\\prime=e^{-x^2/2}\\cdot(-x)"]];let ru=0;
+const s16=mkB('b16',RU.map(r=>r[0]),i=>{ru=i;D[15]()});
+reg(15,()=>{const[,f,d,t]=RU[ru],x=+$('r16').value,a=P($('c16f'),-3,3,-3,3),b=P($('c16d'),-3,3,-3,3);setH($('f16'),'\\(\\displaystyle '+t+'\\)');cv(a,f);cv(b,d,'#9cc8ff');const k=tg(a,f,x,.7);dt(b,x,d(x),'#fff',7);sg(b,x,0,x,d(x),'#fff',1.5,[6,5]);
+$('i16').innerHTML='наклон касательной = '+fmt(k)+' &nbsp; формула = '+fmt(d(x))+(Math.abs(k-d(x))<1e-3?' &nbsp; ✔ совпало':'')},{el:'r16',m:'pp',d:12,w:()=>s16((ru+1)%RU.length)});
+/* ---------- 17. приёмы пределов ---------- */
+const M17=[{n:'Делим на старшую степень',f:x=>(3*x*x+x-1)/(x*x+5),a:Infinity,lim:3,v:[0,60,-1,5],l:["\\lim_{x\\to\\infty}\\frac{3x^2+x-1}{x^2+5}\\ \\ \\left(\\frac\\infty\\infty\\right)","=\\lim_{x\\to\\infty}\\frac{3+\\frac1x-\\frac1{x^2}}{1+\\frac5{x^2}}\\ \\ \\text{(делим числитель и знаменатель на }x^2\\text{)}","\\frac1x\\to0,\\ \\ \\frac1{x^2}\\to0","=\\frac{3+0-0}{1+0}=3"]},
+{n:'Сумма кубов',f:x=>(x**3+8)/(x+2),a:-2,lim:12,v:[-5,1,-2,40],l:["\\lim_{x\\to-2}\\frac{x^3+8}{x+2}\\ \\ \\left(\\frac00\\right)","x^3+8=x^3+2^3=(x+2)(x^2-2x+4)","=\\lim_{x\\to-2}\\frac{(x+2)(x^2-2x+4)}{x+2}=\\lim_{x\\to-2}(x^2-2x+4)","=4+4+4=12"]},
+{n:'Квадратный трёхчлен: разложить и сократить',f:x=>(x*x-5*x+6)/(x*x-9),a:3,lim:1/6,v:[-2,8,-1,1.5],l:["\\lim_{x\\to3}\\frac{x^2-5x+6}{x^2-9}\\ \\ \\left(\\frac00\\right)","x^2-5x+6=0:\\ D=25-24=1,\\ x=\\frac{5\\pm1}{2}\\Rightarrow(x-2)(x-3)","x^2-9=(x-3)(x+3)","=\\lim_{x\\to3}\\frac{(x-2)(x-3)}{(x-3)(x+3)}=\\lim_{x\\to3}\\frac{x-2}{x+3}=\\frac16"]},
+{n:'Умножаем на сопряжённое',f:x=>(Math.sqrt(x+4)-2)/x,a:0,lim:.25,v:[-3,6,0,.7],l:["\\lim_{x\\to0}\\frac{\\sqrt{x+4}-2}{x}\\ \\ \\left(\\frac00\\right)","=\\lim\\frac{\\left(\\sqrt{x+4}-2\\right)\\left(\\sqrt{x+4}+2\\right)}{x\\left(\\sqrt{x+4}+2\\right)}","=\\lim\\frac{x}{x\\left(\\sqrt{x+4}+2\\right)}=\\lim\\frac{1}{\\sqrt{x+4}+2}","=\\frac14"]}];let m17=0;
+const s17=mkB('b17',M17.map(m=>m.n),i=>{m17=i;$('r17').max=M17[i].l.length+1;$('r17').value=0;D[16]()});
+reg(16,()=>{const m=M17[m17],L=m.l,r=+$('r17').value,n=Math.min(L.length,Math.floor(r)+1),u=Math.max(0,Math.min(1,r-L.length)),p=P($('c17'),...m.v),f=m.f;cv(p,f);
+if(m.a===Infinity)sg(p,m.v[0],m.lim,m.v[1],m.lim,'#65d59e',2,[8,6]);else{sg(p,m.v[0],m.lim,m.v[1],m.lim,'#65d59e66',1.5,[4,6]);dt(p,m.a,m.lim,'#ffd84d',7,true)}
+let t;if(m.a===Infinity){const x=2*10**(1.4*u);proj(p,x,f(x),'#55aaff');dt(p,x,f(x),'#55aaff');t='x = '+fmt(x)+' &nbsp; f(x) = '+f(x).toFixed(6)+' → '+fmt(m.lim)}
+else{const d=2*10**(-3.5*u);[-1,1].forEach(q=>{const x=m.a+q*d,col=q<0?'#83e75d':'#ff6572';if(Number.isFinite(f(x))){proj(p,x,f(x),col);dt(p,x,f(x),col)}});t='d = '+fmt(d)+' &nbsp; f(a−d) = '+f(m.a-d).toFixed(6)+' &nbsp; f(a+d) = '+f(m.a+d).toFixed(6)+' → '+fmt(m.lim)}
+$('i17').innerHTML=t;setH($('t17'),'<div class="step"><b>'+m.n+'</b></div>'+L.slice(0,n).map(x=>'<div class="ln">\\(\\displaystyle '+x+'\\)</div>').join(''))},{el:'r17',m:'loop',d:26});s17(0);
+
+/* ---------- размер шрифта ---------- */
+const ZU=[1,1.25,1.55,1.95];['a','a+','a++','a+++'].forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{FS=ZU[i];document.documentElement.style.setProperty('--u',FS);[...$('zb').children].forEach((c,j)=>c.classList.toggle('primary',j===i));drawCur()};$('zb').appendChild(b)});$('zb').children[0].classList.add('primary');
+document.querySelectorAll('input[type=range]').forEach(r=>{if(!r.oninput)r.oninput=drawCur});
+show(0);
+</script>
+<style>.lh{outline:4px solid #ffd84d;box-shadow:0 0 28px #ffd84d;border-radius:8px;transition:.3s}
+#lbar{position:fixed;left:0;right:0;bottom:0;z-index:99;background:#14213d;color:#fff;padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#lbar button,#lbar select{font:inherit;padding:6px 10px;border-radius:8px}#sub{flex-basis:100%;min-height:1.4em;color:#ffe680}body{padding-bottom:150px}</style>
+<div id="lbar"><button id="p1">▶ Лекция, часть 1: графики</button><button id="p2">▶ Часть 2: макс и мин</button><button id="p0">🔊 Эта страница</button><button id="pz">⏸ Пауза</button><select id="vs"></select><label>Скорость <select aria-label="Скорость озвучки лекции" id="vr"><option value="1">1×</option><option value="1.5">1,5×</option><option value="2" selected>2×</option><option value="2.5">2,5×</option><option value="3">3×</option></select></label><div id="sub" aria-live="polite"></div></div>
+<script>(()=>{
+const E18=[
+{n:'Многочлен',f:x=>x**3-3*x*x-9*x+5,a:-2,b:4,v:[-3,5,-27,17],c:[-1,3],t:['y = x³ − 3x² − 9x + 5 на отрезке [−2; 4]','y′ = 3x² − 6x − 9 = 3(x + 1)(x − 3)','y′ = 0: x = −1 и x = 3','знаки y′: + , − , + → x = −1 точка максимума, x = 3 точка минимума','y(−2)=3, y(−1)=10, y(3)=−22, y(4)=−15. Наибольшее 10, наименьшее −22']},
+{n:'С экспонентой',f:x=>(x-2)**2*Math.exp(x),a:1,b:3,v:[-3,3.3,-2,22],c:[0,2],t:['y = (x − 2)²·eˣ, найти наименьшее на [1; 3]','y′ = eˣ·(2(x−2) + (x−2)²) = eˣ·x·(x − 2)','y′ = 0: x = 0 и x = 2 (eˣ всегда > 0)','на отрезке только x = 2: минус сменяется плюсом, это минимум','y(2) = 0. Ответ: 0']},
+{n:'С логарифмом',f:x=>3*x-3*Math.log(x+3),a:-2.5,b:0,v:[-2.95,1.5,-8,4],c:[-2],t:['y = 3x − 3·ln(x + 3), найти наименьшее на [−2,5; 0]','ОДЗ: x > −3.  y′ = 3 − 3/(x + 3)','y′ = 0: x + 3 = 1, x = −2','слева минус, справа плюс → x = −2 точка минимума','y(−2) = −6 − 3·ln 1 = −6. Ответ: −6']}];
+let e=0,st=0;
+function d18(){const q=E18[e];$('f18').innerHTML=q.t.slice(0,st+1).map((t,i)=>i===st?'<b class="lh">'+t+'</b>':t).join('<br>');
+const p=P($('c18'),...q.v),g=p.g,z=p.Y(q.v[2]),h=p.Y(q.v[3]);g.fillStyle='rgba(255,216,77,.16)';g.fillRect(p.X(q.a),h,p.X(q.b)-p.X(q.a),z-h);
+if(st>2){const c=[q.a,...q.c.filter(x=>x>q.a&&x<q.b),q.b];for(let i=0;i<c.length-1;i++){const up=q.f(c[i+1])>q.f(c[i]);cv(p,q.f,up?'#83e75d':'#ff6572',7,c[i],c[i+1])}}else cv(p,q.f,'#ffd84d',3,Math.max(q.v[0],e===2?-2.94:-9));
+if(st>1)q.c.forEach(x=>{dt(p,x,q.f(x),'#fff',7);sg(p,x,q.f(x),x,0,'#fff',1.5,[6,5])});
+if(st>3)[q.a,q.b,...q.c.filter(x=>x>q.a&&x<q.b)].forEach(x=>{dt(p,x,q.f(x),'#ffd84d',6);tx(p,fmt(q.f(x)),x,q.f(x),'#ffd84d',15,6,-8)})}
+reg(17,d18);
+mkB('b18',E18.map(q=>q.n),i=>{e=i;st=0;d18()});$('s18').onclick=()=>{st=(st+1)%5;d18()};
+
+const el=id=>$(id),sl=(id,a,b,ms=5000)=>()=>{const r=el(id),m=+r.min,M=+r.max;lit(r);tw(r,m+(M-m)*a,m+(M-m)*b,ms)};
+const btn=(id,i)=>()=>{const b=el(id).children[i];if(b){b.click();lit(el(id))}};
+const look=id=>()=>lit(el(id)),all=(...f)=>()=>f.forEach(x=>x());
+const chk=(on)=>()=>['t5s','t5t','t5r','t5d'].forEach(k=>{const c=el(k);c.checked=on.includes(k);c.dispatchEvent(new Event('input'));c.dispatchEvent(new Event('change'))});
+const go=(n,k)=>()=>{e=n;st=k;d18();lit(el(k?'f18':'c18'))};
+function lit(x){document.querySelectorAll('.lh').forEach(y=>y.classList.remove('lh'));x&&x.classList.add('lh')}
+const N=[
+[['Привет! Начнём с простого: что такое функция? Это правило: каждому иксу ровно один игрек.',look('c1')],['Смотри, я веду точку по графику. На каждой вертикали она одна.',all(btn('b1',0),sl('r1',0,1))],['А теперь окружность. На одной вертикали сразу две точки. Значит, это не функция.',all(btn('b1',1),sl('r1',.2,.8))]],
+[['Это наши старые знакомые. Узнавай их по форме: прямая, парабола и другие.',all(btn('b2',0),look('c2'))],['Вот парабола. Слева она спускается, справа поднимается. Именно это нам и будет важно.',btn('b2',1)]],
+[['Теперь предел. Это значение, к которому мы подбираемся всё ближе и ближе.',look('c3')],['Следи за точками: они сжимаются к нужному месту, даже если в нём самом дырка.',sl('r3',0,1,7000)]],
+[['Замечательный предел: при маленьком иксе синус икс почти равен самому иксу.',all(btn('b4m',0),look('c4'))]],
+[['Главная идея. Проведём секущую через две точки графика. Её наклон это дельта игрек делить на дельта икс.',all(chk(['t5s','t5r','t5d']),look('c5'))],['Двигаем вторую точку к первой. Смотри, как секущая поворачивается.',sl('r5',0,1,8000)],['И превращается в касательную! Её угловой коэффициент и есть производная в точке.',chk(['t5t'])]],
+[['Включаем микроскоп. Берём гладкий график и увеличиваем.',all(btn('b6',0),sl('r6',0,1,6000))],['Видишь? Кривая стала почти прямой. Наклон этой прямой и есть производная.',look('c6')],['А у модуля в нуле острый угол. Сколько ни увеличивай, он не выпрямится. Производной там нет.',all(btn('b6',2),sl('r6',0,1,6000))]],
+[['Откуда берутся формулы из таблицы? Все они получаются через предел. Начнём с константы: она не меняется, значит производная ноль.',all(btn('b7',0),sl('r7',0,1,7000))]],
+[['Теперь самое важное для ЕГЭ. Производная это светофор. Плюс: функция растёт. Минус: убывает.',look('c8f')],['Веду точку. Следи за наклоном касательной и за тем, где находится график производной: выше оси или ниже.',sl('r8',0,1,9000)],['Где производная меняет плюс на минус, там максимум. Минус на плюс, минимум.',sl('r8',0,1,7000)]],
+[['Соберём график сами. Сначала область определения, потом производная и точки, где она равна нулю.',all(btn('b9',0),sl('r9',0,.5))],['Расставляем знаки, и по ним рисуем: вверх, вниз, вверх.',sl('r9',.5,1,6000)]],
+[['А вот задания как на экзамене. Первый вопрос всегда один: что нарисовано, функция или её производная?',look('c10')],['Если это производная, смотри не на подъёмы, а на знак: выше оси или ниже. Выше оси значит функция растёт.',sl('r10',0,1,7000)],['Если дана сама функция, всё наоборот: смотри, где она идёт вверх. Теперь реши и нажми проверить.',look('a10')]],
+[['Попробуй сам: нарисуй производную мышкой или пальцем, и увидишь, какой получится функция.',look('c11a')]],
+[['Здесь можно ввести любую формулу и исследовать её. Сначала угадай, где будут максимумы, потом проверь.',look('r12')]],
+[['Площадь под графиком заменяем прямоугольниками. Чем их больше, тем точнее.',look('c13')]],
+[['Первообразная это функция, производная которой равна данной. Площадь равна разности её значений на концах.',sl('r14',0,1,6000)]],
+[['На экзамене площадь фигуры это эф большое от бэ минус эф большое от а. Потренируйся.',look('c15')]],
+[['Чтобы искать максимум по формуле, нужны правила. Для произведения: производная первого на второй плюс первый на производную второго.',look('b16')],['Для сложной функции: производная внешней умножается на производную внутренней.',look('b16')]],
+[['Если подстановка даёт ноль на ноль, не пугайся: разложи на множители или умножь на сопряжённое.',look('b17')]],
+[['Часть вторая. Максимум и минимум без готового графика. Алгоритм из четырёх шагов: производная, нули, знаки, значения.',go(0,0)],['Шаг первый. Берём производную и сразу раскладываем на множители.',go(0,1)],['Шаг второй. Приравниваем к нулю. Получаем минус один и три.',go(0,2)],['Шаг третий. Знаки. Плюсу соответствует возрастание, минусу — убывание. Минус один это точка максимума, три точка минимума.',go(0,3)],['Шаг четвёртый. Считаем значения в концах и критических точках. Наибольшее десять, наименьшее минус двадцать два. Запомни: точка это икс, а значение это игрек!',go(0,4)],
+['Теперь с экспонентой. Ищем наименьшее значение.',go(1,0)],['Производная произведения, и выносим е в степени икс.',go(1,1)],['Экспонента всегда положительна, поэтому нули дают только скобки.',go(1,2)],['Ноль не входит в отрезок. Остаётся двойка, это минимум.',go(1,3)],['Подставляем двойку и получаем ноль.',go(1,4)],
+['И логарифм. Сначала обязательно область определения: икс больше минус трёх.',go(2,0)],['Берём производную.',go(2,1)],['Она равна нулю при икс равном минус двум.',go(2,2)],['Минус сменился на плюс, значит минимум.',go(2,3)],['Логарифм единицы равен нулю, ответ минус шесть. Отлично, ты справился!',go(2,4)]]];
+const sy=window.speechSynthesis;let q=[],pos=0,run=0,paused=false,tm;
+function voices(){if(!sy)return;const v=sy.getVoices().filter(v=>v.lang.startsWith('ru')).sort((a,b)=>/natural|neural|online|google/i.test(b.name)-/natural|neural|online|google/i.test(a.name));const chosen=el('vs').value;el('vs').innerHTML=v.map(v=>'<option>'+v.name+'</option>').join('');el('vs').value=(v.find(x=>x.name===chosen)||v.find(x=>/pavel|павел/i.test(x.name))||v[0])?.name||''}
+voices();if(sy)sy.onvoiceschanged=voices;
+function stop(){run++;clearTimeout(tm);sy&&sy.cancel()}
+function play(){if(paused){tm=setTimeout(play,100);return}stop();const id=run,it=q[pos];if(!it){lit();el('sub').textContent='Конец. Молодец!';return}
+const[s,[text,act]]=it,move=idx!==s;if(move)show(s);
+tm=setTimeout(()=>{act();el('sub').textContent=text;const parts=text.match(/[^.!?]+[.!?]*/g);let k=0;const t0=Date.now();
+const next=()=>{if(id!==run)return;tm=setTimeout(()=>{pos++;play()},Math.max(900,(act?4000:0)-(Date.now()-t0)))};
+const say=()=>{if(id!==run)return;if(paused){tm=setTimeout(say,100);return}if(k>=parts.length)return next();const t=parts[k++];const v=sy&&sy.getVoices().find(v=>v.name===el('vs').value);
+if(!v){tm=setTimeout(say,t.length*75);return}const u=new SpeechSynthesisUtterance(t.replace(/производн/gi,s=>s.slice(0,7)+"\u0301дн"));u.voice=v;u.lang=v.lang;u.rate=+el('vr').value;u.pitch=1.05;u.onend=u.onerror=()=>{if(id===run)tm=setTimeout(say,380)};sy.speak(u)};say()},move?500:100)}
+function start(list){q=list.flatMap(s=>N[s].map(x=>[s,x]));pos=0;paused=false;lecturePaused8=false;sy?.resume();el('pz').textContent='⏸ Пауза';play()}
+el('p1').onclick=()=>start([0,1,2,3,4,5,6,7,8,9,10,11]);el('p2').onclick=()=>start([15,17]);el('p0').onclick=()=>start([idx]);
+el('pz').onclick=()=>{paused=!paused;el('pz').textContent=paused?'▶ Дальше':'⏸ Пауза';lecturePaused8=paused;if(paused)sy?.pause();else sy?.resume()};
+const hand=x=>{if(x.isTrusted&&!x.target.closest('#lbar')&&!paused&&q[pos]){paused=true;lecturePaused8=true;sy?.pause();el('pz').textContent='▶ Дальше'}};
+document.addEventListener('pointerdown',hand,true);
+})();</script>
+</body>
+</html>
