@@ -41,7 +41,7 @@ async function writePages(source,output,manifest) {
   await Promise.all([
     ...publicFiles.map(name=>fs.copyFile(path.join(isOge&&name==='mathjax.js'?path.dirname(source):source,name),path.join(output,name))),
     ...(isOge?[fs.cp(path.join(path.dirname(source),'informatics','oge'),path.join(output,'informatics-trainers'),{recursive:true})]:[]),
-    ...(isOge?['informatics-bank.js','drawings.js','lessons.js','speech-oge.js','story-board.css','apartment-plan.js'].map(name=>fs.copyFile(path.join(source,name),path.join(output,name))):[]),
+    ...(isOge?['informatics-bank.js','drawings.js','lessons.js','speech-oge.js','story-board.css','apartment-plan.js','probability-tools.js'].map(name=>fs.copyFile(path.join(source,name),path.join(output,name))):[]),
     fs.cp(path.join(source,'native'),path.join(output,'native'),{recursive:true}),
     fs.writeFile(path.join(output,'index.html'),index,'utf8'),
     path.basename(source)==='oge'?fs.copyFile(path.join(source,'platform-demo.js'),path.join(output,'platform-demo.js')):fs.writeFile(path.join(output,'platform-demo.js'),browserModel({includeCardFigures:false}),'utf8'),
