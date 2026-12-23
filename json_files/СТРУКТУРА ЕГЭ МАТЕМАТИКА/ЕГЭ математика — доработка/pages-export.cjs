@@ -41,6 +41,9 @@ async function writePages(source,output,manifest) {
   await Promise.all([
     ...publicFiles.map(name=>fs.copyFile(path.join(isOge&&name==='mathjax.js'?path.dirname(source):source,name),path.join(output,name))),
     ...(isOge?[fs.cp(path.join(path.dirname(source),'informatics','oge'),path.join(output,'informatics-trainers'),{recursive:true})]:[]),
+    ...(!isOge?['cabinet-home.js','cabinet-sections.js','cabinet-sections.css'].map(name=>fs.copyFile(path.join(source,name),path.join(output,name))):[]),
+    ...(!isOge?[fs.cp(path.join(source,'informatics','ege'),path.join(output,'informatics','ege'),{recursive:true}),
+      ...['index.html','catalog.js'].map(name=>fs.mkdir(path.join(output,'informatics'),{recursive:true}).then(()=>fs.copyFile(path.join(source,'informatics',name),path.join(output,'informatics',name))))]:[]),
     ...(isOge?['informatics-bank.js','drawings.js','lessons.js','speech-oge.js','story-board.css','apartment-plan.js','probability-tools.js'].map(name=>fs.copyFile(path.join(source,name),path.join(output,name))):[]),
     fs.cp(path.join(source,'native'),path.join(output,'native'),{recursive:true}),
     fs.writeFile(path.join(output,'index.html'),index,'utf8'),

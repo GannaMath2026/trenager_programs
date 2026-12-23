@@ -16,12 +16,36 @@
     (interactive?' data-prob-pick="'+index+'"':'')+'>'+body+'</g>';
   const circle = (x,y,r,cls = '') => '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" class="'+cls+'"/>';
   const rect = (x,y,w,h,cls = '',rx = 6) => '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rx+'" class="'+cls+'"/>';
-  const treeLeaves = config => config.levels.reduce((paths, probabilities, depth) =>
+  function chainLeaves(probabilities) {
+    let stillRed=1;
+    const outcomes=probabilities.map((p,i)=>{
+      const leaf={name:'Первый синий · шаг '+(i+1),weight:stillRed*(1-p)};
+      stillRed*=p;
+      return leaf;
+    });
+    return [...outcomes,{name:'Все красные',weight:stillRed}];
+  }
+  const treeLeaves = config => config.chain ? chainLeaves(config.chain) : config.levels.reduce((paths, probabilities, depth) =>
     paths.flatMap((path,i) => [0,1].map(side => ({
       name: (path.name ? path.name+' → ' : '')+config.names[depth][side],
       weight: path.weight*(side ? 1-probabilities[i] : probabilities[i])
     }))), [{name:'',weight:1}]);
+  function chainTree(config, selected, interactive) {
+    const rows=config.chain.length, start=30, spacing=63, left=124, right=315;
+    let edges='', vertices=rect(left-51,15,102,30,'prob-node',12)+text(left,35,'Начало');
+    config.chain.forEach((p,i)=>{
+      const y=start+i*spacing, next=y+spacing;
+      edges+=branch(left,y+16,left,next-15,fmt(p),[...selected].some(key=>key>i));
+      edges+=branch(left+48,y+4,right-63,next-10,fmt(1-p),selected.has(i));
+      const blue=rect(right-61,next-15,122,30,'prob-node',12)+text(right,next+5,'Синий · '+(i+1));
+      vertices+=pick(i,selected,blue,interactive);
+      const red=rect(left-51,next-15,102,30,'prob-node',12)+text(left,next+5,i+1===rows?'Все красные':'Красный');
+      vertices+=i+1===rows?pick(rows,selected,red,interactive):red;
+    });
+    return svg(edges+vertices,420,start+rows*spacing+25,labels.tree);
+  }
   function tree(config, selected, interactive) {
+    if(config.chain)return chainTree(config,selected,interactive);
     const depth = config.levels.length;
     const width = depth > 2 ? 600 : 440;
     const x = (level,i) => (i+.5)*width/(2**level);
@@ -80,7 +104,7 @@
     let body='';
     for(let g=0;g<config.groups;g++){
       const x=g%cols*width, y=Math.floor(g/cols)*height;
-      body+=rect(x+3,y+3,width-6,height-6,'prob-group')+text(x+width/2,y+22,'Группа '+(g+1));
+      body+=rect(x+3,y+3,width-6,height-6,'prob-group')+text(x+width/2,y+22,(config.label||'Группа')+' '+(g+1));
       for(let i=0;i<size;i++){
         const key=g*size+i, xx=x+width/2+(i%seatCols-(seatCols-1)/2)*31, yy=y+40+Math.floor(i/seatCols)*32;
         const fixed=key===0&&config.fixed!==false;
@@ -99,15 +123,24 @@
     return svg(body,330,300,labels.circle);
   }
   function ray(config,selected) {
-    const xs=[28,135,270,380], y=105, captions=[config.left,config.middle,config.right];
+    const xs=[28,135,270,380], y=config.given?181:105, captions=[config.left,config.middle,config.right];
     let body='';
+    if(config.given){
+      config.given.forEach(({direction,bound,value},i)=>{
+        const yy=43+i*48,x=xs[bound], right=direction==='right', end=right?382:27, label=right?(x+end)/2:(end+x)/2;
+        const sign=right?'&gt;':'&lt;';
+        const caption='P('+config.variable+' '+sign+' '+config.bounds[bound-1]+') = '+fmt(value);
+        body+=line(x,yy,end,yy,'prob-given-ray')+circle(x,yy,4,'prob-open-bound')+text(label,yy-9,caption,'prob-weight');
+        body+='<path d="M'+end+' '+yy+'l'+(right?-9:9)+' -5v10z" class="prob-given-tip"/>';
+      });
+    }
     for(let i=0;i<3;i++){
       const x=xs[i], xx=xs[i+1];
-      body+=pick(i,selected,rect(x,y-20,xx-x,40,'prob-hit',0)+line(x,y,xx,y,'prob-ray')+text((x+xx)/2,66,captions[i],'prob-weight'));
+      body+=pick(i,selected,rect(x,y-20,xx-x,40,'prob-hit',0)+line(x,y,xx,y,'prob-ray')+text((x+xx)/2,y-39,captions[i],'prob-weight'));
     }
-    body+='<path d="M22 105l11-6v12z M388 105l-11-6v12z" class="prob-arrow"/>';
-    for(let i=0;i<2;i++)body+=line(xs[i+1],94,xs[i+1],117,'prob-edge')+text(xs[i+1],140,config.bounds[i]);
-    return svg(body,412,157,labels.ray);
+    body+='<path d="M22 '+y+'l11-6v12z M388 '+y+'l-11-6v12z" class="prob-arrow"/>';
+    for(let i=0;i<2;i++)body+=line(xs[i+1],y-11,xs[i+1],y+12,'prob-edge')+text(xs[i+1],y+35,config.bounds[i]);
+    return svg(body,412,y+52,labels.ray);
   }
   function dice(config,selected) {
     let body='';

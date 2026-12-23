@@ -1,5 +1,6 @@
 (() => {
 'use strict';
+if(document.documentElement.dataset.cabinetHome==='true')return;
 const api=window.PlatformAPI;
 const nativeAssetRevision=new URL(document.currentScript.src).searchParams.get('v')||'';
 const {status,count,week,dateInput,fmtDate,evaluate}=window.PlatformCalendar;
@@ -196,7 +197,7 @@ async function restoreRoute() {
 function renderHeader() {
   const title=app() ? '<span class="brand-mark">'+String(num).padStart(2,'0')+'</span><span><b>'+h(app().name)+'</b><small>Профильная математика</small></span>'
     : '<span class="brand-mark">∑</span><span><b>ЕГЭ-ПРОФИЛЬ</b></span>';
-  let nav='<a class="quiet" href="oge/index.html">ОГЭ</a>';
+  let nav=document.querySelector('[data-cabinet-sections]')?'':'<a class="quiet" href="oge/index.html">ОГЭ</a>';
   if(identity?.role){
     if(num) {
       nav+=action('Все номера','home')+action(teacher()?'Карточки':'Тренировка',teacher()?'cards':'native-full','','quiet'+(['cards','native'].includes(tab)?' selected':''));
@@ -212,6 +213,7 @@ function renderHeader() {
     if(teacher()) nav+=(api.local&&studentId?action('Принять отчёт','report-receive'):'')+action('Ученики','profiles')+(api.local?action('Сохранить прогресс'+(assignmentDrafts.size?' · '+assignmentDrafts.size:''),'save-pages','','primary'):'');
     nav+='<span class="identity">'+h(teacher()?(lesson?'Занятие · '+info.name:'Учитель'):info?.name||'Ученик')+'</span>'+action('Выйти','exit','','quiet');
   } else if(api.local) nav='<span class="tag slate">Локальная версия</span>';
+  nav='<a class="quiet" href="index.html">Главная</a>'+nav;
   $('#head').innerHTML='<div class="top"><div class="brand">'+title+'</div><nav aria-label="Основная навигация">'+nav+'</nav></div>';
 }
 function render() {

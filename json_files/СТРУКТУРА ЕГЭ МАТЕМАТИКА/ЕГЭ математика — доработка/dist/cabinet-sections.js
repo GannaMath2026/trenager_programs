@@ -9,7 +9,7 @@
 
   function sectionUrl(exam, subject) {
     if (subject === 'informatics') return new URL(exam === 'oge' ? 'oge/index.html?subject=informatics' : 'informatics/index.html?exam=ege', base);
-    return new URL(exam === 'oge' ? 'oge/index.html' : 'index.html', base);
+    return new URL(exam === 'oge' ? 'oge/index.html' : 'index.html?subject=math', base);
   }
 
   function sectionLinks(label, keys, selected, href) {

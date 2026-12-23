@@ -1,5 +1,6 @@
 (() => {
 'use strict';
+if(document.documentElement.dataset.cabinetHome==='true')return;
 const api=window.PlatformAPI;
 const nativeAssetRevision=new URL(document.currentScript.src).searchParams.get('v')||'';
 const {status,count,week,dateInput,fmtDate,evaluate}=window.PlatformCalendar;
@@ -212,6 +213,7 @@ function renderHeader() {
     if(teacher()) nav+=(api.local&&studentId?action('Принять отчёт','report-receive'):'')+action('Ученики','profiles')+(api.local?action('Сохранить прогресс'+(assignmentDrafts.size?' · '+assignmentDrafts.size:''),'save-pages','','primary'):'');
     nav+='<span class="identity">'+h(teacher()?(lesson?'Занятие · '+info.name:'Учитель'):info?.name||'Ученик')+'</span>'+action('Выйти','exit','','quiet');
   } else if(api.local) nav='<span class="tag slate">Локальная версия</span>';
+  nav='<a class="quiet" href="index.html">Главная</a>'+nav;
   $('#head').innerHTML='<div class="top"><div class="brand">'+title+'</div><nav aria-label="Основная навигация">'+nav+'</nav></div>';
 }
 function render() {
