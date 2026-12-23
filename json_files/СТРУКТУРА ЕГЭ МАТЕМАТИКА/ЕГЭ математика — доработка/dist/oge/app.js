@@ -7,13 +7,15 @@ const {status,count,week,dateInput,fmtDate,evaluate}=window.PlatformCalendar;
 const informaticsView=new URLSearchParams(location.search).get('subject')==='informatics';
 const apps=window.PlatformRegistry.filter(app=>Boolean(app.number)===informaticsView);
 const subjectTitle=informaticsView?'Информатика':'Математика';
-const originalLessons=new Set([11,14,15,16,17,18,19,20,22,23,24,25]);
+const originalLessons=new Set([14,15,16,17,18,19,20,22,23,24,25]);
 function openOriginal(scenes=false){
+ if(num===11){showGraph11Scenes();return;}
  window.speechSynthesis?.cancel();
  dialog(scenes?'Сцены по разделам':app().name,'<iframe id="original-lesson" title="'+h(app().name)+'" style="border:0;width:100%;height:78dvh"></iframe>','sibir-dialog');
  const frame=$('#original-lesson');const query=new URLSearchParams({profile:info?.name||'Гость',task:tab==='exercise'&&current?current.id:''});frame.src='lessons/'+num+'.html?'+query+(scenes?'#sections':'');
 }
 function openTheory(test){
+ if(num===11){showGraph11Theory(test);return;}
  const [theory,...questions]=window.OgeLessons[num];
  if(!test){
  dialog('Коротко о главном · '+app().name,'<p>'+h(theory)+'</p>'+(num===1?window.OgePractical:'')+'<div class="actions">'+([1,6,7].includes(num)?'':action('▶ Павел','oge-speech'))+action('Проверить себя','oge-test','','primary')+'</div>');
@@ -25,6 +27,20 @@ function openTheory(test){
  });
  dialog('Тест по теории · '+app().name,list.join('')+action('Проверить','oge-grade','','primary'));
 }
+function graph11Controls(){
+  return num===11?'<nav class="actions graph11-card-tools" aria-label="Материалы к графикам">'+action('Сцены','oge-scenes')+action('Памятки','oge-theory')+'</nav>':'';
+}
+function showGraph11Scenes(){
+  dialog('Сцены · графики функций','<div id="graph11-scene"></div>','graph11-dialog');
+  window.OgeGraph11.scene($('#graph11-scene'),current?.graph11?.mode,tasks,typeset);
+}
+function showGraph11Theory(test,mode){
+  if(test){
+    dialog('ТЕСТ · графики функций','<div id="graph11-test"></div>','graph11-dialog');
+    window.OgeGraph11.test($('#graph11-test'),mode||current?.graph11?.mode);
+  }else dialog('Памятки · графики функций',window.OgeGraph11.memo(),'graph11-dialog');
+}
+let graph11Draft=[];
 const $=selector=>document.querySelector(selector);
 const h=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
 const fromHash=()=>new URLSearchParams(location.hash.slice(1));
@@ -238,7 +254,7 @@ function renderHeader() {
         nav+=action('Мини-лекции','informatics-lesson')+(num===106?'':action('Тест по теории','informatics-test'))+action(num===106?'Памятка и методичка':'Памятка','informatics-memo');
         if(teacher())nav+=action('Тренажёр','informatics-trainer');
       }
-      if(originalLessons.has(num))nav+=action(false?'Иллюстрации':'Тренажёр с разбором','oge-original');if(num===11)nav+=action('Сцены','oge-scenes');if(num===8||num===9)nav+=action('Теория раздела','math-memo');else if(![1,6,7].includes(num)&&window.OgeLessons[num])nav+=action('Теория','oge-theory')+action('Тест','oge-test');
+      if(originalLessons.has(num))nav+=action(false?'Иллюстрации':'Тренажёр с разбором','oge-original');if(num===8||num===9)nav+=action('Теория раздела','math-memo');else if(![1,6,7,11].includes(num)&&window.OgeLessons[num])nav+=action('Теория','oge-theory')+action('Тест','oge-test');
       if(teacher())nav+=action('Заниматься вместе','study-together')+action('Разрешения','permissions');
     }
     if(num && record && !identity.practice){
@@ -437,7 +453,7 @@ function renderCards() {
     (pending.length && !teacher()?'<section class="panel callout'+(assignedHomework(pending[0])?' has-assignment':'')+'"><div><strong>Есть задания</strong><p>'+h(pending[0].title)+' · '+count(pending[0])+' из '+pending[0].items.length+' решено</p></div>'
       +(openable(pending[0])?action(count(pending[0])?'Продолжить ДЗ':'Выполнить ДЗ','open-work',pending[0].id,'primary'+(assignedHomework(pending[0])?' assigned':'')):tag(status(pending[0])))+'</section>':'')
     +'<section class="page-title cards-heading"><h1>'+(teacher()?'Выбор задач для ДЗ':'Тренировка')+'</h1>'
-    +(teacher()?'<p>'+h(info.name)+' · '+h(week().label)+'</p>':'')+'</section>'
+    +(teacher()?'<p>'+h(info.name)+' · '+h(week().label)+'</p>':'')+(num===11?'<div class="actions">'+action('ТЕСТ','graph11-test')+'</div>':'')+'</section>'
     +'<div class="trainer-layout with-sidebar"><aside class="panel toolbar catalog-sidebar"><div class="actions">'+printControl()+'</div><div class="filters"><label>Поиск<input id="card-query" type="search" value="'+h(filter.query)+'" placeholder="Номер, тема или условие"></label>'
     +'<label>Тема<select id="card-topic"><option value="">Все темы</option>'+[...new Set(tasks.map(t=>t.topic))].map(topic=>'<option '+(topic===filter.topic?'selected':'')+'>'+h(topic)+'</option>').join('')+'</select></label>'
     +'<label>Вариант<select id="card-kind"><option value="">Все</option><option value="p" '+(filter.kind==='p'?'selected':'')+'>Прототипы</option><option value="a" '+(filter.kind==='a'?'selected':'')+'>Аналоги</option></select></label>'
@@ -446,7 +462,7 @@ function renderCards() {
     +(teacher()?'<div class="actions toolbar-actions">'+tag('ДЗ · '+tasks.filter(t=>selectedForHomework(t)&&!inWeekly(t)?.done).length)+bulkFlagControl()
       +action(bankMode?'Закрыть банк задач':'Банк задач','bank-toggle')
       +(bankMode?action('Добавить из JSON','bank-json')+action('Архив задач · '+bankArchive.length,'bank-archive-list'):'')+'</div>':'')
-    +'</aside><section id="card-list"></section></div>');
+    +'</aside>'+(num===11?'<div class="graph11-catalog-content">'+graph11Controls()+'<section id="card-list"></section></div>':'<section id="card-list"></section>')+'</div>');
   renderCardList();
 }
 function historyRows(t) {
@@ -900,7 +916,7 @@ function renderNativeSidebar(){
       const entries=menuTasks.filter(t=>groupName(t)===topic);
       if(!entries.length)return '';
       const currentTopic=groupName(tasks.find(t=>t.cardId===activeCard)||entries[0])===topic;
-      const theory=[8,9].includes(num)&&currentTopic?action('Теория раздела','math-memo'):[1,6,7,8,9,10].includes(num)?'':(num<13||num===15||currentTopic&&theoryTools.length?action('Теория','native-theory',entries[0].id):'')+(num!==10&&currentTopic&&theoryTools.length?
+      const theory=num===11?action('ТЕСТ','graph11-test',entries[0].graph11?.mode||''):[8,9].includes(num)&&currentTopic?action('Теория раздела','math-memo'):[1,6,7,8,9,10].includes(num)?'':(num<13||num===15||currentTopic&&theoryTools.length?action('Теория','native-theory',entries[0].id):'')+(num!==10&&currentTopic&&theoryTools.length?
         '<details class="trainer-theory"><summary>Формулы и сцены</summary><div class="actions">'
           +theoryTools.map(tool=>action(h(tool.label),'native-tool',tool.id)).join('')+'</div></details>':'');
       return '<section class="trainer-group step-'+index%5+'"><h2>'+h(topic)+'</h2>'+theory+'<div class="step-numbers">'+entries.map(t=>{
@@ -1164,7 +1180,7 @@ function storyParts(html){
  box.querySelectorAll('hr').forEach(x=>x.remove());return {intro,box};
 }
 let gridValues=[],gridChecked=false,storyHintCount=0,storyHintsOpen=false;
-function clearGrid(){gridValues=[];gridChecked=false;storyHintCount=0;storyHintsOpen=false;}
+function clearGrid(){graph11Draft=[];gridValues=[];gridChecked=false;storyHintCount=0;storyHintsOpen=false;}
 const storyColumns={
  'apartment-1':['Гостиная','Прихожая','Спальня','Кухня','Санузел'],
  'tariffs-1':['1 ГБ','3 ГБ','3,25 ГБ','1,5 ГБ'],
@@ -1221,11 +1237,11 @@ function storyHomework(){
 }
 function homeworkSolutionAddsTask(){
   const w=work(), item=exerciseItem();
-  return Boolean(item&&storyHomework()&&w.state==='assigned'&&!item.done&&!item.storyPenalty&&!item.penaltyOf
+  return Boolean(item&&storyHomework()&&!info.withTeacher&&w.state==='assigned'&&!item.done&&!item.storyPenalty&&!item.penaltyOf
     &&!w.items.some(row=>row.penaltyOf===item.id));
 }
 function solutionButton(label='Разбор',name='solution'){
-  return action(homeworkSolutionAddsTask()?'Разбор (+ штрафная задача)':label,name);
+  return action(homeworkSolutionAddsTask()?(num===11?'Решение (+ штрафная задача)':'Разбор (+ штрафная задача)'):label,name);
 }
 function showStoryHelp(title,body,penalty,solution=null){
   if(penalty&&storyHomework()){
@@ -1353,24 +1369,27 @@ function renderExercise() {
   const items=w?.items||[];
   const caption=w?.title||'Тренировка';
   shell('<section class="panel work-strip'+(w&&assignedHomework(w)?' has-assignment':'')+'"><div class="strip-head"><div><strong>'+h(caption)+'</strong> <span class="note">'+(w?count(w)+' / '+items.length+(w.due?' · Срок '+h(fmtDate(w.due)):''):'')+'</span>'
-    +(w?' '+tag(status(w)):'')+'</div><div class="actions">'+(informaticsView?'':action('На доску','board'))+printControl()+action(focusView?'Вернуть меню':'Без меню','focus-view')
+    +(w?' '+tag(status(w)):'')+'</div><div class="actions">'+(informaticsView||num===11?'':action('На доску','board'))+printControl()+action(focusView?'Вернуть меню':'Без меню','focus-view')
     +(calc?action('Калькулятор','calculator'):'')
     +reportShortcut()
     +action(w?'К списку работ':'К задачам',w?'works':'cards')+'</div></div>'
-    +(w?renderWorkSteps(w):'')
-    +'</section><div class="trainer-layout with-sidebar"><aside id="trainer-side" class="panel" aria-label="Темы и задачи"></aside><section class="panel exercise"><div class="exercise-title"><div><span class="number-mark tiny">'+h(num===10?taskNumber(current):current.number)+'</span></div>'
+    +(w?renderWorkSteps(w):num===11?'<div class="actions">'+action('ТЕСТ','graph11-test',current.graph11?.mode||'')+'</div>':'')
+    +'</section><div class="trainer-layout with-sidebar"><aside id="trainer-side" class="panel" aria-label="Темы и задачи"></aside><section class="panel exercise">'+graph11Controls()+'<div class="exercise-title"><div><span class="number-mark tiny">'+h(num===10?taskNumber(current):current.number)+'</span></div>'
     +'<div class="chips">'+tag(current.topic)+activeTaskTags()+'</div></div>'
     +(originalLessons.has(num)&&!storyHomework()?'<div class="actions">'+action('Открыть тренажёр с разбором','oge-original')+'</div>':'')
     +(informaticsView&&[102,103,104].includes(num)?'<div class="actions">'+action(num===104?'Граф и ответ':num===103?'Числовая прямая':'Помощники','informatics-tools')+'</div>':'')
     +'<div class="condition">'+current.question+'</div>'+([8,9].includes(num)&&!current.json?'<div class="actions">'+action('Памятка к задаче','math-memo',current.id)+'</div>':'')+reviewLinks(current)+(current.figure?'<div class="figure">'+current.figure+'</div>':'')
+    +(num===11?'<div class="actions">'+action('Памятка к задаче','graph11-memo')
+      +(!w&&(teacher()||info.withTeacher)&&current.graph11?.family?action('Новый аналог','graph11-analog'):'')
+      +'</div>':'')
     +(num===10&&current.probability?'<div class="actions">'+action('Открыть схему','probability-scene')+'</div>':'')
-    + (editable&&!current.reviewMode?'<form id="answer-form"><label>Ответ<input id="answer" name="answer" placeholder="'+(informaticsView?'Введите ответ':num===10&&Array.isArray(current.probability)?'Четыре числа через пробел':'Число или выражение')+'" autocomplete="off" required maxlength="120"></label><button class="primary" type="submit">Проверить</button>'
-      +(calc?action('Калькулятор','calculator'):'')+(num!==10&&current.steps?action(informaticsView&&help&&!helpWasSolution&&i.hints>=current.steps?'Свернуть подсказки':informaticsView&&i.hints>=current.steps?'Показать подсказки':informaticsView&&help&&!helpWasSolution&&i.hints>0?'Ещё подсказка':'Подсказка','hint'): '')+(current.hasSolution?informaticsView?informaticsReviewButtons():solutionButton('Разбор'):'')+'</form>':'')
+    + (editable&&!current.reviewMode?'<form id="answer-form"'+(num===11?' class="graph11-answer-form"':'')+'>'+(num===11?window.OgeGraph11.answer(current,graph11Draft):'<label>Ответ<input id="answer" name="answer" placeholder="'+(informaticsView?'Введите ответ':num===10&&Array.isArray(current.probability)?'Четыре числа через пробел':'Число или выражение')+'" autocomplete="off" required maxlength="120"></label>')+'<button class="primary" type="submit">Проверить</button>'
+      +(calc?action('Калькулятор','calculator'):'')+(![10,11].includes(num)&&current.steps?action(informaticsView&&help&&!helpWasSolution&&i.hints>=current.steps?'Свернуть подсказки':informaticsView&&i.hints>=current.steps?'Показать подсказки':informaticsView&&help&&!helpWasSolution&&i.hints>0?'Ещё подсказка':'Подсказка','hint'): '')+(current.hasSolution?informaticsView?informaticsReviewButtons():solutionButton(num===11?'Решение':'Разбор'):'')+'</form>':'')
     +(current.reviewMode?'<div class="actions">'+(current.hasSolution?solutionButton():'')+reviewControl()+'</div>':'')
-    +(i.done&&(!teacher()||num===21&&lesson)&&!current.reviewMode&&current.hasSolution?'<div class="actions">'+(informaticsView?informaticsReviewButtons():action('Посмотреть разбор','solution'))+'</div>':'')
+    +(i.done&&(!teacher()||num===21&&lesson)&&!current.reviewMode&&current.hasSolution?'<div class="actions">'+(informaticsView?informaticsReviewButtons():action(num===11?'Решение':'Посмотреть разбор','solution'))+'</div>':'')
     +(teacher()?'<div class="actions">'+(Number.isFinite(current.answer)&&!lesson?'<span class="note">Ответ '+h(String(current.answer).replace('.',','))+'</span>':'')
-      +(num===21&&current.hasSolution&&!lesson?action('Разбор','solution'):current?.edit?.solution&&!lesson?(num===10?action('Разбор','solution'):informaticsView?informaticsReviewButtons(true):action('Решение целиком','oge-read')):'')+(w?.kind==='homework'&&w.state==='assigned'&&!i.done?action('Снять ДЗ','unmark-work',i.id):'')+'</div>':'')
-    +'<p class="note">Ошибок: '+i.wrong+(num===10?(i.usedSolution?' · открыт разбор':''):(i.hints?' · была подсказка':''))+'</p>'
+      +(num===21&&current.hasSolution&&!lesson?action('Разбор','solution'):current?.edit?.solution&&!lesson?([10,11].includes(num)?action(num===11?'Решение':'Разбор','solution'):informaticsView?informaticsReviewButtons(true):action('Решение целиком','oge-read')):'')+(w?.kind==='homework'&&w.state==='assigned'&&!i.done?action('Снять ДЗ','unmark-work',i.id):'')+'</div>':'')
+    +'<p class="note">Ошибок: '+i.wrong+([10,11].includes(num)?(i.usedSolution?' · открыт разбор':''):(i.hints?' · была подсказка':''))+'</p>'
     +(feedback?'<div id="feedback" role="status" class="feedback '+(i.done?'good':'bad')+'">'+h(feedback)+'</div>':'')
     +(num===10&&help?'<section class="probability-solution" aria-labelledby="probability-solution-heading"><div class="prob-solution-header"><h2 id="probability-solution-heading">Разбор</h2>'+action('Свернуть разбор','hide-help')+'</div><div class="prob-solution-steps">'+help+'</div></section>':help?'<div class="help"><div class="actions"><b>'+(helpWasSolution?'Разбор':false?'Формулы':'Подсказка')+'</b>'+(informaticsView&&!helpWasSolution&&i.hints>=current.steps?'':action(informaticsView&&!helpWasSolution?'Свернуть подсказки':'Скрыть','hide-help'))+'</div><div>'+help+'</div></div>':'')
     +'<div class="exercise-footer">'+taskNavigation()+'</div></section></div>');
@@ -1423,7 +1442,7 @@ function dialog(title,content,mode="") {
   box.onclose=()=>{box.querySelector('iframe')?.contentWindow?.speechSynthesis?.cancel();window.speechSynthesis?.cancel();};
   box.removeAttribute('aria-label');
   box.innerHTML='<header><h2>'+h(title)+'</h2>'+action('×','close','','quiet','aria-label="Закрыть"')+'</header>'+drawingMarkup(content);
-  box.classList.remove('board-dialog','reading-dialog','worksheet-dialog','sibir-dialog','stereo-theory-dialog','informatics-dialog');
+  box.classList.remove('board-dialog','reading-dialog','worksheet-dialog','sibir-dialog','stereo-theory-dialog','informatics-dialog','graph11-dialog');
   if(mode)box.classList.add(mode);
   if(!box.open) box.showModal();
   typeset(box);
@@ -1908,6 +1927,30 @@ async function openTrainer(id) {
   route();
 }
 async function handle(name,value) {
+  if(num===11&&name==='graph11-test'){showGraph11Theory(true,value);return;}
+  if(num===11&&name==='graph11-memo'){
+    dialog('Памятка к задаче',window.OgeGraph11.memo(current?.graph11?.mode,current?.graph11?.detail),'graph11-dialog');
+    return;
+  }
+  if(num===11&&name==='graph11-analog'&&!workId&&(teacher()||info.withTeacher)){
+    if(current?.graph11?.family){
+      dialog('Новый аналог','<div id="graph11-analogue"></div>','graph11-dialog');
+      window.OgeGraph11.analogue($('#graph11-analogue'),current,typeset);
+    }
+    return;
+  }
+  if(num===11&&name==='solution'&&current?.hasSolution){
+    const task=current, form=$('#answer-form');
+    if(form)graph11Draft=window.OgeGraph11.submit(task,new FormData(form)).values;
+    const target=workId?{workId,itemId}:{taskId:task.id,variant:task.variant};
+    const result=teacher()&&!lesson?{help:task.edit?.solution}:await change('solution',target);
+    if(result.help){
+      render();
+      dialog('Решение','<div id="graph11-solution"></div>','graph11-dialog');
+      window.OgeGraph11.solution($('#graph11-solution'),{...task,figure:drawingMarkup(task.figure||'')},result.help,typeset);
+    }
+    return;
+  }
   if(name==='probability-scene'&&num===10&&current?.probability){
     const scene=Array.isArray(current.probability)?current.probability[0]:current.probability;
     dialog(window.OgeProbability.labels[scene.kind],'<div id="probability-scene" class="probability-scene"></div>','reading-dialog');
@@ -1954,7 +1997,7 @@ async function handle(name,value) {
     if(task?.edit?.solution)showWordSolution(task.edit.solution,false,task);
     return;
   }
-  if(name==='oge-read'&&num===10)return handle('solution',value);
+  if(name==='oge-read'&&[10,11].includes(num))return handle('solution',value);
   if(name==='oge-read'&&num===21){showWordSolution(current.edit?.solution||current.solution,false);return;}
   if(name==='oge-read'){dialog('Разбор',current.edit?.solution||current.solution||'');return;}
 
@@ -2399,7 +2442,9 @@ async function submit(form) {
     const onBoard=Boolean(form.closest('.board-dialog'));
     if(!teacher()&&record.permissions?.autoCalc===false&&!(num===10&&Array.isArray(current?.probability))&&typeof current?.answer!=='string'&&/[*/^]/.test(String(data.get('answer')))&&!/^[-−]?\d+\/\d+$/.test(String(data.get('answer')).trim())){flash('Введите ответ числом.');return;}
     const cells=data.getAll('cell');
-    const result=await change('answer',{...(workId?{workId,itemId}:{taskId:current.id,variant:current.variant}),answer:cells.length?cells.join(''):data.get('answer'),...(cells.length?{storyCells:cells}:{})});
+    const graphAnswer=num===11?window.OgeGraph11.submit(current,data):null;
+    if(graphAnswer){graph11Draft=graphAnswer.values;if(!graphAnswer.value){flash('Заполните таблицу ответа.');return;}}
+    const result=await change('answer',{...(workId?{workId,itemId}:{taskId:current.id,variant:current.variant}),answer:graphAnswer?graphAnswer.value:cells.length?cells.join(''):data.get('answer'),...(cells.length?{storyCells:cells}:{})});
     if(cells.length){gridValues=cells;gridChecked=result.correct;}
     feedback=result.correct?'Верно. Задача решена.':'Ответ пока неверный. Попробуйте ещё раз.';
     if(onBoard)flash(feedback);

@@ -44,7 +44,7 @@ async function writePages(source,output,manifest) {
     ...(!isOge?['cabinet-home.js','cabinet-sections.js','cabinet-sections.css'].map(name=>fs.copyFile(path.join(source,name),path.join(output,name))):[]),
     ...(!isOge?[fs.cp(path.join(source,'informatics','ege'),path.join(output,'informatics','ege'),{recursive:true}),
       ...['index.html','catalog.js'].map(name=>fs.mkdir(path.join(output,'informatics'),{recursive:true}).then(()=>fs.copyFile(path.join(source,'informatics',name),path.join(output,'informatics',name))))]:[]),
-    ...(isOge?['informatics-bank.js','drawings.js','lessons.js','speech-oge.js','story-board.css','apartment-plan.js','probability-tools.js'].map(name=>fs.copyFile(path.join(source,name),path.join(output,name))):[]),
+    ...(isOge?['informatics-bank.js','drawings.js','lessons.js','speech-oge.js','story-board.css','apartment-plan.js','probability-tools.js','graph11.js'].map(name=>fs.copyFile(path.join(source,name),path.join(output,name))):[]),
     fs.cp(path.join(source,'native'),path.join(output,'native'),{recursive:true}),
     fs.writeFile(path.join(output,'index.html'),index,'utf8'),
     path.basename(source)==='oge'?fs.copyFile(path.join(source,'platform-demo.js'),path.join(output,'platform-demo.js')):fs.writeFile(path.join(output,'platform-demo.js'),browserModel({includeCardFigures:false}),'utf8'),

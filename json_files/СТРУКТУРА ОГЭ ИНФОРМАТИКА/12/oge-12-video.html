@@ -1,0 +1,365 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ОГЭ 12 · Поиск файлов</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:#152542;font:15px "Segoe UI",Arial,sans-serif}main{max-width:1580px;margin:auto;padding:14px 2vw}header,nav,.row,.bar,.tools,.crumb,.status,.title,.card,.taskbar,.line,.tabs,.foot,.sidebar div,.commands,.heading,.playerline,.tabrow{display:flex;align-items:center}header,.bar,.title,.status,.heading,.foot{justify-content:space-between}header{flex-wrap:wrap;gap:12px}h1{font-size:23px;margin:0;letter-spacing:-.6px}.badge{background:#2452cb;color:white;padding:8px 11px;font-size:17px;border-radius:10px;font-weight:700;margin-right:12px}button,a,select{font:inherit;cursor:pointer}button,select{padding:7px 10px;background:transparent;color:inherit;border:0;border-radius:7px}button:hover,select:hover{background:#dce7fe}button:focus-visible,select:focus-visible{outline:2px solid #3097ff}nav{background:#e5eaf4;padding:4px;gap:2px;border-radius:11px}nav button{display:flex;align-items:center;gap:8px;text-align:left;font-weight:600;line-height:1.15;font-size:14px}nav small{display:block;color:#546685;font-size:11px;font-weight:400;margin-top:3px}nav .active{box-shadow:0 1px 5px #0f326625;background:white;color:#1744ba}
+.logo{width:24px;height:24px;display:inline-block;border-radius:50%;position:relative;flex-shrink:0;vertical-align:middle}.lg0{background:conic-gradient(from -60deg,#e83f33 0 33%,#f9bd08 33% 66%,#28a35a 66%)}.lg0:after{content:'';position:absolute;inset:23%;background:#1683e8;border:1.7px solid white;border-radius:50%}.lg1{background:radial-gradient(ellipse at 68% 47%,#fff 0 19%,transparent 21%),conic-gradient(from 25deg,#14c7a6,#21b7a0,#0652b1,#129fe9,#14c7a6)}.lg1:after{content:'';position:absolute;inset:38% 3% 12% 13%;border-radius:50%;border:5px solid #0959aa;border-top:0;border-right:0;transform:rotate(12deg)}.lg2{background:white;border:1px solid #ddd}.lg2:after{content:'';position:absolute;inset:3px 4px 0;background:#f12b26;clip-path:polygon(0 0,25% 0,50% 40%,76% 0,100% 0,62% 60%,62% 100%,38% 100%,38% 60%)}.lg3{background:radial-gradient(circle at 54% 56%,#7753ec 0 26%,#ba28bc 35%,transparent 40%),conic-gradient(#ffbd16,#fe7420,#fc3354,#873af2,#ff6940,#ffbd16)}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;margin-top:16px}aside{align-self:start}aside h4{font-size:11px;letter-spacing:1.5px;margin:8px 0 12px;color:#627492}#chapters button{display:flex;text-align:left;width:100%;gap:11px;align-items:center;padding:11px 8px;font-size:14px;margin-bottom:3px}#chapters b{font-size:12px;color:#577099;border:1px solid #cfd9ec;border-radius:8px;width:29px;height:29px;display:grid;place-items:center;flex-shrink:0}#chapters .active{color:#1546b9;background:#e1ebff;font-weight:600}#chapters .active b{background:#275bc9;color:white;border-color:#275bc9}.asideText{font-size:13px;border-top:1px solid #d6deed;margin:15px 6px;padding-top:12px;line-height:1.6;color:#536985}.heading{margin-bottom:9px;gap:10px;min-height:44px}#question{font-size:16px;font-weight:600;line-height:1.35}#origin{flex-shrink:0;color:#3057ac;font-size:12px;border:1px solid #c8d7f0;border-radius:6px;padding:5px 8px}
+#player{background:#101d35;border-radius:12px;overflow:hidden;color:#f5f8ff;display:flex;align-items:center;flex-direction:column;justify-content:center}#player:fullscreen{background:#080e17;border-radius:0}#screen{position:relative;overflow:hidden;cursor:pointer}#sim{position:absolute;width:1280px;height:720px;overflow:hidden;transform-origin:top left;background:#fff;color:#161616;font:15px "Segoe UI",sans-serif;user-select:none;pointer-events:none}
+#strip{padding:0 14px 8px;width:100%}#caption{display:flex;align-items:center;justify-content:center;text-align:center;min-height:49px;line-height:1.35;padding:5px 8px 0}#seek{width:100%;margin:7px 0;height:5px;accent-color:#70aaff;cursor:pointer}.playerline{gap:4px;font-size:14px;flex-wrap:wrap}.playerline select{background:#233555;color:white;max-width:150px}.playerline button:hover{background:#304468}#play{background:#3267df;min-width:105px}#time{margin-right:auto;font-variant-numeric:tabular-nums;color:#c3d6fd}#cc[aria-pressed=true]{color:#8ac2ff;text-decoration:underline}details{background:white;padding:10px 14px;border:1px solid #dde4f0;border-radius:9px;margin:10px 0;line-height:1.6}summary{cursor:pointer;font-weight:600;font-size:14px}a{color:#1950bb}#notes button{display:block;text-align:left}#notes b{color:#2255b0;margin-right:12px}
+#player:fullscreen.idle{cursor:none}#player:fullscreen.idle #screen{cursor:none}#player:fullscreen.idle .hideable{opacity:0}#player:fullscreen .hideable{transition:opacity .28s}#player:fullscreen #strip{position:absolute;bottom:0;background:linear-gradient(transparent,#060d1ae8 35%);padding:35px 20px 10px}#player:fullscreen.idle #strip{background:transparent;transform:translateY(50px)}#player:fullscreen #caption span{background:#111c30de;border-radius:6px;padding:5px 10px;font-size:18px}#player:fullscreen.idle.noCC #strip{display:none}.noCC #caption{display:none}
+@media(max-width:1060px){.layout{grid-template-columns:minmax(0,1fr);gap:6px;margin-top:8px}.asideText,aside h4{display:none}#chapters{display:flex;overflow:auto}#chapters button{min-width:160px;padding:5px}main{padding:8px}nav{max-width:100%;overflow:auto}nav button{white-space:nowrap}#question{font-size:14px}.playerline{font-size:12px}#caption{font-size:14px}.heading{flex-wrap:wrap}} 
+/* Окна */
+#sim i{font-style:normal}.title{height:36px;padding:0 13px;gap:10px;font-size:14px}.winbuttons{font:17px 'Segoe UI';margin-left:auto;white-space:pre}.tools{height:52px;padding:5px 12px;gap:6px;border-bottom:1px solid #ddd}.tools i,.btn,.menu i,.tabrow i,.crumb i,.commands i,.dlrow,.sidebar div,.headingCell{display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;padding:6px 9px;white-space:nowrap}.tools i,.btn{border-radius:5px}.tools i{min-height:34px}.ico{height:21px;width:21px;vertical-align:middle;flex-shrink:0}.tools .ico{color:#3f5b7a}.sep{width:1px;height:24px;background:#d3d8de;margin:0 5px}.tabrow{height:43px;gap:2px;background:#d8e6fa;padding:5px 11px 0}.tabrow .current{background:white;border-radius:11px 11px 0 0;min-width:267px;height:38px;display:flex;align-items:center;padding:0 12px;gap:10px}.tabrow .winbuttons{margin-right:8px}.profile1 .tabrow{background:#e6e9eb}.profile2 .tabrow{background:#f2f1f0}.profile3 .tabrow{background:#e5e5eb}.profile3 .current{margin-bottom:4px;border-radius:5px;box-shadow:0 1px 4px #0002}.url{background:#eef3fa;height:36px;flex:1;border-radius:22px;display:flex;align-items:center;gap:14px;padding:0 17px;color:#526174}.profile2 .url{background:#fff;border:2px solid #ffca35;border-radius:8px}.profile1 .url,.profile3 .url{border-radius:5px;background:#f1f2f4}.page{height:590px;background:#f6f7fa;padding:38px 150px;color:#233952}.exam{background:white;border:1px solid #dddfe6;padding:36px 44px;border-radius:8px;font-size:19px;line-height:1.6}.exam h2{margin:10px 0;font-size:27px}.exam small{font-weight:600;letter-spacing:1px;color:#4b6a9a}.exam .btn{background:#235cca;color:white;padding:12px 20px}.exam p{margin:14px 0}.downloadBox{position:absolute;top:88px;right:42px;width:411px;box-shadow:0 7px 24px #14233a37;border:1px solid #dcdee4;background:#fff;border-radius:13px;z-index:5;padding:16px}.dlrow{width:100%;gap:12px;margin:9px 0}.dlrow small{color:#526071}.dlrow .btn{margin-left:auto}.progress{height:5px;background:#2475da;margin-top:7px}.taskbar{position:absolute;bottom:0;width:100%;height:44px;gap:24px;background:#e9f1fb;border-top:1px solid #bac2cc;justify-content:center;padding:0 17px}.taskbar .ico,.taskbar .logo{width:27px;height:27px}.tray{position:absolute;right:15px;font-size:12px;text-align:right}.profile0 .taskbar{background:#202327;color:white;justify-content:flex-start}.profile3 .taskbar{justify-content:flex-start;background:#eff1f4}.start{display:grid;grid-template-columns:repeat(2,11px);gap:2px}.start span{background:#1385ed;height:11px}.profile0 .start span{background:white}.profile3 .start{display:block;font-size:24px;color:#166bb4}
+.explorer{height:676px;display:flex;flex-direction:column}.explorer>*{flex-shrink:0}.w11 .tabrow{background:#e3edf8;height:41px}.addr{height:54px;padding:6px 14px;gap:10px}.addr>.ico{margin:0 6px}.crumb,.search{border:1px solid #c3c6c9;height:36px;flex:1;gap:5px;padding:0 10px;background:#fff;display:flex;align-items:center}.crumb i{padding:4px 5px}.search{max-width:339px;color:#656970;justify-content:space-between;overflow:hidden}.search.focus{color:#131e30;border-color:#047cd3;box-shadow:inset 0 -2px #087ec9}.w11 .addr{background:#f0f5fc}.w11 .crumb,.w11 .search{border:0;border-radius:6px}.w11 .tools{height:52px}.ribbon{border:1px solid #d4d4d4;background:#f5f6f7;height:101px;padding:3px 8px}.ribbon .group{height:94px;padding:0 10px 19px;border-right:1px solid #d8d8d8;position:relative;display:flex;align-items:center;gap:5px}.group footer{position:absolute;bottom:1px;left:0;right:0;text-align:center;color:#64696e;font-size:13px}.group i{display:flex;flex-direction:column;text-align:center;align-items:center;gap:4px;font-size:13px;padding:4px 6px}.group .ico{width:29px;height:29px}.tabs{height:28px;gap:4px;font-size:14px}.tabs i{padding:4px 17px}.tabs i:first-child{background:#1671bf;color:white}.tabs .chosen{background:#f5f6f7;border:1px solid #d0d4da}.commands{height:41px;gap:4px;padding:0 12px}.commands i{border-radius:4px}.fs{display:flex;flex:1;min-height:0;overflow:hidden}.sidebar{width:232px;padding:10px 6px;border-right:1px solid #ddd;flex-shrink:0}.sidebar div{display:flex;height:35px;padding:5px 14px;gap:12px}.sidebar hr{margin:12px 10px;border:none;border-top:1px solid #ddd}.w11 .sidebar div{border-radius:5px}.sidebar .active{background:#e5edf8}.files{flex:1;min-width:0;position:relative;overflow:hidden}.line{height:34px;padding-left:13px;border:1px solid transparent;white-space:nowrap;gap:0}.line>span,.headingCell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:10px}.line .ico{margin-right:8px}.line .name{width:40%}.line .size{width:13%;text-align:right;padding-right:23px}.line .type{width:20%;color:#526076}.line .path{width:27%;color:#536176}.line.head{color:#435978;height:34px;background:#fff;border-bottom:1px solid #eee;position:relative;z-index:1}.head>span{border-right:1px solid #ddd;padding-left:7px}.head .size{color:#435978}.selected{background:#c9e6ff;border-color:#a2cef3}.w11 .selected{background:#d8ecff;border-radius:4px}.status{border-top:1px solid #eee;height:31px;padding:0 15px;color:#445064;font-size:13px}.scroll{position:absolute;width:7px;top:38px;right:3px;bottom:5px}.scroll span{position:absolute;background:#aaa;border-radius:5px;width:100%;min-height:14px}.w10 .line{height:30px;font-size:14px}.w10 .head{height:34px}.w10 .addr{height:44px}.w10 .crumb,.w10 .search{height:30px}.w10 .sidebar div{height:31px}.linux{font-family:"Segoe UI",sans-serif}.linux .title{background:#eff1f5;justify-content:center}.linux .winbuttons{position:absolute;right:15px}.linux .addr,.linux .commands,.linux .sidebar,.linux .status{background:#eff1f5}.linux .sidebar{width:214px}.linux .crumb{background:transparent;border:0}.linux .head{background:#f3f5f7}.linux .line:nth-child(odd):not(.selected):not(.head){background:#f5f7f9}.linux .selected{background:#368bc6;color:white}.linux .selected span{color:white}.linux .search{max-width:none}.linux .commands{font-size:14px}.linux .status{height:35px}.linux .chosen{background:#c2dff4;border-color:#51a5db}.focusText:after{content:'';display:inline-block;border-left:1.5px solid #111;height:18px;vertical-align:middle;animation:blink 1s steps(2) infinite}@keyframes blink{50%{opacity:0}}
+
+.menu,.modal{position:absolute;background:white;box-shadow:0 6px 21px #0003;border:1px solid #ccc;padding:5px;min-width:255px;z-index:5;font-size:14px}.menu i{display:flex;padding:7px 12px;gap:12px}.menu hr{border:0;border-bottom:1px solid #ddd}.w11 .menu{border-radius:9px;background:#fafbfc}.w11 .menu i{border-radius:5px}.modal{top:48%;left:50%;transform:translate(-50%,-50%);background:#f1f1f1;padding:0;width:484px}.modal .title{background:white;border-bottom:1px solid #ccc}.modal .content{background:white;margin:0 10px 10px;padding:14px 18px;border:1px solid #d5d5d5}.modal .foot{justify-content:flex-end;gap:10px;padding:3px 12px 12px}.foot i,.modal .btn{min-width:92px;text-align:center;padding:5px 13px;background:#e6e6e6;border:1px solid #acacac;border-radius:1px}.foot i:first-child{border:2px solid #087bc4}.w11 .modal{border-radius:9px;overflow:hidden}.modal .row{margin:8px 0;gap:10px}.props{display:grid;grid-template-columns:119px 1fr;gap:11px 8px;align-items:center;font-size:14px}.props div{overflow-wrap:anywhere}.modal hr{border:0;border-bottom:1px solid #ddd;margin:12px 0}.modal .ico{width:37px;height:37px}.modal .tabs{margin:9px 10px 0;gap:0}.modal .tabs i{font-size:13px;border:1px solid #d3d3d3;padding:4px 9px}.modal .tabs i:first-child{color:black;background:#fff;border-bottom-color:white}.modal .val{border:1px solid #999;padding:5px;width:100%;background:#fff;overflow-wrap:anywhere}.modal .val.active{background:#0878cd;color:white}.linux .modal .title{justify-content:space-between}.modal h3{color:#164d8b;font-weight:400}.track{height:20px;border:1px solid #aaa;background:#e1e1e1}.track div{height:100%;background:#4fb847}.hot{background:#d7eaff!important;color:#163d67!important;outline:1px solid #95c7f5;outline-offset:-1px}.down{box-shadow:inset 0 0 0 2px #4796de}.tip{position:absolute;background:#fffef5;border:1px solid #989898;box-shadow:2px 3px 5px #0002;padding:4px 8px;font-size:13px;z-index:8}.ring{position:absolute;width:37px;height:37px;border:2px solid #116ddb;border-radius:50%;z-index:13}.mouse{position:absolute;z-index:14;filter:drop-shadow(1px 2px 1px #0005)}.key{position:absolute;bottom:74px;left:50%;transform:translateX(-50%);background:#11223bed;color:white;padding:9px 20px;font-size:19px;border-radius:7px;z-index:9}.teach{position:absolute;inset:0;background:#0d213972;display:grid;place-items:center;z-index:10}.panel{background:#fff;color:#172e50;width:790px;box-shadow:0 15px 70px #0003;border-radius:18px;padding:36px 42px;font-size:22px;line-height:1.55}.panel h2{margin:10px 0 16px;font-size:32px;line-height:1.2}.panel small{color:#315caf;font-weight:700;font-size:15px;letter-spacing:1.7px}.panel table{border-collapse:collapse;width:100%;text-align:left;font-size:20px}.panel td,.panel th{border-bottom:1px solid #dee5ee;padding:7px 8px}.panel th{font-weight:600;color:#435879}.panel strong{color:#1454bf}.ok{color:#087651}.no{color:#ae3c29}.answer{background:#e8f1ff;padding:11px 19px;border-radius:8px;margin-top:18px;font-size:23px}.answer b{font-size:30px;color:#164daf}.panel code{background:#f1f3f8;padding:2px 6px}.ledger{position:absolute;right:26px;bottom:66px;background:#fff9cb;box-shadow:2px 5px 17px #0002;border:1px solid #e3d99e;z-index:3;padding:15px 19px;min-width:265px;line-height:1.65;font-size:16px}.ledger .row{justify-content:space-between;gap:28px}.ledger .row:last-child{font-weight:600}.ledger small{color:#785c25}
+.group i{font-size:12px;padding:3px 4px;line-height:14px}.group .ico{width:26px;height:26px}.profile2 .downloadBox{border-radius:16px;right:84px;top:83px}.profile2 .downloadBox .btn{font-size:13px;background:#eceef1}.profile3 .downloadBox{border-radius:5px;width:437px}.profile3 .downloadBox .bar{display:none}.profile1 .downloadBox{border-radius:7px}.profile1 .dlrow{background:#f7f8fa}.profile0 .downloadBox{border-radius:18px}.profile2 .current{border:1px solid #e6e7ea}.profile2 .page{background:#f6f7fa}.w10 .status,.w11 .status{color:#222}.w10 .files .line.selected{background:#c9e6ff}.w11 .line.head .size{font-size:14px}.search.focus{font-family:'Segoe UI',sans-serif}.key{bottom:83px}.dlg{color:#111}.panel p{margin:10px 0}.noCC #caption{display:none}#player:fullscreen .hideable{padding-bottom:2px}#player:fullscreen.idle #strip{pointer-events:none;transform:none;padding:0 12px 0}#player:fullscreen.idle .hideable{display:none}#player:fullscreen.idle #caption{padding:0 8px 7px;min-height:0}#player:fullscreen.idle #caption span{font-size:17px;max-width:85%}
+#player:fullscreen:not(.noCC){padding-bottom:62px}#player:fullscreen.idle #caption{padding:0 10px 4px;min-height:60px}#player:fullscreen.idle #caption span{background:none}.w10 .taskbar{font-size:13px}.profile0 .taskbar>div:nth-child(2){font-size:13px;white-space:nowrap}#player:fullscreen:not(.idle) #strip{background:linear-gradient(transparent,#0b1429e6 34%)}.w10 .ribbon .group{font-size:13px}.w10 .ribbon .group:first-child i:first-child{width:126px}.w10 .ribbon .group i{font-size:12px}
+</style>
+<main><header><div class="row"><span class="badge">12</span><div><h1>Поиск файлов</h1><small>ОГЭ по информатике　·　Видеоразбор</small></div></div><nav id="variants" aria-label="Браузер и система"></nav></header>
+<div class="layout"><aside><h4>ГЛАВЫ УРОКА</h4><div id="chapters"></div><div class="asideText">Вариант интерфейса можно менять прямо во время просмотра.<br><br>Пробел — пауза<br>← →　назад и вперёд на 5 с<br>F — на весь экран</div></aside><section style="min-width:0"><div class="heading"><div id="question"></div><div id="origin"></div></div>
+<div id="player"><div id="screen"><div id="sim"></div></div><div id="strip"><div id="caption"><span id="sub"></span></div><div class="hideable"><input id="seek" aria-label="Позиция в главе" type="range" min="0" value="0" step="0.01"><div class="playerline">
+<button id="prev" title="Предыдущая глава">|◀</button><button id="play">▶ Смотреть</button><button id="next" title="Следующая глава">▶|</button><button id="repeat" title="Повторить фразу">↻</button><span id="time"></span><select id="rate" aria-label="Скорость"></select><label><input id="auto" type="checkbox" checked>Автопереход</label><select id="voice" aria-label="Голос"><option value="off">Без звука</option></select><button id="cc" aria-pressed="true" title="Субтитры">СС</button><button id="full" title="На весь экран">⛶</button>
+</div></div></div></div>
+<details><summary>Перейти к фразе</summary><div id="notes"></div></details>
+<details><summary>Об уроке и источниках</summary><p>Учебная анимация. Скачивание, распаковка, поиск и свойства показаны внутри страницы. На компьютере ничего не меняется. Меню зависят от версии программы. Для Linux показан KDE Dolphin с простым поиском без индексатора. Точное совпадение с конкретной сборкой МОС не проверено. Даты, время, путь пользователя и страница загрузки условные.</p>
+<p>Для первых двух задач использованы условия в пересказе по публикациям открытого банка <a href="https://sdamgia.online/oge/informatika/zadanie-12/fayly-htm-ves-demo-12-fipi-962a47">962A47</a> и <a href="https://sdamgia.online/oge/informatika/zadanie-12/fayly-htm-i-tiff-zhivopis-ayvazovskiy-zhivopis-perov-poeziya-esenin-poeziya-lermontov-fipi-fd5b49">FD5B49</a>. <a href="https://fipi.ru/oge/otkrytyy-bank-zadaniy-oge">Открытый банк ФИПИ</a>. Задачи 3–5 составлены по типам заданий на размер файла.</p><p>Имена, папки и размеры взяты из оглавления <a href="https://sdamgia.online/task-files/oge-informatics/line12/demo-12-fipi.zip">копии архива DEMO-12, 73 МБ</a>. В уроке 186 файлов. Содержимое файлов не загружается. Условные примеры в таблицах не меняют ответы.</p><p><a href="https://docs.kde.org/stable_kf6/en/dolphin/dolphin/quick-tips.html">Поиск в Dolphin</a> · <a href="https://yandex.ru/support/browser/ru/working-with-files/download-files.html">Загрузки в Яндекс Браузере</a> · <a href="https://support.mozilla.org/ru/kb/gde-iskat-i-upravlyat-zagruzhennymi-fajlami-firefox">Загрузки в Firefox</a> · <a href="https://support.microsoft.com/en-gb/windows/experience/storage-filemanagement/common-file-name-extensions-in-windows">Расширения в Windows</a></p></details></section></div></main>
+<script>
+const $=id=>document.getElementById(id),files=[["Живопись/Айвазовский/Венецианская ночь.jpeg",42707],["Живопись/Айвазовский/Девятый вал.jpeg",389053],["Живопись/Айвазовский/Девятый вал.jpg",160515],["Живопись/Айвазовский/Заход солнца на море.tiff",262086],["Живопись/Айвазовский/Море с розовым облаком.png",556801],["Живопись/Айвазовский/Ночь на Чёрном море.jpeg",100290],["Живопись/Айвазовский/Радуга.jpeg",290050],["Живопись/Айвазовский/Шторм.tiff",785208],["Живопись/Брюллов/Автопортрет.jpeg",145221],["Живопись/Брюллов/Всадница.jpeg",145002],["Живопись/Брюллов/Итальянский полдень.tiff",441552],["Живопись/Брюллов/Портрет княгини А.А. Багратион.tiff",608522],["Живопись/Брюллов/Портрет М.А.Бек.png",432155],["Живопись/Брюллов/Последний день Помпеи.jpeg",135876],["Живопись/Васнецов/Алёнушка.tiff",207974],["Живопись/Васнецов/Витязь на распутье.jpeg",136310],["Живопись/Васнецов/Иван царевич на сером волке.tiff",528836],["Живопись/Васнецов/Ковёр-самолёт.jpeg",111581],["Живопись/Васнецов/После побоища.jpeg",159256],["Живопись/Васнецов/Три богатыря.png",703110],["Живопись/Верещагин/Араб на верблюде.tiff",567670],["Живопись/Верещагин/Богатый киргизский охотник с соколом.tiff",779744],["Живопись/Верещагин/Двери Тимура (Тамерлана).jpeg",171466],["Живопись/Верещагин/Мавзолей Тадж-Махал в Агре.png",381893],["Живопись/Верещагин/Медресе Шир-Дор на площади Регистан в Самарканде.jpeg",209595],["Живопись/Верещагин/Наполеон I на Бородинских высотах.png",556899],["Живопись/Верещагин/Портрет бачи.tiff",916350],["Живопись/Врубель/Демон.jpeg",463261],["Живопись/Врубель/Пан.png",86523],["Живопись/Врубель/Сирень.tiff",576574],["Живопись/Врубель/Царевна лебедь.png",279022],["Живопись/Малевич/Автопортрет.jpeg",94299],["Живопись/Малевич/Спортсмены.jpeg",88258],["Живопись/Малевич/Торс в жёлтой рубашке.jpeg",45221],["Живопись/Малевич/Три женщины на дороге.png",591771],["Живопись/Малевич/Чёрный круг.tiff",512096],["Живопись/Малевич/Чёрный супрематический квадрат.tiff",573922],["Живопись/Перов/Девушка.png",525155],["Живопись/Перов/Дилетант.jpeg",149610],["Живопись/Перов/Охотники на привале.jpeg",191766],["Живопись/Перов/Плач Ярославны.png",672644],["Живопись/Перов/Портрет А.Н.Островского.png",589835],["Живопись/Перов/Портрет В.И.Даля.jpeg",108698],["Живопись/Перов/Портрет Ф.М.Достоевского.png",470273],["Живопись/Перов/Сельский крестный ход на Пасхе.jpeg",179190],["Живопись/Репин/Бурлаки на Волге.tiff",580908],["Живопись/Репин/Летниц пейзаж.jpeg",247275],["Живопись/Репин/Не ждали.jpeg",164915],["Живопись/Репин/Портрет Павла Третьякова.jpeg",213686],["Живопись/Репин/Портрет писателя Ивана Сергеевича Тургенева.png",700011],["Живопись/Репин/Портрет писателя Л.Н.Толстого.tiff",744710],["Живопись/Репин/Садко.tiff",780250],["Живопись/Репин/Стрекоза.tiff",864088],["Живопись/Суриков/Автопортрет.jpeg",373901],["Живопись/Суриков/Боярыня Морозова.jpeg",13239],["Живопись/Суриков/Взятие снежного городка.jpeg",262017],["Живопись/Суриков/Казачка. Портрет Л.Т. Моториной.jpeg",379132],["Живопись/Суриков/Переход Суворова через Альпы.jpeg",484549],["Живопись/Суриков/Покорение Сибири Ермаком.jpeg",598250],["Живопись/Суриков/Утро стрелецкой казни.jpeg",271761],["Поэзия/Блок/Блок от нейросети.jpeg",50668],["Поэзия/Блок/Весна в реке ломает льдины.png",470249],["Поэзия/Блок/Весна в реке ломает льдины.rtf",32451],["Поэзия/Блок/Незнакомка.png",401861],["Поэзия/Блок/Ночь, улица, фонарь, аптека.png",481655],["Поэзия/Блок/Ночь, улица, фонарь, аптека.txt",235],["Поэзия/Блок/Россия.pdf",192279],["Поэзия/Блок/Стихотворения.pdf",203745],["Поэзия/Блок/Хрестоматия. Стихотворения.htm",9664],["Поэзия/Есенин/Белая береза под моим окном....htm",147681],["Поэзия/Есенин/Белая береза под моим окном....pdf",952207],["Поэзия/Есенин/Белая береза.jpeg",140286],["Поэзия/Есенин/Гой ты Русь моя родная.txt",506],["Поэзия/Есенин/Есенин от нейросети.png",430248],["Поэзия/Есенин/Клён ты мой опавший.pdf",64943],["Поэзия/Есенин/Клён ты мой опавший.png",557879],["Поэзия/Есенин/Отговорила роща золотая.txt",806],["Поэзия/Есенин/Письмо матери.pdf",197406],["Поэзия/Есенин/Полное собрание стихотворений.htm",505099],["Поэзия/Есенин/Полное собрание стихотворений.rtf",736010],["Поэзия/Есенин/Сторона ль моя, сторонка.htm",3605],["Поэзия/Есенин/Черёмуха.rtf",33139],["Поэзия/Есенин/Черемуха.jpeg",62236],["Поэзия/Лермонтов/Выхожу один я на дорогу.jpeg",96528],["Поэзия/Лермонтов/Выхожу один я на дорогу.rtf",33666],["Поэзия/Лермонтов/И скучно и грустно.txt",510],["Поэзия/Лермонтов/Кинжал.jpeg",100629],["Поэзия/Лермонтов/Кинжал.rtf",35692],["Поэзия/Лермонтов/Лермонтов от нейросети.png",318541],["Поэзия/Лермонтов/Мцыри.jpeg",114227],["Поэзия/Лермонтов/Мцыри.pdf",253279],["Поэзия/Лермонтов/Парус.htm",3127],["Поэзия/Лермонтов/Парус.jpeg",58588],["Поэзия/Лермонтов/Полное собрание стихотворений.htm",756060],["Поэзия/Лермонтов/Полное собрание стихотворений.pdf",1751833],["Поэзия/Лермонтов/Пророк.htm",8872],["Поэзия/Лермонтов/Пророк.pdf",195820],["Поэзия/Лермонтов/Прощай, немытая Россия,.txt",214],["Поэзия/Лермонтов/Родина.pdf",113284],["Поэзия/Лермонтов/Утес (Ночевала тучка золотая).png",379671],["Поэзия/Лермонтов/Утес.txt",238],["Поэзия/Маяковский/Кем быть.rtf",45890],["Поэзия/Маяковский/Маяковский от нейросети.png",432677],["Поэзия/Маяковский/Паспорт.jpeg",69661],["Поэзия/Маяковский/Послушайте.rtf",34179],["Поэзия/Маяковский/Прозаседавшиеся.htm",11187],["Поэзия/Маяковский/Стихи о советскм паспорте.htm",17778],["Поэзия/Маяковский/Стихотворения и поэмы.pdf",2573162],["Поэзия/Маяковский/Хорошее отношение к лошадям.pdf",122858],["Поэзия/Маяковский/Что такое хорошо и что такое плохо.pdf",203189],["Поэзия/Маяковский/Что такое хорошо и что такое плохо.txt",2034],["Поэзия/Некрасов/Баба-Яга, Костяная Нога.txt",50887],["Поэзия/Некрасов/Баюшки-баю.txt",1392],["Поэзия/Некрасов/Дедушка Мазай и зайцы.png",444580],["Поэзия/Некрасов/Дедушка Мазай и зайцы.rtf",48419],["Поэзия/Некрасов/Кому на руси жить хорошо.pdf",724825],["Поэзия/Некрасов/Крестьянские дети.jpeg",115237],["Поэзия/Некрасов/Крестьянские дети.txt",8992],["Поэзия/Некрасов/Мороз, Красный Нос.htm",200966],["Поэзия/Некрасов/Русские женщины.jpeg",88503],["Поэзия/Некрасов/Русские женщины.rtf",106226],["Поэзия/Некрасов/Рыцарь на час.txt",6780],["Поэзия/Некрасов/Стихотворения.pdf",237277],["Поэзия/Пушкин/19 октября 1825.rtf",49871],["Поэзия/Пушкин/Анчар.htm",7450],["Поэзия/Пушкин/Во глубине сибирских руд.htm",3659],["Поэзия/Пушкин/Евгений Онегин.htm",137251],["Поэзия/Пушкин/Евгений Онегин.jpeg",83113],["Поэзия/Пушкин/Кавказ.jpeg",115977],["Поэзия/Пушкин/Кавказ.pdf",191955],["Поэзия/Пушкин/Няне.txt",365],["Поэзия/Пушкин/Памятник.jpeg",115760],["Поэзия/Пушкин/Песнь о вещем Олеге.rtf",43446],["Поэзия/Пушкин/Руслан и Людмила.jpeg",123247],["Поэзия/Пушкин/Руслан и Людмила.pdf",438732],["Поэзия/Пушкин/Я памятник себе воздвиг нерукотворный.txt",744],["Поэзия/Пушкин/Я помню чудное мгновенье.pdf",144714],["Проза/Гоголь/Вий.rtf",559026],["Проза/Гоголь/Гоголь.jpeg",98217],["Проза/Гоголь/Мертвые души.jpeg",81522],["Проза/Гоголь/Мертвые души.pdf",1631527],["Проза/Гоголь/Нос.htm",55367],["Проза/Гоголь/Нос.pdf",222034],["Проза/Гоголь/Ревизор.htm",168565],["Проза/Гоголь/Тарас Бульба.pdf",667614],["Проза/Гоголь/Шинель.htm",69942],["Проза/Гоголь/Шинель.rtf",219563],["Проза/Гончаров/Гончаров И. А. - Обломов.htm",1013368],["Проза/Гончаров/Гончаров И. А. - Обыкновенная история.pdf",1316044],["Проза/Гончаров/И. А. Гончаров - Обломов.rtf",6265160],["Проза/Гончаров/И. А. Гончаров - Обыкновенная история.htm",664444],["Проза/Гончаров/Иван Гончаров - Обломов.pdf",2628910],["Проза/Гончаров/Иван Гончаров - Обыкновенная история.rtf",4087519],["Проза/Гончаров/Обломов.jpeg",112742],["Проза/Грибоедов/А. С. Грибоедов-Горе от ума.htm",261049],["Проза/Грибоедов/Горе от ума - А. С Грибоедов.pdf",717632],["Проза/Грибоедов/Грибоедов А. С. - Горе от ума.rtf",713312],["Проза/Достоевский/Достоевский Ф. - Преступление и наказание.rtf",7262280],["Проза/Достоевский/Достоевский Ф. М. - Бесы.rtf",8704207],["Проза/Достоевский/Достоевский Ф. М. - Братья Карамазовы.pdf",3753538],["Проза/Достоевский/Достоевский Ф. М. - Идиот.htm",1380286],["Проза/Достоевский/Преступление и наказание - Достоевский Ф. М..pdf",2915681],["Проза/Достоевский/Преступление и наказание.jpeg",56464],["Проза/Достоевский/Ф. М. Достоевский - Братья Карамазовы.rtf",2082609],["Проза/Достоевский/Ф. М. Достоевский - Идиот.pdf",2732157],["Проза/Достоевский/Федор Достоевский - Бесы.pdf",2735068],["Проза/Достоевский/Федор Достоевский - Идиот.rtf",1493464],["Проза/Достоевский/Федор Достоевский - Преступление и наказание.txt",1075134],["Проза/Куприн/Александр Куприн. Гранатовый браслет.htm",108101],["Проза/Куприн/Александр Куприн. Поединок.pdf",485266],["Проза/Куприн/Куприн А. - Яма.pdf",1388481],["Проза/Куприн/Куприн.png",187311],["Проза/Лермонтов/Герой нашего времени.pdf",1478490],["Проза/Лермонтов/Печорин.jpeg",86092],["Проза/Пушкин/Арап Петра Великого.htm",153564],["Проза/Пушкин/Барышня-Крестьянка.htm",43352],["Проза/Пушкин/Дубровский.pdf",486717],["Проза/Пушкин/Капитанская дочка.rtf",791472],["Проза/Чехов/А. П. Чехов - Палата №6. Сборник.htm",1213819],["Проза/Чехов/А. П. Чехов - Собрание юмористических рассказов.rtf",3027861],["Проза/Чехов/А. П. Чехов - Три сестры.htm",133494],["Проза/Чехов/Антон Чехов - Собрание юмористических рассказов.pdf",4638514],["Проза/Чехов/Чехов А. - Палата №6. Сборник.pdf",3486165],["Проза/Чехов/Чехов А. П. - Три сестры.pdf",963897],["Проза/Чехов/Чехов Антон Павлович - Полное собрание рассказов.htm",2019040],["Проза/Чехов/Чехов Антон Павлович - Три сестры.rtf",1337516]].map(([path,size])=>{let [group,author,name]=path.split('/');return {path,size,group,author,name,dir:group+'/'+author,ext:name.split('.').pop()}})
+const profiles=[['Google Chrome','Windows 10'],['Microsoft Edge','Windows 11'],['Яндекс Браузер','Windows 11'],['Firefox','Linux · Dolphin']]
+const tasks=[
+['Подготовка','Скачайте архив DEMO-12, извлеките файлы и подготовьте папку к поиску.','Начало'],
+['Точное расширение','Сколько файлов .htm находится в DEMO-12 вместе со всеми вложенными папками?','ФИПИ · 962A47'],
+['Четыре папки','Сколько файлов .htm или .tiff в папках Айвазовский и Перов раздела «Живопись» и Есенин и Лермонтов раздела «Поэзия»?','ФИПИ · FD5B49'],
+['Размер в байтах','Сколько файлов в DEMO-12 и его подкаталогах имеют размер строго больше 1000 байт каждый?','Учебная задача'],
+['Меньше 1 Мбайт','Сколько файлов .pdf в DEMO-12 и его подкаталогах занимают менее 1 Мбайт каждый?','Учебная задача'],
+['Две границы','Сколько файлов .htm в DEMO-12 и его подкаталогах имеют размер от 5 до 15 Кбайт включительно?','Учебная задача'],
+['Памятка','Как проверить ответ перед сдачей работы?','Итоги']]
+const dirs=['Живопись/Айвазовский','Живопись/Перов','Поэзия/Есенин','Поэзия/Лермонтов']
+const fmt=n=>n.toLocaleString('ru-RU'), mb=n=>(n/1048576).toLocaleString('ru-RU',{maximumFractionDigits:2}), count=a=>a.length, bySize=(a,b)=>a.size-b.size, match=(ext,dir='')=>files.filter(f=>(!dir||f.dir===dir)&&(!ext||ext.split('|').includes(f.ext))).sort(bySize)
+const counts=dirs.map(d=>['htm','tiff'].map(e=>match(e,d).length)), answers=[0,match('htm').length,counts.flat().reduce((a,b)=>a+b),files.filter(f=>f.size>1000).length,match('pdf').filter(f=>f.size<1048576).length,match('htm').filter(f=>f.size>=5120&&f.size<=15360).length]
+let mode=0,ch=0,linux=false,ten=true,s,frames,lines,dur,pos,line,key,frame,t=0,running=false,zoom=1
+const logo=()=>'<span class="logo lg'+mode+'"></span>',winButtons='<span class="winbuttons">─　　 □　　 ×</span>'
+const paths={back:'M19 12H5M12 5l-7 7 7 7',forward:'M5 12h14M12 5l7 7-7 7',up:'M12 20V4m-7 7 7-7 7 7',refresh:'M20 5v6h-6M20 11a8 8 0 1 0-2 7',find:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6',download:'M12 2v14m-6-6 6 6 6-6M4 19v2h16v-2',star:'M12 2l3 7 7 .3-5.3 5 1.8 7-6.5-4-6.5 4 1.8-7-5.3-5L9 9Z',plus:'M4 12h16M12 4v16',home:'M2 12 12 3l10 9M5 10v11h5v-6h4v6h5V10',pc:'M2 4h20v13H2ZM8 21h8m-4-4v4',copy:'M8 8h13v13H8ZM4 16H2V2h13v2',paste:'M8 4H4v17h16V4h-4M8 2h8v5H8Z',trash:'M3 6h18M9 3h6M6 6l1 15h10l1-15M10 10v7m4-7v7',list:'M3 5h2m4 0h12M3 12h2m4 0h12M3 19h2m4 0h12',grid:'M3 3h7v7H3Zm11 0h7v7h-7ZM3 14h7v7H3Zm11 0h7v7h-7Z',sort:'M4 7l4-4 4 4M8 3v18m4-4 4 4 4-4M16 21V3',cut:'M5 3l12 13M19 3 6 16M8 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0m14 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0',menu:'M3 5h18M3 12h18M3 19h18',lock:'M4 10h16v11H4ZM7 10V7a5 5 0 0 1 10 0v3',share:'M5 12v9h15v-9M9 8l6-6 6 6M15 2v13'}
+function icon(n){
+let color={htm:'#157ed1',txt:'#4087ba',rtf:'#255fbc',pdf:'#da4035',png:'#1f9e79',tiff:'#935bb9',jpeg:'#dd8b22',jpg:'#dd8b22'}[n]
+let a=n==='folder'||n==='zip'?'<path fill="'+(linux?'#459cd9':'#f1ae2b')+'" d="M1 4h9l3 3h10v14H1Z"/><path d="M1 9h22l-1 12H2Z" fill="'+(linux?'#74bff4':'#ffd765')+'"/>'+(n==='zip'?'<path stroke="#745c43" stroke-dasharray="2 1" stroke-width="3" d="M13 6v14"/>':''):paths[n]?'<path d="'+paths[n]+'" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>':'<path d="M4 1h11l5 5v17H4Z" fill="white" stroke="#92a1b3"/><path fill="#bac5cc" d="M14 1v6h6"/><rect x="1" y="10" width="21" height="10" rx="1" fill="'+(color||'#4975d5')+'"/><text x="11.5" y="17.5" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold" font-size="7">'+(n||'').toUpperCase().slice(0,3)+'</text>'
+return '<svg class="ico" viewBox="0 0 24 24">'+a+'</svg>'}
+const el=(id,v,c='')=>'<i id="'+id+'" class="'+c+'">'+v+'</i>',icons=str=>str.split(' ').map(icon).join(''),sep='<span class="sep"></span>'
+
+function browser(){
+const progress=s.progress||0
+return '<div class="tabrow"><div class="current">'+icon('htm')+'ОГЭ · Информатика, 12　　×</div>　＋'+winButtons+'</div><div class="tools">'+icons('back forward refresh')+'<div class="url">'+icon('lock')+'Учебные материалы　 /　Информатика　 /　Задание 12<span style="margin-left:auto">'+icon('star')+'</span></div>'+el('dl',mode===2&&(s.downloaded||s.popup)?icon('zip'):icon('download'),s.downloaded?'chosen':'')+(!linux?'<span style="border-radius:50%;background:#c9dcf9;padding:5px 9px">У</span>':'')+(mode===0?'⋮':mode===1?'•••':icon('menu'))+'</div><div class="page"><div style="font-size:15px;margin-bottom:24px;color:#577093">Информатика　　 /　　 Практические задания　　 /　　 12</div><div class="exam"><small>ЗАДАНИЕ 12　 ·　 УЧЕБНЫЕ МАТЕРИАЛЫ</small><h2>Поиск в файлах и каталогах</h2><p>Скачайте архив и извлеките папку DEMO-12. Во всех пяти задачах используется один и тот же набор файлов.</p><div style="margin:32px 0">'+el('download',icon('download')+' Скачать DEMO-12.zip','btn')+'　 <span style="color:#727e91;font-size:16px">ZIP　·　73 МБ</span></div><hr style="border:0;border-bottom:1px solid #ddd"><p style="font-size:16px;color:#506078">Задание 1　·　Сколько файлов .htm находится в каталоге и его подкаталогах?</p></div></div>'+(s.popup?'<div class="downloadBox"><div class="bar"><b>'+['Недавние скачивания','Загрузки','Загрузки','Загрузки'][mode]+'</b> '+(mode===2?el('showFolder','Открыть папку','btn'):'<span>⋯　×</span>')+'</div><div class="dlrow">'+icon('zip')+'<div>DEMO-12.zip<br><small>'+(progress<100?Math.floor(progress*.73)+' из 73 МБ':linux?'Завершено — 73 МБ':'73 МБ　·　Готово')+'</small>'+(progress<100?'<div class="progress" style="width:'+progress+'%"></div>':'')+'</div>'+(mode===2?'':el('showFolder',icon('folder'),'btn'))+'</div><hr style="border:0;border-top:1px solid #ddd"><center style="color:#1959ac">'+(linux?'Показать все загрузки':'Все загрузки')+'</center></div>':'')
+}
+function taskbar(){return '<div class="taskbar"><div class="start">'+(linux?'❯':'<span></span>'.repeat(4))+'</div>'+(ten?'<div style="background:#eee;color:#555;width:243px;padding:9px">⌕　Введите здесь текст для поиска</div>':icon('find'))+'<div style="border-bottom:3px solid '+(s.browser?'#3786dc':'transparent')+'">'+logo()+'</div><div style="border-bottom:3px solid '+(!s.browser?'#3786dc':'transparent')+'">'+icon('folder')+'</div><div class="tray">⌃　　 ◉　　 ▥　　 РУС　　 10:15<br>15.05.2026</div></div>'}
+function ribbon(){
+const group=(label,content)=>'<div class="group">'+content+'<footer>'+label+'</footer></div>',big=(ic,name)=>'<i>'+icon(ic)+name+'</i>'
+return '<div class="title">'+icon('folder')+'　▣　▾　│　'+(s.folder||'DEMO-12').split('/').pop()+winButtons+'</div><div class="tabs">'+['Файл','Главная','Поделиться','Вид',...(s.look?['Поиск']:[])].map((x,i)=>el('tab'+i,x,(s.view?i===3:i===1)?'chosen':'')).join('')+'</div><div class="ribbon row">'+(s.view?group('Области',big('pc','Область<br>навигации')+big('grid','Область<br>просмотра'))+group('Структура','<div>▦　Огромные значки　　 ▦　Крупные значки<br>▦　Мелкие значки　　　 ☷　Список<br>▤　Таблица　　　　　　 ▤　Содержимое</div>')+group('Текущее представление',big('sort','Сортировать')+big('list','Группировать'))+group('Показать или скрыть','<div>☐　Флажки элементов<br>'+el('extensions',(s.ext?'☑':'☐')+'　Расширения имён файлов')+'<br>☐　Скрытые элементы</div>')+big('folder','Параметры'):
+group('Буфер обмена',big('star','Закрепить на панели<br>быстрого доступа')+big('copy','Копировать')+big('paste','Вставить')+'<div>✂　Вырезать<br>▤　Копировать путь</div>')+group('Упорядочить',big('folder','Переместить<br>в ▾')+big('copy','Копировать<br>в ▾')+big('trash','Удалить')+big('txt','Переименовать'))+group('Создать',big('folder','Создать<br>папку')+big('plus','Создать<br>элемент ▾'))+group('Открыть',big('list','Свойства')+big('htm','Открыть ▾'))+group('Выделить','<div>▦　Выделить всё<br>□　Снять выделение<br>▤　Обратить выделение</div>'))+'</div>'
+}
+function windowsTools(){return '<div class="tools">'+el('new',icon('plus')+'Создать ⌄')+sep+['cut','copy','paste','share','trash'].map(ic=>el('cmd'+ic,icon(ic))).join('')+sep+el('sort',icon('sort')+'Сортировка ⌄')+el('view',icon('list')+'Просмотреть ⌄')+(s.look?el('options','Параметры поиска ⌄'):'')+sep+'　••• <span style="margin-left:auto">▥　Сведения　</span></div>'}
+function content(){
+if(s.folder==='Загрузки')return [s.extracted?'DEMO-12':null,'DEMO-12.zip'].filter(Boolean).map(name=>({name,ext:name.endsWith('zip')?'zip':'folder'}))
+if(s.results)return match(s.filter,s.folder).sort(s.sorted?bySize:(a,b)=>a.name.localeCompare(b.name,'ru'))
+if(s.folder.includes('/'))return match('',s.folder).sort((a,b)=>a.name.localeCompare(b.name,'ru'))
+return [...new Set(files.filter(f=>!s.folder||f.group===s.folder).map(f=>s.folder?f.author:f.group))].map(name=>({name,ext:'folder'}))
+}
+function formatSize(f){return f.ext==='folder'?'':f.ext==='zip'?'74 389 КБ':linux?f.size<1024?f.size+' Б':f.size>1048575?mb(f.size)+' МиБ':(f.size/1024).toLocaleString('ru-RU',{maximumFractionDigits:1})+' КиБ':fmt(Math.ceil(f.size/1024))+' КБ'}
+function fileRow(f,i){
+const type={folder:'Папка с файлами',zip:'Сжатая ZIP-папка',txt:'Текстовый документ',htm:'Документ HTML',pdf:'Документ PDF',rtf:'Документ RTF'}[f.ext]||'Изображение '+f.ext.toUpperCase()
+let name=s.ext||linux||f.ext==='folder'?f.name:f.name.slice(0,f.name.lastIndexOf('.')),selected=s.selected&&i>=s.selected[0]&&i<=s.selected[1]
+return '<div class="line '+(selected?'selected':'')+'" id="file'+i+'"><span class="name">'+icon(f.ext)+name+'</span><span class="type">'+(s.results?type:'25.11.2024 11:57')+'</span><span class="size">'+formatSize(f)+'</span><span class="path">'+(s.results?f.dir:type)+'</span></div>'
+}
+function explorer(){
+let folder=s.folder||'DEMO-12',name=folder.split('/').pop(),path=folder==='Загрузки'?[]:folder==='DEMO-12'?['DEMO-12']:['DEMO-12',...folder.split('/')]
+let title=linux?'<div class="title">'+name+' — Dolphin'+winButtons+'</div><div class="commands">'+icons('back forward up')+sep+icons('grid list')+el('details','Подробности')+sep+el('find',icon('find')+'Поиск')+'<span style="margin-left:auto">'+icon('menu')+'</span></div>':ten?ribbon():'<div class="tabrow"><div class="current">'+icon('folder')+name+'<span style="margin-left:auto">×</span></div>　＋'+winButtons+'</div>'
+let search='<div id="search" class="search '+(s.look?'focus':'')+'"><span class="'+(s.look&&!s.results?'focusText':'')+'">'+(s.look?s.text:'Поиск в «'+name+'»')+'</span>'+(s.look?'×':icon('find'))+'</div>'
+let address='<div class="addr row">'+(!linux?icons('back forward up'):'')+'<div class="crumb">'+icon('folder')+' › '+el('downloads','Загрузки')+path.map((x,i)=>' › '+el('path'+i,x)).join('')+(s.results?'　›　Результаты поиска':'')+'</div>'+(!linux?search:'')+'</div>'
+if(linux&&s.look)address+='<div class="commands">'+icon('find')+search+'<i class="chosen">Имя файла</i><i>Содержимое</i><i class="chosen">Здесь</i><i>Везде</i>　×</div>'
+let side='<div class="sidebar">'+(linux?'<small>Места</small>':'')+[[linux?'Домашняя папка':ten?'Быстрый доступ':'Главная','home'],['Рабочий стол','pc'],['Загрузки','download'],['Документы','txt'],['Изображения','png'],['Музыка','folder'],['Видео','folder'],['DEMO-12','folder'],[linux?'Корзина':'Этот компьютер',linux?'trash':'pc'],[linux?'Сеть':'Локальный диск (C:)','folder']].map(([n,ic],i)=>(i===7?'<hr>':'')+'<div class="'+(n===folder?'active':'')+'">'+icon(ic)+n+'</div>').join('')+'</div>'
+let arr=content(),selected=s.selected?s.selected[1]-s.selected[0]+1:0,offset=s.offset||0
+let list='<div class="files"><div class="line head"><span class="name">Имя '+(s.sorted?'':'　⌃')+'</span><span class="type">'+(s.results?'Тип':'Дата изменения')+'</span><span class="size" id="size">Размер '+(s.sorted?'↑':'')+'</span><span class="path">'+(s.results?'Расположение':'Тип')+'</span></div><div id="rows" style="transform:translateY(-'+offset*(ten?30:34)+'px)">'+arr.slice(0,Math.max(33,Math.ceil(offset)+17)).map(fileRow).join('')+'</div>'+(arr.length?'':'<center style="margin-top:24px;color:#666">Нет элементов, удовлетворяющих условиям поиска.</center>')+(arr.length>13?'<div class="scroll"><span style="height:'+Math.min(96,1100/arr.length)+'%;top:'+Math.min(90,offset/arr.length*100)+'%"></span></div>':'')+'</div>'
+let status='<div class="status"><span>Элементов: '+el('total',arr.length)+(selected?'　　 │　　 Выбрано: '+el('picked',selected):'')+'</span><span>'+(linux?'−　━━━━●━━━━　＋　　Свободно 42,6 ГиБ':'☷　▧')+'</span></div>'
+return '<div class="explorer '+(linux?'linux':ten?'w10':'w11')+'">'+title+address+(!linux&&!ten?windowsTools():'')+'<div class="fs">'+side+list+'</div>'+status+overlay(arr)+'</div>'
+}
+function menu(list,left,top,w=260){return '<div class="menu" style="left:'+left+'px;top:'+top+'px;width:'+w+'px">'+list.map(x=>!x?'<hr>':el(x[0],x[1])).join('')+'</div>'}
+function modal(name,body,ok='ОК',width=484,tabs=''){return '<div class="modal" style="width:'+width+'px"><div class="title">'+name+'<span>×</span></div>'+tabs+'<div class="content">'+body+'</div><div class="foot">'+el('ok',ok)+el('cancel','Отмена')+'</div></div>'}
+function overlay(arr){
+let m=s.menu
+if(m==='view'||m==='show')return menu([['a1','▦　Огромные значки'],['a2','▦　Крупные значки'],['a3','▧　Обычные значки'],['a4','▤　Список'],['a5','✓　Таблица'],['a6','▥　Плитка'],['a7','☷　Содержимое'],null,['a8','Компактное представление'],['show','Показать　　　　　　　　 ›']],510,142)+(m==='show'?menu([['a9','✓　Область навигации'],['a10','Область просмотра'],['a11','Панель сведений'],null,['extensions',(s.ext?'✓　':'　　')+'Расширения имён файлов'],['hidden','　　Скрытые элементы']],770,362):'')
+if(m==='zip'||m==='unpack')return menu([['open','Открыть'],['with','Открыть с помощью　　›'],['extract',icon('zip')+(linux?'Распаковать　　　 ›':'Извлечь всё…')],null,['cut','Вырезать'],['copy','Копировать'],['delete','Удалить'],['rename','Переименовать'],null,['prop','Свойства']],400,ten?257:205)+(m==='unpack'?menu([['here','Распаковать сюда'],['in','Распаковать в…']],660,278):'')
+if(m==='extract')return modal('Извлечение сжатых ZIP-папок','<h3>Выберите конечную папку и извлеките файлы</h3><p>Файлы будут извлечены в следующую папку</p><div class="row"><div class="val '+(s.rename?'active':'')+'" id="dest">C:&#92;Users&#92;Ученик&#92;Downloads'+(s.parent?'':'&#92;DEMO-12')+'</div><i class="btn">Обзор…</i></div><p>☐　Показать извлечённые файлы</p><br>','Извлечь',605)
+if(m==='progress')return modal(linux?'Распаковка — Ark':'Копирование файлов','<h3>Выполнено '+s.progress+'%</h3><p>DEMO-12.zip　 →　 Загрузки</p><div class="track"><div style="width:'+s.progress+'%"></div></div><p>Осталось файлов: '+Math.round(186*(1-s.progress/100))+'</p>','Пауза')
+if(m==='props'){
+let f=arr[s.index],short=linux?formatSize(f):f.size>1048576?mb(f.size)+' МБ':f.size>1023?(f.size/1024).toLocaleString('ru-RU',{maximumFractionDigits:2})+' КБ':f.size+' байт'
+let path=(linux?'/home/student/Загрузки/':'C:/Users/Ученик/Downloads/')+'DEMO-12/'+f.dir
+return modal(linux?'Свойства — Dolphin':'Свойства: '+f.name,'<div class="row">'+icon(f.ext)+'<div class="val">'+f.name+'</div></div><hr><div class="props"><div>Тип файла</div><div>Файл '+f.ext.toUpperCase()+' (.'+f.ext+')</div><div>Расположение</div><div>'+path.replaceAll('/',linux?'/':String.fromCharCode(92))+'</div></div><hr><div class="props"><div>Размер</div><div id="exact">'+short+' ('+fmt(f.size)+' байт)</div>'+(linux?'':'<div>На диске</div><div id="disk">'+fmt(Math.ceil(f.size/4096)*4)+' КБ ('+fmt(Math.ceil(f.size/4096)*4096)+' байт)</div>')+'</div><hr>Изменён　　　　 25 ноября 2024 г. 11:57<hr><p>Атрибуты　　 ☐ Только чтение　　 ☐ Скрытый</p>','ОК',512,'<div class="tabs"><i>Общие</i><i>'+(linux?'Права':'Безопасность')+'</i><i>Подробно</i></div>')
+}
+return ''
+}
+
+function show(){
+let ledger=s.ledger?.length?'<div class="ledger"><small>ЗАМЕТКИ　·　HTM + TIFF</small>'+s.ledger.map((a,i)=>'<div class="row"><span>'+dirs[i].split('/')[1]+'</span><span>'+a+'</span></div>').join('')+'</div>':''
+return (s.browser?browser():explorer())+taskbar()+ledger+(s.key?'<div class="key">'+s.key+'</div>':'')+(s.panel?'<div class="teach"><div class="panel">'+s.panel+'</div></div>':'')+'<div class="mouse" id="mouse"><svg width="23" height="29" viewBox="0 0 23 29"><path d="M1 1L1 22L7 16L12 27L16 25L11 15L20 15Z" fill="white" stroke="black" stroke-width="1.5"/></svg></div><div class="ring" id="ring"></div><div class="tip" id="tip" hidden></div>'
+}
+function hold(dt,target=null,extra={}){
+frames.push({t:dur,dt,from:pos,to:target||pos,state:{...s},line,...extra});dur+=dt;if(target)pos=target
+}
+function say(text,voice=text){line={t:dur,text,voice};lines.push(line);hold(.52)}
+function move(id,tip='',delay=.55){hold(.66,id);hold(delay,null,{tip})}
+function click(id,patch={},kind=''){hold(.6,id);hold(.18,null,{click:true,kind});if(kind==='double'){hold(.09);hold(.16,null,{click:true})}Object.assign(s,patch);hold(.4)}
+function keys(k,patch){s.key=k;hold(.78);Object.assign(s,patch);hold(.47);s.key='';hold(.27)}
+function card(head,body,seconds=4,tag='РАЗБОР'){s.panel='<small>'+tag+'</small><h2>'+head+'</h2>'+body;hold(seconds);s.panel=null}
+const table=(cols,rows)=>'<table><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table>'
+const yes=x=>x?'<b class="ok">Да</b>':'<b class="no">Нет</b>'
+function result(text,body){say(text);card(tasks[ch][0],body+'<div class="answer">В бланк записываем только число　　 <b>'+answers[ch]+'</b></div>',5,'ЗАДАЧА '+ch+'　/　ПРОВЕРКА')}
+function progress(){for(let i=0;i<=100;i+=5){s.progress=i;hold(.105)}}
+const reset={results:false,look:false,text:'',selected:null,sorted:false,filter:'',offset:0}
+function prep(){
+s.browser=true;s.extracted=false;s.folder='Загрузки';s.ext=linux
+say('Начинаем в браузере '+profiles[mode][0]+'. Один архив понадобится для всех пяти задач.')
+move('download','Скачать архив');click('download',{popup:true});progress();s.popup=false;s.downloaded=true;hold(.62)
+say(mode===2?'Нажимаем значок загрузки справа от адресной строки. Вверху панели выбираем Открыть папку.':'Открываем список загрузок. Значок папки рядом с архивом покажет, где он сохранён.')
+click('dl',{popup:true});move('showFolder',mode===2?'Открыть папку Загрузки':linux?'Открыть папку с файлом':'Показать в папке',1.25)
+click('showFolder',{browser:false,popup:false,selected:mode===2?null:[0,0]})
+say(mode===2?'Находим в Загрузках архив. Открываем его контекстное меню правой кнопкой мыши.':'Сейчас выделен архив. Щёлкаем правой кнопкой и извлекаем файлы. Искать будем в обычной папке.')
+click('file0',{menu:'zip',selected:[0,0]},'right')
+if(linux){say('В меню распаковки выбираем текущую папку. Структура подпапок сохранится.');move('extract');s.menu='unpack';hold(.5);click('here',{menu:'progress',progress:0})}
+else{
+click('extract',{menu:'extract'})
+say('Внутри архива уже есть папка DEMO-12. Убираем повтор имени в конце пути, чтобы извлечь её прямо в Загрузки.')
+click('dest',{rename:true});keys('End',{rename:false});keys('Shift + ← × 8　·　Backspace',{parent:true});click('ok',{menu:'progress',progress:0})
+}
+progress();s.menu=null;s.extracted=true;s.selected=null;hold(.85)
+say(linux?'Открываем распакованную папку, без молнии. Внутри три раздела.':'Открываем жёлтую папку без молнии. Внутри три раздела.')
+click('file0',{folder:''},'double')
+if(linux){say('В Dolphin выбираем подробный вид. Расширения видны в именах файлов. Для поиска по вложенным папкам будем нажимать Ctrl + F.');click('details',{ext:true})}
+else{say(ten?'В Проводнике открываем вкладку Вид и ставим флажок Расширения имён файлов.':'Нажимаем Просмотреть, затем Показать. Включаем расширения имён файлов.')
+if(ten)click('tab3',{view:true});else{click('view',{menu:'view'});move('show');s.menu='show';hold(.55)}
+click('extensions',{ext:true});hold(.75);s.menu=null;if(ten)click('tab1',{view:false})}
+say('Папка готова. Сначала определяем, где искать, потом проверяем расширение и размер.');hold(3)
+}
+function search(ext,explain=true){
+if(explain)say(linux?'Нажимаем Ctrl + F. Ищем по имени в текущей папке и её подпапках. В простом поиске Dolphin используем регулярное выражение.':'Ищем в открытой папке и во всех её подпапках. Щёлкаем по полю поиска справа вверху.')
+let query=linux?(ext?'\\.'+ext+'$':'\\.'):(ext?'*.'+ext:'System.Size:>=0')
+if(ext==='htm|tiff')query=linux?'\\.(htm|tiff)$':'*.htm OR *.tiff'
+if(linux&&!s.look)keys('Ctrl + F',{look:true,text:''})
+click('search',{look:true});if(s.text)keys('Ctrl + A',{text:'',results:false,selected:null,offset:0})
+if(explain)say(ext?(linux?'Обратная косая черта перед точкой делает её обычным символом. Знак доллара означает конец имени.':'Вводим звёздочку, точку и расширение '+ext+'. Звёздочка заменяет имя файла.'):(linux?'Во всех именах файлов этого набора есть точка. В названиях его папок точек нет. Ищем саму точку.':'Задаём неотрицательный размер в байтах. У файлов есть размер, у папок в этом списке поле размера пустое.'))
+for(let i=1;i<=query.length;i++){s.text=query.slice(0,i);hold(.14)}
+hold(.55);keys('Enter',{results:true,filter:ext,sorted:false,offset:0,selected:null})
+}
+function sort(){click('size',{sorted:true,selected:null,offset:0});hold(.5)}
+function openFolder(name){
+let i=content().findIndex(f=>f.name===name)
+if(i<0)throw Error(name)
+click('file'+i,{...reset,folder:s.folder?s.folder+'/'+name:name},'double')}
+function first(){
+say('В условии указан весь каталог DEMO-12. Не заходим в отдельного автора. Ищем сразу в трёх разделах.')
+move('path0','Начальная папка',1)
+search('htm')
+say('Проверяем окончание имени. Документ HTML в столбце «Тип» ещё не говорит, какое у него расширение.')
+move('file0','Посмотрите на последние буквы имени',1.5)
+say('Допустим, в другом наборе мы искали по части имени. В списке три похожие строки. Ошибка — записать три, не проверив окончания.')
+card('Можно ли записать 3?',table(['Результаты поиска','Тип'],[['Парус.htm','Документ HTML'],['Парус.html','Документ HTML'],['Парус.htm.txt','Текстовый документ']])+'<p class="no">В условии требуется именно .htm</p>',4,'ПРИМЕР　·　ДРУГОЙ НАБОР ФАЙЛОВ')
+say('Нет. Из трёх строк подходит только первая. Проверяем точное расширение, даже если у файлов одинаковый значок.')
+card('Где заканчивается имя?',table(['Имя','Нужно .htm','Причина'],[['Парус.htm',yes(true),'Точное совпадение'],['Парус.html',yes(false),'Есть лишняя буква l'],['Парус.htm.txt',yes(false),'Расширение .txt']])+'<p>Аналогично различаем <strong>.doc и .docx</strong>, <strong>.jpg и .jpeg</strong>.</p>',6,'ЛОВУШКА　·　УСЛОВНЫЕ ФАЙЛЫ')
+say('Возвращаемся к результатам. В нашем архиве расширения HTML из четырёх букв нет. Смотрим число элементов внизу.')
+move('total','Количество найденных файлов',2)
+result('В поэзии тринадцать таких файлов и в прозе тринадцать. Ответ — двадцать шесть.',table(['Раздел','Файлы .htm'],['Живопись','Поэзия','Проза'].map(n=>[n,match('htm').filter(f=>f.group===n).length])))
+}
+function second(){
+say('Нам нужны четыре папки. В каждой считаем оба расширения. Сначала открываем раздел Живопись.')
+s.ledger=[]
+dirs.forEach((dir,i)=>{
+let [group,author]=dir.split('/')
+if(i){say(['','Возвращаемся в корень. Теперь проверим Перова, даже если подходящих файлов там нет.','Переходим в Поэзию. Выбираем Есенина.','Последняя папка — Лермонтов в разделе Поэзия. Папку Лермонтов в Прозе не учитываем.'][i]);click('path0',{...reset,folder:''})}
+openFolder(group);openFolder(author)
+if(!i)say('В папке Айвазовского по очереди проверяем HTM и TIFF. Для второго запроса заменяем первый целиком.')
+for(let j=0;j<2;j++){
+search(j?'tiff':'htm',false)
+let a=counts[i],memo=s.ledger.slice();memo[i]=j?a[0]+' + '+a[1]+' = '+(a[0]+a[1]):a[0]+' + …';s.ledger=memo
+move('total',j?'Записываем сумму':'Первый результат',.86)
+}
+say(author+'. Найдено файлов с расширением HTM — '+counts[i][0]+', с расширением TIFF — '+counts[i][1]+'.');hold(2.4)
+})
+say(linux?'Для проверки объединим два расширения в простом поиске Dolphin. Вертикальная черта в скобках означает «или».':'Для проверки объединим маски словом OR. Пишем его заглавными латинскими буквами и ставим пробелы с двух сторон.')
+search('htm|tiff',false)
+move('total','Проверка суммы для одной папки',1.8)
+say('В этой папке снова три файла. Это проверка. В общую сумму повторно их не добавляем.');hold(2)
+say('У Есенина и Лермонтова есть два файла с одинаковым именем. Папки разные, поэтому считаем оба.')
+card('Два пути — два файла','Поэзия / <strong>Есенин</strong> / Полное собрание стихотворений.htm<br>Поэзия / <strong>Лермонтов</strong> / Полное собрание стихотворений.htm<p>Файлы из Прозы в этот подсчёт не входят.</p>',4,'ПРОВЕРКА ПУТИ')
+result('Складываем четыре результата. Два плюс ноль плюс три плюс три. Ответ — восемь.',table(['Папка','.htm','.tiff','Всего'],dirs.map((d,i)=>[d.split('/')[1],...counts[i],counts[i][0]+counts[i][1]])))
+}
+function scroll(offset){
+let from=s.offset;s.offset=offset;hold(1.35,null,{scroll:[from,offset]})}
+function props(i,caption,extra=false){
+let f=content()[i]
+click('file'+i,{selected:[i,i]});keys('Alt + Enter',{index:i,menu:'props'})
+if(extra&&linux){say('При сортировке в списке размер может округляться. Для точного сравнения смотрим число байт в свойствах.');move('exact','Точное значение',1.25)}else if(extra){say('Размер на диске зависит от размещения данных. Для задачи нужна строка выше — Размер.');move('disk','Это значение не используем',1.25)}
+say(caption);move('exact',fmt(f.size)+' байт',2.4);click('ok',{menu:null})
+}
+function selectRows(i,j){
+if(s.offset>i)scroll(0)
+click('file'+i,{selected:[i,i]})
+if(j>i+9)scroll(j-7)
+s.key='Shift + щелчок';click('file'+j,{selected:[i,j]});s.key='';move('picked','Число выделенных файлов',1.6)
+}
+function third(){
+say('Важен размер каждого файла. Расширение любое. Работаем в корне DEMO-12.')
+search('');move('total','В этом наборе 186 файлов')
+say('Всего сто восемьдесят шесть файлов. Нажимаем заголовок Размер и проверяем, что сначала идут маленькие файлы.')
+sort()
+say('Удобнее посчитать файлы, которые не проходят условие. Выделяем файл и нажимаем Alt + Enter. Проверим в свойствах два соседних файла у границы.')
+props(7,'Здесь 806 байт. Это последний файл, который не превышает тысячу байт.',true)
+props(8,'Следующий файл занимает 1392 байта. Он уже подходит, как и все файлы ниже.')
+say('Выделяем с первого по восьмой файл. Для этого щёлкаем по первому, держим Shift и щёлкаем по последнему неподходящему.')
+selectRows(0,7)
+say('Если написано «более», ровно тысяча не подходит. Если «не менее», тысячу включаем.')
+card('Одна фраза меняет ответ',table(['Байт','Более 1000','Не менее 1000'],[999,1000,1001].map(n=>[fmt(n),yes(n>1000),yes(n>=1000)])),4.8,'ЛОВУШКА　·　УСЛОВНЫЕ РАЗМЕРЫ')
+result('Вычитаем восемь неподходящих файлов из ста восьмидесяти шести. Ответ — сто семьдесят восемь.','Всего файлов — 186. Размер восьми из них не превышает 1000 байт.<p><strong>186 − 8 = 178</strong></p>')
+}
+function fourth(){
+say('Нужны только PDF. Сначала ограничиваем список по расширению, затем проверяем размер каждого файла.')
+search('pdf',false);move('total','Все PDF до проверки размера')
+say('В списке 34 файла. Переводим один мегабайт в байты. Условие «менее» исключает саму границу.')
+card('1 Мбайт = 1 048 576 байт','1 024 × 1 024 = 1 048 576'+table(['Размер в байтах','Менее 1 Мбайт','Не более 1 Мбайт'],[1048575,1048576,1048577].map(n=>[fmt(n),yes(n<1048576),yes(n<=1048576)])),5,'ПЕРЕВОД ЕДИНИЦ　·　ПРИМЕРЫ')
+say('Сортируем по возрастанию размера. Прокручиваем до перехода через один мегабайт.')
+sort();move('file7');scroll(15)
+props(20,'Три сестры. Размер 963 897 байт. Условие выполняется.')
+props(21,'Обыкновенная история. Размер 1 316 044 байта. Этот файл и все следующие больше границы.')
+say('Выделяем от первого файла до «Трёх сестёр» включительно. Внизу читаем количество, а не суммарный размер.')
+selectRows(0,20)
+result('Меньше одного мегабайта каждый занимает двадцать один файл. Ответ — двадцать один.',table(['Проверка','Файлов'],[['Расширение .pdf',34],['Из них меньше 1 Мбайт',answers[4]]]))
+}
+function fifth(){
+say('Сначала найдём файлы с точным расширением HTM, затем расположим по возрастанию размера.')
+search('htm',false);sort()
+say('Обе границы входят. Умножаем пять и пятнадцать на тысячу двадцать четыре. Получаем диапазон от 5120 до 15 360 байт.')
+card('5 120 ≤ размер ≤ 15 360',table(['Нижняя граница','Берём?','Верхняя граница','Берём?'],[-1,0,1].map(k=>[fmt(5120+k),yes(k>=0),fmt(15360+k),yes(k<=0)])),5.4,'ПРИМЕРЫ　·　ГРАНИЦЫ ВКЛЮЧЕНЫ')
+props(2,'Чуть выше начала нужной группы — 3659 байт. Слишком мало.')
+props(3,'Анчар. 7450 байт. Это первый подходящий файл.')
+props(6,'Прозаседавшиеся. 11 187 байт. Это последний подходящий файл.')
+props(7,'Следующий файл занимает 17 778 байт. Верхняя граница уже превышена.')
+say('Выделяем группу от «Анчара» до «Прозаседавшихся». Оба крайних файла должны остаться в выделении.')
+selectRows(3,6)
+result('В диапазоне четыре файла. Проверяем их имена и точные размеры. Ответ — четыре.',table(['Файл','Размер, байт'],match('htm').filter(f=>f.size>=5120&&f.size<=15360).map(f=>[f.name,fmt(f.size)])))
+}
+function summary(){
+say('Сначала проверьте путь. Если нужны только подкаталоги, файлы в корне не учитываем. Если указана папка и её подкаталоги, учитываем и саму папку.')
+card('Путь → расширение → размер','1. Архив распакован, выбрана нужная папка.<br>2. Проверены все вложенные папки и расширения.<br>3. Результаты для разных папок не пересекаются.<br>4. Размер каждого файла проверен в байтах.',6,'ПАМЯТКА　·　1 ИЗ 2')
+say('Более и менее — строгие границы. Не менее и не более включают равенство. Если спрашивают количество, запишите только число файлов.')
+card('Слова в условии',table(['Формулировка','Сравнение','Равенство'],[['Более','>','Нет'],['Не менее','≥','Да'],['Менее','<','Нет'],['Не более','≤','Да'],['От A до B включительно','A ≤ размер ≤ B','С обеих сторон']]),6,'ПАМЯТКА　·　2 ИЗ 2')
+say('Пять задач разобраны. Эти ответы относятся к нашему архиву и конкретным условиям.')
+card('Результаты урока',table(['Задача','Ответ'],tasks.slice(1,6).map((a,i)=>[a[0],answers[i+1]])),5,'ИТОГИ')
+}
+function build(){
+linux=mode===3;ten=mode===0;frames=[];lines=[];dur=0;pos=[920,425];s={...reset,folder:'',ext:true,extracted:true}
+;[prep,first,second,third,fourth,fifth,summary][ch]()
+for(let i=0;i<lines.length;i++)lines[i].end=lines[i+1]?.t??dur
+}
+
+const sim=$('sim'),screenBox=$('screen'),player=$('player')
+let prev=null,lastPoint=[920,425],from,to,paint='',missing=[],hot=null
+function point(id){
+if(Array.isArray(id))return id
+let a=$(id)
+if(!a)return null
+let r=a.getBoundingClientRect(),b=sim.getBoundingClientRect(),factor=id.startsWith('file')?.175:id==='search'?.22:.5
+return [(r.x-b.x+r.width*factor)/zoom,(r.y-b.y+r.height*.5)/zoom]}
+const clock=v=>Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0')
+function render(seeking=false){
+let f=frames.findLast(a=>a.t<=t)||frames[0],p=Math.max(0,Math.min(1,(t-f.t)/f.dt)),q=p*p*(3-2*p)
+if(f!==prev||seeking){
+s=f.state
+let hash=JSON.stringify(s)
+if(paint!==hash||seeking){paint=hash;sim.innerHTML=show()}
+if(hot)hot.classList.remove('hot','down')
+hot=typeof f.to==='string'?$(f.to):null
+const still=f.to===f.from
+from=seeking?(point(f.from)||[920,425]):lastPoint
+to=still&&!seeking?from:point(f.to)
+if(!to){if(!still||f.click)missing.push([mode,ch,f.to]);to=from}
+prev=f;$('sub').textContent=f.line.text
+$('tip').hidden=!f.tip;$('tip').textContent=f.tip||''
+$('mouse').hidden=$('ring').hidden=!!s.panel
+}
+if(f.scroll)$('rows').style.transform='translateY(-'+(f.scroll[0]+(f.scroll[1]-f.scroll[0])*q)*(ten?30:34)+'px)'
+let x=from[0]+(to[0]-from[0])*q,y=from[1]+(to[1]-from[1])*q+Math.sin(q*Math.PI)*Math.min(16,Math.abs(to[0]-from[0])*.055)
+lastPoint=[x,y]
+if(hot&&(q>.9||f.click||f.tip)&&!f.scroll&&(f.to!==f.from||f.click||f.tip)){hot.classList.add('hot');if(f.click)hot.classList.add('down')}
+$('mouse').style.cssText='left:'+(x-1)+'px;top:'+(y-1)+'px'
+$('ring').style.cssText='left:'+(x-18)+'px;top:'+(y-18)+'px;opacity:'+(f.click?1-p:0)+';transform:scale('+(p+.3)+');border-color:'+(f.kind==='right'?'#f68c25':'#116ddb')
+if(f.tip)$('tip').style.cssText='left:'+Math.min(990,x+15)+'px;top:'+Math.min(645,y+24)+'px'
+$('seek').value=t;$('time').textContent=clock(t)+' / '+clock(dur)
+}
+const speech=window.speechSynthesis
+let voices=[],busy=false,spoken,until,serial=0,raf,last,hideTimer,manualVoice=false
+function voiceList(){
+let old=$('voice').value
+voices=(speech?.getVoices()||[]).filter(v=>/^ru/i.test(v.lang)).sort((a,b)=>Number(/pavel|павел/i.test(b.name))-Number(/pavel|павел/i.test(a.name)))
+$('voice').replaceChildren(...voices.map((v,i)=>new Option(v.name,i)),new Option(voices.length?'Без звука':'Без русского голоса','off'))
+if(manualVoice&&($('voice').querySelector('[value="'+old+'"]')))$('voice').value=old
+if(!voices.length)toggleCC(true)
+}
+function silence(){serial++;speech?.cancel();spoken=null;busy=false}
+function speak(l){
+spoken=l;if(!voices[$('voice').value])return
+let u=new SpeechSynthesisUtterance(l.voice.replace(/HTM\b/gi,'аш тэ эм').replace(/TIFF/gi,'тифф').replace(/PDF/gi,'пэ дэ эф').replace(/DEMO-12/g,'Демо двенадцать').replace(/Shift/g,'шифт').replace(/Alt \+ Enter/g,'альт энтер').replace(/ OR /g,' или ').replace(/Ctrl \+ F/g,'контрол эф')),k=++serial
+u.lang='ru-RU';u.voice=voices[$('voice').value];u.rate=+$('rate').value
+busy=true;until=performance.now()+4000+l.text.length*145/u.rate
+u.onend=u.onerror=()=>{if(serial===k)busy=false}
+speech.speak(u)
+}
+function pause(){
+running=false;cancelAnimationFrame(raf);silence();$('play').textContent=t>=dur?'↻ Сначала':'▶ Смотреть';player.classList.remove('idle')
+}
+function tick(now){
+if(!running)return
+let l=lines.findLast(a=>a.t<=t)||lines[0]
+if(l!==spoken)speak(l)
+let dt=Math.max(0,Math.min(.1,(now-last)/1000))*+$('rate').value;last=now
+if(now>until)busy=false
+t=Math.min(l.end-(busy?.001:0),t+dt);render()
+if(t>=dur){pause();if(ch<6&&$('auto').checked)load(ch+1,true);return}
+raf=requestAnimationFrame(tick)
+}
+function play(){if(running)return pause();if(t>=dur)jump(0);running=true;$('play').textContent='Ⅱ Пауза';last=performance.now();wake();raf=requestAnimationFrame(tick)}
+function jump(v){silence();t=Math.max(0,Math.min(dur,v));render(true);if(!running)$('play').textContent=t>=dur?'↻ Сначала':'▶ Смотреть'}
+function resize(){
+let width=Math.min(player.clientWidth,Math.max(200,window.innerHeight-(document.fullscreenElement?(player.classList.contains('noCC')?0:62):$('strip').offsetHeight+146))*1280/720)
+zoom=width/1280;screenBox.style.width=width+'px';screenBox.style.height=720*zoom+'px';sim.style.transform='scale('+zoom+')'
+}
+function load(n,go=false,anchor=null){
+pause();ch=Math.min(tasks.length-1,Math.max(0,n));build()
+sim.className='profile'+mode
+$('variants').innerHTML=profiles.map(([b,os],i)=>'<button data-variant="'+i+'" class="'+(i===mode?'active':'')+'"><span class="logo lg'+i+'"></span><span>'+b+'<small>'+os+'</small></span></button>').join('')
+$('chapters').innerHTML=tasks.map(([name],i)=>'<button data-ch="'+i+'" class="'+(ch===i?'active':'')+'"><b>'+(i===0?'↓':i===6?'✓':'0'+i)+'</b>'+name+'</button>').join('')
+$('question').textContent=tasks[ch][1];$('origin').textContent=tasks[ch][2]
+$('notes').innerHTML=lines.map((l,i)=>'<button data-line="'+i+'"><b>'+clock(l.t)+'</b>'+l.text+'</button>').join('')
+$('seek').max=dur;resize()
+let a=anchor?lines[Math.min(anchor.index,lines.length-1)]:lines[0]
+jump(anchor?a.t+anchor.ratio*(a.end-a.t):0)
+if(go)play()
+}
+$('variants').onclick=e=>{let b=e.target.closest('button');if(!b||mode===+b.dataset.variant)return
+let i=lines.findLastIndex(l=>l.t<=t),l=lines[i];mode=+b.dataset.variant;load(ch,running,{index:i,ratio:(t-l.t)/(l.end-l.t)})}
+$('chapters').onclick=e=>{let b=e.target.closest('button');if(b)load(+b.dataset.ch,running)}
+$('notes').onclick=e=>{let b=e.target.closest('button');if(b){jump(lines[+b.dataset.line].t);if(!running)play()}}
+$('rate').innerHTML=[.5,.75,1,1.25,1.5,1.75,2,2.5,3].map(v=>'<option value="'+v+'" '+(v===1?'selected':'')+'>'+v+'×</option>').join('')
+$('rate').onchange=silence;$('voice').onchange=()=>{manualVoice=true;silence()}
+$('play').onclick=screenBox.onclick=play
+$('prev').onclick=()=>load(ch-1,running);$('next').onclick=()=>load(ch+1,running)
+$('repeat').onclick=()=>{jump(lines.findLast(l=>l.t<=t).t);if(!running)play()}
+$('seek').oninput=e=>jump(+e.target.value)
+function toggleCC(on){player.classList.toggle('noCC',!on);$('cc').setAttribute('aria-pressed',String(on));resize()}
+$('cc').onclick=()=>toggleCC(player.classList.contains('noCC'))
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():player.requestFullscreen()
+function wake(){clearTimeout(hideTimer);player.classList.remove('idle');if(running&&document.fullscreenElement)hideTimer=setTimeout(()=>{if(running)player.classList.add('idle')},2500)}
+player.onpointermove=wake;player.onpointerdown=wake
+window.onresize=resize;document.onfullscreenchange=()=>{wake();resize()}
+new ResizeObserver(resize).observe($('strip'))
+document.onkeydown=e=>{if(e.target.matches('input,select')||e.ctrlKey||e.altKey||e.metaKey)return
+if(e.code==='Space'){e.preventDefault();play()}else if(e.key==='ArrowRight')jump(t+5);else if(e.key==='ArrowLeft')jump(t-5);else if(e.code==='KeyF')$('full').click()}
+voiceList();if(speech)speech.onvoiceschanged=voiceList
+load(0)
+</script></html>
