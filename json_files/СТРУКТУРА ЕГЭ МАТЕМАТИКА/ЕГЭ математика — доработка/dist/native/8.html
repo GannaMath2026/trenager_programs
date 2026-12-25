@@ -366,7 +366,7 @@ body.theme-dark .altstep{background:#261f3d}
   // Common graph labels need only the browser's built-in math support.
   function simpleLabels(root) {
     const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
-    const labels=[], label=/\\\(\s*(?:-?\d|(?:y\s*=\s*)?[fF]'?\(x\)(?:\s*=\s*0)?)\s*\\\)/g;
+    const labels=[], label=/\\\(\s*(?:s\(t\)|(?:y\s*=\s*)?-?\d|(?:y\s*=\s*)?[fF]'?\(x\)(?:\s*=\s*0)?)\s*\\\)/g;
     let n, complex=false;
     while(n=walker.nextNode()){
       if(!/\\[([]/.test(n.data)||n.parentElement.closest('mjx-container,script,style,textarea,input,svg,math'))continue;
@@ -935,7 +935,7 @@ function welcomeHtml(){const nm=stuName();return `<div class="card taskcard"><h2
 function wireWork(I,env,steps,hl){const {task,R}=I;
  const comment=$('childComment');if(comment)comment.oninput=()=>{R.comment=comment.value;save()};
  const inp=$('ans');if(inp){const pv=()=>{const v=inp.value.trim();if(!v){$('pv').textContent='';return}const r=ENG.studentValue(v);$('pv').textContent=r.err?'':(r.expr?'= '+ENG.fmt(r.v):'')};
-  inp.oninput=()=>{R.ans=inp.value;save();pv()};inp.onkeydown=e=>{if(e.key==='Enter')doCheck()};pv();if(!R.done&&matchMedia('(pointer:fine)').matches)inp.focus({preventScroll:true})}
+  inp.oninput=()=>{R.ans=inp.value;save();pv()};inp.onkeydown=e=>{if(e.key==='Enter')doCheck()};pv();if(!R.done&&matchMedia('(pointer:fine)').matches)requestAnimationFrame(()=>{if(inp.isConnected&&document.activeElement===document.body)inp.focus({preventScroll:true})})}
  const c=$('chk');if(c)c.onclick=doCheck;
  if($('hintB'))$('hintB').onclick=()=>{if(!needStu())return;if(R.done){R.hint=Math.min(steps.length,(R.hint||0)+1);save();renderWork();return}if(hl>=steps.length)return;R.hint=hl+1;save();renderWork();renderSide()};
  if($('thB'))$('thB').onclick=()=>{if(!needStu())return;thOpen=!thOpen;if(thOpen&&!R.done){R.th=(R.th||0)+1}else if(thOpen){R.thAfter=(R.thAfter||0)+1}save();renderWork();renderSide()};
@@ -2072,9 +2072,9 @@ function sp(s){s=String(s??'').replace(/<sub>([^<]*)<\/sub>/g,' $1').replace(/<s
  return s}
 const stressed=t=>{STRESS.forEach(r=>{t=t.replace(r[0],r[1])});return t};
 const sentences=t=>(t.match(/[^.!?…]+[.!?…]*/g)||[t]).map(x=>x.trim()).filter(Boolean);
-let VOICE=null;const SY=window.speechSynthesis;
+let VOICE=null,SY=null;
 function pickV(){if(!SY)return;const a=SY.getVoices().filter(x=>/^ru/i.test(x.lang));VOICE=a.find(x=>/google|natural|online|milena|yuri|svetlana|dariya/i.test(x.name))||a[0]||null}
-if(SY){pickV();SY.addEventListener&&SY.addEventListener('voiceschanged',pickV)}
+function initVoice8(){if(SY)return;SY=window.speechSynthesis;if(SY){pickV();SY.addEventListener?.('voiceschanged',pickV)}}
 const factSay=(id,mode)=>{const th=(BANK.theory||{})[id];const r=FS[id];return 'Вспомним факт: «'+sp(th?th.title:'')+'». '+(r?(mode==='short'?r.s:r.d):sp(th?th.text:''))};
 
 /* ---------------- плеер ---------------- */
@@ -2092,7 +2092,7 @@ function vRun(seq){if(seq!==VZ.seq||!VZ.on)return;const P=VZ.P;if(VZ.idx>=VZ.lis
  if(it.f)VZ.heard[it.f]=1;
  VZ.q=sentences(stressed(it.f?factSay(it.f,VZ.mode):it.say));speakQ(seq)}
 function speakQ(seq){if(seq!==VZ.seq||!VZ.on||VZ.paused)return;if(!VZ.q.length){VZ.cs='';afterItem(seq);return}
- const t=VZ.q.shift();VZ.cs=t;
+ const t=VZ.q.shift();VZ.cs=t;initVoice8();
  if(!SY){VZ.tm=setTimeout(()=>speakQ(seq),Math.max(400,t.length*55/VZ.rate));return}
  const u=new SpeechSynthesisUtterance(t);u.lang='ru-RU';if(VOICE)u.voice=VOICE;u.rate=VZ.rate;VZ.cu=u;
  u.onend=()=>{if(VZ.cu===u&&seq===VZ.seq&&!VZ.paused)speakQ(seq)};u.onerror=u.onend;SY.speak(u)}
@@ -2515,7 +2515,7 @@ const oldReport8=reportText;reportText=function(sid){let s=S(sid),a=[];for(let t
 
 const baseFill8=fill8;
 
-const side8=renderSide;renderSide=function(){side8();document.querySelectorAll('[data-topth]').forEach(e=>{e.onclick=ev=>{ev.stopPropagation();openTheory(e.dataset.topth)}});};
+const side8=renderSide;renderSide=function(){if(window.__noLogin&&window!==parent)return;side8();document.querySelectorAll('[data-topth]').forEach(e=>{e.onclick=ev=>{ev.stopPropagation();openTheory(e.dataset.topth)}});};
 
 const theory8base=renderTheory;renderTheory=function(){theory8base();const g=+cur.sec.slice(1),host=$('theory8');if(!host)return;let choices=g===0?['g8_2','g8_5','g8_7','g8_15']:g===1?['g8_24','g8_26','g8_33']:g===3?['g8_45','g8_46','g8_47','g8_49']:[];if(g===2){host.innerHTML='<h3>Разбор на примерах</h3>'+['g8_35','g8_37','g8_40'].map(k=>'<div class="card book-example"><div class="book-condition">📘 '+esc(D8[k].q)+'</div>'+TBY[k].steps.map((x,i)=>'<div class="book-step '+(x[0]==='Ответ'?'book-answer':'')+'"><strong>'+(x[0]==='Ответ'?'🎯 Ответ':'✏️ '+esc(x[0]))+'</strong><div>'+esc(x[1])+'</div></div>').join('')+'</div>').join('');return}let nav=document.createElement('div');nav.className='navrow';nav.style.flexWrap='wrap';host.before(nav);for(const k of choices){let b=document.createElement('button');b.className='btn small';b.textContent=TBY[k].q;b.onclick=()=>{g8plot(host,D8[k],true);if(D8[k].kind==='area')host.querySelectorAll('button').forEach(b=>{if(b.textContent==='Выделить площадь')b.click()})};nav.append(b)}if(g===3)nav.children[1]?.click()};
 for(const tp of TOP){FX.QUIZ_T[tp.id]=tp.title;tp.th=[tp.id+'_fact'];}for(const t of TASKS){const fresh=BANK_DEFAULT.tasks.find(x=>x.id===t.id);if(fresh){t.steps=fresh.steps;t.th=fresh.th;}}

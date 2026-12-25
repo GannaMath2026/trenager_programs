@@ -21,7 +21,26 @@ let lesson=false,activeReport=null,focusView=false,catalogIndex=0;
 const teacher=()=>identity?.role==='teacher';
 const app=()=>apps.find(entry=>entry.num===num);
 const work=()=>record?.works.find(entry=>entry.id===workId);
-const weekly=()=>record?.works.find(entry=>entry.week===week().id && entry.state!=='archived');
+// A synchronous render uses one calendar week and one lookup per record.
+// Drop the snapshot before the next event, including pupil changes and midnight.
+let calendarSnapshot;
+function renderWeek(){
+  if(!calendarSnapshot){
+    calendarSnapshot={value:week()};
+    queueMicrotask(()=>{calendarSnapshot=undefined});
+  }
+  return calendarSnapshot.value;
+}
+function weekly(){
+  if(!record?.works?.length)return;
+  const {id}=renderWeek();
+  if(calendarSnapshot.works!==record.works){
+    calendarSnapshot.works=record.works;
+    calendarSnapshot.current=record.works.find(entry=>entry.week===id&&entry.state!=='archived');
+  }
+  return calendarSnapshot.current;
+}
+
 const outstanding=w=>w.state==='assigned' && w.visible;
 const assignedHomework=w=>w.kind==='homework' && outstanding(w);
 const matchesCard=(item,card)=>item.taskId===card.id&&item.variant===card.variant&&!item.penaltyOf;
@@ -139,9 +158,12 @@ async function fillFigure(node){
  const file=node.dataset.figureFile;
  if(!/^figure-[0-9a-f]{16}\.json$/.test(file||''))return;
  try{
-   const html=(await resource('lazy/figures-'+file[7]+'.json','json'))[file];
+   const pack=node.dataset.figurePack;
+   if(pack&&!/^cards-\d+-[0-9a-f]{16}\.json$/.test(pack))throw Error('Invalid pack');
+   const item=(await resource('lazy/'+(pack||'figures-'+file[7]+'.json'),'json'))[file];
+   const html=Array.isArray(item)?item[0].replace(/ data-packed-style="(\d+)"/g,(_,i)=>item[1][i]):item;
    if(typeof html!=='string')throw Error('Missing figure');
-   if(node.isConnected){node.innerHTML=html;node.style.minHeight='';delete node.dataset.figureFile}
+   if(node.isConnected){delete node.dataset.figurePack;node.innerHTML=html;node.style.minHeight='';delete node.dataset.figureFile}
  }catch{
    const retry=document.createElement('button');retry.type='button';retry.textContent='Загрузить чертёж ещё раз';
    retry.onclick=()=>fillFigure(node);node.replaceChildren(retry);
@@ -155,7 +177,7 @@ const watchFigures=new IntersectionObserver(entries=>{
 // Common graph labels need only the browser's built-in math support.
   function simpleLabels(root) {
     const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
-    const labels=[], label=/\\\(\s*(?:-?\d|(?:y\s*=\s*)?[fF]'?\(x\)(?:\s*=\s*0)?)\s*\\\)/g;
+    const labels=[], label=/\\\(\s*(?:s\(t\)|(?:y\s*=\s*)?-?\d|(?:y\s*=\s*)?[fF]'?\(x\)(?:\s*=\s*0)?)\s*\\\)/g;
     let n, complex=false;
     while(n=walker.nextNode()){
       if(!/\\[([]/.test(n.data)||n.parentElement.closest('mjx-container,script,style,textarea,input,svg,math'))continue;
@@ -483,9 +505,9 @@ function filterTasks(activeWork=null) {
     && (activeWork||num!==17||filter.topic!=='Вписанная окружность'||sourceKeys(t).includes('real-ege'))
     && matchesSource(t,filter.source)
     && ['type','method','difficulty'].every(key=>!filter[key]||String(t[key])===filter[key])
-    && matchesStatus(filter.home,activeWork?inWork(t):cardHomework(t)||(!teacher()&&personalMark(t)))
+    && (!filter.home||matchesStatus(filter.home,activeWork?inWork(t):cardHomework(t)||(!teacher()&&personalMark(t))))
     && matchesStatus(filter.favorite,record.favorites[favoriteKey(t)])
-    && matchesStatus(filter.solved,solvedMark(t)));
+    && (!filter.solved||matchesStatus(filter.solved,solvedMark(t))));
   if(num===19)visible.sort((a,b)=>taskNumberOrder.compare(String(a.sourceMeta?.sequence??a.number),String(b.sourceMeta?.sequence??b.number)));
   return visible;
 }
@@ -505,7 +527,7 @@ function renderCards() {
     (pending.length && !teacher()?'<section class="panel callout'+(assignedHomework(pending[0])?' has-assignment':'')+'"><div><strong>Есть задания</strong><p>'+h(pending[0].title)+' · '+count(pending[0])+' из '+pending[0].items.length+' решено</p></div>'
       +(openable(pending[0])?action(count(pending[0])?'Продолжить ДЗ':'Выполнить ДЗ','open-work',pending[0].id,'primary'+(assignedHomework(pending[0])?' assigned':'')):tag(status(pending[0])))+'</section>':'')
     +'<section class="page-title cards-heading"><h1>'+(teacher()?'Выбор задач для ДЗ':'Тренировка')+'</h1>'
-    +(teacher()?'<p>'+h(info.name)+' · '+h(week().label)+'</p>':'')+'</section>'
+    +(teacher()?'<p>'+h(info.name)+' · '+h(renderWeek().label)+'</p>':'')+'</section>'
     +'<div class="trainer-layout with-sidebar"><aside class="panel toolbar catalog-sidebar"><div class="actions">'+printControl()+'</div><div class="filters"><label>Поиск<input id="card-query" type="search" value="'+h(filter.query)+'" placeholder="Номер, тема или условие"></label>'
     +'<label>Тема<select id="card-topic"><option value="">Все темы</option>'+[...new Set(tasks.map(t=>t.topic))].map(topic=>'<option '+(topic===filter.topic?'selected':'')+'>'+h(topic)+'</option>').join('')+'</select></label>'
     +''+(num===18?'':'<label>Вариант<select id="card-kind"><option value="">Все</option><option value="p" '+(filter.kind==='p'?'selected':'')+'>Прототипы</option><option value="a" '+(filter.kind==='a'?'selected':'')+'>Аналоги</option></select></label>')+''
@@ -541,7 +563,8 @@ function card(t) {
   const selected=selectedForHomework(t);
   const stats=historyRows(t);
   const fav=Boolean(record.favorites[favoriteKey(t)]);
-  const marked=selected&&!entry?.done || record.works.some(work=>work!==weekly()&&assignedHomework(work)&&work.items.some(i=>matchesCard(i,t)&&!i.done));
+  const activeWeek=weekly();
+  const marked=selected&&!entry?.done || record.works.some(work=>work!==activeWeek&&assignedHomework(work)&&work.items.some(i=>matchesCard(i,t)&&!i.done));
   const completed=stats.filter(i=>i.done).length;
   const scored=stats.filter(i=>i.done&&!i.teacherMarked&&!i.selfReviewed&&(!i.imported||i.attemptsKnown));
   const clean=scored.filter(i=>!i.wrong&&!i.hints).length;
@@ -902,6 +925,7 @@ function rememberStereoSidebar(){
 function renderNativeSidebar(){
   const panel=$('#trainer-side');
   if(!panel)return;
+  if(num===8&&focusView){panel.hidden=true;panel.parentNode.classList.remove('with-sidebar');return;}
   const key=studentId+':'+num;
   const panelVisible=()=>!panel.hidden&&panel.getClientRects().length>0;
   const previousScroll=panel.dataset.scrollKey===key&&panelVisible()?panel.scrollTop:trainerScroll.get(key)||0;
@@ -1084,25 +1108,36 @@ function renderNative(){
   if(num===17||num===19&&!document.querySelector("#native-frame"))focusView=true;
   const key=[num,studentId,teacher()?'t':'s',managed?workId:'',managed?itemId:'',managed?practiceId:'',managed?'task':'full'].join('/');
   const existing=$('#native-frame');
+  // Reuse the derivative document, but isolate progress and messages per task.
+  const reuse=num===8&&managed&&existing&&nativeFrame===existing&&nativeSession?.num===8
+    &&nativeSession.studentId===studentId&&nativeSession.managed&&nativeSession.key!==key
+    &&nativeSession.opened&&nativeSession.opened===nativeSession.opening
+    &&!existing.contentDocument?.querySelector('dialog[open],#dmod');
   if(!existing || nativeFrame!==existing || nativeSession?.key!==key){
     nativeSession?.observer?.disconnect();
     const token=crypto.randomUUID();
     nativeSession={token,key,num,studentId,workId:managed?workId:'',itemId:managed?itemId:'',
       practiceId:managed?practiceId:'',managed,busy:false,pending:null};
-    const notice='<div id="native-notice" role="status"></div>';
-    const iframe='<iframe id="native-frame" title="'+h(app().name)+'" data-token="'+token+'" class="native-frame native-pending"'
-      +' src="native/'+num+'.html?'+(api.pages?'ephemeral=1':'profile='+encodeURIComponent((teacher()?'teacher-':'')+studentId))+(nativeAssetRevision?'&v='+encodeURIComponent(nativeAssetRevision):'')+'"></iframe>';
-    if(num===17)shell('<section id="plan17-host" aria-label="Доска ЕГЭ №17">'+notice
-      +'<p class="plan17-loading" role="status">Открываем доску…</p>'+iframe+'</section>');
-    else shell('<section id="native-controls" class="panel work-strip"></section>'+notice
-      +'<div class="trainer-layout"><aside id="trainer-side" class="panel" aria-label="Темы и задачи" hidden></aside>'+iframe+'</div>');
-    nativeFrame=$('#native-frame');
+    if(reuse){
+      existing.dataset.token=token;
+      nativeSession.ready=true;
+    }else{
+      const notice='<div id="native-notice" role="status"></div>';
+      const iframe='<iframe id="native-frame" title="'+h(app().name)+'" data-token="'+token+'" class="native-frame native-pending"'
+        +' src="native/'+num+'.html?'+(api.pages?'ephemeral=1':'profile='+encodeURIComponent((teacher()?'teacher-':'')+studentId))+(nativeAssetRevision?'&v='+encodeURIComponent(nativeAssetRevision):'')+'"></iframe>';
+      if(num===17)shell('<section id="plan17-host" aria-label="Доска ЕГЭ №17">'+notice
+        +'<p class="plan17-loading" role="status">Открываем доску…</p>'+iframe+'</section>');
+      else shell('<section id="native-controls" class="panel work-strip"></section>'+notice
+        +'<div class="trainer-layout"><aside id="trainer-side" class="panel" aria-label="Темы и задачи" hidden></aside>'+iframe+'</div>');
+      nativeFrame=$('#native-frame');
+    }
     nativeSession.practiceTask=managed&&!workId?current.id:'';
     nativeSession.practiceVariant=managed&&!workId?current.variant:'';
   }
   const frame=$('#native-frame');
   frame.classList.remove('expanded');
-  if(existing===frame){
+  if(reuse)sendNative();
+  else if(existing===frame){
     if(managed)postNative('cabinet-lock',{locked:Boolean(exerciseItem()?.done||(work()&&work().state!=='assigned'))});
     postNative('cabinet-permissions',{autoCalc:teacher()||record.permissions?.autoCalc!==false});
     syncNativeFlags();
@@ -1735,7 +1770,8 @@ async function handle(name,value) {
     if(!t)return;
     const snapshot=flagNavigationSnapshot(t.cardId);
     if(flag==='home'){
-      const existing=record.works.find(w=>w!==weekly()&&assignedHomework(w)&&w.items.some(i=>matchesCard(i,t)&&!i.done));
+      const activeWeek=weekly();
+      const existing=record.works.find(w=>w!==activeWeek&&assignedHomework(w)&&w.items.some(i=>matchesCard(i,t)&&!i.done));
       if(existing){
         const row=existing.items.find(i=>matchesCard(i,t)&&!i.done);
         await change('weekly',{workId:existing.id,itemId:row.id,marked:false});

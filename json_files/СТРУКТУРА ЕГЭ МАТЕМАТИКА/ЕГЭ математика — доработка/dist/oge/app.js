@@ -58,7 +58,26 @@ let lesson=false,activeReport=null,focusView=false,catalogIndex=0;
 const teacher=()=>identity?.role==='teacher';
 const app=()=>apps.find(entry=>entry.num===num);
 const work=()=>record?.works.find(entry=>entry.id===workId);
-const weekly=()=>record?.works.find(entry=>entry.week===week().id && entry.state!=='archived');
+// A synchronous render uses one calendar week and one lookup per record.
+// Drop the snapshot before the next event, including pupil changes and midnight.
+let calendarSnapshot;
+function renderWeek(){
+  if(!calendarSnapshot){
+    calendarSnapshot={value:week()};
+    queueMicrotask(()=>{calendarSnapshot=undefined});
+  }
+  return calendarSnapshot.value;
+}
+function weekly(){
+  if(!record?.works?.length)return;
+  const {id}=renderWeek();
+  if(calendarSnapshot.works!==record.works){
+    calendarSnapshot.works=record.works;
+    calendarSnapshot.current=record.works.find(entry=>entry.week===id&&entry.state!=='archived');
+  }
+  return calendarSnapshot.current;
+}
+
 const outstanding=w=>w.state==='assigned' && w.visible;
 const assignedHomework=w=>w.kind==='homework' && outstanding(w);
 const matchesCard=(item,card)=>item.taskId===card.id&&item.variant===card.variant&&!item.penaltyOf;
@@ -505,9 +524,9 @@ function filterTasks(activeWork=null) {
     && (activeWork||num!==17||filter.topic!=='Вписанная окружность'||sourceKeys(t).includes('real-ege'))
     && matchesSource(t,filter.source)
     && ['type','method','difficulty'].every(key=>!filter[key]||String(t[key])===filter[key])
-    && matchesStatus(filter.home,activeWork?inWork(t):cardHomework(t)||(!teacher()&&personalMark(t)))
+    && (!filter.home||matchesStatus(filter.home,activeWork?inWork(t):cardHomework(t)||(!teacher()&&personalMark(t))))
     && matchesStatus(filter.favorite,record.favorites[favoriteKey(t)])
-    && matchesStatus(filter.solved,solvedMark(t)));
+    && (!filter.solved||matchesStatus(filter.solved,solvedMark(t))));
   if(informaticsView)visible.sort((a,b)=>Number(sourceGroup(b)==='ФИПИ')-Number(sourceGroup(a)==='ФИПИ')
     ||Number(a.difficulty||3)-Number(b.difficulty||3)||(a.rank??0)-(b.rank??0)||taskNumberOrder.compare(String(a.number),String(b.number)));
   if(num===21)visible.sort(wordTaskOrder);
@@ -529,7 +548,7 @@ function renderCards() {
     (pending.length && !teacher()?'<section class="panel callout'+(assignedHomework(pending[0])?' has-assignment':'')+'"><div><strong>Есть задания</strong><p>'+h(pending[0].title)+' · '+count(pending[0])+' из '+pending[0].items.length+' решено</p></div>'
       +(openable(pending[0])?action(count(pending[0])?'Продолжить ДЗ':'Выполнить ДЗ','open-work',pending[0].id,'primary'+(assignedHomework(pending[0])?' assigned':'')):tag(status(pending[0])))+'</section>':'')
     +'<section class="page-title cards-heading"><h1>'+(teacher()?'Выбор задач для ДЗ':'Тренировка')+'</h1>'
-    +(teacher()?'<p>'+h(info.name)+' · '+h(week().label)+'</p>':'')+(num===11?'<div class="actions">'+action('ТЕСТ','graph11-test')+'</div>':'')+'</section>'
+    +(teacher()?'<p>'+h(info.name)+' · '+h(renderWeek().label)+'</p>':'')+(num===11?'<div class="actions">'+action('ТЕСТ','graph11-test')+'</div>':'')+'</section>'
     +'<div class="trainer-layout with-sidebar"><aside class="panel toolbar catalog-sidebar"><div class="actions">'+printControl()+'</div><div class="filters"><label>Поиск<input id="card-query" type="search" value="'+h(filter.query)+'" placeholder="Номер, тема или условие"></label>'
     +'<label>Тема<select id="card-topic"><option value="">Все темы</option>'+[...new Set(tasks.map(t=>t.topic))].map(topic=>'<option '+(topic===filter.topic?'selected':'')+'>'+h(topic)+'</option>').join('')+'</select></label>'
     +'<label>Вариант<select id="card-kind"><option value="">Все</option><option value="p" '+(filter.kind==='p'?'selected':'')+'>Прототипы</option><option value="a" '+(filter.kind==='a'?'selected':'')+'>Аналоги</option></select></label>'
@@ -565,7 +584,8 @@ function card(t) {
   const selected=selectedForHomework(t);
   const stats=historyRows(t);
   const fav=Boolean(record.favorites[favoriteKey(t)]);
-  const marked=selected&&!entry?.done || record.works.some(work=>work!==weekly()&&assignedHomework(work)&&work.items.some(i=>matchesCard(i,t)&&!i.done));
+  const activeWeek=weekly();
+  const marked=selected&&!entry?.done || record.works.some(work=>work!==activeWeek&&assignedHomework(work)&&work.items.some(i=>matchesCard(i,t)&&!i.done));
   const completed=stats.filter(i=>i.done).length;
   const scored=stats.filter(i=>i.done&&!i.teacherMarked&&!i.selfReviewed&&(!i.imported||i.attemptsKnown));
   const clean=scored.filter(i=>!i.wrong&&!i.hints).length;
@@ -2110,7 +2130,8 @@ async function handle(name,value) {
     if(!t)return;
     const snapshot=flagNavigationSnapshot(t.cardId);
     if(flag==='home'){
-      const existing=record.works.find(w=>w!==weekly()&&assignedHomework(w)&&w.items.some(i=>matchesCard(i,t)&&!i.done));
+      const activeWeek=weekly();
+      const existing=record.works.find(w=>w!==activeWeek&&assignedHomework(w)&&w.items.some(i=>matchesCard(i,t)&&!i.done));
       if(existing){
         const row=existing.items.find(i=>matchesCard(i,t)&&!i.done);
         await change('weekly',{workId:existing.id,itemId:row.id,marked:false});

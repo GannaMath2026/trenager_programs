@@ -6,20 +6,23 @@
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Тренажёры первой части профильной математики ЕГЭ">
   <title>ЕГЭ-ПРОФИЛЬ · части 1 и 2</title>
-  <link rel="stylesheet" href="task-figures.css?v=56613cf47499">
   <link rel="stylesheet" href="style.css?v=compact-graph-board">
+  <template id="subject-assets">
+  <link rel="stylesheet" href="task-figures.css?v=56613cf47499">
+
   <script defer src="math-config.js"></script>
   
   <script defer id="cabinet-mode" src="firebase-config.js"></script>
   <script defer src="calendar.js"></script>
   <script defer src="registry.js?v=section-13-20261217"></script>
   <script defer src="pages-data.js"></script>
-  <script defer src="api.js?v=ondemand-2"></script>
+  <script defer src="api.js?v=week-v3"></script>
   <script defer src="report.js?v=d19cf467e790"></script>
   <link data-local-sections rel="stylesheet" href="cabinet-sections.css">
   <script data-local-sections defer src="cabinet-sections.js"></script>
-  <script defer src="cabinet-home.js"></script>
-  <script defer src="start-subject.js?v=fast8-1"></script>
+
+  <script defer src="app.js?v=week-v3"></script>
+  </template>
 <style>
 body:has(#plan17-host){overflow:hidden}
 body:has(#plan17-host) :is(#head,.back-to-top){display:none!important}
@@ -39,5 +42,57 @@ body:has(#plan17-host) #main{padding:0!important;margin:0;width:100%;max-width:n
   <dialog id="dialog"></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
   <noscript>Для тренажёров нужен JavaScript.</noscript>
+<script>
+(() => {
+  const subject=location.hash||new URLSearchParams(location.search).has('subject');
+  if(!subject){
+    (() => {
+  const mount = document.querySelector('#main');
+  if (!mount || location.hash || new URLSearchParams(location.search).has('subject')) return;
+
+  const sections = [
+    { title: 'ОГЭ', subjects: [
+      ['Математика', 'oge/index.html'],
+      ['Информатика', 'oge/index.html?subject=informatics'],
+    ] },
+    { title: 'ЕГЭ', subjects: [
+      ['Математика', 'index.html?subject=math'],
+      ['Информатика', 'informatics/index.html?exam=ege'],
+    ] },
+  ];
+  document.title = 'Учебный кабинет';
+  document.documentElement.dataset.cabinetHome = 'true';
+  document.querySelector('[data-cabinet-sections]')?.remove();
+  document.querySelector('#head').innerHTML =
+    '<div class="top"><div class="brand"><span class="brand-mark">∑</span><b>Учебный кабинет</b></div></div>';
+  mount.innerHTML = '<section class="page-title"><h1>Выберите экзамен и предмет</h1></section>' +
+    sections.map(({ title, subjects }) => '<section class="catalog-part"><h2>' + title + '</h2><div class="number-grid">' +
+      subjects.map(([subject, href]) => '<article class="number-card"><a href="' + href +
+        '"><span class="number-mark">' + title + '</span><h2>' + subject + '</h2></a></article>').join('') +
+      '</div></section>').join('');
+  mount.setAttribute('aria-busy', 'false');
+})();
+    return;
+  }
+  const main=document.getElementById('main');
+  if(document.documentElement.dataset.cabinetMode==='pages'||['127.0.0.1','localhost','[::1]'].includes(location.hostname)){
+    const preload=document.createElement('link');
+    preload.rel='preload';preload.as='script';preload.href='lazy/model.js?v=week-v3';
+    document.head.append(preload);
+  }
+  // Start downloads together. Execute in order after the cabinet markup exists.
+  for(const entry of document.getElementById('subject-assets').content.children){
+    if(entry.tagName==='LINK'){document.head.append(entry.cloneNode(true));continue}
+    const script=document.createElement('script');
+    script.async=false;
+    if(entry.id)script.id=entry.id;
+    if(entry.src)script.src=entry.src;
+    else script.textContent=entry.textContent;
+    script.onerror=()=>{main.textContent='Не удалось загрузить кабинет. Обновите страницу.'};
+    document.head.append(script);
+  }
+})();
+</script>
+
 </body>
 </html>

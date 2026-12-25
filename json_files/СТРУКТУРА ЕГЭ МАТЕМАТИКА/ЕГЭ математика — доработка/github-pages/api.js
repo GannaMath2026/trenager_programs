@@ -36,11 +36,19 @@
     const iliya=model.profile({name:'Илья Соколов',login:'Илья-28',group:'11Б'},'sample-ilya');
     return {profiles:{[masha.id]:masha,[iliya.id]:iliya},apps:{},teacherFavorites:{}};
   }
-  function openLocal() {
+  let localSnapshot;
+  function openLocal(readOnly=false) {
     const raw=localStorage.getItem(localKey);
-    if(raw) return JSON.parse(raw);
+    if(raw){
+      if(readOnly&&localSnapshot?.raw===raw)return localSnapshot.db;
+      const db=JSON.parse(raw);
+      // Writers always own a private copy. A failed save cannot change the snapshot.
+      localSnapshot=readOnly?{raw,db}:undefined;
+      return db;
+    }
     const db=seed();
     localStorage.setItem(localKey,JSON.stringify(db));
+    localSnapshot=undefined;
     return db;
   }
   async function setIdentity() {
@@ -76,7 +84,6 @@
         if(!code)return sessionStorage.getItem(practiceSession)?startPractice():null;
         try{return await openPublished(code);}catch{sessionStorage.removeItem(pageSession);return null;}
       }
-      openLocal();
       return await setIdentity() || (sessionStorage.getItem(practiceSession)?startPractice():null);
     }
     if(!firebaseConfigured){
@@ -317,7 +324,7 @@
     if(identity.practice)return publishedCall(action,data,true);
     if(pages)return publishedCall(action,data);
     if(!local) return (await invoke({...data,action,requestId:crypto.randomUUID()})).data;
-    const db=openLocal();
+    const db=openLocal(['list','overview','read','catalog'].includes(action));
     const {role}=identity;
     const serverTeacher=role==='teacher';
     const save=()=>localStorage.setItem(localKey,JSON.stringify(db));

@@ -19,13 +19,43 @@ function generate(root,oge=path.basename(root)==='oge'){
  if(!match)throw Error('Missing bank data');
  const banks=JSON.parse(match[1]);
  const manifest={},revisions={};
- // Keep figure requests lazy while limiting the number of published files.
- const groups={};
- function figureName(html){
-   const name='figure-'+hash(JSON.stringify(html))+'.json';
-   (groups[name[7]]??={})[name]=html;
-   return name;
+ // A page of cards only needs drawings from its own trainer.
+ function packFigures(num){
+   const entries=new Map(),refs=[];
+   return {
+     add(row,field){
+       const html=row[field],id='figure-'+hash(JSON.stringify(html))+'.json';
+       if(!entries.has(id)){
+         // Reuse identical SVG styles without changing the markup seen by the browser.
+         const styles=[],indices=new Map();
+         const svg=html.replace(/ style="[^"]*"/g,style=>{
+           if(!indices.has(style)){indices.set(style,styles.length);styles.push(style)}
+           return ' data-packed-style="'+indices.get(style)+'"';
+         });
+         entries.set(id,styles.length&& !html.includes(' data-packed-style=')&&svg.length+styles.join('').length<html.length?[svg,styles]:html);
+       }
+       refs.push([row,field,id]);
+     },
+     finish(){
+       let batch={},size=0;
+       const files=new Map();
+       function flush(){
+         if(!size)return;
+         const file=payload(folder,'cards-'+num,'json',JSON.stringify(batch));
+         for(const id of Object.keys(batch))files.set(id,file);
+         batch={};size=0;
+       }
+       for(const [id,value] of entries){
+         const bytes=Buffer.byteLength(JSON.stringify(value));
+         if(size+bytes>125000||Object.keys(batch).length>=6)flush();
+         batch[id]=value;size+=bytes;
+       }
+       flush();
+       for(const [row,field,id] of refs)row[field]='<div data-figure-file="'+id+'" data-figure-pack="'+files.get(id)+'" style="min-height:80px"></div>';
+     }
+   };
  }
+
  if(oge){
   const info=JSON.parse(read('informatics-bank.js').trim().replace(/^window.OgeInformatics\s*=\s*/,'').replace(/;$/,''));
   Object.assign(banks,info.banks);
@@ -34,16 +64,17 @@ function generate(root,oge=path.basename(root)==='oge'){
    // The OGE client loads the existing drawings.js on demand.
  }
  for(const [num,rows] of Object.entries(banks)){
+  const pack=packFigures(num);
   for(const row of rows){
    if(row.restoreRevision)(revisions[num]??={})[row.id]=row.restoreRevision;
    for(const v of Object.values(row.variants)){
     if(!oge&&v.figure&&v.figure.length>500){
-      const name=figureName(v.figure);
-      v.figure='<div data-figure-file="'+name+'" style="min-height:80px"></div>';
+      pack.add(v,'figure');
     }
     if(oge&&v.figure)v.figure=images(folder,v.figure,'lazy/');
    }
   }
+  pack.finish();
   manifest[num]=payload(folder,'bank-'+num,'json',JSON.stringify(rows));
  }
  model=model.replace(match[0],()=> 'const banks=Object.create(null),files='+JSON.stringify(manifest)+',revisions='+JSON.stringify(revisions)+';\n'+ensureBank.toString()+'\nconst pending=new Map();')
@@ -55,13 +86,14 @@ function generate(root,oge=path.basename(root)==='oge'){
    const figuresPath=path.join(root,'figures');
    if(fs.existsSync(figuresPath))for(const file of fs.readdirSync(figuresPath).filter(name=>/^\d+\.json$/.test(name))){
      const figures=JSON.parse(fs.readFileSync(path.join(figuresPath,file),'utf8'));
+     const pack=packFigures(parseInt(file,10));
      for(const variants of Object.values(figures))for(const [id,html] of Object.entries(variants)){
-       const name=figureName(html);
-       variants[id]='<div data-figure-file="'+name+'" style="min-height:80px"></div>';
+       pack.add(variants,id);
      }
+     pack.finish();
      write(path.join(folder,'print-'+file),JSON.stringify(figures));
    }
-   for(const [key,items] of Object.entries(groups))write(path.join(folder,'figures-'+key+'.json'),JSON.stringify(items));
+
    const f=path.join(root,'informatics/ege/1.html');
    if(fs.existsSync(f))write(f,images(path.dirname(f),fs.readFileSync(f,'utf8'),'./'));
    const native=path.join(root,'native'),file=path.join(native,'18.html');
