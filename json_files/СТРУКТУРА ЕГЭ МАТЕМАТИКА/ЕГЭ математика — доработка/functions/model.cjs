@@ -217,16 +217,19 @@ function closeIfComplete(rec,w,num,auto,now,bankState) {
   });
 }
 function graphHelpPenalty(rec,w,num,item,info,now){
-  if(Number(num)!==8||!item.hints||item.penaltyOf)return;
-  if(w?.items.some(row=>row.penaltyOf===item.id)||rec.works.some(row=>row.practiceSource===item.id))return;
+  if(Number(num)!==8 || info.withTeacher || w?.kind!=='homework' || w.state!=='assigned')return;
+  if(item.penaltyOf || w.items.some(row=>row.penaltyOf===item.id))return;
   const task=visibleTask(num,item.taskId,info.bankState);
   const peer=task?.pair&&visibleTask(num,task.pair,info.bankState);
   const next=peer&&assignable(peer.variants.original)?itemFor(num,peer.id,'original',item.origin,now,info.bankState):alternatives(rec,num,item,now,info.bankState);
-  const penalty={...next,penaltyOf:item.id};
-  if(w)w.items.push(penalty);
-  else rec.works.unshift({id:id(),practiceSource:item.id,kind:'review',round:1,state:'assigned',visible:true,created:now,opens:0,due:0,title:'Штрафная задача · '+task.number,items:[penalty]});
+  w.items.push({...next,penaltyOf:item.id});
 }
 function finishItem(rec,w,num,item,info,now) {
+  if(Number(num)===8){
+    if(info.penaltyErrors!==false&&item.wrong>=2)graphHelpPenalty(rec,w,num,item,info,now);
+    closeIfComplete(rec,w,num,info.auto,now,info.bankState);
+    return;
+  }
   if(item.hints>0 || (info.penaltyErrors!==false&&item.wrong>=2)){
     if(w.kind==='homework'&&!item.penaltyOf&&!w.items.some(row=>row.penaltyOf===item.id)){
       w.items.push({...alternatives(rec,num,item,now,info.bankState),penaltyOf:item.id});
@@ -390,8 +393,9 @@ function apply(rec, role, num, action, data, info, now=Date.now()) {
     const delta=Math.min(Math.max(0,wrong-item.wrong),10);
     const visible=pending.slice(-delta);
     for(let i=0;i<delta;i++)item.answers.push({answer:visible[i]||'',ok:false,at:now});
+    const openedHelp=hints>item.hints;
     item.wrong=Math.max(item.wrong,wrong);item.hints=Math.max(item.hints,hints);item.touchedAt=now;
-    graphHelpPenalty(rec,w,num,item,info,now);
+    if(openedHelp)graphHelpPenalty(rec,w,num,item,info,now);
     if(data.usedFormula)item.usedFormula=true;
     if(data.usedSolution)item.usedSolution=true;
     if(data.done===true){
@@ -426,76 +430,6 @@ function apply(rec, role, num, action, data, info, now=Date.now()) {
   }
   fail('Действие недоступно.');
 }
-function acceptReport(rec,num,report,info,{preview=false}={},now=Date.now()){
-  const w=rec.works.find(work=>work.id===report.workId&&work.visible&&['assigned','done','archived'].includes(work.state));
-  if(!w||!Array.isArray(report.items)||report.items.length>2000)fail('Эта работа не найдена у выбранного ученика.');
-  const received=new Map();
-  for(const entry of report.items){
-    if(!entry||typeof entry.id!=='string'||received.has(entry.id))fail('В отчёте повторяются задачи.');
-    received.set(entry.id,entry);
-  }
-  const tally={applied:0,correct:0,review:0,already:0,skipped:0};
-  const known=new Set(w.items.map(item=>item.id));
-  const pending=w.items.slice();
-  for(const row of report.items){
-    if(!row.penaltyOf||known.has(row.id))continue;
-    const origin=w.items.find(i=>i.id===row.penaltyOf&&!i.penaltyOf);
-    const originReport=received.get(origin?.id);
-    if(!origin||!originReport||(!originReport.done&&!(Number(num)===8&&originReport.hints>0))||!(originReport.hints>0||originReport.wrong>=2)
-      ||pending.some(i=>i.penaltyOf===origin.id))continue;
-    const originTask=visibleTask(num,origin.taskId,info.bankState);
-    const originVariant=resolveVariant(origin.bankVersion||originTask,origin);
-    const originalVerified=Boolean(originVariant?.reviewMode&&originReport.selfReviewed===true)
-      || (typeof originReport.answer==='string'&&originReport.answer.length<=120&&Number.isFinite(originVariant?.answer)
-        &&Math.abs(evaluate(originReport.answer)-originVariant.answer)<=1e-8*Math.max(1,Math.abs(originVariant.answer)));
-    if(!originalVerified&&!(Number(num)===8&&!originReport.done&&originReport.hints>0))continue;
-    const expected=visibleTask(num,row.taskId,info.bankState);
-    if(!originTask||!expected||!assignable(expected.variants[row.variant])
-      ||(originTask.id!==expected.id&&originTask.topic!==expected.topic))continue;
-    if(originTask.id===expected.id&&origin.variant===row.variant&&Object.values(expected.variants).some((v,i)=>i!==0&&assignable(v)))continue;
-    const item={...itemFor(num,expected.id,row.variant,origin.origin,now,info.bankState),id:row.id,penaltyOf:origin.id};
-    pending.push(item);
-    known.add(item.id);
-  }
-  for(const item of pending){
-    const row=received.get(item.id);
-    if(!row)continue;
-    if(row.taskId!==item.taskId||row.variant!==item.variant||(row.nativeRevision||1)!==(item.nativeRevision||1))
-      fail('В отчёте изменился вариант задачи.');
-    const v=resolveVariant(item.bankVersion||task(num,item.taskId),item);
-    const counter=value=>Number.isSafeInteger(value)&&value>=0&&value<=10000?value:0;
-    const wrong=counter(row.wrong),hints=counter(row.hints);
-    const verified=typeof row.answer==='string'&&row.answer.length<=120&&Number.isFinite(v?.answer)
-      &&Math.abs(evaluate(row.answer)-v.answer)<=1e-8*Math.max(1,Math.abs(v.answer));
-    const done=row.done===true&&(verified||Boolean(v?.reviewMode&&row.selfReviewed===true));
-    if(item.done){tally.already++;continue;}
-    if(!done&&wrong<=item.wrong&&hints<=item.hints)continue;
-    tally.applied++;
-    if(done)tally.correct++;
-    if(done&&(Math.max(hints,item.hints)>0||Math.max(wrong,item.wrong)>=2))tally.review++;
-    if(preview)continue;
-    item.wrong=Math.max(item.wrong,wrong);item.hints=Math.max(item.hints,hints);item.touchedAt=now;
-    if(row.usedFormula)item.usedFormula=true;
-    if(row.usedSolution)item.usedSolution=true;
-    const attempts=Array.isArray(row.attempts)?row.attempts.filter(a=>typeof a==='string').slice(0,30).map(a=>text(a,120)):[];
-    for(let i=item.answers.filter(a=>!a.ok).length;i<Math.min(attempts.length,item.wrong);i++)
-      item.answers.push({answer:attempts[i],ok:false,at:now});
-    if(done){
-      item.done=true;item.solvedAt=now;
-      const key=item.variant==='original'?item.taskId:item.taskId+'|'+item.variant;
-      if(rec.manualSolved?.[key]===false)delete rec.manualSolved[key];
-      if(verified)item.answers.push({answer:row.answer,ok:true,at:now});
-      if(v?.reviewMode)item.selfReviewed=true;
-      if(item.hints>0||item.wrong>=2)queueReview(rec,w,num,item,now,info.bankState);
-    }
-  }
-  tally.skipped=report.items.filter(row=>!known.has(row.id)&&!row.penaltyOf).length;
-  if(!preview){
-    w.items=pending;
-    if(w.state==='assigned')closeIfComplete(rec,w,num,false,now,info.bankState);
-  }
-  return {...tally,title:w.title};
-}
 function copyHomework(source,target,num,workId,bankState,copyId=id(),now=Date.now()){
   const existing=target.works.find(work=>work.id===copyId);
   if(existing)return {workId:existing.id,count:existing.items.length,skipped:0};
@@ -526,7 +460,7 @@ function digest(rec, now=Date.now()) {
   return {count:visible.length,homeworkCount:visible.filter(w=>w.kind==='homework').length,
     current:times.includes('Долг')?'Долг':times.includes('Текущее ДЗ')?'Текущее ДЗ':times.includes('Предстоящее ДЗ')?'Предстоящее ДЗ':times[0]||'', complete:rec.works.filter(w=>w.state==='done').length};
 }
-const api={registry,week,dateInput,fmtDate,status,count,profile,loginKey,empty,question,catalog,apply,view,digest,evaluate,editBank,bankArchive,bankStatus,acceptReport,copyHomework};
+const api={registry,week,dateInput,fmtDate,status,count,profile,loginKey,empty,question,catalog,apply,view,digest,evaluate,editBank,bankArchive,bankStatus,copyHomework};
 if(typeof module!=='undefined'&&module.exports) module.exports=api;
 else window.PlatformModel=api;
 })();

@@ -1,0 +1,1 @@
+if(!document.documentElement.dataset.cabinetHome){const t=document.createElement('script');t.src='app.js?v=packed-1';t.onerror=()=>document.getElementById('main').textContent='Не удалось загрузить кабинет. Обновите страницу.';document.head.append(t)}

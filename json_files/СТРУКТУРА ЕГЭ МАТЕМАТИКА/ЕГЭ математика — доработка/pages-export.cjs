@@ -34,7 +34,7 @@ async function writePages(source,output,manifest) {
   const modeIndex=isOge?sourceIndex.replace('src="../mathjax.js"','src="mathjax.js"')
     .replace('src="../informatics/oge/condition-ink.js"','src="informatics-trainers/condition-ink.js"'):sourceIndex;
   const index=modeIndex.replace('<html lang="ru">','<html lang="ru" data-cabinet-mode="pages">')
-    .replace(/^.* data-local-sections(?:[ >]).*\r?\n/gm,'')
+    .replaceAll(' data-local-sections','')
     .replace('<script defer id="cabinet-mode" src="firebase-config.js"></script>','<script>window.EGE_PAGES = true;</script>')
     .replace('src="api.js"','src="api.js?v='+apiVersion+'"');
   await fs.mkdir(output,{recursive:true});
@@ -51,6 +51,15 @@ async function writePages(source,output,manifest) {
     fs.writeFile(path.join(output,'.nojekyll'),''),
     path.basename(source)==='oge'?Promise.resolve():writeFigures(output),
   ]);
+  if(!isOge)await fs.copyFile(path.join(source,'start-subject.js'),path.join(output,'start-subject.js'));
+  else await fs.cp(path.join(source,'lessons'),path.join(output,'lessons'),{recursive:true});
+  require('./lazy-assets.cjs').generate(output,isOge);
+  if(!isOge){
+    const files=await fs.readdir(path.join(source,'lazy'));
+    for(const file of files.filter(name=>/^answers-\d+\.json$/.test(name))){
+      await fs.copyFile(path.join(source,'lazy',file),path.join(output,'lazy',file));
+    }
+  }
   const oldMode=path.join(output,'firebase-config.js');
   try{
     if((await fs.readFile(oldMode,'utf8')).trim()==='window.EGE_PAGES = true;')await fs.rm(oldMode);

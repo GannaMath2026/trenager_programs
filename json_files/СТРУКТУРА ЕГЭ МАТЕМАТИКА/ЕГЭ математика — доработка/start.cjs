@@ -55,10 +55,25 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(404).end();
       return;
     }
-    const bytes = await fs.readFile(file);
+    const stat=await fs.stat(file);
+    if(!stat.isFile()){res.writeHead(404).end();return}
+    const etag='W/"'+stat.size+'-'+stat.mtimeMs+'"';
+    const versioned=/-[a-f0-9]{16}.(?:json|svg|html|webp|jpg|gif|png)$/.test(file);
+    const policy=versioned?'public,max-age=31536000,immutable':'private,no-cache';
+    res.setHeader('ETag',etag);
+    res.setHeader('Cache-Control',policy);
+    if(req.headers['if-none-match']===etag){res.writeHead(304).end();return}
+    let bytes = await fs.readFile(file);
+    if(bytes.length>32768 && /\.(html|js|json|svg|css)$/i.test(file)){
+      res.setHeader('Vary','Accept-Encoding');
+      if((req.headers['accept-encoding']||'').split(',').some(x=>/^\s*gzip\s*$/i.test(x))){
+        bytes=await require('node:util').promisify(require('node:zlib').gzip)(bytes,{level:1});
+        res.setHeader('Content-Encoding','gzip');
+      }
+    }
     res.writeHead(200, {
       'Content-Type': types[path.extname(file).toLowerCase()] || 'application/octet-stream',
-      'Cache-Control': 'no-cache', 'Referrer-Policy': 'no-referrer',
+      'Referrer-Policy': 'no-referrer',
     });
     res.end(req.method === 'HEAD' ? undefined : bytes);
   } catch {

@@ -3,7 +3,7 @@
   const params=new URLSearchParams(location.search);
   const standalone=params.get('theory')==='1';
   const base=new URL('./',document.currentScript.src);
-  const authored=JSON.parse($('orig-v29').textContent);
+  let authored=JSON.parse($('orig-v29').textContent);
   const legacyDocument=new DOMParser().parseFromString(authored,'text/html');
   const legacy=new Map([...legacyDocument.querySelectorAll('#menu button[data-id]')]
     .filter(button=>!button.disabled).map(button=>[button.dataset.id,button.textContent.trim()]));
@@ -563,7 +563,7 @@
     return panel;
   }
 
-  function openSceneInBook(row,body){
+  async function openSceneInBook(row,body){
 
     if(active===row)return;
     active=row;
@@ -594,6 +594,10 @@
       frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-downloads');
       frame.setAttribute('allow','fullscreen');
       if(row.kind==='coordinates')frame.classList.add('stereo-coordinates-frame');
+      if(row.kind!=="coordinates"&&row.kind!=="source"&&typeof loadTextbook14==="function"){
+        authored=await loadTextbook14();
+        if(active!==row||!body.isConnected)return;
+      }
       const source=getSource(row);
       frame.srcdoc=sourceDocument(source,row);
       body.append(frame);

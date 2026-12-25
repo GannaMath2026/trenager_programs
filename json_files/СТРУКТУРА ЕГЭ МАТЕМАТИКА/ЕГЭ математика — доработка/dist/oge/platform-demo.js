@@ -541,74 +541,6 @@ function apply(rec, role, num, action, data, info, now=Date.now()) {
   }
   fail('Действие недоступно.');
 }
-function acceptReport(rec,num,report,info,{preview=false}={},now=Date.now()){
-  const w=rec.works.find(work=>work.id===report.workId&&work.visible&&['assigned','done','archived'].includes(work.state));
-  if(!w||!Array.isArray(report.items)||report.items.length>2000)fail('Эта работа не найдена у выбранного ученика.');
-  const received=new Map();
-  for(const entry of report.items){
-    if(!entry||typeof entry.id!=='string'||received.has(entry.id))fail('В отчёте повторяются задачи.');
-    received.set(entry.id,entry);
-  }
-  const tally={applied:0,correct:0,review:0,already:0,skipped:0};
-  const known=new Set(w.items.map(item=>item.id));
-  const pending=w.items.slice();
-  for(const row of report.items){
-    if(w.kind!=='homework'||!row.penaltyOf||known.has(row.id))continue;
-    const origin=w.items.find(i=>i.id===row.penaltyOf&&!i.penaltyOf);
-    const originReport=received.get(origin?.id);
-    if(!origin||!originReport?.done||!(originReport.hints>0||originReport.wrong>=2)
-      ||pending.some(i=>i.penaltyOf===origin.id))continue;
-    const originTask=visibleTask(num,origin.taskId,info.bankState);
-    const originVariant=resolveVariant(origin.bankVersion||originTask,origin);
-    const originalVerified=Boolean(originVariant?.reviewMode&&originReport.selfReviewed===true)
-      || reportAnswerMatches(originReport.answer,originVariant,num);
-    if(!originalVerified)continue;
-    const expected=visibleTask(num,row.taskId,info.bankState);
-    if(!originTask||!expected||!assignable(expected.variants[row.variant])
-      ||(originTask.id!==expected.id&&(originTask.topic!==expected.topic||num===11&&originTask.group!==expected.group)))continue;
-    if(originTask.id===expected.id&&origin.variant===row.variant&&Object.values(expected.variants).some((v,i)=>i!==0&&assignable(v)))continue;
-    const item={...itemFor(num,expected.id,row.variant,origin.origin,now,info.bankState),id:row.id,penaltyOf:origin.id};
-    pending.push(item);
-    known.add(item.id);
-  }
-  for(const item of pending){
-    const row=received.get(item.id);
-    if(!row)continue;
-    if(row.taskId!==item.taskId||row.variant!==item.variant||(row.nativeRevision||1)!==(item.nativeRevision||1))
-      fail('В отчёте изменился вариант задачи.');
-    const v=resolveVariant(item.bankVersion||task(num,item.taskId),item);
-    const counter=value=>Number.isSafeInteger(value)&&value>=0&&value<=10000?value:0;
-    const wrong=counter(row.wrong),hints=counter(row.hints);
-    const verified=reportAnswerMatches(row.answer,v,num);
-    const done=row.done===true&&(verified||Boolean(v?.reviewMode&&row.selfReviewed===true));
-    if(item.done){tally.already++;continue;}
-    if(!done&&wrong<=item.wrong&&hints<=item.hints)continue;
-    tally.applied++;
-    if(done)tally.correct++;
-    if(w.kind==='homework'&&done&&(Math.max(hints,item.hints)>0||Math.max(wrong,item.wrong)>=2))tally.review++;
-    if(preview)continue;
-    item.wrong=Math.max(item.wrong,wrong);item.hints=Math.max(item.hints,hints);item.touchedAt=now;
-    if(row.usedFormula)item.usedFormula=true;
-    if(row.usedSolution)item.usedSolution=true;
-    const attempts=Array.isArray(row.attempts)?row.attempts.filter(a=>typeof a==='string').slice(0,30).map(a=>text(a,120)):[];
-    for(let i=item.answers.filter(a=>!a.ok).length;i<Math.min(attempts.length,item.wrong);i++)
-      item.answers.push({answer:attempts[i],ok:false,at:now});
-    if(done){
-      item.done=true;item.solvedAt=now;
-      const key=item.variant==='original'?item.taskId:item.taskId+'|'+item.variant;
-      if(rec.manualSolved?.[key]===false)delete rec.manualSolved[key];
-      if(verified)item.answers.push({answer:row.answer,ok:true,at:now});
-      if(v?.reviewMode)item.selfReviewed=true;
-      if(w.kind==='homework'&&(item.hints>0||item.wrong>=2))queueReview(rec,w,num,item,now,info.bankState);
-    }
-  }
-  tally.skipped=report.items.filter(row=>!known.has(row.id)&&!row.penaltyOf).length;
-  if(!preview){
-    w.items=pending;
-    if(w.state==='assigned')closeIfComplete(rec,w,num,false,now,info.bankState);
-  }
-  return {...tally,title:w.title};
-}
 function copyHomework(source,target,num,workId,bankState,copyId=id(),now=Date.now()){
   const existing=target.works.find(work=>work.id===copyId);
   if(existing)return {workId:existing.id,count:existing.items.length,skipped:0};
@@ -639,7 +571,7 @@ function digest(rec, now=Date.now()) {
   return {count:visible.length,homeworkCount:visible.filter(w=>w.kind==='homework').length,
     current:times.includes('Долг')?'Долг':times.includes('Текущее ДЗ')?'Текущее ДЗ':times.includes('Предстоящее ДЗ')?'Предстоящее ДЗ':times[0]||'', complete:rec.works.filter(w=>w.state==='done').length};
 }
-const api={registry,week,dateInput,fmtDate,status,count,profile,loginKey,empty,resetProgress,question,catalog,apply,view,digest,evaluate,editBank,bankArchive,bankStatus,acceptReport,copyHomework};
+const api={registry,week,dateInput,fmtDate,status,count,profile,loginKey,empty,resetProgress,question,catalog,apply,view,digest,evaluate,editBank,bankArchive,bankStatus,copyHomework};
 if(typeof module!=='undefined'&&module.exports) module.exports=api;
 else window.PlatformModel=api;
 })();

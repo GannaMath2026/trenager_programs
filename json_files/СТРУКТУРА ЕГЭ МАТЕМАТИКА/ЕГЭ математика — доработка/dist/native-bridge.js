@@ -296,7 +296,19 @@ function captureWordSolution(){
   payload.usedSolution=true;
   schedule();
 }
+if(num===8)window.finishTest8=sec=>{
+  const target=TASKS.find(t=>t.topic===sec);
+  if((payload.managed||payload.preview)&&S().w[workKey])openWork(workKey,0);
+  else if(!target||TBY[payload.taskId]?.topic===sec)openCore(payload);
+  else tell('derivative-task',{token:payload.token,taskId:target.id});
+  measure()
+};
 function openTool(id,taskId){
+  if(num===8&&['theory','section-test'].includes(id)){
+    const sec=TBY[taskId||payload.taskId]?.topic||'g0';
+    if(id==='theory')openTheory(sec);else openQuiz(sec);
+    measure();return;
+  }
   if(id==='share-solution'){captureWordSolution();return;}
   if((num===6||num===7)&&['theory','section-test'].includes(id)){
     const pair=pairs.find(row=>[row.p.id,row.a.id].includes(taskId||payload?.taskId));
@@ -366,7 +378,11 @@ function geometryCardTools(){
   if(anchor)anchor.after(tools);else card.append(tools);
 }
 function schedule(){geometryCardTools();persistSoon();measure();scanLessonTask();scanTools();}
-new MutationObserver(schedule).observe(document.body,{subtree:true,childList:true});
+if(num===8){
+  const area=document.getElementById('work');
+  new MutationObserver(schedule).observe(area,{childList:true});
+  new ResizeObserver(measure).observe(area);
+}else new MutationObserver(schedule).observe(document.body,{subtree:true,childList:true});
 document.addEventListener('click',event=>{
   if(num===10&&payload?.managed&&event.target.closest('#fullB')){
     event.preventDefault();event.stopImmediatePropagation();captureWordSolution();return;
@@ -386,6 +402,7 @@ document.addEventListener('click',event=>{
 },true);
 document.addEventListener('submit',schedule,true);
 document.addEventListener('keydown',event=>{
+  if(num===8&&event.key==='Escape'&&document.querySelector('dialog[open]'))return;
   if(event.key==='Escape'&&payload&&(inTheory||document.querySelector('#modelVisual:not([hidden])'))){
     event.stopImmediatePropagation();
     tell('native-escape',{token:payload.token});

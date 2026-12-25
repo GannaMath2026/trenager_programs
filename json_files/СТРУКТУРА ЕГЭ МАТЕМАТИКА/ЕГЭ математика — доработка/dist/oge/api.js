@@ -60,16 +60,16 @@
     if(location.protocol==='file:'){
       throw new Error('Для кабинета учителя запустите «Открыть тренажёры.cmd». Для ученического кабинета откройте ссылку GitHub Pages или проверьте его через локальный сервер.');
     }
-    if(!pages&&!firebaseConfigured&&(!local||!config)){
+    if(!pages&&!firebaseConfigured&&(!local||!Object.hasOwn(window,'EGE_FIREBASE'))){
       // An older cached index can lack the GitHub Pages marker.
       try{
-        const response=await fetch('assignments.json',{cache:'no-store'});
+        const response=await fetch('assignments.json',{cache:'no-cache'});
         const data=response.ok&&await response.json();
         if(data?.version===1&&data.pupils){pages=true;local=false;}
       }catch{}
     }
     if(local||pages){
-      await script('platform-demo.js'+assetsVersion);
+      await script('lazy/model.js'+assetsVersion);
       model=window.PlatformModel;
       if(pages){
         const code=sessionStorage.getItem(pageSession);
@@ -77,10 +77,6 @@
         try{return await openPublished(code);}catch{sessionStorage.removeItem(pageSession);return null;}
       }
       openLocal();
-      try{
-        const response=await fetch('geometry-reviews.json',{cache:'no-store'});
-        if(response.ok)geometryReviews=await response.json();
-      }catch{}
       return await setIdentity() || (sessionStorage.getItem(practiceSession)?startPractice():null);
     }
     if(!firebaseConfigured){
@@ -122,7 +118,7 @@
     return setIdentity();
   }
   async function openPublished(code){
-    const response=await fetch('assignments.json',{cache:'no-store'});
+    const response=await fetch('assignments.json',{cache:'no-cache'});
     if(!response.ok)throw new Error('Пока нет опубликованных назначений.');
     const index=await response.json();
     const payload=index.version===1&&await pagesData.open(index,code);
@@ -308,7 +304,22 @@
     if(!response.ok)throw new Error('ДЗ сохранено на компьютере. Сборку не удалось подготовить. Проверьте окно запуска и нажмите «Сохранить прогресс» ещё раз.');
     return {pupils:Object.keys(pupils).length};
   }
+  let reviewRequest;
   async function call(action,data={}) {
+    if(identity&&model){
+      const ids=new Set();
+      if(data.num&&action!=='overview')ids.add(data.num);
+      if(action==='save-pages')for(const change of data.edits||[])ids.add(change.num);
+      if(action==='import-legacy')for(const entry of data.payload?.profiles||[])for(const n of Object.keys(entry.apps||{}))ids.add(n);
+      const jobs=[...ids].map(n=>model.ensureBank(n));
+      if(local&&(action==='save-pages'||action==='catalog'&&[13,14,17,19].includes(+data.num))){
+        reviewRequest??=fetch('geometry-reviews.json',{cache:'no-cache'}).then(async response=>{
+           if(response.ok)geometryReviews=await response.json();
+        }).catch(()=>{reviewRequest=null});
+        jobs.push(reviewRequest);
+      }
+      if(jobs.length)await Promise.all(jobs);
+    }
     if(!identity) throw new Error('Войдите в приложение.');
     if(identity.practice)return publishedCall(action,data,true);
     if(pages)return publishedCall(action,data);
@@ -350,16 +361,6 @@
     const bucket=(db.apps[pid] ||= {});
     db.bank ||= {};
     db.permissions ||= {};
-    if(serverTeacher&&['report-preview','report-accept'].includes(action)){
-      const report=data.report;
-      if(report?.format!=='ege-pupil-report-v1'||report.studentId!==pid||!Number.isInteger(report.num))
-        throw new Error('В отчёте указан другой ученик или неверный формат.');
-      const active=bucket[report.num];
-      if(!active)throw new Error('Для этого ученика нет такой работы.');
-      const result=model.acceptReport(active,report.num,report,{bankState:db.bank[report.num]},{preview:action==='report-preview'});
-      if(action==='report-accept')save();
-      return result;
-    }
     if(action==='reset-progress'){
       if(!serverTeacher)throw new Error('Сброс прогресса доступен учителю.');
       const scope=data.scope;
@@ -406,7 +407,7 @@
   }
 
   window.PlatformAPI={get local(){return local;},get pages(){return pages;},localKey,start,pupil,practice:async()=>{
-    if(!model){await script('platform-demo.js'+assetsVersion);model=window.PlatformModel;}
+    if(!model){await script('lazy/model.js'+assetsVersion);model=window.PlatformModel;}
     return startPractice();
   },google,sendEmail,finishEmail,signout,watch,call};
 })();

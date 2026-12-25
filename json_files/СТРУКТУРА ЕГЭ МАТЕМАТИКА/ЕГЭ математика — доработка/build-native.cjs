@@ -205,6 +205,17 @@ for(const app of reg.filter(a=>a.file&&(!selected.size||selected.has(a.num)))){
   }
   let html=fs.readFileSync(path.join(app.num>=13?part2Originals:originals,app.file),'utf8');
   if(app.num===8){
+    let h=html;
+    function swap(a,b){h=h.replace(a,()=>b)}
+ const m=h.match(/const studySources8=(\["[A-Za-z0-9+=", /]*"\])/);
+ if(m){
+ let names=JSON.parse(m[1]).map((v,j)=>{let n='study8-'+j+'.html';writeNative(n,Buffer.from(v,'base64').toString('utf8'));return n});
+ swap(m[0],'const studySources8='+JSON.stringify(names));
+ swap("b.onclick=()=>{let old=wrap.querySelector('iframe')","b.onclick=async()=>{let old=wrap.querySelector('iframe')");
+ swap('let src=new TextDecoder().decode(Uint8Array.from(atob(studySources8[i===15?1:0]),c=>c.charCodeAt(0)));',"wrap.append(f);let src;try{const response=await fetch(studySources8[i===15?1:0]);if(!response.ok)throw Error();src=await response.text()}catch{f.srcdoc='Не удалось загрузить сцену. Попробуйте ещё раз.';return}if(!f.isConnected)return;");
+ swap('f.srcdoc=src;wrap.append(f)','f.srcdoc=src');
+ }
+    html=h;
     html=html.replace(/(id="mathLoader8" data-local=")[^"]+"/,'$1../mathjax.js"');
     const lecture=fs.readFileSync(path.join(__dirname,'Лекция_производная_с_озвучкой.html'),'utf8');
     html=html.replace(/const lectureBytes='[^']*';/,()=> "const lectureBytes='"+Buffer.from(lecture).toString('base64')+"';");

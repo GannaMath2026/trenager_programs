@@ -17,6 +17,7 @@ if(require.main===module){
   const source=readSource();
   fs.writeFileSync(path.join(root,'functions','model.cjs'),source.replace('__BANK_DATA__',()=> "Object.fromEntries(registry.filter(a=>a.file).map(a=>[a.num,require('./banks/'+a.num+'.json')]))"));
   fs.writeFileSync(path.join(root,'dist','platform-demo.js'),browserModel());
+  require('./lazy-assets.cjs').generate(path.join(root,'dist'));
   const util=source.slice(source.indexOf('const zoned ='),source.indexOf('function itemFor('));
   const browser=util.slice(0,util.indexOf('function profile(')).replace(/const bank =[^\n]*\nconst task =[^\n]*\n/,'');
   fs.writeFileSync(path.join(root,'dist','calendar.js'),'(() => {\n'+browser+'\nwindow.PlatformCalendar={week,dateInput,fmtDate,status,count,evaluate};\n})();');
