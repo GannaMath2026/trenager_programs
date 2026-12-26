@@ -172,7 +172,7 @@ function shell(content) {
   root.innerHTML=drawingMarkup(content);
   typeset(root);
 }
-const mathFile='mathjax.js';
+const mathFile='../mathjax.js';
 // Load each dependency once. Failed requests may be retried on the next action.
 const resources=new Map();
 function resource(url,kind='script'){

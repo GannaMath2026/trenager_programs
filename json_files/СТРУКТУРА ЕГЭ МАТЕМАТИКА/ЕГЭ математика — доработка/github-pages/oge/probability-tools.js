@@ -123,15 +123,24 @@
     return svg(body,330,300,labels.circle);
   }
   function ray(config,selected) {
-    const xs=[28,135,270,380], y=105, captions=[config.left,config.middle,config.right];
+    const xs=[28,135,270,380], y=config.given?181:105, captions=[config.left,config.middle,config.right];
     let body='';
+    if(config.given){
+      config.given.forEach(({direction,bound,value},i)=>{
+        const yy=43+i*48,x=xs[bound], right=direction==='right', end=right?382:27, label=right?(x+end)/2:(end+x)/2;
+        const sign=right?'&gt;':'&lt;';
+        const caption='P('+config.variable+' '+sign+' '+config.bounds[bound-1]+') = '+fmt(value);
+        body+=line(x,yy,end,yy,'prob-given-ray')+circle(x,yy,4,'prob-open-bound')+text(label,yy-9,caption,'prob-weight');
+        body+='<path d="M'+end+' '+yy+'l'+(right?-9:9)+' -5v10z" class="prob-given-tip"/>';
+      });
+    }
     for(let i=0;i<3;i++){
       const x=xs[i], xx=xs[i+1];
-      body+=pick(i,selected,rect(x,y-20,xx-x,40,'prob-hit',0)+line(x,y,xx,y,'prob-ray')+text((x+xx)/2,66,captions[i],'prob-weight'));
+      body+=pick(i,selected,rect(x,y-20,xx-x,40,'prob-hit',0)+line(x,y,xx,y,'prob-ray')+text((x+xx)/2,y-39,captions[i],'prob-weight'));
     }
-    body+='<path d="M22 105l11-6v12z M388 105l-11-6v12z" class="prob-arrow"/>';
-    for(let i=0;i<2;i++)body+=line(xs[i+1],94,xs[i+1],117,'prob-edge')+text(xs[i+1],140,config.bounds[i]);
-    return svg(body,412,157,labels.ray);
+    body+='<path d="M22 '+y+'l11-6v12z M388 '+y+'l-11-6v12z" class="prob-arrow"/>';
+    for(let i=0;i<2;i++)body+=line(xs[i+1],y-11,xs[i+1],y+12,'prob-edge')+text(xs[i+1],y+35,config.bounds[i]);
+    return svg(body,412,y+52,labels.ray);
   }
   function dice(config,selected) {
     let body='';
