@@ -1,7 +1,7 @@
 (function () {
 'use strict';
 const registry = [{"num":1,"file":"1.html","name":"Практико-ориентированные задачи","count":90},{"num":6,"file":"6.html","name":"Числа и вычисления","count":46},{"num":7,"file":"7.html","name":"Числовая прямая","count":46},{"num":8,"file":"8.html","name":"Степени и корни","count":62},{"num":9,"file":"9.html","name":"Уравнения","count":35},{"num":10,"file":"10.html","name":"Вероятность","count":130},{"num":11,"file":"11.html","name":"Графики функций","count":52},{"num":12,"file":"12.html","name":"Расчёты по формулам","count":26},{"num":13,"file":"13.html","name":"Неравенства","count":42},{"num":14,"file":"14.html","name":"Прогрессии","count":77},{"num":15,"file":"15.html","name":"Треугольники","count":73},{"num":16,"file":"16.html","name":"Окружность","count":108},{"num":17,"file":"17.html","name":"Четырёхугольники","count":222},{"num":18,"file":"18.html","name":"Клетчатая бумага","count":61},{"num":19,"file":"19.html","name":"Геометрические утверждения","count":77},{"num":20,"file":"20.html","name":"Уравнения, неравенства и системы","count":218},{"num":21,"file":"21.html","name":"Текстовые задачи","count":21},{"num":22,"file":"22.html","name":"Построение графиков","count":30},{"num":23,"file":"23.html","name":"Геометрические задачи","count":54},{"num":24,"file":"24.html","name":"Доказательства","count":15},{"num":25,"file":"25.html","name":"Геометрия повышенной сложности","count":17}];
-const banks=Object.create(null),files={"1":"bank-1-962c5085c42894c6.json","6":"bank-6-3e7e944c76a21aa4.json","7":"bank-7-7770b1fa7e0fc7c4.json","8":"bank-8-448832607d28bf49.json","9":"bank-9-b2f3d268a5a847d5.json","10":"bank-10-6b2b740f6a432f8f.json","11":"bank-11-714e81bab51fbc4f.json","12":"bank-12-020119a9c0e75d0d.json","13":"bank-13-effd7c26c6cf5a78.json","14":"bank-14-0aad00cdd7291b39.json","15":"bank-15-7ea489bc2e03f404.json","16":"bank-16-e9334785d6236e00.json","17":"bank-17-36d22270f53be2bf.json","18":"bank-18-9e70dfa790b52aa0.json","19":"bank-19-be431698ef96b10f.json","20":"bank-20-3da090ea3af4f3be.json","21":"bank-21-ef0267cee8491648.json","22":"bank-22-04b295e93d0782a6.json","23":"bank-23-f72a1fb7ec3d1d76.json","24":"bank-24-3818c2cc87628baf.json","25":"bank-25-5f7dcc2858877c3f.json","101":"bank-101-929281971ae232da.json","102":"bank-102-406ea882bde96110.json","103":"bank-103-d79bc2fc3783a6b3.json","104":"bank-104-473dabed11ca16f5.json","105":"bank-105-d6e1692fada65334.json","106":"bank-106-4c1848eb2d624062.json"},revisions={};
+const banks=Object.create(null),files={"1":"bank-1-b9b5d6953e7e2414.json","6":"bank-6-3e7e944c76a21aa4.json","7":"bank-7-7770b1fa7e0fc7c4.json","8":"bank-8-448832607d28bf49.json","9":"bank-9-b2f3d268a5a847d5.json","10":"bank-10-6b2b740f6a432f8f.json","11":"bank-11-714e81bab51fbc4f.json","12":"bank-12-020119a9c0e75d0d.json","13":"bank-13-effd7c26c6cf5a78.json","14":"bank-14-0aad00cdd7291b39.json","15":"bank-15-7ea489bc2e03f404.json","16":"bank-16-e9334785d6236e00.json","17":"bank-17-36d22270f53be2bf.json","18":"bank-18-9e70dfa790b52aa0.json","19":"bank-19-be431698ef96b10f.json","20":"bank-20-3da090ea3af4f3be.json","21":"bank-21-ef0267cee8491648.json","22":"bank-22-04b295e93d0782a6.json","23":"bank-23-f72a1fb7ec3d1d76.json","24":"bank-24-3818c2cc87628baf.json","25":"bank-25-5f7dcc2858877c3f.json","101":"bank-101-3d4261c72578b85a.json","102":"bank-102-caac36bfe0400f1d.json","103":"bank-103-b0015d0ac3db9417.json","104":"bank-104-1ba4a50ba42ff539.json","105":"bank-105-d6e1692fada65334.json","106":"bank-106-4c1848eb2d624062.json"},revisions={};
 async function ensureBank(num){
  if(!Object.hasOwn(files,num)||banks[num])return;
  if(!pending.has(+num)){
@@ -259,10 +259,10 @@ function itemFor(num, tid, choice, origin=tid, now=Date.now(), bankState) {
 }
 function alternatives(rec,num,item,now,bankState) {
   const t=visibleTask(num,item.taskId,bankState), root=visibleTask(num,item.origin,bankState)||t;
-  const pool=activeBank(num,bankState);
+  const pool=activeBank(num,bankState).filter(t=>!window.ogeHidden?.(num,t.id));
   const peers=pool.filter(q=>q.id!==t.id&&q.group===root.group&&q.topic===root.topic);
   const paired=t.pair&&visibleTask(num,t.pair,bankState);
-  const alternates=num===11?peers:paired?[paired]:peers.slice(0,1);
+  const alternates=num===11?peers:paired&&!window.ogeHidden?.(num,paired.id)?[paired]:peers.slice(0,1);
   const versions=Object.keys(t.variants).filter(k=>k!==item.variant && !t.variants[k].legacy && Number.isFinite(t.variants[k].answer));
   const possible=[
     ...versions.filter(k=>k==='home'||k==='extra').map(k=>[t.id,k]),
@@ -430,7 +430,7 @@ function apply(rec, role, num, action, data, info, now=Date.now()) {
     const t=visibleTask(num,data.taskId,info.bankState);
     const variant=data.variant||'original';
     if(isInformatics(num)&&role==='student'&&!info.withTeacher&&(
-      variant!=='original'||t?.kind==='a'&&!/^ФИПИ/i.test(t.source)
+      variant!=='original'||!window.ogeSelection?.[num]&&t?.kind==='a'&&!/^ФИПИ/i.test(t.source)
     ))fail('Этот вариант доступен в назначенном ДЗ или на занятии с учителем.');
     if(!t?.variants[variant]||t.variants[variant].legacy) fail('Задача недоступна.');
     const key=variant==='original'?t.id:t.id+'|'+variant;
@@ -538,13 +538,13 @@ function apply(rec, role, num, action, data, info, now=Date.now()) {
   if(action==='answer'){
     const normalize=x=>String(x).toLowerCase().replace(/−|–/g,'-').replace(/\s+/g,'').replace(/,/g,'.');
     let correct;
-    if(num===11&&v.graph11){
+    if(num===1&&v.paperAccepted){const x=evaluate(data.answer);correct=v.paperAccepted.some(y=>Math.abs(x-y)<1e-8)}else if(num===11&&v.graph11){
       correct=graph11AnswerMatches(data.answer,v);
     }else if(num===10&&Array.isArray(v.probability)){
       correct=probabilitySequenceMatches(data.answer,v);
     }else if(typeof v.answer==='string'){
       const comparable=value=>num===102?String(value).toUpperCase().replace(/Ё/g,'Е').replace(/[^0-9A-ZА-Я]/g,''):isInformatics(num)?normalize(value).replace(/ё/g,'е'):normalize(value);
-      correct=([102,105].includes(num)?v.answer.split('|'):[v.answer]).some(answer=>comparable(data.answer)===comparable(answer));
+      correct=([102,103,105].includes(num)?v.answer.split('|'):[v.answer]).some(answer=>comparable(data.answer)===comparable(answer));
     }
     else {const value=evaluate(data.answer);correct=Number.isFinite(value)&&Math.abs(value-v.answer)<=1e-8*Math.max(1,Math.abs(v.answer));}
     if(num===1&&Array.isArray(data.storyCells)&&data.storyCells.length<=10&&data.storyCells.every(c=>/^\d{1,2}$/.test(c))&&data.storyCells.join('')===data.answer)item.storyCells=data.storyCells.slice();

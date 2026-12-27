@@ -197,7 +197,7 @@
     const assigned=new Set((record?.works||[]).filter(work=>work.visible&&work.state!=='draft')
       .flatMap(work=>work.items.map(item=>item.taskId+'|'+item.variant)));
     return model.catalog(num,false,bankState).filter(task=>(
-      task.variant==='original'&&(task.kind!=='a'||/^ФИПИ/i.test(task.source))
+      task.variant==='original'&&(window.ogeSelection?.[num]||task.kind!=='a'||/^ФИПИ/i.test(task.source))
     )||assigned.has(task.id+'|'+task.variant));
   }
   function publishedCall(action,data,practiceMode=false){

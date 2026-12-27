@@ -1,5 +1,22 @@
 (() => {
 'use strict';
+window.ogeSelection={"101":["fipi-1C837B","fipi-8FF92B","fipi-9B78EA","fipi-B6A10D","fipi-B93EC0","fipi-C0F325","fipi-CCB749","fipi-EF0248","fipi-4A455C","fipi-30E9EC","fipi-56F20F","fipi-112D75","fipi-301FE5","fipi-3534C7","fipi-6736C9","fipi-A8447D","fipi-BBFB3E","fipi-C993FA","fipi-CF082B","fipi-F2163B","fipi-8DCED5","fipi-70F560","fipi-7300FE","fipi-D33529","fipi-F9191D","fipi-2B201A","fipi-8EB2F9","fipi-B2CBFB","fipi-88F0A9","fipi-321E93","fipi-406E8D","fipi-196486","fipi-A8FEAB","fipi-AD0330","fipi-BFE586","fipi-C7C44D","fipi-1A5FC7","fipi-6BCF49","fipi-6FCE02","fipi-7CB946","fipi-230F28","fipi-335F6E","fipi-950BCD","fipi-951FBA","fipi-6786EA","fipi-A9B500","fipi-D449F5","fipi-F4CAFA","fipi-F8E641","fipi-4DEB7C","fipi-66B222","fipi-72E6FF","fipi-201193","fipi-655806","17","19","21","1","3","5","9","11","13","fipi-0F98E1","fipi-96CA2B","fipi-27666B","20","4","12","fipi-45568B","fipi-A5D771","fipi-C0544E","fipi-91642F","fipi-D52593","fipi-DF12DD","fipi-ECDAD8","fipi-26E2B4","fipi-75408B","fipi-363278","18","2","10","23"],"102":["fipi-3E93AE","fipi-18BB8C","fipi-489031","fipi-EE1F9C","fipi-F0602C","s1","s2","fipi-359113","fipi-C4051E","fipi-F736F5","fipi-DBCE64","n1","n2","fipi-B4765C","fipi-40ACA4","fipi-96A817","fipi-93827C","fipi-C13A73","fipi-EC61FC","fipi-0E9C76","fipi-5D4979","fipi-E7EDC9","fipi-E84B4C","fipi-0C475E","fipi-1F6F87","fipi-07CBC1","fipi-2BBE27","fipi-BF378E","fipi-C3E44A","u1","u2","fipi-103B21","fipi-6395EA","fipi-722129","fipi-DDB94A","fipi-0DD520","fipi-6DD875","fipi-9B0278","fipi-23D555","fipi-547CC2","fipi-942E6D","fipi-C68C8D","fipi-A97C7B","fipi-A5017B","fipi-BAE024","fipi-E0CEE0","a3","a1","a2","fipi-03E8D6","fipi-4D990B","fipi-7E5C31","fipi-65D042","fipi-A2ECF1","fipi-C22C4D","fipi-CA195C","fipi-CFDA59","fipi-D640B9","fipi-E305FA","fipi-431ED0","fipi-6971DE","fipi-7884FD","fipi-8729B4","fipi-A72F7A","fipi-E496B3","m1","m2"],"103":["fipi-F10CCC","6a1","legacy-118","fipi-603E2F","fipi-742DF5","fipi-B9AD6A","fipi-C93020","fipi-CF5FA5","fipi-D1C824","fipi-DCCB2A","fipi-E9780D","7a1","legacy-119","3a1","legacy-103","fipi-997D3D","5","5a1","fipi-54C33D","fipi-1259F7","fipi-820268","fipi-BA3498","fipi-C8BAED","fipi-C2590F","10","10a1","legacy-108","fipi-481611","fipi-A0DD26","7","4","legacy-104","fipi-1EAF20","17a1","legacy-116","legacy-110","legacy-102","fipi-7FBEB2","fipi-83F641","9","3","fipi-AB2DCD","fipi-1A3B0C","fipi-97A63B","legacy-112","fipi-D47460","fipi-592550","fipi-DC5FC8","fipi-5FC8F4","legacy-106","legacy-113","legacy-109","legacy-115"]};
+window.ogeSelection[104]=["fipi-781336","fipi-1BD7B7","fipi-1FE6D0","fipi-5D33A5","fipi-8B45B8","fipi-8FFD16","fipi-57BDB6","fipi-387B3E","fipi-484BA5","fipi-556B44","fipi-5106B5","fipi-7988CA","fipi-35125E","fipi-77024A","fipi-274256","fipi-340308","fipi-692404","fipi-945043","fipi-A3078A","fipi-ACC66D","fipi-B1B889","fipi-B414E2","fipi-D8229C","fipi-FD2668","fipi-0C31A2","fipi-1CD999","fipi-1FEEAD","fipi-2E5EA0","fipi-3D3982","fipi-4C0315","fipi-4F4D3A","fipi-8E0617","fipi-9D618A","fipi-34BBBC","fipi-37E226","fipi-42FAE7","fipi-44E848","fipi-57BC75","fipi-59EAC4","fipi-7057DC","fipi-528163","fipi-672944","fipi-BDD67F","fipi-DBEC47","fipi-E87CE9","fipi-F25E71","fipi-F78223","fipi-FCAE3A","fipi-02D38B","fipi-26B413","fipi-998916","fipi-3E0BF2","fipi-EE4920","fipi-9CCA01","fipi-13D296","fipi-21C114","fipi-43E791","fipi-78F3B9","fipi-2442E1","fipi-A29351","fipi-B4EDC8","fipi-B100D0","fipi-BF5B47","fipi-D6913D","fipi-DFF144","fipi-EC30EC","fipi-BB3AC7","fipi-B64486","fipi-E89660","fipi-27C7FD","fipi-1C05C9","fipi-9ABCB7","fipi-A97CEA","fipi-B4AE72","fipi-B7483A","fipi-2FC360","fipi-6FC465","fipi-EB8553","fipi-FAEF44","fipi-0D2DD9","fipi-4EBE73","fipi-E6DE46","fipi-E66A35","25","26","33","34","27","28","29","30","31","32","35","36","37","38","39","42"];
+window.ogeSelection[105]=["fipi-3EDEFB","1","fipi-4DB90D","fipi-4F441A","fipi-20BA6B","fipi-31A692","fipi-41CD8C","fipi-50BEE1","fipi-68D71F","fipi-76BA93","fipi-85E6D5","fipi-86DCE9","fipi-96A885","fipi-219F60","fipi-263BAC","fipi-460C33","fipi-736DDA","fipi-01126A","fipi-4336D6","fipi-9961D6","fipi-10098D","fipi-181895","fipi-550974","fipi-786012","fipi-824524","fipi-A6CD83","fipi-A76DA2","fipi-AABEF0","fipi-AC1933","fipi-B04AF3","fipi-B83519","fipi-BCC106","fipi-C0BD0A","fipi-C6A495","fipi-C88FF3","fipi-C90C12","fipi-CA3AA1","fipi-CA4029","fipi-CB3DC6","fipi-CB09D2","fipi-CE6EA0","2","fipi-DA47AF","fipi-DB59A1","fipi-DDE9A9","fipi-E9DFA2","fipi-EBBFA0","fipi-ED51C5","fipi-EE8C07","fipi-F0F659","fipi-F2BB15","fipi-F7C9D4","fipi-7E2E0F","fipi-8A8778","fipi-9A6114","fipi-21BF0A","fipi-28A8A3","fipi-30A926","fipi-39D20C","fipi-71B872","fipi-85B31A","fipi-377B63","fipi-0917B9","fipi-965F06","fipi-2559E8","fipi-3106D8","fipi-48280E","fipi-51395F","fipi-96787D","fipi-217664","fipi-288112","fipi-A7B22F","fipi-A9F70B","fipi-B50E2A","3","fipi-C5F180","fipi-C89B8E","fipi-C62471","fipi-E8AFC9","fipi-E09C02","fipi-EA1412","fipi-EF705D","fipi-F41232","11","9","10","15"];
+const commandIndex={"1":{"topic":"Прибавление и умножение","order":106,"limit":5,"ex":["11221",[4,7,10,20,40,43]],"exName":"Вычислитель"},"2":{"topic":"Вычитание и умножение","order":147,"limit":5,"ex":["12121",[4,3,9,8,24,23]],"exName":"Вычислитель"},"3":{"topic":"Квадрат и прибавление","order":191,"limit":5,"ex":["21122",[1,2,4,16,17,18]],"exName":"Квадратор"},"4":{"topic":"Деление и вычитание","order":6,"limit":5,"ex":null,"exName":"Делитель"},"5":{"topic":"Уравнение · умножение на b","order":24,"limit":5,"ex":null,"exName":"Бета"},"6":{"topic":"Уравнение · квадрат выражения","order":27,"limit":5,"ex":null,"exName":"Квадратор"},"7":{"topic":"Уравнение · деление на b","order":26,"limit":5,"ex":null,"exName":"Сима"},"8":{"topic":"Приписывание цифры и деление","order":23,"limit":5,"ex":null,"exName":"Вычислитель"},"9":{"topic":"Прибавление и умножение","order":206,"limit":5,"ex":null,"exName":"Вычислитель"},"10":{"topic":"Вычитание и умножение","order":207,"limit":5,"ex":null,"exName":"Вычислитель"},"11":{"topic":"Квадрат и прибавление","order":203,"limit":5,"ex":null,"exName":"Квадратор"},"12":{"topic":"Уравнение · умножение на b","order":25,"limit":5,"ex":null,"exName":"Бета"},"13":{"topic":"Уравнение · квадрат выражения","order":28,"limit":5,"ex":null,"exName":"Квадратор"},"14":{"topic":"Приписывание цифры и деление","order":22,"limit":5,"ex":null,"exName":"Вычислитель"},"15":{"topic":"Квадрат и удаление цифры","order":209,"limit":5,"ex":null,"exName":"Квадратор"},"16":{"topic":"Приписывание цифры и вычитание","order":21,"limit":5,"ex":null,"exName":"Вычислитель"},"fipi-20757C":{"topic":"Прибавление и умножение","order":0,"limit":4,"ex":["12122",[2,6,10,30,34,38]],"exName":"Вычислитель"},"fipi-0A0329":{"topic":"Прибавление и умножение","order":1,"limit":5,"ex":["21211",[2,6,9,27,30,33]],"exName":"Вычислитель"},"fipi-2B9C36":{"topic":"Вычитание и умножение","order":5,"limit":5,"ex":["22211",[1,3,9,27,24,21]],"exName":"Вычислитель"},"fipi-2E6B90":{"topic":"Вычитание и умножение","order":3,"limit":5,"ex":["12222",[12,24,20,16,12,8]],"exName":"Калькулятор"},"fipi-3EDEFB":{"topic":"Прибавление и умножение","order":104,"limit":5,"ex":["11221",[1,3,9,11,13,39]],"exName":"Вычислитель"},"fipi-4C220A":{"topic":"Вычитание и умножение","order":4,"limit":5,"ex":["21221",[11,6,18,13,8,24]],"exName":"Калькулятор"},"fipi-4DB90D":{"topic":"Прибавление и умножение","order":107,"limit":5,"ex":["12212",[2,6,7,8,24,25]],"exName":"Умножатор"},"fipi-4F441A":{"topic":"Прибавление и умножение","order":108,"limit":5,"ex":["12212",[2,6,8,10,30,32]],"exName":"Умножатор"},"fipi-20BA6B":{"topic":"Прибавление и умножение","order":109,"limit":5,"ex":["11221",[1,3,9,10,11,33]],"exName":"Вычислитель"},"fipi-31A692":{"topic":"Вычитание и умножение","order":110,"limit":5,"ex":["21221",[10,6,18,14,10,30]],"exName":"Калькулятор"},"fipi-41CD8C":{"topic":"Вычитание и умножение","order":111,"limit":5,"ex":["11221",[1,4,16,12,8,32]],"exName":"Вычислитель"},"fipi-50BEE1":{"topic":"Прибавление и умножение","order":112,"limit":5,"ex":["12122",[1,3,6,8,16,32]],"exName":"Вычислитель"},"fipi-68D71F":{"topic":"Вычитание и умножение","order":113,"limit":5,"ex":["11221",[1,4,16,15,14,56]],"exName":"Вычислитель"},"fipi-76BA93":{"topic":"Вычитание и умножение","order":114,"limit":5,"ex":["11221",[1,3,9,7,5,15]],"exName":"Вычислитель"},"fipi-85E6D5":{"topic":"Вычитание и умножение","order":115,"limit":5,"ex":["12121",[5,4,8,7,14,13]],"exName":"Умножитель"},"fipi-86DCE9":{"topic":"Вычитание и умножение","order":116,"limit":5,"ex":["11221",[1,4,16,15,14,56]],"exName":"Вычислитель"},"fipi-96A885":{"topic":"Прибавление и умножение","order":117,"limit":5,"ex":["11221",[1,5,25,27,29,145]],"exName":"Вычислитель"},"fipi-219F60":{"topic":"Прибавление и умножение","order":118,"limit":5,"ex":["21211",[2,6,9,27,30,33]],"exName":"Вычислитель"},"fipi-263BAC":{"topic":"Вычитание и умножение","order":119,"limit":5,"ex":["22112",[1,4,16,15,14,56]],"exName":"Программист"},"fipi-460C33":{"topic":"Вычитание и умножение","order":120,"limit":5,"ex":["12122",[2,6,5,15,14,13]],"exName":"Вычислитель"},"fipi-736DDA":{"topic":"Вычитание и умножение","order":121,"limit":5,"ex":["21211",[3,15,11,55,51,47]],"exName":"Вычислитель"},"fipi-01126A":{"topic":"Вычитание и умножение","order":122,"limit":5,"ex":["21211",[3,15,11,55,51,47]],"exName":"Вычислитель"},"fipi-4336D6":{"topic":"Вычитание и умножение","order":123,"limit":5,"ex":["21212",[2,8,5,20,17,68]],"exName":"Программист"},"fipi-9961D6":{"topic":"Прибавление и умножение","order":124,"limit":5,"ex":["11221",[1,3,9,10,11,33]],"exName":"Вычислитель"},"fipi-10098D":{"topic":"Вычитание и умножение","order":125,"limit":5,"ex":["12121",[5,4,8,7,14,13]],"exName":"Умножитель"},"fipi-021480":{"topic":"Прибавление и умножение","order":2,"limit":5,"ex":["21211",[2,6,9,27,30,33]],"exName":"Вычислитель"},"fipi-181895":{"topic":"Вычитание и умножение","order":127,"limit":5,"ex":["21211",[2,6,5,15,14,13]],"exName":"Утроитель"},"fipi-550974":{"topic":"Вычитание и умножение","order":128,"limit":5,"ex":["11221",[1,4,16,12,8,32]],"exName":"Вычислитель"},"fipi-786012":{"topic":"Вычитание и умножение","order":129,"limit":5,"ex":["21211",[2,6,5,15,14,13]],"exName":"Утроитель"},"fipi-824524":{"topic":"Прибавление и умножение","order":130,"limit":5,"ex":["21211",[2,6,9,27,30,33]],"exName":"Вычислитель"},"fipi-A6CD83":{"topic":"Вычитание и умножение","order":131,"limit":5,"ex":["21211",[3,15,11,55,51,47]],"exName":"Вычислитель"},"fipi-A76DA2":{"topic":"Вычитание и умножение","order":132,"limit":5,"ex":["11221",[1,4,16,14,12,48]],"exName":"Вычислитель"},"fipi-AABEF0":{"topic":"Вычитание и умножение","order":133,"limit":5,"ex":["21211",[2,6,5,15,14,13]],"exName":"Утроитель"},"fipi-AC1933":{"topic":"Вычитание и умножение","order":134,"limit":5,"ex":["11221",[1,4,16,14,12,48]],"exName":"Вычислитель"},"fipi-B04AF3":{"topic":"Вычитание и умножение","order":135,"limit":5,"ex":["21211",[2,6,4,12,10,8]],"exName":"Утроитель"},"fipi-B83519":{"topic":"Вычитание и умножение","order":136,"limit":5,"ex":["21211",[2,6,5,15,14,13]],"exName":"Утроитель"},"fipi-BCC106":{"topic":"Вычитание и умножение","order":137,"limit":5,"ex":["21211",[2,6,5,15,14,13]],"exName":"Утроитель"},"fipi-C0BD0A":{"topic":"Вычитание и умножение","order":138,"limit":5,"ex":["21211",[3,15,12,60,57,54]],"exName":"Вычислитель"},"fipi-C6A495":{"topic":"Вычитание и умножение","order":139,"limit":5,"ex":["12121",[5,4,8,7,14,13]],"exName":"Умножитель"},"fipi-C88FF3":{"topic":"Вычитание и умножение","order":140,"limit":5,"ex":["12121",[4,3,9,8,24,23]],"exName":"Вычислитель"},"fipi-C90C12":{"topic":"Вычитание и умножение","order":141,"limit":5,"ex":["21211",[3,15,12,60,57,54]],"exName":"Вычислитель"},"fipi-CA3AA1":{"topic":"Прибавление и умножение","order":142,"limit":5,"ex":["12211",[1,2,5,8,16,32]],"exName":"Удвоитель"},"fipi-CA4029":{"topic":"Прибавление и умножение","order":143,"limit":5,"ex":["11221",[4,7,10,20,40,43]],"exName":"Вычислитель"},"fipi-CB3DC6":{"topic":"Вычитание и умножение","order":144,"limit":5,"ex":["21221",[11,6,12,7,2,4]],"exName":"Калькулятор"},"fipi-CB09D2":{"topic":"Вычитание и умножение","order":145,"limit":5,"ex":["11221",[1,4,16,13,10,40]],"exName":"Вычислитель"},"fipi-CE6EA0":{"topic":"Вычитание и умножение","order":146,"limit":5,"ex":["12212",[5,10,9,8,16,15]],"exName":"Вычислитель"},"fipi-DA47AF":{"topic":"Прибавление и умножение","order":148,"limit":5,"ex":["21211",[2,6,9,27,30,33]],"exName":"Вычислитель"},"fipi-DB59A1":{"topic":"Вычитание и умножение","order":149,"limit":5,"ex":["11221",[1,4,16,12,8,32]],"exName":"Вычислитель"},"fipi-DDE9A9":{"topic":"Вычитание и умножение","order":150,"limit":5,"ex":["21211",[3,15,12,60,57,54]],"exName":"Вычислитель"},"fipi-E9DFA2":{"topic":"Вычитание и умножение","order":151,"limit":5,"ex":["12212",[3,9,8,7,21,20]],"exName":"Вычислитель"},"fipi-EBBFA0":{"topic":"Прибавление и умножение","order":152,"limit":5,"ex":["12122",[2,6,8,24,26,28]],"exName":"Вычислитель"},"fipi-ED51C5":{"topic":"Прибавление и умножение","order":153,"limit":5,"ex":["21211",[2,6,9,27,30,33]],"exName":"Вычислитель"},"fipi-EE8C07":{"topic":"Прибавление и умножение","order":154,"limit":5,"ex":["11221",[1,4,16,19,22,88]],"exName":"Вычислитель"},"fipi-F0F659":{"topic":"Прибавление и умножение","order":155,"limit":5,"ex":["11221",[2,10,50,51,52,260]],"exName":"Вычислитель"},"fipi-F2BB15":{"topic":"Вычитание и умножение","order":156,"limit":5,"ex":["21211",[2,6,5,15,14,13]],"exName":"Утроитель"},"fipi-F7C9D4":{"topic":"Вычитание и умножение","order":157,"limit":5,"ex":["11221",[1,3,9,7,5,15]],"exName":"Вычислитель"},"fipi-1FDDC5":{"topic":"Квадрат и вычитание","order":10,"limit":5,"ex":["21112",[5,25,24,23,22,484]],"exName":"Квадратор"},"fipi-2AEBC2":{"topic":"Квадрат и удаление цифры","order":18,"limit":5,"ex":["12212",[12,2,4,16,6,36]],"exName":"Квадратор"},"fipi-04A1BF":{"topic":"Квадрат и прибавление","order":7,"limit":5,"ex":["21221",[1,3,9,11,13,169]],"exName":"Квадратор"},"fipi-4A5F46":{"topic":"Квадрат и вычитание","order":11,"limit":5,"ex":["12221",[5,25,21,17,13,169]],"exName":"Квадратор"},"fipi-04C70C":{"topic":"Квадрат отрицательного числа","order":13,"limit":5,"ex":["12221",[4,16,13,10,7,49]],"exName":"Квадратор"},"fipi-4F8510":{"topic":"Квадрат и прибавление","order":8,"limit":5,"ex":["22111",[3,9,81,84,87,90]],"exName":"Квадратор"},"fipi-6A2C78":{"topic":"Квадрат и вычитание","order":12,"limit":5,"ex":["21221",[7,4,16,13,10,100]],"exName":"Квадратор"},"fipi-7E2E0F":{"topic":"Квадрат и прибавление","order":165,"limit":5,"ex":["12221",[3,9,11,13,15,225]],"exName":"Квадратор"},"fipi-8A8778":{"topic":"Квадрат и прибавление","order":166,"limit":5,"ex":["11221",[1,2,3,9,81,82]],"exName":"Квадратор"},"fipi-9A6114":{"topic":"Квадрат и вычитание","order":167,"limit":5,"ex":["12221",[4,16,13,10,7,49]],"exName":"Квадратор"},"fipi-9CDE31":{"topic":"Квадрат и прибавление","order":9,"limit":5,"ex":["12221",[3,9,11,13,15,225]],"exName":"Квадратор"},"fipi-21BF0A":{"topic":"Квадрат и прибавление","order":169,"limit":5,"ex":["12121",[1,2,4,5,25,26]],"exName":"Квадратор"},"fipi-28A8A3":{"topic":"Квадрат и прибавление","order":170,"limit":5,"ex":["12121",[1,2,4,5,25,26]],"exName":"Квадратор"},"fipi-30A926":{"topic":"Квадрат и прибавление","order":171,"limit":5,"ex":["22122",[2,5,8,64,67,70]],"exName":"Квадратор"},"fipi-30AEF8":{"topic":"Квадрат отрицательного числа","order":14,"limit":5,"ex":["21221",[2,-2,4,0,-4,16]],"exName":"Квадратор"},"fipi-39D20C":{"topic":"Квадрат и вычитание","order":173,"limit":5,"ex":["12221",[4,16,14,12,10,100]],"exName":"Квадратор"},"fipi-71B872":{"topic":"Квадрат и прибавление","order":174,"limit":5,"ex":["21221",[1,2,4,5,6,36]],"exName":"Квадратор"},"fipi-85B31A":{"topic":"Квадрат и вычитание","order":175,"limit":5,"ex":["21221",[4,3,9,8,7,49]],"exName":"Квадратор"},"fipi-377B63":{"topic":"Квадрат и прибавление","order":176,"limit":5,"ex":["11221",[2,4,16,19,22,484]],"exName":"Квадратор"},"fipi-0917B9":{"topic":"Квадрат и вычитание","order":177,"limit":5,"ex":["21211",[3,9,6,36,33,30]],"exName":"Квадратор"},"fipi-965F06":{"topic":"Квадрат и прибавление","order":178,"limit":5,"ex":["21221",[1,2,4,5,6,36]],"exName":"Квадратор"},"fipi-2559E8":{"topic":"Квадрат и прибавление","order":179,"limit":5,"ex":["21221",[1,2,4,5,6,36]],"exName":"Квадратор"},"fipi-3106D8":{"topic":"Квадрат и прибавление","order":180,"limit":5,"ex":["11221",[2,4,16,17,18,324]],"exName":"Квадратор"},"fipi-3415F4":{"topic":"Квадрат и удаление цифры","order":16,"limit":5,"ex":["21211",[52,5,25,2,4,16]],"exName":"Квадратор"},"fipi-28809B":{"topic":"Квадрат и удаление цифры","order":17,"limit":5,"ex":["12121",[81,8,64,6,36,3]],"exName":"Квадратор"},"fipi-48280E":{"topic":"Квадрат и вычитание","order":183,"limit":5,"ex":["21221",[10,5,25,20,15,225]],"exName":"Квадратор"},"fipi-51395F":{"topic":"Квадрат отрицательного числа","order":184,"limit":5,"ex":["21211",[2,-3,9,4,16,256]],"exName":"Квадратор"},"fipi-96787D":{"topic":"Квадрат и прибавление","order":185,"limit":5,"ex":["12221",[2,4,7,10,13,169]],"exName":"Квадратор"},"fipi-217664":{"topic":"Квадрат и вычитание","order":186,"limit":5,"ex":["21112",[4,16,15,14,13,169]],"exName":"Квадратор"},"fipi-288112":{"topic":"Квадрат и вычитание","order":187,"limit":5,"ex":["12112",[4,3,9,8,7,49]],"exName":"Квадратор"},"fipi-A7B22F":{"topic":"Квадрат и вычитание","order":188,"limit":5,"ex":["12221",[4,16,13,10,7,49]],"exName":"Квадратор"},"fipi-A9F70B":{"topic":"Квадрат и вычитание","order":189,"limit":5,"ex":["12112",[4,3,9,8,7,49]],"exName":"Квадратор"},"fipi-B50E2A":{"topic":"Квадрат и вычитание","order":190,"limit":5,"ex":["12221",[4,16,14,12,10,100]],"exName":"Квадратор"},"fipi-BFC199":{"topic":"Квадрат отрицательного числа","order":15,"limit":5,"ex":["21212",[5,3,9,7,49,47]],"exName":"Квадратор"},"fipi-C5F180":{"topic":"Квадрат и прибавление","order":193,"limit":5,"ex":["11211",[4,7,10,100,103,106]],"exName":"Квадратор"},"fipi-C89B8E":{"topic":"Квадрат и вычитание","order":194,"limit":5,"ex":["21221",[4,3,9,8,7,49]],"exName":"Квадратор"},"fipi-C62471":{"topic":"Квадрат и прибавление","order":195,"limit":5,"ex":["21221",[1,3,9,11,13,169]],"exName":"Квадратор"},"fipi-D805AE":{"topic":"Приписывание цифры и вычитание","order":19,"limit":5,"ex":["21112",[1,11,8,5,2,21]],"exName":"Вычислитель"},"fipi-E8AFC9":{"topic":"Квадрат и вычитание","order":197,"limit":5,"ex":["21221",[6,4,16,14,12,144]],"exName":"Квадратор"},"fipi-E09C02":{"topic":"Квадрат и вычитание","order":198,"limit":5,"ex":["21121",[3,9,8,7,49,48]],"exName":"Квадратор"},"fipi-EA1412":{"topic":"Квадрат и вычитание","order":199,"limit":5,"ex":null,"exName":"Квадратор"},"fipi-EAFBF9":{"topic":"Приписывание цифры и вычитание","order":20,"limit":5,"ex":["12111",[6,2,22,18,14,10]],"exName":"Вычислитель"},"fipi-EF705D":{"topic":"Квадрат отрицательного числа","order":201,"limit":5,"ex":["2221",[4,1,-2,-5,25]],"exName":"Квадратор"},"fipi-F41232":{"topic":"Квадрат и вычитание","order":202,"limit":5,"ex":["11121",[7,6,5,4,16,15]],"exName":"Квадратор"}};
+function commandCard(t){
+ const v=t.nativeTask,m=commandIndex[t.id];if(!v||!m)return t.question;
+ const num=x=>'<b>'+h(String(x))+'</b>',eq=v.type==='b';
+ const cmd=v.cmds.map((c,i)=>'<strong class="op5"><i>'+(i+1)+'</i>'+h(c.l)+'</strong>').join('');
+ const example=m.ex?'<div class="ex5">Пример записи · '+num(m.ex[0])+'<br>'+m.ex[1].map(num).join(' → ')+'</div>':'';
+ return '<div class="cmd5"><div>У исполнителя '+h(m.exName)+' две команды. Каждой присвоен номер.</div><div class="cmds5">'+cmd+'</div>'+
+ (eq?'<p>Здесь <b>b</b> — натуральное число'+(v.con?.min===2?', <b>b ≥ 2</b>':'')+'. Программа '+num(v.prog)+' переводит число '+num(v.start)+' в число '+num(v.target)+'.</p><div class="ask5">Определите значение b.</div>':
+ '<div class="ask5">Составьте алгоритм, который из числа '+num(v.start)+' получает число '+num(v.target)+'. Используйте не более '+num(m.limit)+' команд.</div><p>Запишите подряд номера команд. Если решений несколько, укажите любое.</p>'+example)+'</div>'
+}
+function commandTask(t){if(!commandIndex[t.id]||!t.nativeTask)return t;return {...t,topic:commandIndex[t.id].topic,question:commandCard(t)}}
+
+
+window.ogeHidden=(n,id)=>window.ogeSelection[n]?.includes(id)&&localStorage.getItem('oge-restore-v1/'+n+'/'+id)!=='1';
 const api=window.PlatformAPI;
 const drawingMarkup=html=>window.OgeDrawings?.resolve(html)??html;
 window.OgeRecipes={};window.OgeLessons=Object.fromEntries([1,6,7,8,9,10,11,12,13,14,15,16,17,18,19].map(n=>[n,true]));
@@ -132,7 +149,7 @@ function sourceKeys(t){
 }
 const matchesSource=(t,source)=>!source||sourceKeys(t).includes(source);
 function sourceOptions(active){
-  return '<option value="">Все источники</option>'+sourceGroups.map(([key,label])=>
+  return '<option value="">Все источники</option>'+sourceGroups.filter(([key])=>!window.ogeSelection[num]||['fipi','other'].includes(key)).map(([key,label])=>
     '<option value="'+key+'"'+(active===key?' selected':'')+'>'+(key==='fipi'&&num===18?'ФИПИ и реальные экзамены':key==='real-ege'&&num===1?'Реальные экзамены':label)+'</option>').join('');
 }
 function taskNumber(t){return num===10?t.sourceMeta?.sequence??t.number:t.sourceMeta?t.sourceMeta.sequence+' · №'+t.sourceMeta.originalNumber:t.number;}
@@ -229,7 +246,8 @@ function route({keep=false}={}) {
   const target=location.pathname+location.search+(q.size?'#'+q:'');
   if(keep) history.replaceState(null,'',target); else history.pushState(null,'',target);
 }
-function resetExercise() {clearGrid();introFor='';sourceRecord=false;workId='';itemId='';practiceId='';current=null;feedback='';help='';helpWasSolution=false;nativeExpanded=false;trainerTask='';nativeTools=[];lessonTask=null;}
+let autoToken=0;
+function resetExercise() {autoToken++;clearGrid();introFor='';sourceRecord=false;workId='';itemId='';practiceId='';current=null;feedback='';help='';helpWasSolution=false;nativeExpanded=false;trainerTask='';nativeTools=[];lessonTask=null;}
 const dataFor=extra=>({num,studentId,...extra});
 const get=(name,extra)=>api.call(name,dataFor({...extra,lesson}));
 async function change(name,extra) {
@@ -275,7 +293,7 @@ async function loadTrainer() {
   if(num===1)deps.push(resource('lessons.js?v='+nativeAssetRevision),resource('apartment-plan.js?v='+nativeAssetRevision));
   if(num===11)deps.push(resource('graph11.js?v='+nativeAssetRevision));
   const [results,catalog]=await Promise.all([get('read'),get('catalog'),...deps]);
-  info=results.info;record=results.record;tasks=catalog.tasks;
+  info=results.info;record=results.record;tasks=num===1?lessonOrder(catalog.tasks):num===105?catalog.tasks.map(commandTask):catalog.tasks;if(num===103){const headings={"legacy-102":["Наименьшее число x:","Найдите наименьшее натуральное число x, для которого истинно высказывание:"],"legacy-103":["Наибольшее целое x:","Найдите наибольшее целое число x, для которого истинно высказывание:"],"legacy-104":["Дано: 890, 521, 734, 457. Истинно:","Дано четыре числа: 890, 521, 734, 457. Укажите любое из них, для которого истинно высказывание:"],"legacy-105":["Наибольшее двузначное:","Найдите наибольшее двузначное число, для которого истинно высказывание:"],"legacy-106":["Наименьшее целое x:","Найдите наименьшее целое число x, для которого истинно высказывание:"],"legacy-108":["Для какого целого X ЛОЖНО:","Для какого целого числа X ложно следующее высказывание:"],"legacy-109":["Наибольшее натуральное x:","Найдите наибольшее натуральное число x, для которого истинно высказывание:"],"legacy-110":["Наибольшее целое x:","Найдите наибольшее целое число x, для которого истинно высказывание:"],"legacy-111":["Наибольшее двузначное x:","Найдите наибольшее двузначное число x, для которого истинно высказывание:"],"legacy-112":["Наименьшее натуральное X:","Найдите наименьшее натуральное число X, для которого истинно высказывание:"],"legacy-113":["Наибольшее число x:","Найдите наибольшее натуральное число x, для которого истинно высказывание:"],"legacy-114":["Количество двузначных X:","Найдите количество двузначных чисел X, для которых истинно высказывание:"],"legacy-115":["Наибольшее x, для которого ЛОЖНО:","Найдите наибольшее натуральное число x, для которого ложно высказывание:"],"legacy-116":["Наибольшее натуральное X, для которого ЛОЖНО:","Найдите наибольшее натуральное число X, для которого ложно высказывание:"],"legacy-117":["Наибольшее двузначное:","Найдите наибольшее двузначное число, для которого истинно высказывание:"],"legacy-118":["Наименьшее натуральное трёхзначное:","Найдите наименьшее трёхзначное натуральное число, для которого истинно высказывание:"],"legacy-119":["Количество натуральных двузначных:","Найдите количество двузначных натуральных чисел x, для которых истинно высказывание:"],"legacy-120":["Количество трёхзначных X:","Найдите количество трёхзначных чисел X, для которых истинно высказывание:"]};tasks=tasks.map(t=>headings[t.id]&&t.question?{...t,question:t.question.replace(...headings[t.id])}:t)}
   if(sourceSections())tasks.sort((a,b)=>Number(sourceGroup(b)==='ФИПИ')-Number(sourceGroup(a)==='ФИПИ')
     ||(num===10?(a.difficulty??Infinity)-(b.difficulty??Infinity):0));
   bankArchive=catalog.bankArchive||[];reviewMaterials=catalog.reviewMaterials||{};
@@ -298,7 +316,7 @@ async function restoreRoute() {
   if(identity?.role){
     if(num){
       await loadTrainer();
-      const linked=tasks.find(t=>t.variant==='original'&&t.id===params.get('task'));
+      const linked=tasks.find(t=>!window.ogeHidden(num,t.id)&&t.variant==='original'&&t.id===params.get('task'));
       const requested=record?.works.find(w=>w.id===params.get('w'));
       if(linked&&!params.has('w')){if(teacher())lesson=true;await openPractice(linked);}
       else if(requested && (teacher()||openable(requested))) await enterWork(requested,false);
@@ -316,11 +334,12 @@ function renderHeader() {
   if(api.pages)nav=identity?.role?'<a class="quiet" href="'+(informaticsView?'index.html':'index.html?subject=informatics')+'">'+(informaticsView?'Математика':'Информатика')+'</a>':'';
   if(identity?.role){
     if(num) {
-      nav+=action('Все номера','home');
-      nav+=action(teacher()?'Карточки':'Тренировка',teacher()?'cards':'native-full','','quiet'+(['cards','native'].includes(tab)?' selected':''));
+      if(tab!=='exercise')nav+=action('Все номера','home');
+      if(tab!=='exercise'&&tab!=='stories')nav+=action(teacher()?'Карточки':'Тренировка',teacher()?'cards':'native-full','','quiet'+(['cards','native'].includes(tab)?' selected':''));
       if(informaticsView){
-        nav+=action('Мини-лекции','informatics-lesson')+(num===106?'':action('Тест по теории','informatics-test'))+action(num===106?'Памятка и методичка':'Памятка','informatics-memo');
-        if(teacher())nav+=action('Тренажёр','informatics-trainer');
+        if(!(oldOge()&&current&&focusView)&&!([104,105].includes(num)&&current))nav+=action('Мини-лекции','informatics-lesson')+(num===106?'':action('Тест по теории','informatics-test'))+action(num===106?'Памятка и методичка':'Памятка','informatics-memo');
+        if(teacher()&&window.ogeSelection[num])nav+=action('Архив подборки','selection-archive');
+        if(teacher()&&num!==105)nav+=action('Тренажёр','informatics-trainer');
       }
       if(originalLessons.has(num))nav+=action(false?'Иллюстрации':'Тренажёр с разбором','oge-original');if(num===8||num===9)nav+=action('Теория раздела','math-memo');else if(![1,6,7,11].includes(num)&&window.OgeLessons[num])nav+=action('Теория','oge-theory')+action('Тест','oge-test');
       if(num===1&&teacher()&&tab==='cards')nav+=action('Выбрать тему','story-menu');
@@ -344,7 +363,7 @@ function trainingFilter(){
   return {query:'',topic:'',kind:trainingKind(),source:'',type:'',method:'',difficulty:'',home:'',favorite:'',solved:'',limit:32};
 }
 function practiceStories(){
-  return tasks.filter(t=>t.variant==='original'&&window.OgeRecipes[t.id]&&(!trainingKind()||t.kind==='p'));
+  return homeOrder(tasks.filter(t=>t.variant==='original'&&window.OgeRecipes[t.id]&&(!trainingKind()||t.kind==='p')));
 }
 function storyChooser(){
   const titles={'КВАРТИРЫ':'Квартиры','БУМАГА':'Листы бумаги','УЧАСТКИ':'Участки','ДОРОГИ':'Дороги','ТАРИФЫ':'Тарифы','ШИНЫ':'Шины','ПЕЧКА':'Печи'};
@@ -357,13 +376,18 @@ function storyChooser(){
     const done=items.filter(solvedMark).length;
     return action('<strong>'+h(titles[topic]||topic)+'</strong><span>Решено '+done+' из '+items.length+'</span><progress max="'+items.length+'" value="'+done+'" aria-label="Решено"></progress>','story-start',items[0].id,'story-choice');
   });
-  shell('<style>.story-pick{max-width:980px;margin:0 auto}.story-pick h1{font-size:clamp(21px,3vw,30px);margin:12px 0}.story-pick nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,216px),1fr));gap:12px;margin:18px 0}.story-pick .story-choice{display:grid;gap:10px;text-align:left;justify-items:stretch;padding:18px;border:1px solid #8797aa55;border-radius:14px;background:var(--panel,#fff);color:var(--text,#20334b)}.story-choice strong{font-size:19px}.story-choice span{font-size:14px;font-weight:400}.story-choice progress{height:7px;accent-color:#078465;width:100%}.story-pick .story-choice:is(:hover,:focus-visible){border-color:#315bd0;box-shadow:0 2px 8px #315bd018}</style><section class="story-pick"><h1>Практико-ориентированные задачи</h1><p>Выберите тему для тренировки</p><nav aria-label="Темы заданий 1–5">'+(tiles.join('')||'<p>Нет доступных тем.</p>')+'</nav>'+(teacher()?action('Все карточки','cards'):'')+'</section>');
+  shell('<style>.story-pick{max-width:980px;margin:0 auto}.story-pick h1{font-size:clamp(21px,3vw,30px);margin:12px 0}.story-pick nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,216px),1fr));gap:12px;margin:18px 0}.story-pick .story-choice{display:grid;gap:10px;text-align:left;justify-items:stretch;padding:18px;border:1px solid #8797aa55;border-radius:14px;background:var(--panel,#fff);color:var(--text,#20334b)}.story-choice strong{font-size:19px}.story-choice span{font-size:14px;font-weight:400}.story-choice progress{height:7px;accent-color:#078465;width:100%}.story-pick .story-choice:is(:hover,:focus-visible){border-color:#315bd0;box-shadow:0 2px 8px #315bd018}</style><section class="story-pick"><h1>Практико-ориентированные задачи</h1><p>Выберите тему для тренировки</p><nav aria-label="Темы заданий 1–5">'+(tiles.join('')||'<p>Нет доступных тем.</p>')+'</nav>'+action('К карточкам','cards')+'</section>');
+}
+function exerciseReturn(story=false){
+ const back=workId?action('К списку работ','works'):action('К карточкам','cards');
+ return (story&&!workId?action('К темам','story-menu'):'')+back+action('Все номера','home')
 }
 function returnToStories(){
   resetExercise();lesson=false;filter=trainingFilter();catalogIndex=0;tab='stories';route({keep:true});render();window.scrollTo(0,0);
 }
 function render() {
-  if(tab==='stories'||tab==='cards'||tab==='works'||!num)focusView=false;
+ if(tab==='exercise'&&(oldOge()||num===104||num===105)&&current&&focusedCard!==current.id){focusView=true;focusedCard=current.id}
+  if(tab==='stories'||tab==='cards'||tab==='works'||!num){focusView=false;focusedCard=''}
   document.body.classList.toggle('focus-view',focusView);
   document.body.classList.toggle('stereometry-cabinet',num===14);
   renderHeader();
@@ -417,7 +441,7 @@ function renderHome() {
       return '<article class="number-card '+(!entry.file?'disabled':assigned?'has-assignment':'')+'">'
         + (entry.file?'<a href="#n='+(entry.number||entry.num)+'" data-action="trainer" data-value="'+entry.num+'">':'<div aria-disabled="true">')
         +'<span class="number-mark">'+(entry.num===1?'1–5':String(entry.number||entry.num).padStart(2,'0'))+'</span><h2>'+h(entry.name)+'</h2>'
-        +'<span class="number-foot">'+(!entry.file?'Тренажёра пока нет':label?tag(label)+(s.count?' <span>Работ: '+s.count+'</span>':''):entry.count+' задач')+'</span>'
+        +'<span class="number-foot">'+(!entry.file?'Тренажёра пока нет':label?tag(label)+(s.count?' <span>Работ: '+s.count+'</span>':''):(entry.num===105?29+window.ogeSelection[105].filter(id=>!window.ogeHidden(105,id)).length:entry.num===103?62+window.ogeSelection[103].filter(id=>!window.ogeHidden(103,id)).length:entry.num===104?12+window.ogeSelection[104].filter(id=>!window.ogeHidden(104,id)).length:entry.count)+' задач')+'</span>'
         +(entry.file?(identity.practice?'</a>':'</a><div class="number-actions actions">'
           +action(teacher()?'Работы':'ДЗ','overview-works',entry.num)
           +action('Отчёт учителю','report-list',entry.num)
@@ -518,17 +542,17 @@ function wordTaskMethod(task){return task.method||'Способ решения �
 function filterTasks(activeWork=null) {
   const q=filter.query.toLocaleLowerCase('ru').trim();
   const inWork=t=>activeWork?.items.some(i=>i.taskId===t.id&&i.variant===t.variant);
-  const visible=tasks.filter(t=>(!activeWork||inWork(t))&&(!q || [t.number,t.title,t.originalTitle,t.topic,t.source,...Object.values(t.provenance||{}).map(ref=>ref.reference),t.question.replace(/<[^>]*>/g,' ')].join(' ').toLocaleLowerCase('ru').includes(q))
+  const visible=tasks.filter(t=>(activeWork||!window.ogeHidden(num,t.id))&&(!activeWork||inWork(t))&&(!q || [t.number,t.title,t.originalTitle,t.topic,t.source,...Object.values(t.provenance||{}).map(ref=>ref.reference),t.question.replace(/<[^>]*>/g,' ')].join(' ').toLocaleLowerCase('ru').includes(q))
     && (!filter.topic||t.topic===filter.topic) && (!filter.kind||t.kind===filter.kind)
-    && (activeWork||!informaticsView||teacher()||t.variant==='original'&&(t.kind!=='a'||sourceGroup(t)==='ФИПИ'))
+    && (activeWork||!informaticsView||teacher()||t.variant==='original'&&(window.ogeSelection[num]||t.kind!=='a'||sourceGroup(t)==='ФИПИ'))
     && (activeWork||num!==17||filter.topic!=='Вписанная окружность'||sourceKeys(t).includes('real-ege'))
     && matchesSource(t,filter.source)
     && ['type','method','difficulty'].every(key=>!filter[key]||String(t[key])===filter[key])
     && (!filter.home||matchesStatus(filter.home,activeWork?inWork(t):cardHomework(t)||(!teacher()&&personalMark(t))))
     && matchesStatus(filter.favorite,record.favorites[favoriteKey(t)])
     && (!filter.solved||matchesStatus(filter.solved,solvedMark(t))));
-  if(informaticsView)visible.sort((a,b)=>Number(sourceGroup(b)==='ФИПИ')-Number(sourceGroup(a)==='ФИПИ')
-    ||Number(a.difficulty||3)-Number(b.difficulty||3)||(a.rank??0)-(b.rank??0)||taskNumberOrder.compare(String(a.number),String(b.number)));
+  if(num===105)visible.sort((x,y)=>(commandIndex[x.id]?.order??999)-(commandIndex[y.id]?.order??999));else if(num===104)visible.sort((x,y)=>["fipi-761075","fipi-0B8869","fipi-65BEC2","fipi-05E8F3","fipi-AEBD50","fipi-DDD73B","fipi-8323C8","40","41","graph-mix-1","graph-mix-2","graph-mix-3"].indexOf(x.id)-["fipi-761075","fipi-0B8869","fipi-65BEC2","fipi-05E8F3","fipi-AEBD50","fipi-DDD73B","fipi-8323C8","40","41","graph-mix-1","graph-mix-2","graph-mix-3"].indexOf(y.id));else if(informaticsView)visible.sort((a,b)=>Number(sourceGroup(b)==='ФИПИ')-Number(sourceGroup(a)==='ФИПИ')
+    ||(window.ogeSelection[num]?a.topic.localeCompare(b.topic,"ru"):0)||Number(a.difficulty||3)-Number(b.difficulty||3)||(a.rank??0)-(b.rank??0)||taskNumberOrder.compare(String(a.number),String(b.number)));
   if(num===21)visible.sort(wordTaskOrder);
   if(num===19)visible.sort((a,b)=>taskNumberOrder.compare(String(a.sourceMeta?.sequence??a.number),String(b.sourceMeta?.sequence??b.number)));
   return visible;
@@ -633,8 +657,10 @@ function renderCardList() {
     return '<section class="task-section word-catalog-level"><h2>'+h(level)+'</h2>'+methods.map(method=>
       '<section class="word-catalog-method"><h3>'+h(method)+'</h3><div class="card-grid">'+levelTasks.filter(task=>wordTaskMethod(task)===method).map(card).join('')+'</div></section>').join('')+'</section>';
   }).join(''):'';
-  const sourceCatalog=informaticsView?['fipi','other'].map(source=>{
+  const sourceCatalog=num===104?[...new Set(shown.map(t=>t.topic))].map(topic=>'<section class="task-section"><h2>'+h(topic)+' <span>'+shown.filter(t=>t.topic===topic).length+'</span></h2><div class="card-grid">'+shown.filter(t=>t.topic===topic).map(card).join('')+'</div></section>').join(''):informaticsView?['fipi','other'].map(source=>{
     const cards=shown.filter(t=>sourceKeys(t).includes(source));if(!cards.length)return '';
+    if(oldOge()){    return '<section class="task-section"><h2>'+(source==='fipi'?'ФИПИ':'Разное')+' <span>'+visible.filter(t=>sourceKeys(t).includes(source)).length+'</span></h2>'+[...new Set(cards.map(t=>t.topic))].map(topic=>'<h3>'+h(topic)+'</h3><div class="card-grid">'+cards.filter(t=>t.topic===topic).map(card).join('')+'</div>').join('')+'</section>';
+    }
     return '<section class="task-section"><h2>'+(source==='fipi'?'ФИПИ':'Разное')+' <span>'+visible.filter(t=>sourceKeys(t).includes(source)).length+'</span></h2><div class="card-grid">'+cards.map(card).join('')+'</div></section>';
   }).join(''):'';
   const markup=storyMenu+(informaticsView?sourceCatalog:num===21?wordCatalog:orderedAcrossTopics?'<div class="card-grid">'+shown.map(card).join('')+'</div>':topics.map(topic=>'<section class="task-section"><h2>'+h(topic)+' <span>'+(sourceSections()?visible:shown).filter(t=>groupOf(t)===topic).length+'</span></h2>'+'<div class="card-grid">'
@@ -978,7 +1004,7 @@ function renderNativeSidebar(){
     panel.dataset.scrollKey=key;
     panel.onscroll=()=>{if(panelVisible())trainerScroll.set(key,panel.scrollTop);};
   }
-  const groupName=t=>num===21?wordTaskLevel(t)+' · '+wordTaskMethod(t):sourceSections()?sourceGroup(t):t.topic;
+  const groupName=t=>num===104?t.topic:window.ogeSelection[num]?sourceGroup(t)+' · '+t.topic:num===21?wordTaskLevel(t)+' · '+wordTaskMethod(t):sourceSections()?sourceGroup(t):t.topic;
   const grouped=[...new Set((num===21?[...tasks].sort(wordTaskOrder):tasks).map(groupName))];
   const seen=new Set(tasks.filter(solvedMark).map(task=>task.id+'|'+task.variant));
   const matching=visibleTrainerTasks();
@@ -996,10 +1022,11 @@ function renderNativeSidebar(){
   panel.hidden=focusView;
   panel.parentNode.classList.toggle('with-sidebar',!panel.hidden);
   if(panel.hidden)return;
-  const markup='<header class="trainer-side-head"><strong>Решено '+tasks.filter(t=>seen.has(t.id+'|'+t.variant)).length+' из '+tasks.length+'</strong><p class="note" role="status">Найдено задач: '+matching.length+'</p></header>'
+  const activePool=tasks.filter(t=>!window.ogeHidden(num,t.id)||activeWork?.items.some(i=>i.taskId===t.id));
+  const markup='<header class="trainer-side-head"><strong>Решено '+activePool.filter(t=>seen.has(t.id+'|'+t.variant)).length+' из '+activePool.length+'</strong><p class="note" role="status">Найдено задач: '+matching.length+'</p></header>'
     +'<div class="trainer-filters"><label>Вариант<select id="trainer-kind"><option value="">Все</option><option value="p" '+(filter.kind==='p'?'selected':'')+'>Прототипы</option><option value="a" '+(filter.kind==='a'?'selected':'')+'>Аналоги</option></select></label>'
     +'<label>Источник<select id="trainer-source">'+sourceOptions(filter.source)+'</select></label>'
-     +((num===6||num===7)?'<div class="actions">'+action('Банк задач','cards')+'</div>':'')+extraFilters('trainer')+'</div>'+statusSwitches(filter,'lesson-status')+(teacher()?'<div class="actions">'+bulkFlagControl()+'</div>':'')+(!matching.length?'<p class="note">Задачи по этим фильтрам не найдены.</p>':'')
+     +extraFilters('trainer')+'</div>'+statusSwitches(filter,'lesson-status')+(teacher()?'<div class="actions">'+bulkFlagControl()+'</div>':'')+(!matching.length?'<p class="note">Задачи по этим фильтрам не найдены.</p>':'')
     +grouped.map((topic,index)=>{
       const entries=menuTasks.filter(t=>groupName(t)===topic);
       if(!entries.length)return '';
@@ -1100,7 +1127,7 @@ function updateNativeBar(){
   top.classList.remove('geometry-compact-bar');
   const w=work();
   if(!w){
-    top.innerHTML='<div class="strip-head"><div class="actions">'+action('На доску','board')+printControl()+action(focusView?'Вернуть меню':'Без меню','focus-view')+nativeToolbar()+reviewControl()+reportShortcut()
+    top.innerHTML='<div class="strip-head"><div class="actions">'+action('На доску','board')+printControl()+action(focusView?'Вернуть меню':'Без меню','focus-view')+nativeToolbar()+reviewControl()+reportShortcut()+([6,7,8].includes(num)?exerciseReturn():'')
       +(teacher()&&api.local&&!lesson?'<div class="actions" id="lesson-homework"></div>':'')+'</div>'
       +'</div>'
       +'<div class="task-strip-tools"><div id="task-meta" class="chips">'+activeTaskTags()+'</div><div id="task-navigation">'+taskNavigation()+'</div></div>'+(num===19?reviewLinks(current||activeCard()):'');
@@ -1117,7 +1144,7 @@ function updateNativeBar(){
     +reviewControl()
     +(w.items.length?reportButton(w):'')
     
-    +action('К списку работ','works')+'</div></div>'+renderWorkSteps(w)
+    +([6,7,8].includes(num)?action('К карточкам','cards')+action('Все номера','home'):'')+action('К списку работ','works')+'</div></div>'+renderWorkSteps(w)
     +'<div class="task-strip-tools"><div id="task-meta" class="chips">'+activeTaskTags()+'</div><div id="task-navigation">'+taskNavigation()+'</div></div>'+(num===19?reviewLinks(current||activeCard()):'');
   mountLessonCardFlags();
 }
@@ -1261,7 +1288,7 @@ window.addEventListener('message',event=>{
 });
 let introFor='',inkTool='pen';
 const storyInk=new Map();
-const storyCards=()=>((workId||teacher()||!practiceStories().some(t=>t.id===current.id))?tasks:practiceStories()).filter(t=>t.topic===current.topic&&t.variant==='original');
+const storyCards=()=>homeOrder(((workId||teacher()||!practiceStories().some(t=>t.id===current.id))?tasks:practiceStories()).filter(t=>t.topic===current.topic&&t.variant==='original'));
 function storyParts(html){
  const box=document.createElement('div');box.innerHTML=html.replace(/(<img\b[^>]*?\s)src=/gi,'$1data-oge-src=');const common=box.querySelector('details');
  const intro=common?.cloneNode(true)||document.createElement('div');intro.querySelector('summary')?.remove();common?.remove();
@@ -1337,8 +1364,15 @@ function showStoryHelp(title,body,penalty,solution=null){
     if(button)button.textContent='Разбор';
   }
   const visual=$('.story-surface .plan')||$('.story-surface .story-assets');
-  const art=visual?.innerHTML.trim()?visual.outerHTML:'';
-  const content=solution
+  const wn=solution&&current.id.startsWith('ШИНЫ-')?Number(current.id.split('-')[1]):0;
+  const gn=solution&&current.id.startsWith('УЧАСТКИ-')?Number(current.id.split('-')[1]):0;if(gn)solution={...solution,steps:gardenSteps(gn)};const routeReview=solution&&current.id.startsWith('travel-')?travelReview(+current.id.split('-')[1],solution):null;if(routeReview)solution={...solution,steps:routeReview.steps};const home=solution&&/^(apartment|stove)-/.test(current.id)?homeReview(current.id):null;if(home)solution={...solution,steps:home.steps};const art=home?home.art:routeReview?routeReview.art:gn&&gn!==5?gardenPlan(gn,true,true):wn?([1,7,8].includes(wn)?wheelTable(wn,true):wheelScheme(wn)):solution&&current.id.startsWith('tariffs-')?tariffDiagram(+current.id.split('-')[1],true):visual?.innerHTML.trim()?visual.outerHTML:'';
+  if(solution&&['paper-7','paper-8','paper-9'].includes(current.id)){
+ const answers={'paper-7':'155,4 или 156,25 см²','paper-8':'1247,4 или 1250 см²','paper-9':'1250 или 1243,2 г'};
+ solution={steps:[...solution.steps.slice(0,2),'Табличные размеры даны в целых миллиметрах, поэтому результаты отличаются. **В тренажёре принимаются оба ответа.** Округление не требуется.'],answer:answers[current.id]};
+ }
+ if(solution&&!home&&!routeReview&&!gn&&!wn&&!/^(paper|tariffs)-/.test(current.id)){const method=storyHintSteps().filter(x=>!solution.steps.some(s=>s.includes(x)));if(method.length)solution={...solution,steps:['**План решения.** '+method.join(' '),...solution.steps]}}
+ if(!home)solution=percentReview(current.id,solution);
+ const content=wn?wheelReview(wn):solution
     ? solution.steps.map(step=>'<p class="explanation-step">'+h(step).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')+'</p>').join('')
       +'<p class="story-answer"><span aria-hidden="true">✓</span> <strong>Ответ</strong> <b>'+h(solution.answer)+'</b></p>'
     : '<div class="explanation-step">'+body+'</div>';
@@ -1347,7 +1381,7 @@ function showStoryHelp(title,body,penalty,solution=null){
   const videoLink=video?'<p><a class="quiet story-video" href="'+h(video)+'" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">🎬</span> Видеоразбор</a></p>':'';
   dialog(title,'<div class="story-explanation">'+(art?'<div class="help-figure">'+art+'</div>':'')
     +'<section><div class="full-solution"><span class="story-help-icon" aria-hidden="true">'+indicator+'</span>'+content+'</div>'+videoLink
-    +(penalty&&storyHomework()?'<p class="note">Задание на отработку добавлено в ДЗ.</p>':'')+'</section></div>','reading-dialog');
+    +(penalty&&storyHomework()?'<p class="note">Задание на отработку добавлено в ДЗ.</p>':'')+'</section></div>','reading-dialog');if(wn)Promise.resolve(typeset.queue).then(wheelColors);
 }
 function apartmentAnswerVerified(answer){
  return answer.ok&&!answer.withTeacher&&String(answer.answer).replace(/\s/g,'')==='62471';
@@ -1358,6 +1392,397 @@ function verifiedStoryMapping(id){
     : [record.practice?.[id]];
   return attempts.some(item=>item?.answers?.some(answer=>id==='apartment-1'?apartmentAnswerVerified(answer):answer.ok));
 }
+function lessonOrder(list){
+ const groups={'ШИНЫ':[1,8,3,4,2,5,6,7],tariffs:[8,9,2,1,5,4,6,7,3,15,10,11,12,13,14],paper:[1,3,2,4,16,5,6,8,7,9,15,13,14,10,17,11,12]};
+ const out=list.slice();
+ for(const [prefix,order] of Object.entries(groups)){
+ const ids=order.map(x=>prefix+'-'+x),items=list.filter(t=>ids.includes(t.id)).sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id));
+ let k=0;list.forEach((t,i)=>{if(ids.includes(t.id))out[i]=items[k++]})
+ }
+ return out
+}
+function wheelTable(n,sol){
+ const service=n===7;
+ const cells=service?[['Расходы','Сервис А','Сервис Б'],['Дорога',270,450],['Снятие',57,52],['Замена шины',235,205],['Балансировка',215,195],['Установка',57,52]]:
+ n===1?[['B, мм',14,15,16,17],[175,'175/70','175/65','—','—'],[185,'185/70','185/60','185/55','—'],[195,'195/65','195/60','195/50;195/55','195/45'],[205,'205/60','205/55','205/50','205/45'],[215,'—','—','215/45','215/40']]:
+ [['B, мм',17,18,19,20],[245,'245/70','—','—','—'],[255,'255/70','255/65','—','—'],[265,'265/65','265/60;265/65','—','—'],[275,'275/65','275/60','275/55','275/50'],[285,'—','285/60','285/55','285/50']];
+ const col=n===1?3:1,win=n===1?2:4,miss=n===1?1:5;
+ function cell(x,i,j){
+ let val=String(x),color='';
+ if(/[а-яА-Я—]/.test(val))val='\\text{'+val+'}';
+ if(val.includes(';'))val='\\begin{array}{c}'+val.replace(';','\\\\')+'\\end{array}';
+ if(sol){
+ if(service)color=i===1?'#9c460d':j===2?'#007657':j===1?'#174db2':'';
+ else if(i===win&&(j===col||!j))color='#007657';
+ else if(j===col&&i===miss)color='#c03631';
+ else if(j===col)color='#174db2';
+ }
+ if((!i||!j||color)&&!val.includes('text'))val='\\mathbf{'+val+'}';
+ return val
+ }
+ const tex='\\begin{array}{|'+'c|'.repeat(cells[0].length)+'}\\hline '+cells.map((row,i)=>row.map((x,j)=>cell(x,i,j)).join('&')).join('\\\\\\hline ')+'\\\\\\hline\\end{array}';
+ const title=service?'Стоимость в рублях':'Диаметр диска в дюймах';
+ return '<div class="wheelData" data-wheel="'+n+'"><h3>'+title+'</h3><div class="wheelArray">\\('+tex+'\\)</div><p>'+(service?'Дорога — за всю поездку. Снятие, замена шины, балансировка и установка — за одно колесо.':'Слева — ширина шины в миллиметрах. Прочерк означает, что размер не разрешён.')+'</p>'+(sol?service?'<div class="wheelCost"><span>А · 2 526 ₽</span><b>Б · 2 466 ₽</b></div>':'<div class="wheelCost"><span>Диск '+cells[0][col]+'″</span><del>'+cells[miss][0]+' мм</del><b>'+cells[win][0]+' мм ✓</b></div>':'')+'</div>'
+}
+const wheels={2:[[175,65,15],[205,55,15]],3:[[165,70,14]],4:[[185,60,15]],5:[[185,60,15],[205,45,17]],6:[[185,60,15],[205,45,17]]};
+function wheelMark([b,p,d]){
+ return '<div class="wheelMark"><div><b>'+b+'</b> / <b>'+p+'</b> R<b>'+d+'</b></div><small><b>'+b+' мм</b> — ширина B<br><b>'+p+' %</b> от ширины — высота H (p = '+p+')<br><b>'+d+'″</b> — диаметр диска в дюймах (n = '+d+')</small></div>'
+}
+function wheelScheme(n){
+ let labels={2:'Радиус колеса',3:'Высота боковины',4:'Диаметр колеса',5:'Сравнение диаметров',6:'Путь за один оборот'};
+ return '<div class="wheelScheme"><h3>'+labels[n]+'</h3><svg viewBox="0 0 470 325" role="img" aria-label="Диск и две боковины. Высота боковины H, диаметр диска d, диаметр колеса D"><circle cx="187" cy="155" r="132" fill="#dce9ff" stroke="#174db2" stroke-width="3"/><circle cx="187" cy="155" r="86" fill="#ffeed9" stroke="#b2520c" stroke-width="3"/><circle cx="187" cy="155" r="7" fill="#193147"/><path d="M187 23V287" stroke="#62748a" stroke-dasharray="5 4"/><path d="M187 23H380M187 69H320M187 241H320M187 287H380" stroke="#516781" stroke-dasharray="5 4" fill="none"/><g stroke-width="4"><path d="M319 23V69M319 241V287" stroke="#174db2"/><path d="M319 69V241" stroke="#b2520c"/><path d="M380 23V287M372 23H388M372 287H388" stroke="#007657"/><path d="M187 155H55M55 149V161" stroke="#5b35ae"/></g><g font-size="21" font-weight="700"><text x="88" y="144" fill="#5b35ae">r</text><text x="211" y="163" fill="#9c460d">диск</text><text x="329" y="54" fill="#174db2">H</text><text x="329" y="272" fill="#174db2">H</text><text x="329" y="163" fill="#9c460d">d</text><text x="390" y="163" fill="#007657">D</text><text x="185" y="315" text-anchor="middle" fill="#007657">'+({2:'r = d/2 + H',3:'H = B · p / 100',6:'L = πD'}[n]||'D = d + 2H')+'</text></g></svg><p>Схема без масштаба. Буква R в маркировке обозначает радиальную конструкцию шины.</p></div>'
+}
+function wheelReview(n){
+ const F=t=>'<div class="wheelEq">\\('+t+'\\)</div>',P=t=>'<p>'+t+'</p>',title=t=>'<h3>'+t+'</h3>',fmt=x=>String(+x.toFixed(4)).replace('.','{,}');
+ const mark=i=>wheelMark(wheels[n][i]);
+ const height=([b,p])=>F('H='+b+'\\cdot '+p+':100='+fmt(b*p/100)+'\\text{ мм}');
+ function diameter(i){
+ const t=wheels[n][i],b=t[0],p=t[1],d=t[2],h=b*p/100;
+ return mark(i)+P('У колеса по одной боковине с каждой стороны диска. Складываем диаметр диска и две высоты боковины.')+F('D=d+2H')+P('В одном дюйме 25,4 мм. Переводим диаметр диска в миллиметры.')+F('d=n\\cdot25{,}4='+d+'\\cdot25{,}4='+fmt(d*25.4)+'\\text{ мм}')+F('H=B\\cdot p:100')+height(t)+F('D='+fmt(d*25.4)+'+2\\cdot '+fmt(h)+'='+fmt(d*25.4+2*h)+'\\text{ мм}')
+ }
+ let content='';
+ if(n===1||n===8){
+ const first=n===1;
+ content=title('Выбираем столбец '+(first?'16':'17')+'″')+P(first?'Нужна наименьшая ширина. Идём по столбцу сверху вниз. В строке 175 мм стоит прочерк. Следующая строка, 185 мм, разрешена.':'Нужна наибольшая ширина. Идём снизу вверх. Для 285 мм стоит прочерк. Первая разрешённая строка — 275 мм.')+wheelMark(first?[185,55,16]:[275,65,17])+P('В ответ записываем первое число маркировки — ширину в миллиметрах.');
+ }else if(n===7){
+ content=title('Из чего складывается цена')+P('Один раз оплачиваем дорогу. Для каждого из четырёх колёс оплачиваем снятие, замену шины, балансировку и установку. Сначала сложим эти четыре цены для одного колеса, затем умножим сумму на 4 и прибавим дорогу.')+F('S=\\text{дорога}+4\\cdot\\text{работа за одно колесо}')+title('Автосервис А')+F('57+235+215+57=564\\text{ ₽}')+F('270+4\\cdot564=2526\\text{ ₽}')+title('Автосервис Б')+F('52+205+195+52=504\\text{ ₽}')+F('450+4\\cdot504=2466\\text{ ₽}')+P('В сервисе Б дорога дороже, но работы для четырёх колёс дешевле. Итоговая экономия — 60 рублей. Записываем стоимость, а не экономию.');
+ }else if(n===2){
+ content=title('Сравним радиусы')+mark(0)+mark(1)+P('От центра до края колеса проходим половину диска и одну боковину. Радиус колеса обозначим r.')+F('r=\\frac d2+H,\\qquad H=\\frac{B\\cdot p}{100}')+P('У обеих шин после R стоит 15. Значит, диаметр обоих дисков одинаков и равен 15 дюймам.')+F('d=15\\cdot25{,}4=381\\text{ мм}')+P('При вычитании одинаковые половины диаметра взаимно уничтожаются.')+F('r_1-r_2=(d/2+H_1)-(d/2+H_2)')+F('r_1-r_2=H_1-H_2')+title('175/65 R15 · первая боковина')+height(wheels[2][0])+title('205/55 R15 · вторая боковина')+height(wheels[2][1])+F('113{,}75-112{,}75=1\\text{ мм}');
+ }else if(n===3){
+ content=mark(0)+P('Высота H составляет p процентов от ширины B. За 100 % принимаем всю ширину шины. Размер диска здесь не нужен.')+P(wheels[3][0][0]+' мм — 100 %')+P('H мм — '+wheels[3][0][1]+' %')+F('\\frac{B}{H}=\\frac{100}{p}')+F('H=B\\cdot\\frac{p}{100}')+height(wheels[3][0]);
+ }else{
+ content=title('Заводское колесо')+diameter(0);
+ if(n!==4)content+=title('Колесо после замены')+P('Диски разные — 15 и 17 дюймов. Их диаметры нельзя сократить.')+diameter(1)+title('Прирост диаметра')+F('\\Delta D=D_2-D_1')+F('\\Delta D=616{,}3-603=13{,}3\\text{ мм}');
+ if(n===6)content+=title('Что принимаем за 100 %')+P('Сравниваем с заводским колесом. За 100 % принимаем его путь за один оборот. Это длина окружности L.')+F('L=\\pi D,\\qquad \\Delta L=\\pi\\Delta D')+P('Длина окружности и её прирост содержат один множитель π. Он сокращается, поэтому процент роста равен проценту роста диаметра.')+title('Составляем пропорцию')+F('\\begin{array}{rcl}603\\text{ мм}&\\longleftrightarrow&100\\%\\\\13{,}3\\text{ мм}&\\longleftrightarrow&x\\%\\end{array}')+F('\\frac{603}{13{,}3}=\\frac{100}{x}')+title('Решаем')+F('603x=13{,}3\\cdot100')+F('x=\\frac{13{,}3\\cdot100}{603}\\approx 2{,}2056')+P('Округляем до десятых. Пробег за один оборот увеличится на 2,2 %.');
+ }
+ const answer=['','185 мм','1 мм','115,5 мм','603 мм','13,3 мм','2,2 %','2466 ₽','275 мм'][n];
+ return '<section class="wheelSteps">'+content+'<p class="story-answer">✓ Ответ <b>'+answer+'</b></p></section>'
+}
+function wheelColors(){
+ const box=document.querySelector('#dialog .wheelData');if(!box)return;
+ const n=+box.dataset.wheel,table=box.querySelector('[data-mml-node=mtable]');if(!table)return;
+ const rows=[...table.querySelectorAll('[data-mml-node=mtr]')].filter(e=>e.closest('[data-mml-node=mtable]')===table);
+ const j0=n===1?3:1,good=n===1?2:4,bad=n===1?1:5;
+ rows.forEach((r,i)=>[...r.querySelectorAll('[data-mml-node=mtd]')].filter(x=>x.closest('[data-mml-node=mtr]')===r).forEach((cell,j)=>{
+ const color=n===7?(i===1?'#9c460d':j===2?'#007657':j===1?'#174db2':''):i===good&&(j===j0||!j)?'#007657':j===j0&&i===bad?'#c03631':j===j0?'#174db2':'';
+ if(color){cell.style.color=color;cell.setAttribute('fill',color);cell.setAttribute('stroke',color);cell.classList.add('wheelColor')}
+ }))
+}
+
+function tariffNumbers(box){
+ const walk=document.createTreeWalker(box,NodeFilter.SHOW_TEXT),nodes=[];
+ while(walk.nextNode())if(/\d/.test(walk.currentNode.data)&&!walk.currentNode.parentElement.closest('svg,strong,b,script,style'))nodes.push(walk.currentNode);
+ for(const node of nodes){const parts=node.data.split(/(\d+(?:[.,]\d+)?%?)/g);node.replaceWith(...parts.map((t,i)=>i%2?Object.assign(document.createElement('strong'),{textContent:t}):t))}
+}
+function tariffDiagram(n,show){
+ const M=[175,275,150,350,300,325,375,325,200,200,325,350],G=[2.5,3.5,2,4,2.75,3,1,1.5,2.75,3.25,3.75,2.25],names='Янв Фев Мар Апр Май Июн Июл Авг Сен Окт Ноя Дек'.split(' ');
+ const fmt=x=>String(x).replace('.',','),blue='#1557b0',purple='#892a97',green='#007557',orange='#be4809';
+ const money={11:[['2019 год',350],['2020 год',490]],12:[['До повышения',200],['После повышения',350]],13:[['До скидки',500],['После скидки',350]],14:[['Старый за год',5580],['Новый за год',5940]],15:[['Тариф «0»',1050],['Тариф «200»',804],['Тариф «700»',672]]}[n];
+ const bars=()=>'<div class="tarBars"><b>'+({11:'Рост на 140 ₽',12:'100 % → 175 %',13:'100 % → 70 %',14:'Расходы за 12 месяцев',15:'Стоимость 700 МБ'}[n])+'</b>'+money.map(([title,r],i)=>'<div>'+title+' <strong>'+r+' ₽</strong><i style="width:'+100*r/Math.max(...money.map(p=>p[1]))+'%;background:'+(n>=14?r===Math.min(...money.map(p=>p[1]))?green:'#697d98':i?purple:blue)+'"></i></div>').join('')+'</div>';
+ if(show&&money&&n!==14)return bars();
+ const x=i=>75+i*40,y=v=>310-.62*v,months=M.map((_,i)=>i);
+ let labels=[],marks='',shades='',guide='';
+ function level(val,c,side){
+  const py=y(val),pos=side===1?541:2;
+  guide+='<line x1="41" x2="539" y1="'+py+'" y2="'+py+'" stroke="'+c+'" stroke-width="2.4" opacity=".82"/>';
+  if(side!==2)guide+='<rect x="'+pos+'" y="'+(py-9)+'" width="37" height="18" rx="4" fill="'+c+'"/><text x="'+(pos+18.5)+'" y="'+(py+4.5)+'" fill="white" text-anchor="middle" font-size="12" font-weight="bold">'+fmt(side?val/100:val)+'</text>'
+ }
+ function mark(i,c,kind){
+ const px=x(i),pm=y(M[i]),pg=y(G[i]*100);
+ shades+='<rect x="'+(px-14)+'" y="40" width="28" height="270" rx="5" fill="'+c+'" opacity=".105"/>';
+ marks+='<rect x="'+(px-14)+'" y="316" width="28" height="20" rx="5" fill="'+c+'"/><text x="'+px+'" y="331" font-size="14" font-weight="bold" text-anchor="middle" fill="white">'+(i+1)+'</text>';
+ for(const py of kind===0?[pm]:kind===1?[pg]:[pm,pg])marks+='<path d="M'+px+' '+py+' V310" stroke="'+c+'" stroke-width="1.8" stroke-dasharray="4 3"/><circle cx="'+px+'" cy="'+py+'" r="5" fill="white" stroke="'+c+'" stroke-width="3"/>';
+ labels.push('<span style="border-color:'+c+';color:'+c+'">'+(i+1)+' · '+names[i]+' — '+(kind===0?M[i]+' мин':kind===1?fmt(G[i])+' ГБ':M[i]+' мин / '+fmt(G[i])+' ГБ')+'</span>')
+ }
+ if(show){
+ if([1,2,8,9,10].includes(n)){
+ const side=[1,9,10].includes(n)?1:0;
+ ({1:[6,5,9,7],2:[0,4,1,2],8:[2],9:[6],10:[0,1]})[n].forEach((i,j)=>{const c=[blue,purple,green,orange][j];level(side?G[i]*100:M[i],c,side);mark(i,c,side)})
+ }else{
+ level(300,orange,n===5?1:2);
+ if(n===14)level(350,blue,2);
+ if(n===3){level(325,blue,0);level(150,purple,1)}
+ months.filter(i=>n===3?i===7:n===5?G[i]>3:n===6?M[i]>300&&G[i]>3:n===14?M[i]>300||G[i]>3:M[i]<=300&&G[i]<=3).forEach(i=>mark(i,n===14&&(M[i]>350||G[i]>3.5)?blue:green,n===5?1:2));
+ labels.unshift('<span style="color:'+orange+';border-color:'+orange+'">Лимит · '+(n===5?'3 ГБ':'300 мин / 3 ГБ')+'</span>');
+ if(n===14)labels.unshift('<span style="color:'+blue+';border-color:'+blue+'">Новый · 350 мин / 3,5 ГБ</span>')
+ }}
+ const graph="<svg xmlns=\"http://www.w3.org/2000/svg\" class=\"tarPlot\" role=\"img\" aria-label=\"Расход минут и интернет-трафика с января по декабрь\" viewBox=\"0 0 580 354\"><rect width=\"100%\" height=\"100%\" fill=\"white\"/><text x=\"81\" y=\"22\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"15\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Минуты</text><text x=\"511\" y=\"22\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"15\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Гигабайты</text><path d=\"M52 33h58\" fill=\"none\" stroke=\"#183745\" stroke-width=\"2\" /><path d=\"M463 33h85\" fill=\"none\" stroke=\"#173340\" stroke-width=\"2\" stroke-dasharray=\"3 4\"/><path d=\"M55 310.0H535\" fill=\"none\" stroke=\"#98a9af\" stroke-width=\"1.4\" /><text x=\"32\" y=\"314.0\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"12\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">0</text><text x=\"554\" y=\"314.0\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"12\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">0</text><path d=\"M55 294.5H535\" fill=\"none\" stroke=\"#98a9af\" stroke-width=\"0.8\" /><path d=\"M55 279.0H535\" fill=\"none\" stroke=\"#98a9af\" stroke-width=\"1.4\" /><text x=\"32\" y=\"283.0\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"12\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">50</text><text x=\"554\" y=\"283.0\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"12\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">0,5</text><path d=\"M55 263.5H535\" fill=\"none\" stroke=\"#98a9af\" stroke-width=\"0.8\" /><path d=\"M55 248.0H535\" fill=\"none\" stroke=\"#98a9af\" stroke-width=\"1.4\" /><text x=\"32\" y=\"252.0\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"12\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">100</text><text x=\"554\" y=\"252.0\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"12\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">1</text><path d=\"M55 232.5H535\" fill=\"none\" stroke=\"#98a9af\" stroke-width=\"0.8\" /><path d=\"M55 217.0H535\" fill=\"none\" stroke=\"#98a9af\" stroke-width=\"1.4\" /><text x=\"32\" y=\"221.0\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"12\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">150</text><text x=\"554\" y=\"221.0\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"12\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">1,5</text><path d=\"M55 201.5H535\" fill=\"none\" stroke=\"#98a9af\" stroke-width=\"0.8\" /><path d=\"M55 186.0H535\" fill=\"none\" stroke=\"#98a9af\" stroke-width=\"1.4\" /><text x=\"32\" y=\"190.0\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"12\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">200</text><text x=\"554\" y=\"190.0\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"12\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">2</text><path d=\"M55 170.5H535\" fill=\"none\" stroke=\"#98a9af\" stroke-width=\"0.8\" /><path d=\"M55 155.0H535\" fill=\"none\" stroke=\"#98a9af\" stroke-width=\"1.4\" /><text x=\"32\" y=\"159.0\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"12\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">250</text><text x=\"554\" y=\"159.0\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"12\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">2,5</text><path d=\"M55 139.5H535\" fill=\"none\" stroke=\"#98a9af\" stroke-width=\"0.8\" /><path d=\"M55 124.0H535\" fill=\"none\" stroke=\"#98a9af\" stroke-width=\"1.4\" /><text x=\"32\" y=\"128.0\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"12\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">300</text><text x=\"554\" y=\"128.0\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"12\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">3</text><path d=\"M55 108.5H535\" fill=\"none\" stroke=\"#98a9af\" stroke-width=\"0.8\" /><path d=\"M55 93.0H535\" fill=\"none\" stroke=\"#98a9af\" stroke-width=\"1.4\" /><text x=\"32\" y=\"97.0\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"12\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">350</text><text x=\"554\" y=\"97.0\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"12\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">3,5</text><path d=\"M55 77.5H535\" fill=\"none\" stroke=\"#98a9af\" stroke-width=\"0.8\" /><path d=\"M55 62.0H535\" fill=\"none\" stroke=\"#98a9af\" stroke-width=\"1.4\" /><text x=\"32\" y=\"66.0\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"12\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">400</text><text x=\"554\" y=\"66.0\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"12\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">4</text><path d=\"M75 62V310\" fill=\"none\" stroke=\"#acb9bf\" stroke-width=\"1\" /><text x=\"75\" y=\"331\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"13\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">1</text><path d=\"M115 62V310\" fill=\"none\" stroke=\"#acb9bf\" stroke-width=\"1\" /><text x=\"115\" y=\"331\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"13\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">2</text><path d=\"M155 62V310\" fill=\"none\" stroke=\"#acb9bf\" stroke-width=\"1\" /><text x=\"155\" y=\"331\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"13\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">3</text><path d=\"M195 62V310\" fill=\"none\" stroke=\"#acb9bf\" stroke-width=\"1\" /><text x=\"195\" y=\"331\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"13\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">4</text><path d=\"M235 62V310\" fill=\"none\" stroke=\"#acb9bf\" stroke-width=\"1\" /><text x=\"235\" y=\"331\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"13\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">5</text><path d=\"M275 62V310\" fill=\"none\" stroke=\"#acb9bf\" stroke-width=\"1\" /><text x=\"275\" y=\"331\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"13\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">6</text><path d=\"M315 62V310\" fill=\"none\" stroke=\"#acb9bf\" stroke-width=\"1\" /><text x=\"315\" y=\"331\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"13\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">7</text><path d=\"M355 62V310\" fill=\"none\" stroke=\"#acb9bf\" stroke-width=\"1\" /><text x=\"355\" y=\"331\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"13\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">8</text><path d=\"M395 62V310\" fill=\"none\" stroke=\"#acb9bf\" stroke-width=\"1\" /><text x=\"395\" y=\"331\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"13\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">9</text><path d=\"M435 62V310\" fill=\"none\" stroke=\"#acb9bf\" stroke-width=\"1\" /><text x=\"435\" y=\"331\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"13\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">10</text><path d=\"M475 62V310\" fill=\"none\" stroke=\"#acb9bf\" stroke-width=\"1\" /><text x=\"475\" y=\"331\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"13\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">11</text><path d=\"M515 62V310\" fill=\"none\" stroke=\"#acb9bf\" stroke-width=\"1\" /><text x=\"515\" y=\"331\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"13\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">12</text><path d=\"M75 201.5 L115 139.5 L155 217.0 L195 93.0 L235 124.0 L275 108.5 L315 77.5 L355 108.5 L395 186.0 L435 186.0 L475 108.5 L515 93.0\" fill=\"none\" stroke=\"#173340\" stroke-width=\"2\" /><circle cx=\"75\" cy=\"201.5\" r=\"2.7\" fill=\"#173340\"/><circle cx=\"115\" cy=\"139.5\" r=\"2.7\" fill=\"#173340\"/><circle cx=\"155\" cy=\"217.0\" r=\"2.7\" fill=\"#173340\"/><circle cx=\"195\" cy=\"93.0\" r=\"2.7\" fill=\"#173340\"/><circle cx=\"235\" cy=\"124.0\" r=\"2.7\" fill=\"#173340\"/><circle cx=\"275\" cy=\"108.5\" r=\"2.7\" fill=\"#173340\"/><circle cx=\"315\" cy=\"77.5\" r=\"2.7\" fill=\"#173340\"/><circle cx=\"355\" cy=\"108.5\" r=\"2.7\" fill=\"#173340\"/><circle cx=\"395\" cy=\"186.0\" r=\"2.7\" fill=\"#173340\"/><circle cx=\"435\" cy=\"186.0\" r=\"2.7\" fill=\"#173340\"/><circle cx=\"475\" cy=\"108.5\" r=\"2.7\" fill=\"#173340\"/><circle cx=\"515\" cy=\"93.0\" r=\"2.7\" fill=\"#173340\"/><path d=\"M75 155.0 L115 93.0 L155 186.0 L195 62.0 L235 139.5 L275 124.0 L315 248.0 L355 217.0 L395 139.5 L435 108.5 L475 77.5 L515 170.5\" fill=\"none\" stroke=\"#173340\" stroke-width=\"2\" stroke-dasharray=\"3 4\"/><circle cx=\"75\" cy=\"155.0\" r=\"2.7\" fill=\"#173340\"/><circle cx=\"115\" cy=\"93.0\" r=\"2.7\" fill=\"#173340\"/><circle cx=\"155\" cy=\"186.0\" r=\"2.7\" fill=\"#173340\"/><circle cx=\"195\" cy=\"62.0\" r=\"2.7\" fill=\"#173340\"/><circle cx=\"235\" cy=\"139.5\" r=\"2.7\" fill=\"#173340\"/><circle cx=\"275\" cy=\"124.0\" r=\"2.7\" fill=\"#173340\"/><circle cx=\"315\" cy=\"248.0\" r=\"2.7\" fill=\"#173340\"/><circle cx=\"355\" cy=\"217.0\" r=\"2.7\" fill=\"#173340\"/><circle cx=\"395\" cy=\"139.5\" r=\"2.7\" fill=\"#173340\"/><circle cx=\"435\" cy=\"108.5\" r=\"2.7\" fill=\"#173340\"/><circle cx=\"475\" cy=\"77.5\" r=\"2.7\" fill=\"#173340\"/><circle cx=\"515\" cy=\"170.5\" r=\"2.7\" fill=\"#173340\"/><text x=\"293\" y=\"349\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"12\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Месяц</text></svg>".replace('</svg>',()=>shades+guide+marks+'</svg>');
+ return '<div class="tarGraph">'+graph+'<div class="tarKey">━━ Минуты · левая шкала &nbsp; ┄┄ Интернет · правая шкала</div>'+(show?'<div class="tarList">'+labels.join('')+'</div>'+(n===14?bars():''):'')+'</div>'
+}
+
+
+function gardenPlan(n,solve,known){
+ const other=n===8||n===9;
+ let raw=["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"800\" height=\"580\" viewBox=\"0 0 800 580\"><rect width=\"100%\" height=\"100%\" fill=\"white\"/><path d=\"M20 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M60 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M100 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M140 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M180 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M220 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M260 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M300 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M340 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M380 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M420 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M460 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M500 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M540 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M580 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M620 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M660 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M700 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M740 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M780 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 20h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 60h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 100h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 140h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 180h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 220h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 260h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 300h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 340h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 380h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 420h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 460h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 500h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 540h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 580h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><defs><pattern id=\"tiles\" width=\"20\" height=\"20\" patternUnits=\"userSpaceOnUse\"><rect width=\"20\" height=\"20\" fill=\"#71828a\" stroke=\"#ddd\"/></pattern></defs><rect x=\"580\" y=\"180\" width=\"80\" height=\"200\" fill=\"url(#tiles)\" stroke=\"none\" stroke-width=\"1\"/><rect x=\"140\" y=\"340\" width=\"440\" height=\"20\" fill=\"url(#tiles)\" stroke=\"none\" stroke-width=\"1\"/><rect x=\"140\" y=\"360\" width=\"20\" height=\"20\" fill=\"url(#tiles)\" stroke=\"none\" stroke-width=\"1\"/><rect x=\"320\" y=\"300\" width=\"20\" height=\"40\" fill=\"url(#tiles)\" stroke=\"none\" stroke-width=\"1\"/><path d=\"M660 260V100H60V500H660V340l40 -22 M660 260l40 22\" fill=\"none\" stroke=\"#183745\" stroke-width=\"2\" /><path d=\"M260 100V340H60\" fill=\"none\" stroke=\"#354c57\" stroke-width=\"2\" stroke-dasharray=\"6 3\"/><text x=\"215\" y=\"266\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"15\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Огород</text><text x=\"294\" y=\"399\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"30\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">♣</text><text x=\"254\" y=\"462\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"30\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">♣</text><text x=\"407\" y=\"449\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"30\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">♣</text><path d=\"M540 100h120v80H540Z\" fill=\"#b4c1c6\" stroke=\"#213e4a\" stroke-width=\"3\" fill-opacity=\".65\"/><path d=\"M500 380h160v120H500Z\" fill=\"#b4c1c6\" stroke=\"#213e4a\" stroke-width=\"3\" fill-opacity=\".65\"/><path d=\"M60 380h120v120H60Z\" fill=\"#b4c1c6\" stroke=\"#213e4a\" stroke-width=\"3\" fill-opacity=\".65\"/><path d=\"M100 140h120v40H100Z\" fill=\"#b4c1c6\" stroke=\"#213e4a\" stroke-width=\"3\" fill-opacity=\".65\"/><path d=\"M300 140H500V260H380V300H300Z\" fill=\"#b4c1c6\" stroke=\"#213e4a\" stroke-width=\"3\" fill-opacity=\".65\"/><text x=\"405\" y=\"552\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"19\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">1 клетка = 2 м     ·     тёмная сетка — плитка</text><text x=\"700\" y=\"308\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"15\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Ворота</text><circle cx=\"600\" cy=\"140\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"600\" y=\"145\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">1</text><circle cx=\"580\" cy=\"440\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"580\" y=\"445\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">2</text><circle cx=\"332\" cy=\"440\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"332\" y=\"445\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">3</text><circle cx=\"120\" cy=\"440\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"120\" y=\"445\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">4</text><circle cx=\"160\" cy=\"160\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"160\" y=\"165\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">5</text><circle cx=\"140\" cy=\"260\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"140\" y=\"265\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">6</text><circle cx=\"400\" cy=\"200\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"400\" y=\"205\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">7</text></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"800\" height=\"580\" viewBox=\"0 0 800 580\"><rect width=\"100%\" height=\"100%\" fill=\"white\"/><path d=\"M20 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M60 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M100 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M140 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M180 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M220 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M260 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M300 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M340 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M380 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M420 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M460 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M500 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M540 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M580 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M620 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M660 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M700 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M740 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M780 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 20h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 60h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 100h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 140h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 180h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 220h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 260h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 300h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 340h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 380h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 420h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 460h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 500h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 540h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 580h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><defs><pattern id=\"tiles\" width=\"20\" height=\"20\" patternUnits=\"userSpaceOnUse\"><rect width=\"20\" height=\"20\" fill=\"#71828a\" stroke=\"#ddd\"/></pattern></defs><rect x=\"580\" y=\"180\" width=\"80\" height=\"200\" fill=\"url(#tiles)\" stroke=\"none\" stroke-width=\"1\"/><rect x=\"140\" y=\"340\" width=\"440\" height=\"20\" fill=\"url(#tiles)\" stroke=\"none\" stroke-width=\"1\"/><rect x=\"140\" y=\"360\" width=\"20\" height=\"20\" fill=\"url(#tiles)\" stroke=\"none\" stroke-width=\"1\"/><rect x=\"320\" y=\"300\" width=\"20\" height=\"40\" fill=\"url(#tiles)\" stroke=\"none\" stroke-width=\"1\"/><path d=\"M660 260V100H60V500H660V340l40 -22 M660 260l40 22\" fill=\"none\" stroke=\"#183745\" stroke-width=\"2\" /><path d=\"M260 100V340H60\" fill=\"none\" stroke=\"#354c57\" stroke-width=\"2\" stroke-dasharray=\"6 3\"/><text x=\"215\" y=\"266\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"15\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Огород</text><text x=\"294\" y=\"399\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"30\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">♣</text><text x=\"254\" y=\"462\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"30\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">♣</text><text x=\"407\" y=\"449\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"30\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">♣</text><path d=\"M540 100h120v80H540Z\" fill=\"#b4c1c6\" stroke=\"#213e4a\" stroke-width=\"3\" fill-opacity=\".65\"/><path d=\"M500 380h160v120H500Z\" fill=\"#b4c1c6\" stroke=\"#213e4a\" stroke-width=\"3\" fill-opacity=\".65\"/><path d=\"M60 380h120v120H60Z\" fill=\"#b4c1c6\" stroke=\"#213e4a\" stroke-width=\"3\" fill-opacity=\".65\"/><path d=\"M100 140h120v40H100Z\" fill=\"#b4c1c6\" stroke=\"#213e4a\" stroke-width=\"3\" fill-opacity=\".65\"/><path d=\"M300 140H500V260H380V300H300Z\" fill=\"#b4c1c6\" stroke=\"#213e4a\" stroke-width=\"3\" fill-opacity=\".65\"/><text x=\"405\" y=\"552\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"19\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">1 клетка = 2 м     ·     тёмная сетка — плитка</text><text x=\"700\" y=\"308\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"15\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Ворота</text><circle cx=\"600\" cy=\"140\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"600\" y=\"145\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">1</text><text x=\"600\" y=\"166\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"11\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Сарай</text><circle cx=\"580\" cy=\"440\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"580\" y=\"445\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">2</text><text x=\"580\" y=\"466\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"11\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Гараж</text><circle cx=\"332\" cy=\"440\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"332\" y=\"445\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">3</text><text x=\"332\" y=\"466\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"11\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Яблони</text><circle cx=\"120\" cy=\"440\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"120\" y=\"445\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">4</text><text x=\"120\" y=\"466\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"11\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Баня</text><circle cx=\"160\" cy=\"160\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"160\" y=\"165\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">5</text><text x=\"160\" y=\"186\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"11\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Теплица</text><circle cx=\"140\" cy=\"260\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"140\" y=\"265\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">6</text><text x=\"140\" y=\"286\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"11\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Огород</text><circle cx=\"400\" cy=\"200\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"400\" y=\"205\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">7</text><text x=\"400\" y=\"226\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"11\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Жилой дом</text></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"800\" height=\"580\" viewBox=\"0 0 800 580\"><rect width=\"100%\" height=\"100%\" fill=\"white\"/><path d=\"M20 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M60 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M100 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M140 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M180 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M220 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M260 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M300 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M340 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M380 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M420 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M460 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M500 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M540 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M580 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M620 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M660 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M700 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M740 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M780 20v560\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 20h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 60h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 100h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 140h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 180h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 220h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 260h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 300h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 340h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 380h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 420h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 460h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 500h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 540h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 580h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><defs><pattern id=\"tiles\" width=\"20\" height=\"20\" patternUnits=\"userSpaceOnUse\"><rect width=\"20\" height=\"20\" fill=\"#71828a\" stroke=\"#ddd\"/></pattern></defs><rect x=\"140\" y=\"180\" width=\"360\" height=\"20\" fill=\"url(#tiles)\" stroke=\"none\" stroke-width=\"1\"/><rect x=\"140\" y=\"200\" width=\"20\" height=\"140\" fill=\"url(#tiles)\" stroke=\"none\" stroke-width=\"1\"/><rect x=\"280\" y=\"200\" width=\"20\" height=\"140\" fill=\"url(#tiles)\" stroke=\"none\" stroke-width=\"1\"/><rect x=\"480\" y=\"200\" width=\"20\" height=\"160\" fill=\"url(#tiles)\" stroke=\"none\" stroke-width=\"1\"/><rect x=\"140\" y=\"340\" width=\"200\" height=\"80\" fill=\"url(#tiles)\" stroke=\"none\" stroke-width=\"1\"/><rect x=\"340\" y=\"360\" width=\"220\" height=\"20\" fill=\"url(#tiles)\" stroke=\"none\" stroke-width=\"1\"/><rect x=\"560\" y=\"340\" width=\"80\" height=\"80\" fill=\"url(#tiles)\" stroke=\"none\" stroke-width=\"1\"/><path d=\"M140 340V100H740V500H140V420l-40 -22 M140 340l-40 22\" fill=\"none\" stroke=\"#183745\" stroke-width=\"2\" /><path d=\"M340 220H460V340H380V300H340Z\" fill=\"none\" stroke=\"#183745\" stroke-width=\"2\" /><text x=\"365\" y=\"270\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"24\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">✿</text><text x=\"339\" y=\"148\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"30\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">▲</text><text x=\"470\" y=\"148\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"30\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">▲</text><path d=\"M140 100h120v80H140Z\" fill=\"#b4c1c6\" stroke=\"#213e4a\" stroke-width=\"3\" fill-opacity=\".65\"/><path d=\"M140 420h200v80H140Z\" fill=\"#b4c1c6\" stroke=\"#213e4a\" stroke-width=\"3\" fill-opacity=\".65\"/><path d=\"M540 420h120v80H540Z\" fill=\"#b4c1c6\" stroke=\"#213e4a\" stroke-width=\"3\" fill-opacity=\".65\"/><path d=\"M500 140H700V300H640V340H560V300H500Z\" fill=\"#b4c1c6\" stroke=\"#213e4a\" stroke-width=\"3\" fill-opacity=\".65\"/><path d=\"M444 460h56v26h-56Z\" fill=\"#b4c1c6\" stroke=\"#213e4a\" stroke-width=\"3\" fill-opacity=\".65\"/><text x=\"405\" y=\"552\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"19\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">1 клетка = 2 м     ·     тёмная сетка — плитка</text><text x=\"84\" y=\"382\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"15\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Ворота</text><circle cx=\"200\" cy=\"140\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"200\" y=\"145\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">1</text><text x=\"200\" y=\"166\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"11\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Сарай</text><circle cx=\"240\" cy=\"460\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"240\" y=\"465\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">2</text><text x=\"240\" y=\"486\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"11\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Гараж</text><circle cx=\"424\" cy=\"428\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"424\" y=\"433\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">3</text><circle cx=\"420\" cy=\"262\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"420\" y=\"267\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">4</text><text x=\"420\" y=\"288\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"11\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Цветник</text><circle cx=\"600\" cy=\"461\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"600\" y=\"466\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">5</text><circle cx=\"600\" cy=\"220\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"600\" y=\"225\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">6</text><text x=\"600\" y=\"246\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"11\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Жилой дом</text><circle cx=\"404\" cy=\"140\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"404\" y=\"145\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">7</text><text x=\"404\" y=\"166\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"11\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Ели</text></svg>"][other?2:solve||known?1:0];
+ const red='#ce202d',blue='#175aae',green='#18804b';
+ const shapes={1:'M540 100h120v80H540Z',2:'M500 380h160v120H500Z',4:'M60 380h120v120H60Z',5:'M100 140h120v40H100Z',6:'M60 100H260V340H60Z',7:'M300 140H500V260H380V300H300Z'};
+ let overlay='',caption='';
+ function paint(d,c){overlay+='<path d="'+d+'" fill="'+c+'" fill-opacity=".23" fill-rule="evenodd" stroke="'+c+'" stroke-width="5" stroke-linejoin="round"/>'}
+ function line(x,y,u,v,c=red,dash=false){
+ overlay+='<path d="M'+x+' '+y+'L'+u+' '+v+'" fill="none" stroke="'+c+'" stroke-width="'+(dash?4:7)+'" '+(dash?'stroke-dasharray="8 6"':'')+'/>';
+ if(!dash)for(const [a,b] of [[x,y],[u,v]])overlay+='<circle cx="'+a+'" cy="'+b+'" r="7" fill="'+c+'"/>'
+ }
+ function label(x,y,t,c=red){overlay+='<text x="'+x+'" y="'+y+'" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="20" fill="'+c+'" stroke="white" paint-order="stroke" stroke-width="5">'+t+'</text>'}
+ if(solve)switch(n){
+ case 1:paint(shapes[2],blue);paint(shapes[4],red);paint(shapes[7],green);caption='Входим справа и смотрим влево. Гараж находится по левую руку, внизу плана.';break;
+ case 2:case 12:paint('M580 180H660V380H580Z',red);label(535,298,'10 м');label(620,209,'4 м');caption='Красным отмечена площадка. Мелкий квадрат — одна плитка 1 × 1 м.';
+ if(n===12){paint('M140 340H580V360H140Z',blue);paint('M140 360H160V380H140Z M320 300H340V340H320Z',green);label(397,332,'22 м',blue);caption+=' Синим — дорожка, зелёным — два ответвления.'}break;
+ case 3:line(500,150,540,150);label(516,126,'2 м');caption='Красный отрезок соединяет ближайшие стены, а не центры зданий.';break;
+ case 4:paint(shapes[4],red);label(120,405,'6 м');label(208,446,'6 м');caption='Баня выделена красным. Каждая сторона равна трём клеткам.';break;
+ case 6:paint(shapes[6]+' '+shapes[5],green);caption='Зелёным закрашен только открытый грунт. Теплица в площадь не входит.';break;
+ case 7:case 11:paint(shapes[n===7?4:5],red);paint(shapes[2],blue);label(580,413,'100 %',blue);caption='Синяя площадь гаража — база сравнения. Красным выделена '+(n===7?'баня.':'теплица.');break;
+ case 8:paint('M140 100H740V500H140Z',blue);paint('M140 100H260V180H140Z',red);label(427,87,'100 %',blue);caption='Другой план. Весь участок — 100 %. Красным выделен сарай у левой границы.';break;
+ case 9:line(340,420,500,420,blue,true);line(500,420,500,300,blue,true);line(340,420,500,300);label(416,447,'8 м',blue);label(530,370,'6 м',blue);label(405,350,'10 м');caption='Красный отрезок соединяет ближайшие углы. Синим показаны катеты.';break;
+ case 10:paint(shapes[7],red);[[400,131,5],[517,216,3],[441,283,3],[397,299,1],[341,326,2],[285,221,4]].forEach(p=>label(...p));caption='Красный контур — фундамент. Подписи снаружи показывают длину каждой стороны в клетках.';break;
+ case 13:for(const k of [1,2,4,7])paint(shapes[k],red);line(300,260,380,260,blue,true);caption='Складываем только четыре красные фигуры. Пунктир делит дом на два прямоугольника.';break
+ }
+ if(!other&&(solve||known))raw=raw.replace(/<text x="215" y="266"[^>]*>Огород<\/text>/,'').replace('x="160" y="186"','x="160" y="201"').replaceAll('font-size="11"','font-size="16"');
+ raw=raw.replaceAll('tiles',solve?'gardenTilesSolution':'gardenTilesTask').replace('<svg ','<svg class="gardenMap" role="img" aria-label="План дачного участка" ').replace('</svg>',()=>overlay+'</svg>');
+ return '<div class="gardenFrame">'+raw+(caption?'<p>'+caption+'</p>':'')+'</div>'
+}
+function gardenSteps(n){
+ const pct=(base,diff,what,end)=>['**Что принимаем за 100 %?** '+what,'**Составим пропорцию.**',base+' клеток — 100 %',diff+(diff===3?' клетки':' клеток')+' — x %','\\(\\dfrac{'+base+'}{'+diff+'}=\\dfrac{100}{x}\\)','Умножаем крест-накрест.','\\('+base+'x='+diff+'\\cdot100,\\qquad x=\\dfrac{'+diff+'\\cdot100}{'+base+'}\\). '+end];
+ const tile='**Различаем две сетки.** У большой клетки сторона 2 м. Вдоль неё лежат две плитки, поэтому сторона одной плитки равна 2 : 2 = 1 м. Площадь плитки равна 1 × 1 = 1 м².';
+ const area='**Размеры площадки.** Между гаражом и сараем 5 больших клеток, а поперёк площадки — 2. Это 10 м и 4 м. Площадь прямоугольника равна 10 × 4 = 40 м².';
+ const total='Внутри границы участка 15 клеток в длину и 10 в ширину, всего 15 × 10 = 150. Для процентов достаточно считать одинаковые клетки, переводить их в квадратные метры не нужно.';
+ return ({
+ 1:['**Встанем у ворот лицом к участку.** Мы смотрим справа налево. По левую руку окажется гараж № 2, по правую — сарай № 1. Дальше за сараем стоит дом № 7.','От длинной дорожки короткое ответвление идёт вниз к бане № 4. Напротив дома находятся яблони № 3.','Читаем столбцы таблицы слева направо. Гараж — 2, баня — 4, жилой дом — 7, яблони — 3. Записываем подряд без пробелов.'],
+ 2:[tile,area,'**Сколько плиток поместится?** Делим всю площадь на площадь одной плитки, потому что считаем, сколько раз 1 м² помещается в 40 м². Получаем 40 : 1 = 40 плиток.','В упаковке 7 плиток. Пять упаковок дадут 35 штук, не хватит ещё пяти. Покупаем шестую упаковку.'],
+ 3:['**Ищем самый короткий путь между стенами.** Стены дома № 7 и сарая № 1 напротив друг друга, поэтому соединяем их перпендикулярным отрезком. Наклонный отрезок был бы длиннее.','Между стенами одна большая клетка. Сторона клетки равна 2 м, значит, расстояние равно 1 × 2 = 2 м.'],
+ 4:['**Баня № 4 — квадрат.** На красном контуре каждая сторона занимает 3 большие клетки. В одной клетке 2 м по длине. Сторона бани равна 3 × 2 = 6 м.','Площадь — это длина, умноженная на ширину. Для квадрата обе величины равны 6 м. Получаем 6 × 6 = 36 м².'],
+ 5:['**За что платим вначале?** К цене котла добавляем стоимость прочего оборудования и монтажа. Газовое отопление стоит 23 000 + 12 204 = 35 204 руб., электрическое — 19 000 + 10 000 = 29 000 руб.','За газовое отопление вначале заплатили на 35 204 − 29 000 = 6 204 руб. больше. Эту разницу надо вернуть за счёт более дешёвой работы.','**Сколько стоит час?** Умножаем расход за час на цену единицы. Газ — 1,6 м³ × 4,7 руб./м³ = 7,52 руб. Электричество — 4,7 кВт·ч × 4,9 руб./(кВт·ч) = 23,03 руб.','**Сколько экономим каждый час?** При электрическом отоплении потратили бы 23,03 руб., а тратим 7,52 руб. За час остаётся 23,03 − 7,52 = 15,51 руб.','Чтобы узнать, сколько таких часов нужно, делим первоначальную переплату на экономию за час. 6 204 : 15,51 = 400 ч. Проверяем — 400 × 15,51 = 6 204 руб.'],
+ 6:['**Начинаем со всего огорода № 6.** Он занимает 5 × 6 = 30 больших клеток. Теплица № 5 находится внутри него и занимает 3 × 1 = 3 клетки.','Открытый грунт — земля без теплицы. Вычитаем её один раз. Остаётся 30 − 3 = 27 зелёных клеток.','Сторона клетки 2 м, поэтому площадь одной клетки равна 2 × 2 = 4 м². Площадь открытого грунта равна 27 × 4 = 108 м².'],
+ 7:['Баня занимает 3 × 3 = 9 клеток. Гараж занимает 4 × 3 = 12. Спрашивают, на сколько меньше, поэтому берём разность 12 − 9 = 3 клетки.',...pct(12,3,'Сравниваем баню с гаражом. За 100 % берём площадь гаража, то есть 12 клеток.','Баня меньше гаража на 25 %.')],
+ 8:[total,'Сарай № 1 занимает 3 × 2 = 6 клеток. Ищем долю сарая, поэтому берём все 6 клеток, без вычитания.',...pct(150,6,'Сравниваем сарай со всем участком. За 100 % берём 150 клеток участка.','Сарай занимает 4 % участка.')],
+ 9:['**Выбираем ближайшие углы.** От правого верхнего угла гаража до левого нижнего угла дома нужно пройти 4 клетки вправо и 3 вверх. Это 4 × 2 = 8 м и 3 × 2 = 6 м.','Синие отрезки образуют прямой угол. Нам нужен прямой отрезок между зданиями — гипотенуза. По теореме Пифагора квадрат гипотенузы равен сумме квадратов катетов.','\\(d=\\sqrt{8^2+6^2}=\\sqrt{64+36}=\\sqrt{100}=10\\) м.'],
+ 10:['**Обходим фундамент по красной границе.** Начинаем с верхней стороны и идём по часовой стрелке. Не пропускаем выступ. Получаем 5 + 3 + 3 + 1 + 2 + 4 = 18 сторон клетки.','Периметр — длина, поэтому умножаем на длину одной стороны клетки, а не на её площадь. 18 × 2 = 36 м.'],
+ 11:['Теплица занимает 3 × 1 = 3 клетки, гараж — 4 × 3 = 12 клеток. Спрашивают о разнице площадей. Она равна 12 − 3 = 9 клеток.',...pct(12,9,'Теплицу сравниваем с гаражом. За 100 % принимаем площадь гаража.','Теплица на 75 % меньше гаража.')],
+ 12:[area,'**Считаем дорожки без повторов.** Ширина 1 м. От края красной площадки до конца синей дорожки 11 больших клеток, то есть 22 м. Площадь дорожки равна 22 × 1 = 22 м².','Зелёные ответвления за пределами синей полосы имеют длину 1 м и 2 м. Их суммарная площадь равна (1 + 2) × 1 = 3 м². Всего нужно покрыть 40 + 22 + 3 = 65 м².','Здесь одна упаковка покрывает 3,5 м². Делим площадь покрытия на площадь одной упаковки. 65 : 3,5 ≈ 18,57. Восемнадцати упаковок хватит только на 63 м², поэтому нужны 19.'],
+ 13:[total,'Дом делим по пунктиру. Основная часть занимает 5 × 3 = 15 клеток, выступ — 2 × 1 = 2. Дом занимает 17 клеток.','Гараж занимает 4 × 3 = 12 клеток, сарай — 3 × 2 = 6, баня — 3 × 3 = 9. Складываем 17 + 12 + 6 + 9 = 44 клетки.',...pct(150,44,'Сравниваем постройки со всем участком. Его площадь принимаем за 100 %.','Получаем 29,33… %. По условию округляем до целого — 29 %.')]
+ })[n]
+}
+
+function topicHandbook(key){
+ const names={apartment:'Квартиры',stove:'Печи',travel:'Дороги',tariffs:'Тарифы','ШИНЫ':'Шины','УЧАСТКИ':'Участки'};
+ const eq=s=>'<div class="paperEq">\\('+s+'\\)</div>',pic=(d,labels)=>'<svg viewBox="0 0 310 136" style="width:100%;font:600 15px system-ui;fill:#173756" role="img" aria-label="'+labels.map(x=>x[2]).join(', ')+'"><path stroke="#16679d" stroke-width="2.5" fill="#d9eeff" d="'+d+'"/>'+labels.map(([x,y,s])=>'<text text-anchor="middle" x="'+x+'" y="'+y+'" stroke="#f7fbff" stroke-width="4" paint-order="stroke">'+s+'</text>').join('')+'</svg>';
+ let html='',i=0;
+ function card(title,...lines){html+='<section><span>0'+(++i)+'</span><h3>'+title+'</h3>'+lines.map(s=>s.startsWith('<')?s:'<p>'+s+'</p>').join('')+'</section>'}
+ const grid=pic('M55 20H255V120H55Z M105 20V120M155 20V120M205 20V120M55 70H255',[[155,15,'4 клетки'],[277,76,'2'],[80,51,'a']]);
+ const tri=pic('M54 105H254V25Z',[[154,128,'a'],[273,69,'b'],[142,56,'c']]);
+ const bars=pic('M18 15H292V50H18Z M18 76H182V111H18Z',[[155,38,'всё · 100 %'],[100,99,'часть · x %']]);
+ if(key==='apartment'||key==='УЧАСТКИ'){
+ const flat=key==='apartment';
+ card('Читаем план',flat?'Найди вход по разрыву в стене. Сначала определи прихожую. Из неё проследи, в какие комнаты ведут двери.':'Начни с ворот. Представь, что стоишь у входа лицом к участку. Проверь, какие постройки видны слева и справа.',flat?'Сверь расположение окон и выходов на лоджии. На новом плане проверь номера заново.':'Сопоставь форму построек и дорожки с описанием.','Запиши номера в порядке столбцов таблицы.');
+ card('От клеток к метрам',grid,'Пусть сторона клетки равна a м. Длина четырёх клеток равна 4a м. У прямоугольника восемь клеток, а площадь одной — a².',eq('S=4a\\cdot2a=8a^2'),flat?'Для a = 0,4 м одна клетка занимает 0,16 м². На другом плане масштаб может измениться.':'Проверь масштаб. Если сторона клетки 2 м, её площадь 4 м².');
+ if(flat)card('Окно и дуга',pic('M80 115V95A75 75 0 0 1 155 20H238M155 20V95H80',[[115,115,'R'],[168,62,'R'],[156,110,'O']]),'Длину окна измеряй между концами выделенной линии. Считай промежутки сетки.','Для четверти окружности проведи радиусы от концов дуги до их пересечения. Длину радиуса умножь на масштаб.');
+ card(flat?'Сложная форма':'Площадь без построек',tri,flat?'Выступ прибавь к прямоугольнику. Срезанный угол вычти. Если срез треугольный, его площадь равна половине произведения катетов.':'Сначала найди площадь участка целиком. Вычти площади всех занятых частей. Пересечения не вычитай дважды.',eq(flat?'S=AB-\\dfrac{ab}{2}':'S_{своб}=S_{всего}-S_{занято}'));
+ if(!flat)card('Кратчайшее расстояние',tri,'Считай от ближайших точек построек. По горизонтали получим a, по вертикали b. Для диагонали применим теорему Пифагора.',eq('c=\\sqrt{a^2+b^2}'),'Если считали в клетках, умножь длину на масштаб.');
+ card('Плитка и упаковки','Переведи длины в одну единицу. Одна плитка со сторонами a и b покрывает площадь ab. Делим площадь пола на площадь плитки, чтобы узнать их количество.',eq('N=\\dfrac{S}{ab}'),'Если в пачке 10 плиток, а нужно 43, четырёх пачек мало. Купим пять. При укладке проверь возможность использовать обрезки.');
+ card('Покупка и экономия','Отбери модели по всем ограничениям. Стоимость покупки включает товар, доставку и установку. Процент доставки считай от цены товара.',eq('C=P+P\\cdot p/100+U'),flat?'У размеров В × Ш × Г ширина стоит второй, глубина третьей.':'Раздели дополнительные расходы при покупке на экономию за час. Получишь время окупаемости.');
+ }
+ if(key==='stove'){
+ card('Читаем таблицу',pic('M20 45H290V94H20ZM90 45V94M220 45V94',[[55,35,'№'],[155,35,'объём'],[254,35,'масса'],[55,75,'2'],[155,75,'10–16 м³'],[254,75,'48 кг']]),'Сначала проверь тип печи. Объём парной должен попасть в указанный диапазон, включая обе границы. Масса в килограммах — отдельный столбец.');
+ card('Пол, потолок и объём',pic('M44 51H193L260 15H111ZM44 51V115H193V51M193 115L260 79V15',[[119,132,'a'],[239,116,'b'],[27,88,'h']]),'Пол и потолок равны. Высота нужна для объёма.',eq('S=ab,\\qquad V=abh'));
+ card('Стены и дверь','Две стены имеют длину a, две другие — b. Умножь периметр на высоту h. Из площади стен вычти проём шириной c и высотой d.',eq('S=2(a+b)h-cd'),'Сначала переведи сантиметры в метры.');
+ card('Как сравнить цены','К стоимости подходящей модели прибавь доставку и установку, если они входят в вопрос. Кабель нужен только для электрической печи.','Вычти меньшую сумму из большей. Если спрашивают цену до скидки, нынешняя цена составляет 100 − p процентов от прежней.',eq('C_{до}=\\dfrac{100C_{после}}{100-p}'));
+ card('Центр на основании',tri,'От центра до края арки идёт радиус. Он служит гипотенузой. Катеты — половина ширины и высота боковой стенки.',eq('R=\\sqrt{(w/2)^2+h^2}'));
+ card('Центр выше основания',pic('M55 52Q155 -16 255 52H55M155 18V116L255 52',[[144,40,'s'],[205,46,'w/2'],[132,88,'R−s'],[219,92,'R'],[155,131,'O']]),'Подъём дуги s равен разности полной и боковой высот. От центра до уровня концов дуги остаётся R − s.',eq('R^2=(w/2)^2+(R-s)^2'),'Раскрой квадрат разности. Вычти R² из обеих частей и найди R.');
+ }
+ if(key==='travel'){
+ card('Читаем карту',pic('M25 112H277V24Z',[[25,131,'А'],[277,131,'Б'],[277,18,'В'],[146,104,'шоссе'],[132,60,'грунтовка']]),'Найди начало и конец маршрута. По описанию отметь поворот и промежуточные пункты. Сверь тип каждой дороги с условием.');
+ card('Масштаб',grid,'На плане с масштабом 3 км на клетку каждую длину в клетках умножай на 3. Данные сразу в километрах повторно не умножай.',eq('4\\cdot3=12\\text{ км}'));
+ card('Прямая дорога',tri,'Для диагонали считай горизонтальное и вертикальное смещения. Если оба в клетках, результат тоже в клетках.',eq('c=\\sqrt{a^2+b^2}'),eq('3\\text{ и }4\\Rightarrow5\\text{ клеток}'),eq('5\\cdot3=15\\text{ км}'));
+ card('Время пути','На каждом участке подели расстояние на его скорость. Сложи времена и умножь часы на 60, чтобы получить минуты.',eq('t=\\dfrac{s_1}{v_1}+\\dfrac{s_2}{v_2}'));
+ card('Бензин','Если расход q литров на 100 км, на s км уйдёт qs/100 литров. При равных затратах топлива на двух путях сократи общий делитель 100.',eq('x\\cdot s_{ш}=8{,}2\\cdot s_{г}'),'Здесь x — расход на 100 км шоссе, 8,2 — на 100 км грунтовки.');
+ }
+ if(key==='ШИНЫ'){
+ card('Маркировка',pic('M20 40H290V95H20Z M107 40V95M185 40V95',[[63,75,'205'],[145,75,'55'],[237,75,'R16'],[63,118,'мм'],[145,118,'%'],[237,118,'дюймы']]),'205 — ширина B. Число 55 задаёт высоту боковины в процентах от ширины. R означает радиальную конструкцию. 16 — посадочный диаметр диска.');
+ card('Боковина','Для 205/55 R16 высота H составляет 55 % ширины 205 мм.',eq('H=B\\cdot p/100'),eq('H=205\\cdot0{,}55=112{,}75\\text{ мм}'));
+ card('Диаметр и радиус',pic('M94 68a61 61 0 1 0 122 0a61 61 0 1 0 -122 0M117 68a38 38 0 1 1 76 0a38 38 0 1 1 -76 0M94 68H216',[[105,63,'H'],[155,63,'d'],[205,63,'H']]),'Диаметр диска d переведи из дюймов в миллиметры. Боковина есть с обеих сторон.',eq('d=25{,}4n'),eq('D=d+2H,\\quad r=D/2'));
+ card('Замена колеса','При одинаковом диаметре дисков d сокращается при вычитании. Тогда разница диаметров вдвое больше разницы высот боковин.',eq('D_2-D_1=2(H_2-H_1)'),'Путь за оборот равен длине окружности. При сравнении отношений число π сокращается.',eq('L=\\pi D'));
+ card('Таблица и сервис','Найди пересечение строки ширины и столбца диаметра диска. Проверь допустимую маркировку.','Сложи снятие, монтаж, балансировку и установку одного колеса. Умножь на количество колёс. Разовую услугу прибавь один раз.');
+ }
+ if(key==='tariffs'){
+ card('Как читать график',pic('M40 10V110H288M40 57H163V110M40 92L100 73L163 57L225 27L287 40',[[24,62,'3'],[164,130,'март'],[168,47,'●']]),'Найди месяц на горизонтальной оси. Поднимись до точки нужной линии и проведи горизонталь к шкале. Сверь цвет и единицы по легенде.');
+ card('Цена деления','Разность соседних подписей раздели на число промежутков между ними. Например, от 100 до 200 пять шагов.',eq('(200-100):5=20'));
+ card('Входит ли в пакет',pic('M18 42H292V87H18ZM198 42V87',[[108,69,'в пакете'],[245,69,'сверх']]),'Пока расход не превышает лимит, доплата равна нулю. Если лимит превышен, вычти его из расхода. Ровно на границе доплаты нет.');
+ card('Считаем доплату','За минуты умножь превышение на цену минуты. Если интернет продают пакетами, даже неполный дополнительный пакет оплачивается целиком.',eq('1{,}2:0{,}5=2{,}4'),'Значит, понадобится 3 пакета по 0,5 ГБ.');
+ card('Сравниваем тарифы','За каждый месяц сложи абонентскую плату, доплаты за звонки, интернет и сообщения. Не переноси остатки на другие месяцы без указания в условии.','Для сравнения за год сложи 12 сумм по каждому тарифу. Разовый переход учти один раз.');
+ }
+ card('Доля или изменение?',bars,'За 100 % берём то, с чем сравниваем. Для доли нужна сама часть. Для изменения сначала найдём разницу. Например, цена выросла с 200 до 230 ₽.','Прибавка равна 230 − 200 = 30 ₽.',eq('200\\text{ ₽}\\;—\\;100\\%'),eq('30\\text{ ₽}\\;—\\;x\\%'),eq('\\dfrac{200}{30}=\\dfrac{100}{x}'),eq('x=\\dfrac{30\\cdot100}{200}=15\\%'));
+
+
+ dialog('Памятка · '+names[key],'<style>#dialog:has(.paperBook){width:94vw!important;max-width:94vw!important;height:92dvh!important;max-height:92dvh!important;overflow:auto;padding:0 18px 20px}#dialog:has(.paperBook)>header{position:sticky;top:0;background:Canvas;color:CanvasText;z-index:5;padding:12px 0}.paperBook{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,335px),1fr));gap:14px;font-size:17px;line-height:1.5}.paperBook section{border:1px solid #cbdced;border-radius:16px;padding:17px;min-width:0;background:#f7fbff;color:#173756}.paperBook section>span{float:right;font-weight:800;color:#4277ad}.paperBook h3{padding-right:32px;margin:0 0 10px;font-size:20px}.paperBook p{margin:8px 0}.paperEq{font-size:1.12em;overflow:auto;background:#e6f1ff;padding:9px;border-radius:8px;margin:6px 0}</style><div class="paperBook">'+html+'</div>')
+}
+function paperHandbook(){
+ const eq=s=>'<div class="paperEq">\\('+s+'\\)</div>',card=(tag,title,body)=>'<section><span>'+tag+'</span><h3>'+title+'</h3>'+body+'</section>';
+ const svg=(body,label)=>'<svg role="img" aria-label="'+label+'" viewBox="0 0 330 150" style="width:100%;max-height:164px;font:600 15px system-ui;fill:currentColor">'+body+'</svg>';
+ const sheet=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'" stroke="#3973a6" rx="3"/>';
+ const label=(x,y,s)=>'<text text-anchor="middle" x="'+x+'" y="'+y+'">'+s+'</text>';
+ const split=svg(sheet(12,20,85,120,'#d7ebfd')+label(55,60,'A3')+'<path d="M12 80H97" stroke="#c44246" stroke-dasharray="5 3" stroke-width="2"/>'+label(122,84,'→')+sheet(147,16,85,60,'#c9f2df')+sheet(147,82,85,60,'#c9f2df')+label(190,51,'A4')+label(190,119,'A4')+label(282,53,'× 2 листа')+label(282,109,'½ площади'),'Из листа A3 получаются два листа A4');
+ const diag=svg(sheet(65,15,165,117,'#deebff')+'<path d="M65 132L230 15" stroke="#da354f" stroke-width="3"/>'+label(44,80,'a')+label(150,147,'b')+label(142,61,'d')+label(278,74,'b > a'),'Прямоугольный лист с диагональю d');
+ const pack=svg(Array.from({length:7},(_,i)=>'<path d="M30 '+(81-i*8)+'l105 -24 82 28 -105 25Z" fill="#e0ecff" stroke="#3f639d" stroke-width="2"/>').join('')+label(263,68,'N листов')+label(161,141,'масса листа × число листов'),'Стопка из N одинаковых листов');
+ const letters=svg(sheet(18,8,97,136,'#d7ebfd')+sheet(142,48,68,96,'#d2f0e1')+sheet(240,76,48,68,'#ffedcc')+'<g text-anchor="middle"><text x="66" y="93" font-size="60">А</text><text x="175" y="108" font-size="42">А</text><text x="264" y="123" font-size="30">А</text></g>'+label(174,34,'÷ √2')+label(267,62,'÷ √2'),'При двух уменьшениях формата высота букв уменьшается вдвое');
+ const html=card('01','Форматы и размеры',split+'<p>Чем больше номер, тем меньше лист. Делим длинную сторону пополам. Короткая сторона исходного листа становится длинной стороной нового.</p><p>Для обратного перехода соединяем два одинаковых листа вдоль длинной стороны.</p><b>Размеры в миллиметрах</b><p>A3 — 297 × 420<br>A4 — 210 × 297<br>A5 — 148 × 210<br>A6 — 105 × 148</p>')+
+ card('02','Сколько листов получится','<p>Каждый переход к следующему номеру удваивает количество листов. От \\(A_m\\) до \\(A_n\\), где n ≥ m, нужно n − m переходов.</p>'+eq('N=2^{n-m}')+'<p>Например, из одного листа A2 получим</p>'+eq('A2\\to A3\\to A4\\to A5')+eq('2^{5-2}=2^3=8\\text{ листов}')+'<p>Если исходных листов несколько, умножаем результат на их число.</p>')+
+ card('03','Площадь двумя способами','<p>По таблице переводим обе стороны в одинаковые единицы и перемножаем.</p>'+eq('S=a\\cdot b')+eq('1\\,\\text{см}^2=100\\,\\text{мм}^2')+'<p>По формату начинаем с A0. После каждого разреза площадь уменьшается вдвое.</p>'+eq('S_n=\\dfrac{1}{2^n}\\,\\text{м}^2')+eq('S_n=\\dfrac{10\\,000}{2^n}\\,\\text{см}^2')+'<p>В таблице длины даны в целых миллиметрах. Поэтому результаты могут немного различаться.</p>')+
+ card('04','Стороны и диагональ',diag+'<p>В идеальной модели короткая сторона, длинная сторона и диагональ относятся так</p>'+eq('a:b:d=1:\\sqrt{2}:\\sqrt{3}')+eq('b=a\\sqrt{2},\\quad a=\\dfrac b{\\sqrt{2}}')+eq('d=\\sqrt{a^2+b^2}=a\\sqrt{3}')+'<p>Чтобы найти отношение, делим первую названную величину на вторую.</p>')+
+ card('05','Масса пачки',pack+'<p>Плотность ρ показывает, сколько граммов весит 1 м². Сначала найдём площадь одного листа S в м². Умножим её на плотность, затем на количество листов N.</p>'+eq('m=\\rho S,\\qquad M=mN')+eq('M=\\rho\\cdot S\\cdot N')+'<p>Результат получим в граммах. Чтобы перейти к килограммам, делим на 1000.</p>')+
+ card('06','Шрифт и масштаб',letters+'<p>Размер букв меняется так же, как длина стороны. При уменьшении листа на один формат делим кегль на √2, при увеличении умножаем на √2.</p>'+eq('k_{n+1}=\\dfrac{k_n}{\\sqrt2}')+'<p>При переходе на два формата к меньшему листу</p>'+eq('k_{n+2}=\\dfrac{k_n}{2}'))+
+ card('07','Как округлять','<p>Сначала выполни все вычисления. Если в вопросе нужно округлить до целого, смотри на десятые. Для округления до десятков смотри на единицы.</p><p>Если первая отбрасываемая цифра от 5 до 9, увеличь предыдущую на единицу.</p><p>В задачах на площадь A6 и A3 и на массу пачки A5 без требования округления кабинет принимает оба способа расчёта.</p>');
+ dialog('Памятка · Листы бумаги','<style>#dialog:has(.paperBook){width:94vw!important;max-width:94vw!important;height:92dvh!important;max-height:92dvh!important;overflow:auto;padding:0 18px 20px}#dialog:has(.paperBook)>header{position:sticky;top:0;background:Canvas;color:CanvasText;z-index:5;padding:12px 0}.paperBook{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,335px),1fr));gap:14px;font-size:17px;line-height:1.5}.paperBook section{border:1px solid #cbdced;border-radius:16px;padding:17px;min-width:0;background:#f7fbff;color:#173756}.paperBook section>span{float:right;font-weight:800;color:#4277ad}.paperBook h3{padding-right:32px;margin:0 0 10px;font-size:20px}.paperBook p{margin:8px 0}.paperEq{font-size:1.12em;overflow:auto;background:#e6f1ff;padding:9px;border-radius:8px;margin:6px 0}</style><div class="paperBook">'+html+'</div>')
+}
+function percentReview(id,solution){
+ const rules={
+ 'apartment-7':['536','140','клеток','За 100 % берём всю квартиру. Ищем долю гостиной.','26{,}1'],
+ 'apartment-8':['80','10','клеток','Сравниваем с прихожей. Её площадь принимаем за 100 %. Разница площадей равна 90 − 80 = 10 клеток.','12{,}5'],
+ 'tariffs-10':['2{,}5','1','ГБ','За 100 % принимаем январский трафик. Прирост равен 3,5 − 2,5 = 1 ГБ.','40'],
+ 'tariffs-11':['350','140','руб.','Сравниваем прибавку с прежней платой. За 100 % принимаем 350 рублей.','40'],
+ 'travel-12':['20','5','км/ч','За 100 % принимаем скорость по шоссе. Разница скоростей равна 20 − 15 = 5 км/ч.','25']
+ };
+ if(!solution)return solution;
+ const f=s=>'\\(\\displaystyle '+s+'\\)';
+ if(id==='tariffs-12'||id==='tariffs-13'){
+ const p=id.endsWith('12')?175:70;
+ return {...solution,steps:[solution.steps[0],'За 100 % берём прежнюю плату. Её обозначим буквой x.', 'x руб. — 100 %','350 руб. — '+p+' %',f('\\frac{x}{350}=\\frac{100}{'+p+'}'),f(p+'x=350\\cdot100'),f('x=\\frac{350\\cdot100}{'+p+'}='+(p===175?200:500)+'\\text{ руб.}')]}
+ }
+ if(!rules[id])return solution;
+ const [b,d,u,note,result]=rules[id];return {...solution,steps:[solution.steps[0],note,b.replace('{,}',',')+' '+u+' — 100 %',d.replace('{,}',',')+' '+(d==='1'?'ГБ':u)+' — x %',f('\\frac{'+b+'}{'+d+'}=\\frac{100}{x}'),f(b+'x='+d+'\\cdot100'),f('x=\\frac{'+d+'\\cdot100}{'+b+'}'+(id==='apartment-7'?'\\approx':'=')+result+'\\%')]}
+}
+
+function travelReview(n,solution){
+ const maps=["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"790\" height=\"522\" viewBox=\"0 0 790 522\"><rect width=\"100%\" height=\"100%\" fill=\"white\"/><path d=\"M12 20v480\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M52 20v480\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M92 20v480\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M132 20v480\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M172 20v480\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M212 20v480\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M252 20v480\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M292 20v480\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M332 20v480\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M372 20v480\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M412 20v480\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M452 20v480\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M492 20v480\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M532 20v480\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M572 20v480\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M612 20v480\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M652 20v480\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M692 20v480\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M732 20v480\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M772 20v480\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M12 20h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M12 60h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M12 100h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M12 140h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M12 180h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M12 220h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M12 260h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M12 300h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M12 340h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M12 380h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M12 420h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M12 460h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M12 500h760\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M92 460V140H692\" fill=\"none\" stroke=\"#183745\" stroke-width=\"2\" /><path d=\"M332 140L92 460L692 140\" fill=\"none\" stroke=\"#173340\" stroke-width=\"2\" stroke-dasharray=\"9 7\"/><ellipse cx=\"194\" cy=\"249\" rx=\"14\" ry=\"35\" transform=\"rotate(30 194 249)\" fill=\"#a2d8fa\" stroke=\"#467691\"/><text x=\"690\" y=\"492\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"16\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">1 клетка = 2 км</text><path d=\"M332 140l-9 -18h18Z\" fill=\"#e1f1f8\" stroke=\"#21495c\" stroke-width=\"1\" /><circle cx=\"332\" cy=\"114\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"332\" y=\"119\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">1</text><text x=\"332\" y=\"94\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"15\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Васильево</text><path d=\"M92 460l-9 -18h18Z\" fill=\"#e1f1f8\" stroke=\"#21495c\" stroke-width=\"1\" /><circle cx=\"92\" cy=\"434\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"92\" y=\"439\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">2</text><text x=\"92\" y=\"414\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"15\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Княжеское</text><path d=\"M92 140l-9 -18h18Z\" fill=\"#e1f1f8\" stroke=\"#21495c\" stroke-width=\"1\" /><circle cx=\"92\" cy=\"114\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"92\" y=\"119\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">3</text><text x=\"92\" y=\"94\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"15\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Рябиновка</text><path d=\"M692 140l-9 -18h18Z\" fill=\"#e1f1f8\" stroke=\"#21495c\" stroke-width=\"1\" /><circle cx=\"692\" cy=\"114\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"692\" y=\"119\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">4</text><text x=\"692\" y=\"94\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"15\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Пирожки</text></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"475\" height=\"495\" viewBox=\"0 0 475 495\"><rect width=\"100%\" height=\"100%\" fill=\"white\"/><path d=\"M12 461C110 450 61 354 143 338S165 260 231 211S387 138 399 60\" fill=\"none\" stroke=\"#71abcd\" stroke-width=\"7\" /><path d=\"M44 478V30 M28 89H455\" fill=\"none\" stroke=\"#708896\" stroke-width=\"8\" /><path d=\"M44 478V30 M28 89H455\" fill=\"none\" stroke=\"#182f45\" stroke-width=\"1.3\" stroke-dasharray=\"10 5\"/><path d=\"M44 201L210 89 M44 289L150 89 M44 289L291 89 M44 376L291 89\" fill=\"none\" stroke=\"#183950\" stroke-width=\"1.7\" stroke-dasharray=\"8 5\"/><text x=\"104\" y=\"135\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"12\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Конюшня</text><text x=\"153\" y=\"187\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"13\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Пруд</text><text x=\"316\" y=\"183\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"13\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Река</text><text x=\"406\" y=\"65\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"12\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Мост</text><text x=\"64\" y=\"455\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"12\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Мост</text><text x=\"99\" y=\"80\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"12\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">8</text><text x=\"180\" y=\"80\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"12\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">4</text><text x=\"246\" y=\"80\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"12\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">8</text><text x=\"29\" y=\"154\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"12\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">9</text><text x=\"29\" y=\"250\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"12\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">6</text><text x=\"29\" y=\"338\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"12\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">6</text><circle cx=\"291\" cy=\"74\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"291\" y=\"79\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">1</text><text x=\"311\" y=\"107\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"11\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Антоновка</text><circle cx=\"210\" cy=\"74\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"210\" y=\"79\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">2</text><text x=\"230\" y=\"107\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"11\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Егорка</text><circle cx=\"150\" cy=\"74\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"150\" y=\"79\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">3</text><text x=\"170\" y=\"107\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"11\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Доломино</text><circle cx=\"44\" cy=\"74\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"44\" y=\"79\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">4</text><text x=\"64\" y=\"107\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"11\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Ванютино</text><circle cx=\"44\" cy=\"186\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"44\" y=\"191\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">5</text><text x=\"64\" y=\"219\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"11\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Жилино</text><circle cx=\"44\" cy=\"274\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"44\" y=\"279\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">6</text><text x=\"64\" y=\"307\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"11\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Горюново</text><circle cx=\"44\" cy=\"361\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"44\" y=\"366\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">7</text><text x=\"64\" y=\"394\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"11\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Богданово</text><text x=\"302\" y=\"402\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Шоссе — сплошная линия</text><text x=\"301\" y=\"427\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Просёлок — пунктир</text></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"480\" height=\"678\" viewBox=\"0 0 480 678\"><rect width=\"100%\" height=\"100%\" fill=\"white\"/><path d=\"M20 16v640\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M60 16v640\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M100 16v640\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M140 16v640\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M180 16v640\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M220 16v640\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M260 16v640\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M300 16v640\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M340 16v640\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M380 16v640\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M420 16v640\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M460 16v640\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 16h440\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 56h440\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 96h440\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 136h440\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 176h440\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 216h440\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 256h440\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 296h440\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 336h440\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 376h440\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 416h440\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 456h440\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 496h440\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 536h440\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 576h440\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 616h440\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M20 656h440\" fill=\"none\" stroke=\"#bdc9ce\" stroke-width=\"1\" /><path d=\"M60 136H420V616\" fill=\"none\" stroke=\"#183745\" stroke-width=\"2\" /><path d=\"M60 136L420 616L220 136\" fill=\"none\" stroke=\"#173340\" stroke-width=\"2\" stroke-dasharray=\"9 7\"/><ellipse cx=\"318\" cy=\"266\" rx=\"14\" ry=\"35\" transform=\"rotate(-24 318 266)\" fill=\"#a2d8fa\" stroke=\"#467691\"/><text x=\"380\" y=\"648\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"16\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">1 клетка = 3 км</text><path d=\"M420 616l-9 -18h18Z\" fill=\"#e1f1f8\" stroke=\"#21495c\" stroke-width=\"1\" /><circle cx=\"420\" cy=\"590\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"420\" y=\"595\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">1</text><path d=\"M60 136l-9 -18h18Z\" fill=\"#e1f1f8\" stroke=\"#21495c\" stroke-width=\"1\" /><circle cx=\"60\" cy=\"110\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"60\" y=\"115\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">2</text><path d=\"M220 136l-9 -18h18Z\" fill=\"#e1f1f8\" stroke=\"#21495c\" stroke-width=\"1\" /><circle cx=\"220\" cy=\"110\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"220\" y=\"115\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">3</text><path d=\"M420 136l-9 -18h18Z\" fill=\"#e1f1f8\" stroke=\"#21495c\" stroke-width=\"1\" /><circle cx=\"420\" cy=\"110\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"420\" y=\"115\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">4</text><text x=\"60\" y=\"150\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"15\" font-weight=\"700\" fill=\"#175950\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"3\">Васильевка</text><text x=\"220\" y=\"150\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"15\" font-weight=\"700\" fill=\"#175950\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"3\">Шарковка</text><text x=\"408\" y=\"625\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"15\" font-weight=\"700\" fill=\"#175950\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"3\">Плодородное</text></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"475\" height=\"495\" viewBox=\"0 0 475 495\"><rect width=\"100%\" height=\"100%\" fill=\"white\"/><path d=\"M12 461C110 450 61 354 143 338S165 260 231 211S387 138 399 60\" fill=\"none\" stroke=\"#71abcd\" stroke-width=\"7\" /><path d=\"M44 478V30 M28 89H455\" fill=\"none\" stroke=\"#708896\" stroke-width=\"8\" /><path d=\"M44 478V30 M28 89H455\" fill=\"none\" stroke=\"#182f45\" stroke-width=\"1.3\" stroke-dasharray=\"10 5\"/><path d=\"M44 201L210 89 M44 289L150 89 M44 289L291 89 M44 376L291 89\" fill=\"none\" stroke=\"#183950\" stroke-width=\"1.7\" stroke-dasharray=\"8 5\"/><text x=\"104\" y=\"135\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"12\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Конюшня</text><text x=\"153\" y=\"187\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"13\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Пруд</text><text x=\"316\" y=\"183\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"13\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Река</text><text x=\"406\" y=\"65\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"12\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Мост</text><text x=\"64\" y=\"455\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"12\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Мост</text><circle cx=\"291\" cy=\"74\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"291\" y=\"79\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">1</text><text x=\"311\" y=\"107\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"11\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Антоновка</text><circle cx=\"210\" cy=\"74\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"210\" y=\"79\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">2</text><text x=\"230\" y=\"107\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"11\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Егорка</text><circle cx=\"150\" cy=\"74\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"150\" y=\"79\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">3</text><text x=\"170\" y=\"107\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"11\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Доломино</text><circle cx=\"44\" cy=\"74\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"44\" y=\"79\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">4</text><text x=\"64\" y=\"107\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"11\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Ванютино</text><circle cx=\"44\" cy=\"186\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"44\" y=\"191\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">5</text><text x=\"64\" y=\"219\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"11\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Жилино</text><circle cx=\"44\" cy=\"274\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"44\" y=\"279\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">6</text><text x=\"64\" y=\"307\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"11\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Горюново</text><circle cx=\"44\" cy=\"361\" r=\"13\" fill=\"#e1f1f8\" stroke=\"#21495c\"/><text x=\"44\" y=\"366\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">7</text><text x=\"64\" y=\"394\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"11\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Богданово</text><text x=\"302\" y=\"402\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Шоссе — сплошная линия</text><text x=\"301\" y=\"427\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"14\" fill=\"#173340\" paint-order=\"stroke\" stroke=\"white\" stroke-width=\"2\">Просёлок — пунктир</text></svg>"],blue='#1159ae',red='#bd244a',green='#008566',amber='#88469c',ink='#123456';
+ const scale=n<=4?'1 клетка = 2 км. Длину в клетках умножаем на 2.':n===11?'1 клетка = 3 км. Каждую длину в клетках умножаем на 3.':'';
+ const offset=n<=4||n===11?26:15;let svg=maps[n<=4?0:n===11?2:n===6?3:1],marks='',legend='',steps=[...solution.steps];
+ const A={1:[332,114],2:[92,434],3:[92,114],4:[692,114]},B={1:[291,74],2:[210,74],3:[150,74],4:[44,74],5:[44,186],6:[44,274],7:[44,361]},C={1:[420,590],2:[60,110],3:[220,110],4:[420,110]},pts=n<=4?A:n===11?C:B;
+ const f=s=>'\\(\\displaystyle '+s+'\\)';
+ function path(seq,c,dash=false){
+ marks+='<polyline points="'+[...seq].map(k=>[pts[k][0],pts[k][1]+offset].join(',')).join(' ')+'" stroke="'+c+'" fill="none" stroke-width="'+(dash?4:7)+'" stroke-linecap="round" stroke-linejoin="round" '+(dash?'stroke-dasharray="9 7"':'')+'/>';
+ for(const k of seq){const [x,y]=pts[k];marks+='<circle cx="'+x+'" cy="'+y+'" r="13" fill="white" stroke="'+c+'" stroke-width="3"/><text x="'+x+'" y="'+(y+5)+'" font-size="14" font-weight="bold" text-anchor="middle" fill="'+c+'">'+k+'</text>'}
+ }
+ function tag(x,y,text,c){
+ const fs=n<=4?21:15,w=fs*.61*text.length+12;
+ marks+='<g><rect x="'+(x-w/2)+'" y="'+(y-fs)+'" width="'+w+'" height="'+(fs+9)+'" rx="6" fill="'+c+'"/><text x="'+x+'" y="'+(y+2)+'" text-anchor="middle" font-size="'+fs+'" font-family="Arial" fill="white" font-weight="bold">'+text+'</text></g>'
+ }
+ const key=(c,msg)=>'<div style="margin:5px 0;padding:7px 12px;border-left:6px solid '+c+';color:'+c+';background:#f4f8ff;font-weight:700">'+msg+'</div>';
+ if(scale)legend=key(amber,scale);
+ if(n===1||n===2){
+ path('4132',blue);tag(504,176,'9 кл. = 18 км',blue);tag(211,176,'6 кл. = 12 км',blue);tag(100,273,'8 кл. = 16 км',blue);
+ legend+=key(blue,'Шоссе 4 → 1 → 3 → 2. Поворот в Рябиновке.');
+ if(n===2)steps=['Едем по синему маршруту. На горизонтальном участке 9 + 6 = 15 клеток, на вертикальном ещё 8.','**Переводим клетки в километры.** На этом плане в одной клетке 2 км.',f('s=(9+6+8)\\cdot2=46\\text{ км}')];
+ }else if(n===3||n===4){
+ const h=n===3?6:15,k=n===3?10:17;
+ path(n===3?'132':'4132',blue);path(n===3?'12':'42',red);
+ tag(n===3?216:420,54,h+' кл.',blue);tag(48,265,'8 кл.',blue);tag(n===3?222:409,269,k+' кл.',red);
+ legend+=key(red,'Красным показана прямая дорога. Синим — катеты прямоугольного треугольника.');
+ steps=[n===3?'От Васильева до Рябиновки 6 клеток. До Княжеского от поворота ещё 8 клеток.':'От Пирожков до Рябиновки 9 + 6 = 15 клеток. От поворота до Княжеского 8 клеток.','Прямая дорога — гипотенуза. По теореме Пифагора её длина в клетках равна',f('\\sqrt{'+h+'^2+8^2}='+k),'**Переведём длину в километры.** Сторона клетки равна 2 км.',f(k+'\\cdot2='+2*k+'\\text{ км}')];
+ if(n===4)steps.push('Едем по грунтовой дороге, поэтому берём скорость 40 км/ч. Делим расстояние на скорость и умножаем часы на 60.',f('t=\\frac{34}{40}\\cdot60=51\\text{ мин}'));
+ }else if(n===5){
+ return {art:'<div style="font-size:18px"><b>Набор в каждом магазине</b><p>2 л молока + 3 батона + 1 кг сыра</p>'+[['Пирожки',438],['Княжеское',466],['Васильево',469],['Рябиновка',448]].map(([city,sum])=>key(sum===438?green:ink,city+' · '+sum+' руб.'+(sum===438?' — минимум':''))).join('')+'</div>',steps}
+ }else if(n===6){
+ path('17',red);path('1234567',blue);path('16',green);path('63',amber);path('25',amber);
+ legend=key(red,'1 → 7 · вдоль реки')+key(green,'1 → 6 · мимо пруда')+key(amber,'6 → 3 и 2 → 5 · мимо конюшни');
+ }else if([7,10,13].includes(n)){
+ path('1234567',blue);path('17',red);tag(160,42,'20 км',blue);tag(84,247,'21 км',blue);tag(224,209,'29 км',red);
+ legend=key(blue,'Шоссе через Ванютино · 20 + 21 = 41 км')+key(red,'Просёлок напрямую · 29 км');
+ steps=['На схеме длины уже даны в километрах. От Антоновки до Ванютино 8 + 4 + 8 = 20 км. От поворота до Богданово 9 + 6 + 6 = 21 км.','Прямая дорога — гипотенуза прямоугольного треугольника.',f('s=\\sqrt{20^2+21^2}=\\sqrt{841}=29\\text{ км}')];
+ if(n!==7){
+ const direct=n===10,X=direct?'x':'5{,}8',Y=direct?'8{,}2':'x',road=direct?'шоссе':'просёлку';
+ legend+=key(blue,'Шоссе · '+(direct?'x':'5,8')+' л на 100 км · путь 41 км')+key(red,'Просёлок · '+(direct?'8,2':'x')+' л на 100 км · путь 29 км');
+ steps=['**Что обозначим буквой x?** Это расход бензина по '+road+' в литрах на 100 км. '+(direct?'На просёлке расход равен 8,2 л на 100 км.':'На шоссе расход равен 5,8 л на 100 км.'),...steps,'По шоссе едем 20 + 21 = 41 км. Чтобы найти объём бензина, умножаем расход на длину маршрута и делим на 100. На оба пути уходит одинаковое количество литров.',f('\\frac{'+X+'\\cdot41}{100}=\\frac{'+Y+'\\cdot29}{100}'),'Умножим обе части на 100. Теперь приравниваем произведения расхода и длины дороги.',f(X+'\\cdot41='+Y+'\\cdot29'),direct?'Чтобы получить x, делим обе части на 41.':'Чтобы получить x, делим обе части на 29.',f(direct?'x=\\frac{8{,}2\\cdot29}{41}=5{,}8':'x=\\frac{5{,}8\\cdot41}{29}=8{,}2'),'Проверка. На каждый из двух маршрутов потребуется 2,378 л бензина.']
+ }
+ }else if(n===8){
+ path('12',blue);path('25',red);path('567',blue);tag(145,165,'15 км',red);tag(259,41,'8 км',blue);tag(86,322,'12 км',blue);
+ legend=key(blue,'По шоссе 8 + 12 = 20 км при 50 км/ч')+key(red,'По просёлку 15 км при 30 км/ч');
+ steps=['Едем из Антоновки в Егорку по шоссе 8 км. После просёлка из Жилино до Богданово остаётся 6 + 6 = 12 км шоссе.','Просёлок между Егоркой и Жилино — гипотенуза. Катеты равны 4 + 8 = 12 км и 9 км.',f('s=\\sqrt{12^2+9^2}=15\\text{ км}'),'Для каждого участка делим расстояние на его скорость. Переводим часы в минуты и складываем.',f('\\frac{20}{50}\\cdot60+\\frac{15}{30}\\cdot60=24+30=54\\text{ мин}')];
+ }else if(n===9){
+ path('3456',blue);path('36',red);tag(96,45,'8 км',blue);tag(84,246,'15 км',blue);tag(118,177,'17 км',red);
+ legend=key(blue,'Шоссе 3 → 4 → 6 · 23 км, 27,6 мин')+key(red,'Просёлок 3 → 6 · 17 км, 34 мин');
+ steps.unshift('До поворота 8 км, затем 9 + 6 = 15 км. Сравним время, потому что на шоссе скорость выше.');
+ }else if(n===11){
+ path('23',blue);path('41',amber,true);path('31',red);path('34',amber,true);
+ tag(136,70,'4 кл. = 12 км',blue);tag(325,68,'5 кл. = 15 км',amber);tag(399,337,'12 кл. = 36 км',amber);tag(252,364,'13 кл. = 39 км',red);
+ legend+=key(blue,'Шоссе · 4 × 3 = 12 км')+key(red,'Тропинка · 13 × 3 = 39 км');
+ steps=['**Масштаб плана. Каждую длину в клетках умножаем на 3, чтобы получить километры.**','Из Васильевки до Шарковки по синему шоссе 4 клетки.',f('s_1=4\\cdot3=12\\text{ км}'),'Красная тропинка идёт по диагонали. Катеты по сетке равны 5 и 12 клеткам. Сначала считаем длину в клетках.',f('\\sqrt{5^2+12^2}=13\\text{ клеток}'),'**Теперь умножаем на 3.**',f('s_2=13\\cdot3=39\\text{ км}'),'По шоссе едем со скоростью 25 км/ч, по тропинке — 18 км/ч. Переводим время в минуты.',f('t_1=\\frac{12}{25}\\cdot60=28{,}8\\text{ мин}'),f('t_2=\\frac{39}{18}\\cdot60=130\\text{ мин}'),f('t=28{,}8+130=158{,}8\\text{ мин}')];
+ }else if(n===12){
+ return {art:'<div style="font-size:18px">'+key(blue,'Шоссе · 20 км/ч — 100 %')+'<div style="height:16px;background:'+blue+'"></div>'+key(red,'Тропинка · 15 км/ч')+'<div style="display:flex;height:16px"><i style="width:75%;background:'+red+'"></i><i style="width:25%;background:#ffc55e"></i></div><p>Жёлтая часть — разница 5 км/ч.</p></div>',steps}
+ }
+ return {art:'<div class="routeReview">'+svg.replace('x="220" y="150"','x="181" y="161"').replace('x="64" y="107"','x="84" y="111"').replace('x="64" y="219"','x="87" y="219"').replace('x="64" y="307"','x="82" y="298"').replace('x="64" y="394"','x="97" y="396"').replace('<svg ','<svg style="display:block;width:100%;height:auto;max-height:49vh" ').replace('</svg>',marks+'</svg>')+legend+'</div>',steps}
+}
+
+function homeTable(head,rows,col,good,winner){
+ return '<div class="homePic"><div class="homeScroll"><table class="homeTable"><thead><tr>'+head.map((x,i)=>'<th class="'+(col.includes(i)?'hot':'')+'">'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map((row,j)=>'<tr class="'+(j===winner?'win':good.includes(j)?'fit':'')+'">'+row.map((x,i)=>'<td class="'+(col.includes(i)&&good.includes(j)?'hot':'')+'">'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></div>'
+}
+function applianceTable(n,r){
+ const oven=n===9,rows=oven?[[50,280,8890,1700,0,'85×50×54'],[50,300,9790,750,10,'85×50×54'],[50,250,11690,700,10,'85×60×60'],[52,250,17490,800,10,'85×60×60'],[70,275,17990,1400,0,'85×60×45'],[58,250,18890,1500,0,'85×50×60'],[54,270,18900,750,15,'85×50×60'],[46,250,20990,750,10,'87×50×60'],[70,275,21690,1500,0,'85×50×60'],[67,250,22990,1500,0,'85×50×60']]:
+ [[7,'верт.',28000,1700,0,'85×60×45'],[5,'фронт.',24000,4500,10,'85×60×40'],[5,'фронт.',25000,5000,10,'85×60×40'],['6,5','фронт.',24000,4500,10,'85×60×44'],[6,'фронт.',28000,1700,0,'85×60×45'],[6,'верт.',27600,2300,0,'89×60×40'],[6,'верт.',27585,1900,10,'89×60×40'],[6,'фронт.',20000,6300,15,'85×60×42'],[5,'фронт.',27000,1800,0,'85×60×40'],[5,'верт.',27000,1800,10,'85×60×40']];
+ return homeTable(['Модель',oven?'Духовка, л':'Барабан, кг',oven?'Макс. °C':'Загрузка','Цена, ₽','Подключение, ₽','Доставка, %','В×Ш×Г, см'],rows.map((t,i)=>['АБВГДЕЖЗИК'[i],...t.slice(0,4),t[4]||'бесплатно',t[5]]),r?[oven?1:2,6]:[],r?(oven?[5,6,8,9]:[1,2,7,8]):[],r?(oven?5:8):-1)+'<small>В × Ш × Г — высота × ширина × глубина. Доставка указана в процентах от цены товара.</small>'
+}
+function ovenArt(n,r){
+ const pic=(v,b,s)=>'<div class="homePic"><svg viewBox="'+v+'" role="img" aria-label="'+s+'" style="font:600 15px system-ui;fill:#143954">'+b+'</svg></div>',p=(d,c='#224865',fill='none',w=2)=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" fill="'+fill+'"/>',t=(x,y,s,c='#143954')=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" text-anchor="middle" paint-order="stroke" stroke="white" stroke-width="3">'+s+'</text>',red='#bb283c',blue='#0069ad';
+ if(n===9||n===11){
+ const a=n===9,x=a?265:193,y=a?130:91,c=a?175:139,o=a?250:139.75,b=a?100:67;
+ return pic(a?'23 75 275 220':'15 35 225 255',p('M85 250V'+y+' A'+(a?'150 150':'72.75 72.75')+' 0 0 1 '+x+' '+y+'V250Z','#234762','#eaf5ff')+p('M85 '+y+'H55M64 '+y+'V250M55 250H85V270M85 264H'+x+'M'+x+' 250V270','#537289','none',1)+t(48,(250+y)/2,a?'40':'53')+t(c,281,a?'60':'36')+(!a?p('M139 67H26V250H60','#537289','none',1)+t(27,175,'61'):'')+
+ (r?p('M'+c+' '+o+'V'+y+'H'+x+'Z',blue,'#a2defb')+p('M'+c+' '+o+'L'+x+' '+y,red, 'none',3)+p('M'+c+' '+(y+8)+'h8v-8')+t(c-10,o+6,'O')+t(x+10,y,'A')+t(c-11,y+5,'M')+t((x+c)/2,y-5,a?'30':'18',blue)+t(c-24,(o+y)/2+7,a?'40':'R−8',blue)+t((x+c)/2+12,(o+y)/2+10,'R',red)+(a?'':p('M139 67V91',red)+t(129,82,'8',red)+t(139,60,'B')):p('M'+c+' '+o+'L'+x+' '+y,red)+t((x+c)/2+11,(o+y)/2+10,'R',red)),'Арка печи, размеры в сантиметрах')
+ }
+ if([2,3,4,10].includes(n)){
+ const top='M45 95H245L330 35H130Z',bottom='M45 215H245L330 155H130Z';
+ return pic('0 0 380 255',p(bottom,'#668ba0',r&&[2,3].includes(n)?'#ffe295':'none')+p('M130 35V155','#668ba0')+p('M45 95H245V215H45ZM245 95L330 35V155L245 215Z','#244765',r&&[3,10].includes(n)?'#bae2fc':'none')+p(top,'#244765',r&&[3,4].includes(n)?'#ffe295':'none')+t(145,237,'3,5 м')+t(310,210,'2,2 м')+t(22,157,'2 м')+(n===10?p('M75 215V107H110V215Z',red,'#ffe2e1')+t(156,145,'1,8 м',red)+t(90,197,'0,6',red):'')+(r?t(188,20,({2:'Пол',4:'Потолок',3:'Объём парной',10:'Стены без двери'})[n]):''),'Парная')
+ }
+ return homeTable(['№','Тип','Объём, м³','Масса, кг','Цена, ₽'],[[1,'дровяная','8–12',40,'18 000'],[2,'дровяная','10–16',48,'19 500'],[3,'электрическая','9–15,5',15,'15 000']],r?({1:[0,2],12:[0,3],7:[3,4],8:[0,4]}[n]||[2,4]):[],r?([1,12].includes(n)?[0,1,2]:[5,13].includes(n)?[1,2]:[1]):[],r&&[6,7,8].includes(n)?1:-1)
+}
+function flatArt(n){
+ if(n===9||n===10)return applianceTable(n,true);
+ const balcony='M19 0H28V3H19Z',angle='M0 6L8 0H9V7H0Z',living='M9 0H19V14H9Z',
+ shapes={1:[living,'M5 14H24V20H5Z','M19 3H28V14H19Z','M0 7H9V14H0Z','M0 14H5V20H0Z'],2:[balcony],3:['M14 0H20'],4:['M0 4A4 4 0 0 1 4 0V4Z'],5:[angle,'M0 6V0H8Z'],6:['M5 13H29V18H5Z','M5 12H10V13H5Z'],7:['M0 6L8 0H28V20H0Z',living],8:['M17 4H27V13H17Z','M8 15H17V13H22V20H8Z'],11:[angle,balcony]},
+ labels={2:[[23.5,.85,'9'],[27,2,'3']],3:[[17,1,'6 клеток']],4:[[2,5,'R = 4']],5:[[4,1,'8'],[1,4,'6'],[5,6.6,'9'],[8.4,3,'7']],6:[[17,17.5,'24'],[28,16,'5'],[7.5,12.9,'5 × 1']],7:[[14,1,'10'],[18,8,'14'],[4,1,'8'],[1,4,'6']],8:[[22,5,'10'],[26,9,'9'],[19.5,14,'5 × 2'],[15,19.6,'14 × 5']],11:[[4,6,'39 кл.'],[21,1,'27 кл.']]};
+ const paths=shapes[n].map((d,i)=>'<path d="'+d+'" stroke="'+['#c62b36','#046db7','#00a46c','#6a35c7','#c37a00'][i]+'" stroke-width="'+(n===3?.45:.14)+'" fill="'+['#f44848','#199fe3','#28c778','#9e5df8','#ffbd13'][i]+'" fill-opacity=".32"/>').join('');
+ const tags=(labels[n]||[]).map(([x,y,s])=>'<text text-anchor="middle" x="'+x+'" y="'+y+'" font-size=".94" font-weight="800" paint-order="stroke" stroke="white" stroke-width=".23" fill="#902539">'+s+'</text>').join('');
+ return '<div class="homePic">'+window.apartmentPlan(n,true).replace('<g transform="translate(',paths+'<g transform="translate(').replace('</svg>',tags+'</svg>')+'</div>'
+}
+
+
+function homeReview(id){
+ const [kind,no]=id.split('-'),n=+no,flat=kind==='apartment',f=s=>'\\(\\displaystyle '+s+'\\)',prop=(base,part,ratio,calc)=>[base+' — **100 %**',part, f(ratio),f(calc)],v='Объём парной равен произведению длины, ширины и высоты. '+f('V=3{,}5\\cdot2{,}2\\cdot2=15{,}4')+' м³.',wood='У печи № 1 предел 12 м³. Нам нужна дровяная печь № 2, рассчитанная на 10–16 м³.',both='Подходят дровяная № 2 (до 16 м³) и электрическая № 3 (до 15,5 м³). Печи № 1 хватит только на 12 м³.',angle='Дополним угловую лоджию до прямоугольника 9 × 7. За пределами лоджии останется треугольник с катетами 8 и 6 клеток.',area=f('9\\cdot7-8\\cdot6:2=63-24=39')+' клеток.',per='За 100 % берём исходную цену до скидки.',buy='Сложим цену товара, подключение и доставку. Процент за доставку берут только от цены товара.';
+ const steps=flat?{
+ 1:['Вход в квартиру ведёт в прихожую **2**. Слева от входа расположен санузел **1**.','Из спальни **4** можно выйти на прямоугольную лоджию, а из кухни **7** — на угловую. Между спальней и кухней находится гостиная **6**.','Читаем по столбцам таблицы. Гостиная, прихожая, спальня, кухня, санузел — **6, 2, 4, 7, 1**.'],
+ 2:['У спальни прямоугольная лоджия 9 × 3 клетки. Сторона клетки 40 см.','Длина 9 · 40 = 360 см, ширина 3 · 40 = 120 см.','Вдоль поместится 360 : 30 = 12 плиток, поперёк 120 : 30 = 4. Всего 12 · 4 = 48 плиток.','В четырёх упаковках 40 плиток. Для оставшихся восьми нужна пятая упаковка.'],
+ 3:['В гостиной № 5 найдём голубую линию окна. Между её концами 6 промежутков сетки.','В каждой клетке 0,4 м = 40 см. Ширина окна равна 6 · 40 = **240 см**.'],
+ 4:['Стекло образует четверть окружности. Проведём от концов дуги горизонталь и вертикаль. Они пересекутся в центре окружности.','От центра до конца дуги 4 клетки. Сторона клетки на этом плане 0,3 м = 30 см.','Радиус равен 4 · 30 = **120 см**.'],
+ 5:[angle,area,'Одна клетка занимает 0,4 · 0,4 = 0,16 м². Площадь лоджии равна 39 · 0,16 = **6,24 м²**.'],
+ 6:['Разделим коридор на длинный прямоугольник и выступ у кухни.','Прямоугольник занимает 24 · 5 = 120 клеток. Выступ добавляет ещё 5 · 1 = 5 клеток.','Сторона клетки 0,4 м. В квадратных метрах получим','(120 + 5) · 0,4² = **20 м²**.'],
+ 7:['Выразим обе площади в клетках. При делении одинаковые единицы сократятся.','Вся квартира с лоджиями занимает 28 · 20 − 8 · 6 : 2 = 536 клеток. Гостиная занимает 10 · 14 = 140 клеток.','Сравниваем с площадью всей квартиры.',...prop('536 клеток','140 клеток — **x %**','\\dfrac{536}{140}=\\dfrac{100}{x}','x=\\dfrac{140\\cdot100}{536}\\approx26{,}1\\%')],
+ 8:['Кухня занимает 10 · 9 = 90 клеток. У прихожей есть выступ, поэтому её площадь равна 14 · 5 + 5 · 2 = 80 клеток.','Спрашивают, на сколько процентов кухня больше прихожей. Сравниваем разницу 90 − 80 = 10 клеток с площадью прихожей.',...prop('80 клеток','10 клеток — **x %**','\\dfrac{80}{10}=\\dfrac{100}{x}','x=\\dfrac{10\\cdot100}{80}=12{,}5\\%')],
+ 9:['Ширина — второе число в габаритах. Из плит шириной 50 см оставляем модели с духовкой от 52 л. Это Е, Ж, И, К.',buy,'**Е**   18 890 + 1 500 = 20 390 ₽.','**Ж**   18 900 + 750 + 18 900 · 0,15 = 22 485 ₽.','**И**   21 690 + 1 500 = 23 190 ₽.','**К**   22 990 + 1 500 = 24 490 ₽.','Меньше всего заплатим за **Е**.'],
+ 10:['Глубина — последнее число. Оставляем фронтальные машины глубиной до 42 см включительно. Это Б, В, З и И.',buy,'**Б**   24 000 + 4 500 + 2 400 = 30 900 ₽.','**В**   25 000 + 5 000 + 2 500 = 32 500 ₽.','**З**   20 000 + 6 300 + 3 000 = 29 300 ₽.','**И**   27 000 + 1 800 = 28 800 ₽.','У З ниже цена машины, но с доставкой и подключением выгоднее **И**.'],
+ 11:[angle,area,'Вторая лоджия занимает 9 · 3 = 27 клеток. Плитка 40 × 40 см закрывает одну клетку. При подрезке вдоль наклонной стены используем обе части плиток.','Всего нужно 39 + 27 = 66 плиток. Пяти упаковок по 12 хватит на 60 плиток. Для оставшихся шести берём ещё одну упаковку.']
+ }[n]:{
+ 1:['Смотрим на границы объёмов. 16 м³ выдерживает только № 2, а 8,5 м³ входит только в диапазон № 1.','Для 11 м³ подходят все три модели. Каждый номер используем один раз, поэтому остаётся № 3. Записываем номера в порядке объёмов.'],
+ 12:['В столбце массы находим 15 кг у № 3, 40 кг у № 1 и 48 кг у № 2.','Записываем номера именно в порядке масс в вопросе.'],
+ 2:['Пол — нижняя прямоугольная грань. Нужны длина и ширина. Высота на площадь пола не влияет.',f('S=ab=3{,}5\\cdot2{,}2=7{,}7')+' м².'],
+ 4:['Потолок — верхняя грань парной. У него те же длина и ширина, что у пола.',f('S=ab=3{,}5\\cdot2{,}2=7{,}7')+' м².'],
+ 3:['Сначала найдём площадь основания. 3,5 · 2,2 = 7,7 м².','Умножим её на высоту парной.',v],
+ 5:[v,both,'Установку не учитываем. Из цены дровяной печи вычтем цену электрической.','19 500 − 15 000 = **4 500 ₽**.'],
+ 6:[v,wood,'Оплачиваем саму печь и её доставку. Установка дровяной печи бесплатна.','19 500 + 1 400 = **20 900 ₽**.'],
+ 13:[v,both,'К цене электрической печи прибавим стоимость кабеля. Получим 15 000 + 6 500 = 21 500 ₽.','Дровяная печь с бесплатной установкой стоит 19 500 ₽. Экономия равна 21 500 − 19 500 = **2 000 ₽**.'],
+ 7:['По массе 48 кг находим печь № 2. '+per,'После скидки платим 100 − 10 = 90 %.',...prop('19 500 ₽','x ₽ — **90 %**','\\dfrac{19500}{x}=\\dfrac{100}{90}','x=\\dfrac{19500\\cdot90}{100}=17550')],
+ 8:[per+' Для печи № 2 скидка равна 25 %. Цена в таблице составляет 100 − 25 = 75 % прежней.',...prop('x ₽','19 500 ₽ — **75 %**','\\dfrac{x}{19500}=\\dfrac{100}{75}','x=\\dfrac{19500\\cdot100}{75}=26000')],
+ 9:['Центр O находится посередине основания. Соединим его с правым краем дуги A. Красный отрезок OA — радиус.','Проведём из O вертикаль до уровня A. Высота OM равна 40 см, а MA — половина ширины, 60 : 2 = 30 см.','В прямоугольном треугольнике OMA радиус — гипотенуза. По теореме Пифагора',f('R=\\sqrt{40^2+30^2}=50')+' см.'],
+ 10:['Две стены имеют длину 3,5 м, две другие — 2,2 м. Умножим их общую длину на высоту.','2 · (3,5 + 2,2) · 2 = 22,8 м².','Дверной проём шириной 60 см = 0,6 м занимает 0,6 · 1,8 = 1,08 м². Окон нет.','Вычтем дверь. 22,8 − 1,08 = **21,72 м²**.'],
+ 11:['A — край дуги, B — её вершина. Ось симметрии делит ширину пополам. Поэтому MA = 36 : 2 = 18 см.','Дуга поднимается над M на MB = 61 − 53 = 8 см. Отрезки OA и OB — радиусы одной окружности. Значит, OM = OB − MB = R − 8.','По теореме Пифагора для треугольника OMA',f('R^2=18^2+(R-8)^2'),f('R^2=324+R^2-16R+64'),'Вычтем R² из обеих частей и перенесём 16R влево.',f('16R=388'),f('R=388:16=24{,}25')+' см.']
+ }[n];
+ return {steps,art:flat?flatArt(n):ovenArt(n,true)}
+}
+function homeOrder(list){
+ if(workId)return list;
+ for(const [key,order] of Object.entries({'stove-':[1,12,2,4,3,6,5,13,7,8,10,9,11],'apartment-':[1,3,4,2,5,6,11,7,8,9,10]})){
+ const group=list.filter(t=>t.id.startsWith(key)).sort((a,b)=>order.indexOf(+a.id.split('-')[1])-order.indexOf(+b.id.split('-')[1]));
+ list=list.map(t=>t.id.startsWith(key)?group.shift():t)
+ }
+ return list
+}
+
+
 function drawStory(){
  const id=current.id,step=Number(id.split('-').pop()),apt=id.startsWith('apartment-'),introPage=introFor===id;
  const cards=storyCards(),index=cards.findIndex(t=>t.id===id);
@@ -1367,7 +1792,7 @@ function drawStory(){
   'УЧАСТКИ':[1,2,3,4,6,7,10,11,12,13],'ДОРОГИ':[1,2,3,4],'ПЕЧКА':[1,5,6],'БУМАГА':[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]
  };
  const apartmentScene=apt?window.apartmentScene(step):null;
- const needed=introPage||((!apt||apartmentScene==='A')&&needsContext[current.topic]?.includes(step));
+ const needed=introPage||id.startsWith('УЧАСТКИ-')||((!apt||apartmentScene==='A')&&needsContext[current.topic]?.includes(step));
  if(apt)intro.innerHTML=intro.innerHTML.replace('В правой части рисунка','Под планом');
  if(id==='travel-6'){
   const statement=box.querySelector('p'),split=statement.textContent.indexOf('Пользуясь описанием');
@@ -1375,6 +1800,7 @@ function drawStory(){
  }
  if(id==='travel-7'||id==='travel-13')box.insertAdjacentHTML('beforeend','<details><summary>Расстояния по шоссе</summary><p>Антоновка — Доломино: 12 км<br>Доломино — Егорка: 4 км<br>Егорка — Ванютино: 12 км<br>Ванютино — Горюново: 15 км<br>Ванютино — Жилино: 9 км<br>Жилино — Богданово: 12 км</p></details>');
  if(id==='stove-1')box.querySelector('p')?.insertAdjacentHTML('beforeend','<br>Используйте номер каждой печи один раз.');
+ if(!introPage&&id==='travel-11')box.insertAdjacentHTML('afterbegin','<p style="font-size:18px;font-weight:bold;border-left:5px solid #743995;padding:8px;color:#562775;background:#f4edff">1 клетка = 3 км. Чтобы получить километры, умножь длину в клетках на 3.</p>');
  const columns=!introPage&&storyColumns[id];
  if(columns){
   const table=box.querySelectorAll('table');
@@ -1405,10 +1831,46 @@ function drawStory(){
   }else if(src.includes('bd22dbe')||src.includes('17c67a1'))pic.remove();
  }
  intro.querySelectorAll('img').forEach(im=>im.remove());
+ if(id.startsWith('УЧАСТКИ-')){
+ const other=!introPage&&[8,9].includes(step);
+ if(other)intro.innerHTML='<p>Здесь другой план. Сторона клетки равна <b>2 м</b>. Сарай обозначен цифрой 1, гараж — 2, жилой дом — 6.</p>';
+ else intro.innerHTML=intro.innerHTML.replace(/плиткой размером\s*Между/,'плиткой размером <b>1 × 1 м</b>. Между');
+ const key='УЧАСТКИ-1',known=verifiedStoryMapping(key)||record.practice?.[key]?.answers?.some(a=>a.ok)||Boolean(workId&&!work()?.items?.some(x=>x.taskId===key));
+ if(introPage||step!==5)assets.innerHTML=gardenPlan(introPage?1:step,false,step!==1&&known);
+}
+if(id.startsWith('stove-')){
+ assets.innerHTML=ovenArt(introPage?1:step,false);
+ for(const el of [box,intro]){
+ el.querySelectorAll('table,img').forEach(t=>t.remove());
+ el.innerHTML=el.innerHTML.replace(/Задание 6 для раздела Печка/g,'').replace('нижней часть кожуха','нижней части кожуха');
+ if(step===11)el.innerHTML=el.innerHTML.replace('в середине нижней части кожуха','на вертикальной оси симметрии кожуха');
+ if(step===9)el.innerHTML=el.innerHTML.replace(/Хозяин выбрал дровяную печь[\s\S]*?рисунке 2\./,'Хозяин выбрал дровяную печь.');
+ }
+ if(step===1)box.insertAdjacentHTML('beforeend','<p>Каждый номер печи используйте один раз.</p>')
+}
+if(apt&&!plan&&[9,10].includes(step))assets.innerHTML=applianceTable(step,false);
+
  const artKey=plan?'plan-'+window.apartmentScene(introPage?1:step):(assets.querySelector('img')?.dataset.plan||assets.querySelector('img')?.getAttribute('data-oge-src')||id);
  const controls=action('Перо','ink-pen')+action('Ластик','ink-eraser')+action('Отменить штрих','ink-undo')+action('Увеличить','ink-zoom');
  formatStoryCondition(intro);
  formatStoryCondition(box);
+ if(id.startsWith('ШИНЫ-')){
+  for(const p of [intro,box]){p.innerHTML=p.innerHTML.replaceAll('\\(17\\)','17');tariffNumbers(p)}
+  if(!introPage&&[1,7,8].includes(step)){
+   box.querySelectorAll('table,img').forEach(e=>e.remove());
+   assets.innerHTML=wheelTable(step,false)
+  }else{
+   const pic=assets.querySelector('img');
+   if(pic&&!introPage){assets.innerHTML='<div class="wheelFace">'+wheels[step].map(t=>'<div>'+t[0]+'/'+t[1]+' R'+t[2]+'</div>').join('')+'</div>'+wheelScheme(step);assets.querySelector('svg text:last-child').remove();assets.querySelector('h3').textContent='Как устроено колесо';}else if(pic){const tag=pic.outerHTML;
+    assets.innerHTML='<div class="wheelOriginal"><div>'+tag+'</div><div>'+tag+'</div></div>'
+   }
+  }
+ }
+ const isTariff=id.startsWith('tariffs-'),noTip=true;
+ if(isTariff){
+ if(assets.querySelector('img[data-plan="tariffs"]')){assets.innerHTML=tariffDiagram(step,false);assets.querySelector('.tarKey').remove()}
+ [intro,box,assets].forEach(tariffNumbers)
+ }
  const item=exerciseItem();
  if(columns&&!gridValues.length&&item?.storyCells?.length===columns.length){
    gridValues=item.storyCells;
@@ -1416,14 +1878,29 @@ function drawStory(){
  }
  const answered=columns?gridChecked:item?.done;
  const last=workId?work()?.items.at(-1)?.id===itemId:index===cards.length-1;
- shell('<section class="story-board"><div class="story-tools"><h1>'+h(current.topic)+' · '+(introPage?'Общее условие':(index+1)+' / '+cards.length)+'</h1>'+controls+action(workId?'К работам':'К темам',workId?'works':'story-menu')+'</div><div class="story-body"><div class="story-sheet"><div class="story-surface">'+(plan?assets.innerHTML:'<div class="story-assets">'+assets.innerHTML+'</div>')+'<svg class="ink" aria-label="Слой для рисования"></svg></div>'+action('Уменьшить','ink-zoom','','sheet-close')+'</div><section class="story-copy"><div class="story-reading">'
+ shell('<section class="story-board"><div class="story-tools"><h1>'+h(current.topic)+' · '+(introPage?'Общее условие':(index+1)+' / '+cards.length)+'</h1>'+controls+exerciseReturn(true)+'</div><div class="story-body"><div class="story-sheet"><div class="story-surface">'+(plan?assets.innerHTML:'<div class="story-assets">'+assets.innerHTML+'</div>')+'<svg class="ink" aria-label="Слой для рисования"></svg></div>'+action('Уменьшить','ink-zoom','','sheet-close')+'</div><section class="story-copy"><div class="story-reading">'
  +(introPage?'<h2>Общее условие</h2>'+intro.innerHTML:'<h2>Вопрос '+(index+1)+'</h2>')
- +(introPage?'':box.innerHTML+(columns?responseGrid(id,columns):'')+(needed&&intro.textContent.trim()?'<details><summary>Общее условие</summary>'+intro.innerHTML+'</details>':'')+'<section id="story-hints" class="number-help" hidden aria-live="polite"></section>')+'</div><footer class="story-footer">'
- +(!introPage?(!answered?'<form id="answer-form">'+(columns?'':'<input name="answer" id="answer" aria-label="Ответ" placeholder="Ответ" required autocomplete="off">')+'<button class="primary">Проверить</button></form>':'<b>Верно</b>')+(feedback?'<p role="status">'+h(feedback)+'</p>':''):'')+'<div class="actions">'+action('← Назад','story-prev')+(!introPage?action(storyHintLabel(storyHintSteps()),'story-tip','','quiet','aria-controls="story-hints" aria-expanded="'+storyHintsOpen+'"')+(current.hasSolution?solutionButton('Разбор','solution'):'')+((teacher()||record.permissions?.autoCalc===true)?action('Калькулятор','calculator'):''):'')+action(!introPage&&last?(workId?'К работам':'Выбрать тему'):'Далее →','story-next','','primary')+'</div></footer></section></div></section>');
- if(!introPage)updateStoryHints();
- const svg=$('.story-surface .ink'),pic=$('.story-surface img'),planSvg=$('.story-surface .plan');
- const key=studentId+'|'+current.topic+'|'+artKey;let strokes=storyInk.get(key)||[];storyInk.set(key,strokes);
+ +(introPage?'':box.innerHTML+(columns?responseGrid(id,columns):'')+(needed&&intro.textContent.trim()?'<details><summary>Общее условие</summary>'+intro.innerHTML+'</details>':'')+'<section id="story-hints" class="number-help" hidden aria-live="polite"></section>')+(id.startsWith('paper-')?action('Памятка · Листы бумаги','paper-handbook'):action('Памятка · '+(current.topic==='ПЕЧКА'?'Печи':current.topic[0]+current.topic.slice(1).toLowerCase()),'topic-handbook'))+'</div><footer class="story-footer">'
+ +(!introPage?(!answered?'<form id="answer-form">'+(columns?'':'<input name="answer" id="answer" aria-label="Ответ" placeholder="Ответ" required autocomplete="off">')+'<button class="primary">Проверить</button></form>':'<b>Верно</b>')+(feedback?'<p role="status">'+h(feedback)+'</p>':''):'')+'<div class="actions">'+action('← Назад','story-prev')+(!introPage?(noTip?'':action(storyHintLabel(storyHintSteps()),'story-tip','','quiet','aria-controls="story-hints" aria-expanded="'+storyHintsOpen+'"'))+(current.hasSolution?solutionButton('Разбор','solution'):'')+((teacher()||record.permissions?.autoCalc===true)?action('Калькулятор','calculator'):''):'')+action(!introPage&&last?(workId?'К работам':'Выбрать тему'):'Далее →','story-next','','primary')+'</div></footer></section></div></section>');
+ if(!introPage&&!noTip)updateStoryHints();if(noTip)$('#story-hints')?.remove();
+ const svg=$('.story-surface .ink'),pic=$('.story-surface img'),planSvg=$('.story-surface .plan,.story-surface .tarPlot,.story-surface .gardenMap');
+ const key=studentId+'|'+current.topic+'|'+(id.startsWith('ШИНЫ-')?(introPage?'intro':id):artKey);let strokes=storyInk.get(key)||[];storyInk.set(key,strokes);
  function updateBox(){if(planSvg)svg.setAttribute('viewBox',planSvg.getAttribute('viewBox'));else svg.setAttribute('viewBox','0 0 '+(pic?.naturalWidth||1000)+' '+(pic?.naturalHeight||700));}
+ if(id.startsWith('ШИНЫ-'))svg.setAttribute('preserveAspectRatio','none');
+ if(isTariff&&planSvg){
+ const chart=planSvg;
+ for(const node of [chart,svg])node.setAttribute('preserveAspectRatio','none');
+ const adapt=()=>{
+ const sx=chart.clientWidth/580,sy=chart.clientHeight/354;if(!sx||!sy)return;
+ const r=Math.min(1.18,Math.max(.83,Math.sqrt(sy/sx)));
+ for(const t of chart.querySelectorAll('text,circle')){
+ const circle=t.localName==='circle',cx=+t.getAttribute(circle?'cx':'x'),cy=+t.getAttribute(circle?'cy':'y'),k=circle?1:r;
+ const adj=circle?0:Math.max(-3,Math.min(3,(sx*k/sy-1)*4));
+ t.setAttribute('transform','translate('+cx+' '+(cy+adj)+') scale('+k+' '+(sx*k/sy)+') translate('+(-cx)+' '+(-cy)+')')
+ }
+ };
+ new ResizeObserver(adapt).observe(chart);adapt()
+ }
  updateBox();if(pic)pic.addEventListener('load',updateBox);
  let active=null,erased=false;
  function repaint(){svg.innerHTML=strokes.map((line,i)=>'<path data-stroke="'+i+'" d="'+line+'" fill="none" stroke="#dc453f" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" pointer-events="stroke"/>').join('');}
@@ -1440,13 +1917,99 @@ function drawStory(){
 }
 function sourceExercise(){
  const target='lessons/'+num+'.html?'+new URLSearchParams({profile:info?.name||'Гость',task:current.id});
- shell('<section class="source-board"><div class="story-tools"><h1>№ '+num+' · '+h(current.title||app().name)+'</h1>'+printControl()+action('Карточка и учёт','source-record')+action('В кабинет',workId?'works':'cards')+'</div><iframe title="Авторский тренажёр" id="source-exercise"></iframe></section>');
+ shell('<section class="source-board"><div class="story-tools"><h1>№ '+num+' · '+h(current.title||app().name)+'</h1>'+printControl()+action('Карточка и учёт','source-record')+exerciseReturn()+'</div><iframe title="Авторский тренажёр" id="source-exercise"></iframe></section>');
  $('#source-exercise').src=target;
 }
 let sourceRecord=false;
 
 
+function oldOge(){return informaticsView&&[101,102,103].includes(num)}
+function originalLesson(mode,editable=false,done=false){
+ const existing=document.querySelector('#original-practice');
+ if(existing&&mode!=='task'){existing.contentWindow?.openSection?.(mode);return}
+ const iframe=document.createElement('iframe'),inline=mode==='task',id=current?.id,number=num;
+ iframe.id='original-practice';iframe.title='Информатика №'+(number-100);
+ const normal='display:block;border:0;width:100%;height:560px;min-width:0;';
+ const fullscreen='position:fixed;inset:0;margin:0!important;z-index:2147483646;width:100vw;height:100dvh;border:0;display:block;';
+ iframe.style.cssText=inline?normal:fullscreen;
+ const area=document.querySelector('#main .exercise');
+ if(inline){
+   const footer=area.querySelector('.exercise-footer');
+   for(const el of area.children){
+     if(!el.matches('.exercise-title,.exercise-footer,#feedback,.note'))el.style.display='none';
+   }
+   area.insertBefore(iframe,footer);
+ area.style.padding='9px';const strip=document.querySelector('.work-strip');strip.style.padding='5px 10px';strip.style.marginBottom='6px';
+ if(number===101){
+ area.querySelector('.exercise-title').style.display='none';
+ area.querySelectorAll('.note').forEach(n=>{if(n.textContent.trim()==='Ошибок: 0')n.remove()});
+ const tools=strip.querySelector('.strip-head .actions'),btn=document.createElement('button');
+ strip.querySelector('#i1-theme')?.remove();btn.id='i1-theme';btn.className='quiet';btn.textContent='◐ Сменить тему';btn.onclick=()=>iframe.contentWindow.dayNight();
+ const print=tools?.querySelector('[data-action=worksheet]');if(print)print.before(btn);else (tools||strip).prepend(btn)
+}
+ if(number===102||number===103){
+ const top=area.querySelector('.exercise-title'),tools=document.querySelector('.work-strip .strip-head .actions');
+ top.style.cssText='display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0';
+ if(innerWidth<540){
+ if(!work())strip.querySelector('.strip-head>div:first-child').style.display='none';
+ tools.style.gap='4px';top.style.justifyContent='start';top.style.gap='4px';
+ }
+ top.replaceChildren();let label=document.createElement('strong');label.style.cssText='margin-right:auto;font-size:18px';label.textContent=id.replace(/^fipi-/i,'')+' · '+current.topic;top.append(label);
+ function btn(title,fn,where=top){let b=document.createElement('button');b.className="quiet";b.textContent=title;b.onclick=fn;where.append(b);return b}
+ for(const [name,mode] of [['Мини-лекции','lesson'],['Тест','test'],['Памятки','memo']])btn(name,()=>iframe.contentWindow.openSection(mode));
+ if(number===103)btn('Формула и луч',()=>iframe.contentWindow.assist()).className='primary';
+ const theme=btn('День / ночь',()=>iframe.contentWindow.dayNight(),tools);
+ const print=[...tools.children].find(x=>x.textContent.includes('Печать'));if(print)print.after(theme);else tools.prepend(theme);
+ if(innerWidth<540)for(const button of [...tools.querySelectorAll('button'),...top.querySelectorAll('button')])button.style.cssText="font-size:13px;padding:4px 6px;min-height:32px";
+ if(!iWrong())area.querySelectorAll(':scope > .note').forEach(e=>{if(/ошибок.? 0/i.test(e.innerText))e.style.display='none'});
+ function iWrong(){return exerciseItem()?.wrong}
+ }
+ }else document.body.appendChild(iframe);
+ const key=[num,studentId||identity?.studentId||'practice',workId||'free',itemId||id].join('/');
+ const isHere=()=>iframe.isConnected&&num===number&&(!inline||current?.id===id);
+ let busy=false;
+ iframe.onload=()=>{
+   if(!isHere())return;
+   const w=iframe.contentWindow;
+   w.startCabinet({inline,mode,id,editable,done,key,profile:key.split('/').slice(0,2).join('/'),teacher:teacher()&&!lesson,
+    title:current?.title,source:current?.source,topic:current?.topic,solution:current?.edit?.solution||current?.solution,feedback,
+    fit(overlay,height){
+      if(!isHere())return;
+      if(!inline&&!overlay){iframe.remove();return}
+      iframe.style.cssText=overlay?fullscreen:normal+'height:'+Math.ceil(height+10)+'px;';
+      iframe.toggleAttribute('data-overlay',overlay);
+    },
+    async review(){
+     if(!isHere()||busy)return false;
+     if(!editable||teacher()&&!lesson)return true;
+     busy=true;
+     try{autoToken++;await change('solution',workId?{workId,itemId}:{taskId:id,variant:current.variant});return isHere()}
+     finally{busy=false}
+    },
+    answer(value){
+     if(!isHere()||!editable||busy)return;
+     const field=$('#answer'),form=$('#answer-form');if(!field||!form)return;
+     field.value=value;busy=true;
+     run(async()=>{try{await submit(form)}finally{busy=false}});
+    },
+    next(direction){if(isHere())area.querySelectorAll('.task-navigation button')[direction>0?1:0]?.click()}
+   })
+ };
+ iframe.src=(api.pages?'informatics-trainers/':'../informatics/oge/')+(number-100)+'.html?native=123';
+}
+document.addEventListener('keydown',e=>{
+ const f=document.querySelector('#original-practice[data-overlay]');
+ if(e.key==='Escape'&&f){e.preventDefault();e.stopImmediatePropagation();f.contentWindow?.exitTop?.()}
+},true);
+
+let focusedCard='';
+function lessonFlags(){
+ if(!teacher()||![101,102,103,104,105].includes(num)||!current)return '';
+ const card=tasks.find(t=>t.id===current.id&&t.variant===(current.variant||'original'));
+ return '<div class="lesson-target">'+taskFlagButtons(card)+'</div>'
+}
 function renderExercise() {
+  if(num===105&&current)current=commandTask(current);
   if(num===1&&current&&window.OgeRecipes[current.id]){drawStory();return;}
   if(originalLessons.has(num)&&num!==14&&!sourceRecord&&!storyHomework()&&current&&/^\d+$/.test(current.id)){sourceExercise();return;}
 
@@ -1460,28 +2023,29 @@ function renderExercise() {
     +(w?' '+tag(status(w)):'')+'</div><div class="actions">'+(informaticsView||num===11?'':action('На доску','board'))+printControl()+action(focusView?'Вернуть меню':'Без меню','focus-view')
     +(calc?action('Калькулятор','calculator'):'')
     +reportShortcut()
-    +action(w?'К списку работ':'К задачам',w?'works':'cards')+'</div></div>'
+    +exerciseReturn()+lessonFlags()+'</div></div>'
     +(w?renderWorkSteps(w):num===11?'<div class="actions">'+action('ТЕСТ','graph11-test',current.graph11?.mode||'')+'</div>':'')
     +'</section><div class="trainer-layout with-sidebar"><aside id="trainer-side" class="panel" aria-label="Темы и задачи"></aside><section class="panel exercise">'+graph11Controls()+'<div class="exercise-title"><div><span class="number-mark tiny">'+h(num===10?taskNumber(current):current.number)+'</span></div>'
-    +'<div class="chips">'+tag(current.topic)+activeTaskTags()+'</div></div>'
+    +'<div class="chips">'+tag(current.topic)+(teacher()&&[101,102,103,104,105].includes(num)?taskTags(activeCard()||current):activeTaskTags())+'</div></div>'
     +(originalLessons.has(num)&&!storyHomework()?'<div class="actions">'+action('Открыть тренажёр с разбором','oge-original')+'</div>':'')
-    +(informaticsView&&[102,103,104].includes(num)?'<div class="actions">'+action(num===104?'Граф и ответ':num===103?'Числовая прямая':'Помощники','informatics-tools')+'</div>':'')
+    +([104,105].includes(num)?'<div class="actions">'+action('Лекция','informatics-lesson')+action('Тест','informatics-test')+action('Памятка','informatics-memo')+(num===105&&current.nativeTask?action('Помощник (без штрафа)','informatics-tools','','primary'):'')+'</div>':'')+(informaticsView&&[102,103].includes(num)?'<div class="actions">'+action(num===104?'Граф и ответ':num===103?'Числовая прямая':'Помощники','informatics-tools')+'</div>':'')
     +'<div class="condition">'+current.question+'</div>'+([8,9].includes(num)&&!current.json?'<div class="actions">'+action('Памятка к задаче','math-memo',current.id)+'</div>':'')+reviewLinks(current)+(current.figure?'<div class="figure">'+current.figure+'</div>':'')
     +(num===11?'<div class="actions">'+action('Памятка к задаче','graph11-memo')
       +(!w&&(teacher()||info.withTeacher)&&current.graph11?.family?action('Новый аналог','graph11-analog'):'')
       +'</div>':'')
     +(num===10&&current.probability?'<div class="actions">'+action('Открыть схему','probability-scene')+'</div>':'')
     + (editable&&!current.reviewMode?'<form id="answer-form"'+(num===11?' class="graph11-answer-form"':'')+'>'+(num===11?window.OgeGraph11.answer(current,graph11Draft):'<label>Ответ<input id="answer" name="answer" placeholder="'+(informaticsView?'Введите ответ':num===10&&Array.isArray(current.probability)?'Четыре числа через пробел':'Число или выражение')+'" autocomplete="off" required maxlength="120"></label>')+'<button class="primary" type="submit">Проверить</button>'
-      +(calc?action('Калькулятор','calculator'):'')+(![10,11].includes(num)&&current.steps?action(informaticsView&&help&&!helpWasSolution&&i.hints>=current.steps?'Свернуть подсказки':informaticsView&&i.hints>=current.steps?'Показать подсказки':informaticsView&&help&&!helpWasSolution&&i.hints>0?'Ещё подсказка':'Подсказка','hint'): '')+(current.hasSolution?informaticsView?informaticsReviewButtons():solutionButton(num===11?'Решение':'Разбор'):'')+'</form>':'')
+      +(calc?action('Калькулятор','calculator'):'')+(![6,7,8,10,11,105].includes(num)&&current.steps?action(informaticsView&&help&&!helpWasSolution&&i.hints>=current.steps?'Свернуть подсказки':informaticsView&&i.hints>=current.steps?'Показать подсказки':informaticsView&&help&&!helpWasSolution&&i.hints>0?'Ещё подсказка':'Подсказка','hint'): '')+(current.hasSolution?informaticsView?informaticsReviewButtons():solutionButton(num===11?'Решение':'Разбор'):'')+'</form>':'')
     +(current.reviewMode?'<div class="actions">'+(current.hasSolution?solutionButton():'')+reviewControl()+'</div>':'')
     +(i.done&&(!teacher()||num===21&&lesson)&&!current.reviewMode&&current.hasSolution?'<div class="actions">'+(informaticsView?informaticsReviewButtons():action(num===11?'Решение':'Посмотреть разбор','solution'))+'</div>':'')
     +(teacher()?'<div class="actions">'+(Number.isFinite(current.answer)&&!lesson?'<span class="note">Ответ '+h(String(current.answer).replace('.',','))+'</span>':'')
       +(num===21&&current.hasSolution&&!lesson?action('Разбор','solution'):current?.edit?.solution&&!lesson?([10,11].includes(num)?action(num===11?'Решение':'Разбор','solution'):informaticsView?informaticsReviewButtons(true):action('Решение целиком','oge-read')):'')+(w?.kind==='homework'&&w.state==='assigned'&&!i.done?action('Снять ДЗ','unmark-work',i.id):'')+'</div>':'')
-    +'<p class="note">Ошибок: '+i.wrong+([10,11].includes(num)?(i.usedSolution?' · открыт разбор':''):(i.hints?' · была подсказка':''))+'</p>'
+    +(num===105&&!i.wrong?'':'<p class="note">Ошибок: '+i.wrong+([10,11].includes(num)?(i.usedSolution?' · открыт разбор':''):(i.hints?' · была подсказка':''))+'</p>')
     +(feedback?'<div id="feedback" role="status" class="feedback '+(i.done?'good':'bad')+'">'+h(feedback)+'</div>':'')
     +(num===10&&help?'<section class="probability-solution" aria-labelledby="probability-solution-heading"><div class="prob-solution-header"><h2 id="probability-solution-heading">Разбор</h2>'+action('Свернуть разбор','hide-help')+'</div><div class="prob-solution-steps">'+help+'</div></section>':help?'<div class="help"><div class="actions"><b>'+(helpWasSolution?'Разбор':false?'Формулы':'Подсказка')+'</b>'+(informaticsView&&!helpWasSolution&&i.hints>=current.steps?'':action(informaticsView&&!helpWasSolution?'Свернуть подсказки':'Скрыть','hide-help'))+'</div><div>'+help+'</div></div>':'')
     +'<div class="exercise-footer">'+taskNavigation()+'</div></section></div>');
   renderNativeSidebar();
+  if(num===104)prepareGraphCard();if(oldOge()){originalLesson('task',editable,i.done);return}
   if(num===103&&informaticsView)window.InformaticsInk?.mount($('#main .exercise .condition'),studentId+'|'+workId+'|'+(itemId||current.id));
   if(informaticsView&&[101,102].includes(num))mountInformaticsCounter();
   if(feedback&&editable) $('#answer')?.focus();
@@ -1511,11 +2075,30 @@ function informaticsReviewButtons(teacherPreview=false){
 }
 const graphNotes=new Map();
 const graphNoteKey=()=>[studentId,workId||'practice',itemId||current?.id].join('|');
+function prepareGraphCard(){
+ document.querySelectorAll('.exercise>.note').forEach(n=>{if(n.textContent.trim()==='Ошибок: 0')n.remove()});
+ const condition=$('.exercise .condition'),table=condition?.querySelector('table');if(!table)return;
+ const wrap=table.parentElement.classList.contains('ctw')||table.parentElement.style.overflowX?table.parentElement:table;
+ const grid=document.createElement('div'),right=document.createElement('div'),toggle=document.createElement('button');
+ grid.style.cssText='display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:10px 0';
+ wrap.before(grid);grid.append(wrap,right);wrap.style.cssText='flex:0 1 auto;max-width:100%;overflow:auto';table.style.cssText='width:auto;min-width:0;margin:0;font-size:18px';
+ table.querySelectorAll('td,th').forEach(el=>el.style.cssText='padding:6px 10px;min-width:32px;text-align:center');
+ right.style.cssText='flex:1 1 410px;min-width:0;text-align:center';toggle.className='primary';toggle.textContent='Нарисовать граф (без штрафа)';right.append(toggle);
+ toggle.onclick=()=>{
+ let f=right.querySelector('iframe');
+ if(!f){f=document.createElement('iframe');f.id='graph-work';f.title='Рабочий граф';f.dataset.task=current.id;f.dataset.view='inline';f.style.cssText='width:100%;border:0;display:block;height:450px';f.src=(api.pages?'informatics-trainers/':'../informatics/oge/')+'4.html?graph=inline';right.append(f)}
+ else f.style.display=f.style.display==='none'?'block':'none';
+ toggle.textContent=f.style.display==='none'?'Нарисовать граф (без штрафа)':'Скрыть граф';
+ }
+}
+
 function openInformaticsFrame(mode,taskId){
+  if(oldOge()){originalLesson(mode);return}
   if(!informaticsView||!app()?.number)return;
   const titles={trainer:app().name,lesson:'Мини-лекции',test:'Тест по теории',memo:num===106?'Памятка и методичка':'Памятка',solution:num===104?'Разбор Дейкстрой':num===106?'Разбор':'Разбор по шагам',steps:'Разбор по шагам',enumeration:'Разбор перебором',tools:num===104?'Граф и ответ':num===103?'Числовая прямая':'Помощники'};
   const path=(api.pages?'informatics-trainers/':'../informatics/oge/')+app().number+'.html';
-  dialog(titles[mode],'<iframe id="informatics-frame" title="'+h(titles[mode])+'" data-view="'+mode+'" data-task="'+h(taskId||'')+'" src="'+path+'" style="border:0;width:100%;height:84dvh"></iframe>','informatics-dialog');
+  dialog(num===105?({lesson:'Лекция',tools:'Помощник · без штрафа',solution:'Полный разбор',test:'Тест',memo:'Памятка'}[mode]||titles[mode]):num===104&&mode==='lesson'?'Лекция':titles[mode],'<iframe id="informatics-frame" title="'+h(titles[mode])+'" data-view="'+mode+'" data-task="'+h(taskId||'')+'" src="'+path+'" style="border:0;width:100%;height:84dvh"></iframe>','informatics-dialog');
+  if(num===105){const header=$('#dialog header');header.lastElementChild.insertAdjacentHTML('beforebegin','<div class="fiveNav">'+action('К заданию','close')+action('К карточкам','five-cards')+action('Все номера','five-home')+'</div>')}
 }
 function showStereoTheory(scene=''){
   const reviewed=$('#native-frame')?.contentDocument;
@@ -1525,6 +2108,7 @@ function showStereoTheory(scene=''){
   dialog('Теория · № 14','<iframe id="stereo-theory-frame" title="Интерактивный учебник по стереометрии" src="native/14.html?'+h(source)+'"></iframe>','stereo-theory-dialog');
   $('#dialog').setAttribute('aria-label','Теория стереометрии');
 }
+function numberReview(body,hints){return '<section class="num-review">'+current.question+(hints?.length?'<h3>Как рассуждаем</h3>'+hints.join(''):'')+'<h3>Вычисления</h3>'+body+'</section>'}
 function dialog(title,content,mode="") {
   const box=$('#dialog');
   box.onclose=()=>{box.querySelector('iframe')?.contentWindow?.speechSynthesis?.cancel();window.speechSynthesis?.cancel();};
@@ -1532,7 +2116,7 @@ function dialog(title,content,mode="") {
   box.innerHTML='<header><h2>'+h(title)+'</h2>'+action('×','close','','quiet','aria-label="Закрыть"')+'</header>'+drawingMarkup(content);
   box.classList.remove('board-dialog','reading-dialog','worksheet-dialog','sibir-dialog','stereo-theory-dialog','informatics-dialog','graph11-dialog');
   if(mode)box.classList.add(mode);
-  if(!box.open) box.showModal();
+  if(!box.open) box.showModal();box.scrollTop=0;
   typeset(box);
 }
 function wordMathText(text){
@@ -2004,6 +2588,10 @@ async function openTrainer(id) {
   route();
 }
 async function handle(name,value) {
+  if(oldOge()&&current&&['solution','oge-read','informatics-voice','informatics-steps'].includes(name)&&$('#original-practice')){
+    originalLesson(['solution','oge-read'].includes(name)?'solution':'steps');return
+  }
+  autoToken++;
   if(['oge-theory','oge-test','oge-speech','math-memo','native-theory','native-section-test'].includes(name)&&num!==11&&!informaticsView)
     await resource('lessons.js?v='+nativeAssetRevision);
   if(name==='probability-scene')await resource('probability-tools.js?v='+nativeAssetRevision);
@@ -2042,17 +2630,11 @@ async function handle(name,value) {
     dialog(value?'Формулы для этой задачи':'Памятка · '+app().name,memo.render(value),'reading-dialog');
     return;
   }
-  if(name==='story-tip'){
-    const steps=storyHintSteps();
-    if(!storyHintCount&&!exerciseItem()?.done){
-      const result=await change('assistance',workId?{workId,itemId}:{taskId:current.id,variant:current.variant});
-      if(result.storyPenalty){const full=$('.story-footer [data-action="solution"]');if(full)full.textContent='Разбор';}
-    }
-    if(storyHintCount>=steps.length)storyHintsOpen=!storyHintsOpen;
-    else{storyHintCount++;storyHintsOpen=true;}
-    updateStoryHints();return;
-  }
+  if(name==='story-tip')return;
+  
   if(name==='source-record'){sourceRecord=true;render();return;}
+  if(name==='topic-handbook'&&num===1){topicHandbook(current.id.split('-')[0]);return}
+  if(name==='paper-handbook'&&num===1){paperHandbook();return}
   if(name==='story-menu'&&num===1){returnToStories();return;}
   if(name==='story-start'){const t=practiceStories().find(t=>t.id===value);if(t){if(teacher())lesson=true;await openPractice(t);introFor=t.id;route({keep:true});render();window.scrollTo(0,0);}return;}
   if(name==='story-next'||name==='story-prev'){
@@ -2080,15 +2662,24 @@ async function handle(name,value) {
   }
   if(name==='oge-read'&&[10,11].includes(num))return handle('solution',value);
   if(name==='oge-read'&&num===21){showWordSolution(current.edit?.solution||current.solution,false);return;}
+  if(name==='oge-read'&&[6,7,8].includes(num)){dialog('Разбор',numberReview(current.edit?.solution||current.solution||'',current.edit?.hints));return}
   if(name==='oge-read'){dialog('Разбор',current.edit?.solution||current.solution||'');return;}
 
+  if(name==='selection-archive'&&teacher()&&window.ogeSelection[num]){
+    const rows=tasks.filter(t=>window.ogeSelection[num].includes(t.id));
+    dialog('Архив подборки · локальная копия','<p>Восстановление действует в этом браузере. Назначенные задания остаются в работах.</p>'+rows.map(t=>'<details><summary>'+h(t.number+' · '+t.topic+' · '+(window.ogeHidden(num,t.id)?'архив':'восстановлено'))+'</summary>'+t.question+(t.figure||'')+(t.edit?.hints||[]).map((hint,i)=>'<p><b>Подсказка '+(i+1)+'</b> '+hint+'</p>').join('')+(t.edit?.solution||'')+(t.reviewMode?'<p>Требуется сверка оригинала. Ключ не задан.</p>':'')+action(window.ogeHidden(num,t.id)?'Восстановить':'Вернуть в архив','selection-toggle',t.id)+'</details>').join(''));return;
+  }
+  if(name==='selection-toggle'&&teacher()&&window.ogeSelection[num]?.includes(value)){
+    localStorage.setItem('oge-restore-v1/'+num+'/'+value,window.ogeHidden(num,value)?'1':'0');$('#dialog').close();render();return;
+  }
   if(name==='informatics-trainer'&&informaticsView&&teacher()&&api.local){openInformaticsFrame('trainer');return;}
   if(informaticsView&&['informatics-lesson','informatics-test','informatics-memo'].includes(name)){
     openInformaticsFrame(name.slice('informatics-'.length),current?.id);return;
   }
-  if(informaticsView&&name==='informatics-tools'&&current&&[102,103,104].includes(num)){
+  if(informaticsView&&name==='informatics-tools'&&current&&[102,103,104,105].includes(num)){
     openInformaticsFrame('tools',current.id);return;
   }
+  if(num===105&&['five-home','five-cards'].includes(name)){$('#dialog').close();return handle(name.slice(5))}
   if(name==='trainer'){catalogIndex=0;await openTrainer(value);}
   else if(name==='overview-works'){
     await openTrainer(value);resetExercise();tab='works';route({keep:true});
@@ -2145,6 +2736,7 @@ async function handle(name,value) {
       const on=flag==='solved'?!solvedMark(t):flag==='favorite'?!record.favorites[favoriteKey(t)]:!personalMark(t);
       await change(flag==='favorite'?'favorite':'task-flag',{flag,taskId:t.id,variant:t.variant,on});
     }
+    if(teacher()&&tab==='exercise'&&[101,102,103,104,105].includes(num)&&current?.id===t.id&&$('.lesson-target')){$('.lesson-target').outerHTML=lessonFlags();return;}
     await refreshAfterFlag(snapshot);
     return;
   }
@@ -2424,6 +3016,7 @@ async function handle(name,value) {
     if(help&&helpWasSolution===(name==='solution')&&(!informaticsView||name==='solution'||exerciseItem()?.hints>=current.steps)){help='';render();return;}
     const target=workId?{workId,itemId}:{taskId:current.id,variant:current.variant};
     const result=num===10&&name==='solution'&&teacher()&&!lesson?{help:current.edit?.solution}:await change(name,target);
+    if([6,7,8].includes(num)&&name==='solution'&&result.help){dialog('Разбор',numberReview(result.help,current.edit?.hints));return;}
     if(num===10&&name==='solution'&&result.help){
       help=result.help;helpWasSolution=true;render();
       $('.probability-solution')?.scrollIntoView({block:'nearest'});
@@ -2507,15 +3100,16 @@ async function submit(form) {
     feedback=result.correct?'Верно. Задача решена.':'Ответ пока неверный. Попробуйте ещё раз.';
     if(onBoard)flash(feedback);
     if(num===1&&window.OgeRecipes[current.id]){render();return;}
+    const moveToken=++autoToken;if(result.correct&&oldOge())requestAnimationFrame(()=>{const frame=document.querySelector('#original-practice');if(!frame)return;frame.animate([{boxShadow:'0 0 0 4px #26b886'},{boxShadow:'0 0 0 1px transparent'}],{duration:760});const rect=frame.getBoundingClientRect();for(let i=0;i<9;i++){const el=document.createElement('span');el.textContent='✦';el.style.cssText='position:fixed;pointer-events:none;z-index:500;color:#10a979;left:'+Math.round(rect.left+rect.width*.65)+'px;top:'+Math.min(innerHeight-45,rect.bottom-52)+'px';document.body.append(el);el.animate([{transform:'translate(0,0)'},{transform:'translate('+(i-4)*20+'px,-'+(35+Math.random()*60)+'px)',opacity:0}],{duration:600}).finished.finally(()=>el.remove())}});
     if(result.correct&&workId){
       const w=work(),previous=itemId,index=w.items.findIndex(i=>i.id===previous);
       const visible=new Set(visibleTrainerTasks().map(favoriteKey));
       const next=[...w.items.slice(index+1),...w.items.slice(0,index)].find(i=>!i.done&&(!lesson||visible.has(favoriteKey({id:i.taskId,variant:i.variant}))));
-      if(next)setTimeout(()=>{if(itemId===previous&&workId===w.id&&(!$('#dialog').open||onBoard&&$('#dialog').classList.contains('board-dialog')))run(async()=>{await selectItem(next.id);render();if(onBoard&&$('#dialog').open)await board();});},950);
+      if(next)setTimeout(()=>{if(oldOge()&&moveToken!==autoToken)return;if(itemId===previous&&workId===w.id&&(!$('#dialog').open||onBoard&&$('#dialog').classList.contains('board-dialog')))run(async()=>{await selectItem(next.id);render();if(onBoard&&$('#dialog').open)await board();});},950);
       else feedback+=w.items.some(row=>row.penaltyOf)?' ДЗ завершено. Все основные и штрафные задачи решены.':' Работа завершена. Все задачи решены.';
     }else if(result.correct){
       const previous=practiceId,next=nextPractice();
-      if(next)setTimeout(()=>{if(!workId&&practiceId===previous&&tab==='exercise'&&(!$('#dialog').open||onBoard&&$('#dialog').classList.contains('board-dialog')))run(async()=>{await openPractice(next);render();if(onBoard&&$('#dialog').open)board();});},950);
+      if(next)setTimeout(()=>{if(oldOge()&&moveToken!==autoToken)return;if(!workId&&practiceId===previous&&tab==='exercise'&&(!$('#dialog').open||onBoard&&$('#dialog').classList.contains('board-dialog')))run(async()=>{await openPractice(next);render();if(onBoard&&$('#dialog').open)board();});},950);
     }
     if(onBoard){render();await board();return;}
   }
@@ -2600,11 +3194,12 @@ document.addEventListener('keydown',event=>{
 window.addEventListener('storage',event=>{if(event.key===api.localKey) syncAssignments();});
 window.addEventListener('focus',()=>{if(!api.local&&!api.pages) syncAssignments();});
 window.addEventListener('message',event=>{
-  const frame=$('#informatics-frame');
+  const frame=[$('#informatics-frame'),$('#graph-work')].find(f=>f&&event.source===f.contentWindow);
   if(!frame||event.origin!==location.origin||event.source!==frame.contentWindow)return;
   if(event.data?.type==='oge-informatics-close'){$('#dialog').close();return;}
   const sender=frame.contentWindow,mode=frame.dataset.view,taskId=frame.dataset.task;
-  const graphExercise=informaticsView&&num===104&&mode==='tools'&&current?.id===taskId;
+  if(num===105&&mode==='tools'&&taskId===current?.id&&event.data?.type==='five-copy'){const inp=$('#answer-form #answer');if(inp&&typeof event.data.answer==='string'&&/^\d{1,6}$/.test(event.data.answer)){inp.value=event.data.answer;$('#dialog').close();inp.focus()}return}
+  const graphExercise=informaticsView&&num===104&&['tools','inline'].includes(mode)&&current?.id===taskId;
   if(graphExercise&&event.data?.type==='oge-informatics-notes'){
     const {positions,strokes}=event.data;
     if(Array.isArray(strokes)&&JSON.stringify({positions,strokes}).length<=100000)graphNotes.set(graphNoteKey(),{positions,strokes});
@@ -2625,7 +3220,7 @@ window.addEventListener('message',event=>{
   }
   if(event.data?.type!=='oge-informatics-ready')return;
   sender.postMessage({type:'oge-informatics-context',mode,taskId,allowAnalog:teacher()&&api.local,
-    canAnswer:graphExercise&&Boolean($('#answer-form')),notes:graphExercise?graphNotes.get(graphNoteKey()):undefined,nativeTask:taskId&&taskId===current?.id?current.nativeTask:undefined},location.origin);
+    canAnswer:(graphExercise||num===105)&&Boolean($('#answer-form')),notes:num===104&&current?graphNotes.get(graphNoteKey()):undefined,nativeTask:taskId&&taskId===current?.id?current.nativeTask:undefined},location.origin);
 });
 window.addEventListener('popstate',()=>run(restoreRoute));
 api.start().then(initialize).catch(error=>shell('<div class="panel empty"><h1>Кабинет не открылся</h1><p>'+h(error.message)+'</p></div>'));

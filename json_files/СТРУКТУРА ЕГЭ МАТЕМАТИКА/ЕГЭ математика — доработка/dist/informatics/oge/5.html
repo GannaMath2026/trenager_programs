@@ -141,7 +141,49 @@ table.rep{border-collapse:collapse;width:100%;font-size:13px}table.rep td,table.
 
 @media print{.top,#nav,.mx,.skipbar,.pbtns,.noprint{display:none!important}#modal{position:static;background:none;display:block}.mbox{max-height:none;box-shadow:none}}
 </style>
-</head>
+<style>html[data-cabinet-view] body{font:18px/1.46 system-ui;margin:0;background:var(--card);padding:2px 6px}
+html[data-cabinet-view] main#view,html[data-cabinet-view] #view>.card{width:100%;max-width:none;padding:2px;margin:0;box-shadow:none;border:0}
+html[data-cabinet-view] :is(.skipbar,.psub,.mx,#modal button[onclick="closeModal()"],.top,#nav){display:none!important}
+html[data-cabinet-view=tools] body>main{display:none}
+html[data-cabinet-view] #modal.show{position:static!important;display:block!important;background:none!important;padding:0!important}
+html[data-cabinet-view] #modal .mbox{width:100%!important;max-width:none!important;overflow:visible;margin:0!important;box-shadow:none;border:none;border-radius:0;max-height:none!important;padding:5px!important}
+.given5,.fiveBtns,.read5{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:6px auto}
+.given5>*{border:1px solid #98b4d4;border-radius:9px;padding:6px 12px;font-weight:700}
+.given5 strong{background:#173964;color:white}
+.line5{padding:8px 15px;border-left:3px solid #9bb9dd;margin:5px 0}
+.line5:last-child,.good5{background:#d8f6e9;color:#065340;border-radius:10px;padding:13px;font-weight:750}
+.line5.talk5{background:#fff1be;color:#5c3310;border-color:#e29300}
+.branch5{overflow:auto;display:flex;align-items:center;padding:15px 4px;gap:6px}
+.branch5 b{padding:8px;border-radius:40px;background:#243e78;color:#fff;min-width:45px;text-align:center}
+.branch5 b:last-child{background:#00835e}
+.branch5 span{font-size:28px;min-width:max-content;line-height:1;text-align:center;color:#176dc5}
+.branch5 small{display:block;font-size:14px;font-weight:700}
+#tr_help .tw{overflow:auto;max-height:54vh;background:#f1f6ff;border-radius:14px}
+#tr_help .k{cursor:pointer}#tr_help .k:focus ellipse,#tr_help .k:hover ellipse{stroke:#158457}
+#hb .btn{margin:5px}#hb p{font-size:20px}
+#mbody p{margin:8px 0}
+.small5{font-size:16px}
+.read5{position:sticky;top:0;background:var(--card);z-index:2;padding:4px 0}
+html[data-cabinet-view=lesson] .stage{max-height:61dvh;overflow:auto!important;justify-content:safe center;min-height:240px!important}
+html[data-cabinet-view=lesson] h2{font-size:21px;margin:6px 0}
+html[data-cabinet-view=lesson] .pbtns{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:5px 0}
+html[data-cabinet-view=lesson] .pbtns .btn{font-size:15px;padding:7px 10px}
+html[data-cabinet-view=lesson] .pbtns .row{margin-left:auto}
+.spd input{max-width:110px}.spd select{max-width:130px}
+@media(max-width:640px){html[data-cabinet-view] body{font-size:16px}.given5>*{padding:4px 7px}.read5{position:static}#hb p{font-size:17px}#mbody .ans{display:flex;flex-wrap:wrap}.branch5{gap:4px}.stage .cnd{font-size:15px}.pbtns .btn{min-width:0!important}}
+
+html[data-cabinet-view=lesson] .stage{max-height:calc(100dvh - 172px);padding:9px}
+html[data-cabinet-view=lesson] .stage .tw svg{height:auto;max-height:calc(100dvh - 210px);max-width:100%;min-width:300px}
+html[data-cabinet-view=lesson] .stage .el{min-width:0}
+html[data-cabinet-view=lesson] .stage .el:has(.tw){width:100%;grid-area:tree}
+@media(min-width:830px){
+html[data-cabinet-view=lesson] .stage:has(.tw){display:grid;grid-template-areas:'cond tree' 'end tree';grid-template-columns:minmax(220px,26%) minmax(0,1fr);grid-template-rows:auto auto;align-content:center;gap:8px}
+html[data-cabinet-view=lesson] .stage:has(.tw) .el:has(.cnd){align-self:end;grid-area:cond}
+html[data-cabinet-view=lesson] .stage:has(.tw) .el:has(.stmt){align-self:start;grid-area:end}
+}
+@media(max-width:829px){html[data-cabinet-view=lesson] .stage .el:has(.tw){flex-shrink:0}html[data-cabinet-view=lesson] .stage .el .tw svg{min-width:280px;max-height:360px}.stage .tw:has(svg[width="928"]) svg{min-width:760px!important}.stage .tw:has(svg[width="464"]) svg{min-width:410px!important}}
+
+</style></head>
 <body>
 <div class="top">
   <span class="ttl">🤖 Задание 5 · Команды<small>ОГЭ · ИНФОРМАТИКА · №5</small></span>
@@ -244,7 +286,7 @@ const KEY='oge_task5_commands_v2';
 
 function fresh(name){return {name:name||'Ученик',view:'theory',cur:'1',step:0,thSteps:{},thDone:false,te:{},teI:0,done:{},answers:{},theme:'light',rate:1.5,voice:''}}
 const insideCabinet=parent!==window;let cabinetView="trainer";
-const S=fresh();
+const S=fresh();S.rate=1.1;
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -260,10 +302,10 @@ function setRate(v){S.rate=Number(v);document.querySelectorAll('.rv').forEach(e=
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>document.querySelectorAll('.vsel').forEach(s=>s.innerHTML=voiceOpts())}catch(e){}
 function stopTTS(){TTS.cur=null;clearTimeout(TTS.t);try{speechSynthesis.cancel()}catch(e){}}
 const names={A:"а́",B:"бэ",C:"цэ",D:"дэ",E:"е́",F:"эф",X:"икс",Y:"игрек"};
-function speak(t,done,from){t=String(t).replace(/(?<![\p{L}\d])[ABCDEFbBXxYy](?![\p{L}\d])/gu,ch=>names[ch.toUpperCase()]);stopTTS();from=from||0;TTS.ch=from;const txt=String(t).slice(from);const fb=()=>{TTS.t=setTimeout(()=>done&&done(),Math.max(800,txt.length*55/(+S.rate||1.5)))};if(!window.speechSynthesis){fb();return}const u=new SpeechSynthesisUtterance(txt);u.lang='ru-RU';const v=pickVoice();if(v)u.voice=v;u.rate=Math.min(2.8,Math.max(1.2,+S.rate||1.5));u.onboundary=e=>{TTS.ch=from+e.charIndex};u.onend=()=>{if(TTS.cur===u){TTS.cur=null;done&&done()}};u.onerror=()=>{if(TTS.cur===u){TTS.cur=null;fb()}};TTS.cur=u;speechSynthesis.speak(u)}
+function speak(t,done,from){t=String(t).replace(/(?<![\p{L}\d])[ABCDEFbBXxYy](?![\p{L}\d])/gu,ch=>names[ch.toUpperCase()]);stopTTS();from=from||0;TTS.ch=from;const txt=String(t).slice(from);const fb=()=>{TTS.t=setTimeout(()=>done&&done(),Math.max(800,txt.length*55/(+S.rate||1.5)))};if(!window.speechSynthesis){fb();return}const u=new SpeechSynthesisUtterance(txt.replace(/(\d+)\s*→\s*(\d+)/g,'$1 переходит в $2'));u.lang='ru-RU';const v=pickVoice();if(v)u.voice=v;u.rate=Math.min(2.8,Math.max(0.7,+S.rate||1.5));u.onboundary=e=>{TTS.ch=from+e.charIndex};u.onend=()=>{if(TTS.cur===u){TTS.cur=null;done&&done()}};u.onerror=()=>{if(TTS.cur===u){TTS.cur=null;fb()}};TTS.cur=u;speechSynthesis.speak(u)}
 function stopSay(){stopTTS();speaking=null;document.querySelectorAll('.say.on').forEach(b=>b.classList.remove('on'));if(PL)PL.halt()}
 function say(key,text,btn){if(speaking===key){stopSay();return}stopSay();speaking=key;if(btn)btn.classList.add('on');speak(String(text).replace(/<[^>]+>/g,''),()=>{if(speaking===key)stopSay()})}
-const speedUI=()=>`<label class="spd">🔊 <input type="range" min="1.2" max="2.5" step="0.1" value="${S.rate}" oninput="setRate(this.value)"><b class="rv">×${S.rate}</b></label><label class="spd">🎙️ <select class="vsel" onchange="setVoice(this.value)">${voiceOpts()}</select></label>`;
+const speedUI=()=>`<label class="spd">🔊 <input type="range" min="0.7" max="2.5" step="0.1" value="${S.rate}" oninput="setRate(this.value)"><b class="rv">×${S.rate}</b></label><label class="spd">🎙️ <select class="vsel" onchange="setVoice(this.value)">${voiceOpts()}</select></label>`;
 
 function applyOp(op,x,b){switch(op.t){case 'add':return x+op.v;case 'sub':return x-op.v;case 'mul':return x*op.v;case 'div':return x%op.v===0?x/op.v:NaN;case 'sq':return x*x;case 'delR':return x>=10?Math.floor(x/10):NaN;case 'delL':{const s=String(x);return s.length>1?Number(s.slice(1)):NaN}case 'app':return x*10+op.v;case 'addB':return x+b;case 'subB':return x-b;case 'mulB':return x*b;case 'divB':return b&&x%b===0?x/b:NaN}return NaN}
 function simulate(t,seq,b){let x=t.start,vals=[x],labels=[],ok=true;for(let i=0;i<seq.length;i++){const c=+seq[i];if(c!==1&&c!==2){ok=false;break}const op=t.cmds[c-1].op;x=applyOp(op,x,b);if(!isFinite(x)||(!t.allowNegative&&x<=0)||Math.floor(x)!==x){ok=false;vals.push('✗');labels.push(t.cmds[c-1].l);break}vals.push(x);labels.push(t.cmds[c-1].l)}return {ok,vals,labels,fin:vals[vals.length-1]}}
@@ -308,29 +350,30 @@ const LEC=[
 ];
 
 const TEST=[
-{q:'Почему часто удобнее идти от конца?',o:['С начала из каждого числа два варианта — слишком много ветвей','С конца всегда меньше арифметики','От конца запрещено'],a:0,why:'Обратные команды дают один-два кандидата, а не дерево.'},
+{q:'Почему иногда удобно идти от конца?',o:['Некоторые обратные действия сразу исключаются','С конца всегда меньше арифметики','От конца запрещено'],a:0,why:'Например, нечётное число не могло получиться умножением целого числа на два.'},
 {q:'Обратная к «умножь на 2» — это…',o:['раздели на 2, если число чётное','вычти 2','прибавь 2'],a:0,why:'Умножение отменяется делением нацело.'},
 {q:'«Припиши справа 1» к 7 даёт…',o:['71','8','17'],a:0,why:'Дописываем 1 справа: 7 → 71.'},
 {q:'«Зачеркни справа» у 196 даёт…',o:['19','96','16'],a:0,why:'Убираем последнюю цифру: 196 → 19.'},
 {q:'В типе Б основной приём — …',o:['выполнить программу «в буквах» и составить уравнение','только от конца','угадать b'],a:0,why:'Символическое выполнение даёт уравнение.'},
 {q:'В ответе типа А пишут…',o:['только номера команд','все промежуточные числа','слова «прибавь»'],a:0,why:'В бланк — только цифры.'},
-{q:'Результат команды должен быть…',o:['целым положительным числом','любым целым','можно дробным'],a:0,why:'Натуральные числа.'},
+{q:'Может ли отрицательное число при возведении в квадрат дать 9, если разрешены целые числа?',o:['Нет, квадрат всегда отрицателен','Да, (−3)² = 9','Только если прибавить 3'],a:1,why:'Произведение двух отрицательных чисел положительно. Проверяй, какие числа допускает условие.'},
 {q:'После нахождения ответа обязательно…',o:['прогнать цепочку с начала','сдать не проверяя','умножить на 2'],a:0,why:'Проверка ловит ошибки.'}
 ];
 
+TEST.forEach((q,i)=>{const offset=i%q.o.length;q.o=q.o.slice(offset).concat(q.o.slice(0,offset));q.a=(q.a+q.o.length-offset)%q.o.length});
 const MEMO=[
-['⬅️ От конца','Смотри на цель. Если число чётное или делится — скорее всего была умножение/деление. Иначе — сложение или вычитание. Иди к старту шаг за шагом, потом разверни команды.'],
+['⬅️ От конца','Отмени последнюю команду. Вместо прибавления вычитай, вместо вычитания прибавляй. Умножение на k отменяй делением, если результат делится на k без остатка. Проверяй все возможные ветви. Записывай команды от старта к цели.'],
 ['📐 Уравнение','Выполни программу, оставляя b буквой. Получишь выражение. Приравнивай к цели и найди b. Потом обязательно проверь цепочкой.'],
-['➡️ Припиши справа','Просто дописываем цифру в конец числа: 5 становится 51, 12 становится 121.'],
+['➡️ Припиши справа','Приписать цифру d к числу x значит получить 10·x + d. Например, к 5 приписываем 1 и получаем 51.'],['🌳 Дерево','Сверху начинай с исходного числа, снизу — с цели. Если встретились в одном числе, сложи длины двух ветвей. Не превышай предел из условия.'],['² Квадрат','Перед возведением в квадрат могло стоять 3 или −3, если допускаются отрицательные числа. Целого числа, квадрат которого равен 8, нет.'],['Удаление слева','У 256 зачеркнули первую цифру и получили 56. В обратном направлении возможны разные цифры. Сверь варианты с ветвями от старта.'],
 ['✂️ Зачеркни справа','Убираем последнюю цифру: 196 → 19. Однозначное число зачеркнуть нельзя.'],
 ['✍️ Ответ','Тип А — только цифры команд (например 21212). Тип Б — одно число b. Всегда проверяй цепочку с начала.']
 ];
 
 function CLR(){if(STG)STG.innerHTML=''}
 function A(h,c){const d=document.createElement('div');d.className='el '+(c||'')+(STILL?' ns':'');d.innerHTML=h;STG.appendChild(d);return d}
-function FX(){if(STILL||!STG)return;confetti();STG.classList.add('flash');setTimeout(()=>STG.classList.remove('flash'),700)}
+function FX(){if(STILL||!STG)return;STG.classList.add('flash');setTimeout(()=>STG.classList.remove('flash'),700)}
 function plHTML(){return `<div class="stage"><div class="pcap">👆 Нажми «Слушать и смотреть»</div></div><div class="psub" hidden aria-hidden="true"></div><div class="pbtns"><button class="btn pri big tg0" onclick="PL.toggle()"></button><button class="btn sm" onclick="PL.prev()">⏪</button><button class="btn sm" onclick="PL.next()">⏩</button><button class="btn sm" onclick="PL.restart()">⏮</button><button class="btn sm" onclick="PL.stop()">⏹</button><div class="bdots"></div></div><div class="pbtns">${speedUI()}</div>`}
-function mountPlayer(root,beats,o){o=o||{};if(PL){if(o.modal&&!PL.modal)PLL=PL;PL.halt()}STG=root.querySelector('.stage');const stg=STG,sub=root.querySelector('.psub'),dots=root.querySelector('.bdots'),tg=root.querySelector('.tg0');let k=-1,playing=false,paused=false,tk=0,T;const run=(n,st)=>{STG=stg;STILL=st;try{beats[n][1]&&beats[n][1]()}catch(e){console.error(e)}STILL=false};const mark=()=>{dots.innerHTML=beats.map((_,j)=>`<i class="${j<k?'on':''} ${j==k?'cur':''}" onclick="PL.go(${j})"></i>`).join('');sub.textContent=k>=0?beats[k][0]:'Нажми «Слушать и смотреть»';tg.textContent=playing&&!paused?'⏸ Пауза':paused?'▶ Продолжить':k>=beats.length-1&&k>=0?'🔁 Ещё раз':'▶ Слушать и смотреть'};const fin=()=>{playing=false;paused=false;mark();o.onEnd&&o.onEnd()};const talk=from=>{const my=++tk;speak(beats[k][0],()=>{if(my!==tk||!playing||paused)return;T=setTimeout(()=>{if(my!==tk||!playing||paused)return;k<beats.length-1?nxt(true):fin()},300)},from)};const show=(n,sp)=>{if(n<0||n>=beats.length)return;stg.innerHTML='';for(let j=0;j<n;j++)run(j,true);k=n;run(n,false);mark();if(sp&&playing&&!paused)talk()};const nxt=sp=>{if(k<0)return show(0,sp);if(k>=beats.length-1)return;k++;run(k,false);mark();if(sp&&playing&&!paused)talk()};const cut=()=>{tk++;clearTimeout(T);stopTTS();TTS.ch=0};const me=PL={modal:!!o.modal,halt(){playing=false;cut()},refresh(){mark()},toggle(){if(!stg.isConnected)return;if(playing&&!paused){const c=TTS.ch;paused=true;tk++;clearTimeout(T);stopTTS();TTS.ch=c;mark();return}if(paused){paused=false;mark();talk(TTS.ch);return}AUTO=true;playing=true;if(k<0||k>=beats.length-1)show(0,true);else talk();mark()},stop(){AUTO=false;paused=false;playing=false;cut();mark()},next(){cut();nxt(true)},prev(){cut();show(Math.max(0,k-1),true)},go(n){cut();show(n,true)},restart(){cut();paused=false;playing=true;AUTO=true;show(0,true);mark()},rate(){if(playing&&!paused&&k>=0)talk(TTS.ch)}};mark();if(o.auto)setTimeout(()=>{if(PL===me)me.toggle()},500)}
+function mountPlayer(root,beats,o){o=o||{};if(PL){if(o.modal&&!PL.modal)PLL=PL;PL.halt()}STG=root.querySelector('.stage');const stg=STG,sub=root.querySelector('.psub'),dots=root.querySelector('.bdots'),tg=root.querySelector('.tg0');let k=-1,playing=false,paused=false,tk=0,T;const run=(n,st)=>{STG=stg;STILL=st;try{beats[n][1]&&beats[n][1]()}catch(e){console.error(e)}STILL=false};const mark=()=>{dots.innerHTML=beats.map((_,j)=>`<i class="${j<k?'on':''} ${j==k?'cur':''}" onclick="PL.go(${j})"></i>`).join('');sub.textContent=k>=0?beats[k][0]:'Нажми «Слушать и смотреть»';tg.textContent=playing&&!paused?'⏸ Пауза':paused?'▶ Продолжить':k>=beats.length-1&&k>=0?'🔁 Ещё раз':'▶ Слушать и смотреть'};const fin=()=>{playing=false;paused=false;mark();o.onEnd&&o.onEnd()};const talk=from=>{const my=++tk;speak(beats[k][0],()=>{if(my!==tk||!playing||paused)return;T=setTimeout(()=>{if(my!==tk||!playing||paused)return;k<beats.length-1?nxt(true):fin()},300)},from)};const afterPaint=()=>{const token=tk;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(token===tk&&playing&&!paused&&stg.isConnected)talk()}))};const show=(n,sp)=>{if(n<0||n>=beats.length)return;stg.innerHTML='';for(let j=0;j<n;j++)run(j,true);k=n;run(n,false);mark();if(sp&&playing&&!paused)afterPaint()};const nxt=sp=>{if(k<0)return show(0,sp);if(k>=beats.length-1)return;k++;run(k,false);mark();if(sp&&playing&&!paused)afterPaint()};const cut=()=>{tk++;clearTimeout(T);stopTTS();TTS.ch=0};const me=PL={modal:!!o.modal,halt(){playing=false;cut()},refresh(){mark()},toggle(){if(!stg.isConnected)return;if(playing&&!paused){const c=TTS.ch;paused=true;tk++;clearTimeout(T);stopTTS();TTS.ch=c;mark();return}if(paused){paused=false;mark();talk(TTS.ch);return}AUTO=true;playing=true;if(k<0||k>=beats.length-1)show(0,true);else talk();mark()},stop(){AUTO=false;paused=false;playing=false;cut();mark()},next(){cut();nxt(true)},prev(){cut();show(Math.max(0,k-1),true)},go(n){cut();show(n,true)},restart(){cut();paused=false;playing=true;AUTO=true;show(0,true);mark()},rate(){if(playing&&!paused&&k>=0)talk(TTS.ch)}};if(beats.length)run(0,true);mark();if(o.auto)setTimeout(()=>{if(PL===me&&stg.isConnected&&k<0&&AUTO)me.toggle()},500)}
 
 function task(id){return TASKS.find(t=>String(t.id)===String(id))}
 function dn(id){id=String(id);S.done[id]||(S.done[id]={ok:false,skip:false,hint:false,att:0,first:false});return S.done[id]}
@@ -342,11 +385,11 @@ function navHTML(){
     +'<option value="">Выберите карточку</option><optgroup label="ФИПИ">'+options(FIPI_TASKS)+'</optgroup><optgroup label="Разное">'+options(OTHER_TASKS)+"</optgroup></select></label>";
 }
 function go(v,k){if(v==='task'&&insideCabinet&&cabinetView!=='trainer'){sendCabinet('close');return;}stopSay();closeModal();S.view=v;if(k)S.cur=String(k);render();scrollTo(0,0)}
-function render(){document.documentElement.dataset.theme=S.theme;stat();$('nav').innerHTML=navHTML();if(S.view==='theory')$('view').innerHTML=theoryView();else if(S.view==='test')$('view').innerHTML=testView();else $('view').innerHTML=taskView();if(S.view==='theory'){const r=document.querySelector('#view .pl');if(r){const i=Math.min(S.step,LEC.length-1);mountPlayer(r,LEC[i].b,{auto:AUTO,onEnd(){const b=$('nxt');if(b)b.classList.add('glow')}})}}}
-function theoryView(){const i=Math.min(S.step,LEC.length-1),s=LEC[i],n=LEC.length;S.thSteps[i]=1;if(Object.keys(S.thSteps).length>=n)S.thDone=true;return `<div class="card"><span class="pill">📖 Разбор · шаг ${i+1} из ${n}</span><div class="dots">${LEC.map((_,k)=>`<i class="${S.thSteps[k]?'d':''} ${k===i?'c':''}"></i>`).join('')}</div><h2>${s.e} ${s.h}</h2><div class="pl">${plHTML()}</div><div class="row"><button class="btn" ${i?'':'disabled'} onclick="lstep(-1)">← Назад</button><button id="nxt" class="btn pri" onclick="lstep(1)">${i<n-1?'Дальше →':'К тесту →'}</button></div><div class="skipbar"><button onclick="go('test')">⏭ К тесту</button><button onclick="go('task','1')">✏️ К задачам</button></div></div>`}
+function render(){document.documentElement.dataset.theme=S.theme;stat();$('nav').innerHTML=navHTML();if(S.view==='theory')$('view').innerHTML=theoryView();else if(S.view==='test')$('view').innerHTML=testView();else $('view').innerHTML=taskView();if(S.view==='theory'){const r=document.querySelector('#view .pl');if(r){const i=Math.min(S.step,LEC.length-1);const controls=r.querySelectorAll('.pbtns');if(insideCabinet&&controls.length===2){controls[0].append(...controls[1].children);controls[1].remove();const nav=r.nextElementSibling;if(nav)controls[0].append(nav)}mountPlayer(r,LEC[i].b,{auto:AUTO,onEnd(){const b=$('nxt');if(b)b.classList.add('glow')}})}}}
+function theoryView(){const i=Math.min(S.step,LEC.length-1),s=LEC[i],n=LEC.length;S.thSteps[i]=1;if(Object.keys(S.thSteps).length>=n)S.thDone=true;return `<div class="card"><span class="pill">📖 Лекция · шаг ${i+1} из ${n}</span><div class="dots">${LEC.map((_,k)=>`<i class="${S.thSteps[k]?'d':''} ${k===i?'c':''}"></i>`).join('')}</div><h2>${s.e} ${s.h}</h2><div class="pl">${plHTML()}</div><div class="row"><button class="btn" ${i?'':'disabled'} onclick="lstep(-1)">← Назад</button><button id="nxt" class="btn pri" onclick="lstep(1)">${i<n-1?'Дальше →':'К тесту →'}</button></div><div class="skipbar"><button onclick="go('test')">⏭ К тесту</button><button onclick="go('task','1')">✏️ К задачам</button></div></div>`}
 function lstep(d){stopSay();const n=S.step+d;if(n>=LEC.length){go('test');return}S.step=Math.max(0,n);render();scrollTo(0,0)}
 function testView(){let a=0,ok=0;TEST.forEach((q,i)=>{if(S.te[i]!==undefined){a++;if(S.te[i]===q.a)ok++}});const n=TEST.length,c=Math.min(S.teI||0,n-1),q=TEST[c],an=S.te[c]!==undefined;return `<div class="card"><span class="pill">🧠 Тест · ${c+1} из ${n}</span><h2>Проверь себя${a?` · ${a}/${n}, верно ${ok}`:''}</h2><div class="dots">${TEST.map((_,k)=>`<i class="${S.te[k]!==undefined?'d':''} ${k===c?'c':''}"></i>`).join('')}</div><div class="qh"><span class="qn">${c+1}</span><b>${esc(q.q)}</b></div><div class="opts">${q.o.map((o,j)=>`<button class="opt ${an?(j===q.a?'ok':j===S.te[c]?'bad':'dim'):''}" ${an?'disabled':''} onclick="pick(${c},${j})">${an&&j===q.a?'✅ ':an&&j===S.te[c]?'❌ ':''}${esc(o)}</button>`).join('')}</div>${an?`<div class="why ${S.te[c]===q.a?'ok':'bad'}">${S.te[c]===q.a?'🎉 Верно! ':'🙈 '} ${esc(q.why)}</div>`:''}<div class="row"><button class="btn" ${c?'':'disabled'} onclick="tnav(-1)">←</button>${c<n-1?`<button class="btn pri ${an?'glow':''}" onclick="tnav(1)">Дальше →</button>`:`<button class="btn pri ${an?'glow':''}" onclick="go('task','1')">К задачам →</button>`}${a?`<button class="btn" onclick="teReset()">↺</button>`:''}</div><div class="skipbar"><button onclick="go('task','1')">⏭ Пропустить</button></div></div>`}
-function pick(i,j){if(S.te[i]!==undefined)return;S.te[i]=j;if(j===TEST[i].a)confetti();const y=scrollY;render();scrollTo(0,y)}
+function pick(i,j){if(S.te[i]!==undefined)return;S.te[i]=j;if(j===TEST[i].a){confetti();if(i<TEST.length-1)setTimeout(()=>{if(S.view==='test'&&S.teI===i&&S.te[i]===j)tnav(1)},1450)}const y=scrollY;render();scrollTo(0,y)}
 function tnav(d){S.teI=Math.max(0,Math.min(TEST.length-1,(S.teI||0)+d));render();scrollTo(0,0)}
 function teReset(){S.te={};S.teI=0;render()}
 
@@ -593,7 +636,7 @@ function checkAns(){
 
 /* Помощник: ведёт по шагам, ответ ученик находит сам */
 let H=null;
-function helpOpen(id){const t=task(id);dn(id).hint=true;stat();H={id,t,i:0,msg:''};
+function helpOpen(id){const t=task(id);if(!insideCabinet){dn(id).hint=true;stat()}H={id,t,i:0,msg:''};
  if(t.type==='a'){H.back=!t.cmds.some(c=>c.op.t==='delR');H.x=H.back?t.target:t.start;H.k=t.ans.length;H.path=[H.x]}else{H.e=String(t.start)}
  openModal('<div id="hb"></div>');helpDraw()}
 function canGo(t,x,k,goal){if(k===0)return x===goal;return t.cmds.some(c=>{const y=applyOp(c.op,x);return Number.isInteger(y)&&y>0&&canGo(t,y,k-1,goal)})}
@@ -611,11 +654,11 @@ function helpDraw(){const t=H.t;let h='<h2>🧭 Помощник</h2>';
  if(t.type==='a'){const n=t.ans.length;h+=`<p>${H.back?'Идём от конца: какая команда могла быть последней?':'Идём от начала: какая команда следующая?'} Всего команд: ${n}.</p><div class="stmt">${H.path.join(H.back?' ← ':' → ')}</div>`;
   if(H.k)h+=t.cmds.map((c,i)=>`<button class="btn" onclick="helpStep(${i})">${i+1}: ${esc(c.l)}</button>`).join(' ');
   else h+=`<p>Дошли до ${H.back?'старта':'цели'}! Запиши номера команд ${H.back?'в обратном порядке (слева направо от старта)':'по порядку'}. Ты выбирал: ${H.cs.join(' ')}.</p>`}
- else{h+=`<p>Программа ${t.prog}. Сейчас: <b>${H.e}</b></p>`;
-  if(H.i<t.prog.length){const c=+t.prog[H.i]-1,op=t.cmds[c].op,r=exprOp(op,H.e),bad=[exprOp(t.cmds[1-c].op,H.e),op.t==='mulB'?H.e+'·b':op.t==='divB'?H.e+' : b':op.t==='app'?H.e+' + '+op.v:H.e+'·'+(op.v||'b')];
-   H.opts=[...new Set([r,...bad])].sort();h+=`<p>Команда ${H.i+1}: «${esc(t.cmds[c].l)}». Что получится?</p>`+H.opts.map((o,i)=>`<button class="btn" onclick="helpStep(${i})">${o}</button>`).join(' ')}
+ else{h+=`<p>Сейчас: <b>${H.e}</b></p>`;
+  if(H.i<t.prog.length){const c=+t.prog[H.i]-1,op=t.cmds[c].op,r=exprOp(op,H.e),bad=[exprOp(t.cmds[1-c].op,H.e),op.t==='mulB'?'('+H.e+') + b':op.t==='divB'?'('+H.e+') − b':op.t==='sq'?'2·('+H.e+')':'('+H.e+') − '+(op.v||'b')];
+   H.opts=[...new Set([r,...bad])].sort();h+=`<p>Шаг ${H.i+1}. Команда ${t.prog[H.i]}: «${esc(t.cmds[c].l)}». Что получится?</p>`+H.opts.map((o,i)=>`<button class="btn" onclick="helpStep(${i})">${o}</button>`).join(' ')}
   else h+=`<div class="stmt">${H.e} = ${t.target}</div><p>Упрости, реши и проверь своё b:</p><div class="ans"><input id="hbv" type="number"><button class="btn pri" onclick="helpB()">Проверить b</button></div>`}
- $('hb').innerHTML=h+`<p class="pcap">${H.msg}</p><div class="row"><button class="btn" onclick="helpOpen(${H.id})">↺ Сначала</button><button class="btn" onclick="closeModal()">Закрыть</button></div>`}
+ $('hb').innerHTML=h+`<p class="pcap">${H.msg}</p><div class="row"><button class="btn" onclick="H.i=0;H.e=String(H.t.start);H.msg='';helpDraw()">↺ Сначала</button><button class="btn" onclick="closeModal()">Закрыть</button></div>`}
 function showHint(id){
   const t=task(id);
   dn(id).hint=true;stat();$('nav').innerHTML=navHTML();
@@ -752,7 +795,7 @@ function treeSVG(top,bot,dt,db,hit,key,lim){const W=Math.max(340,58*2**Math.max(
  [[top,30,1],[bot,H-30,-1]].forEach(([r,y0,dir])=>{if(!r)return;const X=n=>W*(2*n.i+1)/2**(n.d+1),Y=n=>y0+dir*n.d*G,L=all(r);
   L.forEach(n=>{if(n.par)out+=`<line x1="${X(n.par)}" y1="${Y(n.par)}" x2="${X(n)}" y2="${Y(n)}" stroke="${hot.has(n)?'#00b56a':C[n.c]}" stroke-width="${hot.has(n)?7:3}"/><text x="${(X(n)+X(n.par))/2}" y="${(Y(n)+Y(n.par))/2+5}" text-anchor="middle" font-size="15" font-weight="900" fill="${C[n.c]}" stroke="#fff" stroke-width="4" paint-order="stroke">${n.c}</text>`});
   L.forEach(n=>{const can=key&&!n.kids&&n.v!=='✗'&&n.d<lim,f=hot.has(n)?'#00b56a':n.v==='✗'?'#9aa3bd':dir>0?'#6a2cff':'#ff2e93';out+=`<g ${can?`class="k" onclick="tap('${key}',${dir},${n.d},${n.i})"`:''}><circle cx="${X(n)}" cy="${Y(n)}" r="22" fill="${f}" stroke="${can?'#ffd60a':'#fff'}" stroke-width="${can?5:2}"/><text x="${X(n)}" y="${Y(n)+5}" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">${n.v}</text></g>`})});
- return `<div class="tw"><svg width="${W}" height="${H}">${out}</svg></div>`}
+ return `<div class="tw"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${out}</svg></div>`}
 /* интерактивное дерево */
 const T={};
 const undoIsUnique=op=>["add","sub","mul","div","sq","app"].includes(op.t);
@@ -822,7 +865,7 @@ LEC.splice(0,LEC.length,
  chainLesson('Из 3 получить 35',[c('прибавь 2','add',2),c('умножь на 3','mul',3)],3,35,2,2,4,'2121',{
   f:['С чего начать? Попробуем самое простое: из тройки можно получить пять или девять.','А дальше из каждого числа снова две дороги. Смотрите, их уже четыре.','Ещё шаг, и концов восемь. Чувствуете, как дерево разрастается?','Уже шестнадцать! Рисовать всё это на экзамене долго, да и ошибиться легко. Нужен способ похитрее.'],
   top:'Поступим умнее и пойдём с двух сторон. Сверху оставим только два действия, этого достаточно.',
-  up:['А теперь зайдём с конца и пойдём навстречу. Здесь команды работают наоборот: вместо прибавить вычитаем, вместо умножить делим. Тридцать пять на три не делится, значит, перед ним было тридцать три. Крестик как раз показывает тупик.','Поднимаемся ещё выше. Из тридцати трёх можно прийти к тридцати одному или к одиннадцати.'],
+  up:['А теперь зайдём с конца и пойдём навстречу. Здесь команды работают наоборот: вместо прибавить вычитаем, вместо умножить делим. Тридцать пять на три не делится, значит, перед ним было тридцать три. Поэтому ветвь с делением на три исключаем.','Поднимаемся ещё выше. Из тридцати трёх можно прийти к тридцати одному или к одиннадцати.'],
   meet:'А теперь посмотрите внимательно. Одиннадцать есть и сверху, и снизу. Наши половинки встретились!',
   end:'Осталось пройти по зелёной дорожке сверху вниз и выписать номера команд. Получаем два, один, два, один.'}),
  chainLesson('Из 2 получить 53',[c('прибавь 1','add',1),c('умножь на 4','mul',4)],2,53,2,3,3,'12121',{
@@ -832,31 +875,145 @@ LEC.splice(0,LEC.length,
   meet:'Вот она, встреча: число двенадцать есть на обеих половинах дерева.',
   end:'Читаем команды по зелёному пути: один, два, один, два, один.'}),
  eqLesson('📐','Припиши справа b','Задача. Команды: 1 — «припиши справа b», 2 — «прибавь 3». Программа 121 переводит число 5 в число 607. Найдите цифру b.',[
-  ['Здесь есть хитрость. Приписать цифру бэ справа значит умножить число на десять и прибавить бэ.','x → 10·x + b'],['Начинаем с пятёрки. Приписали бэ и получили пятьдесят плюс бэ.','5 → 50 + b'],['Теперь прибавляем три.','→ 53 + b'],['Снова приписываем. И обратите внимание: всё выражение берём в скобки.','→ 10·(53 + b) + b'],
+  ['Разберём первую команду. Приписать цифру бэ справа значит умножить число на десять и прибавить бэ.','x → 10·x + b'],['Начинаем с пятёрки. Приписали бэ и получили пятьдесят плюс бэ.','5 → 50 + b'],['Теперь прибавляем три.','→ 53 + b'],['Снова приписываем. И обратите внимание: всё выражение берём в скобки.','→ 10·(53 + b) + b'],
   ['А это число по условию равно шестистам семи. Вот и уравнение!','10·(53 + b) + b = 607'],['Решаем его и получаем: бэ равно семи.','b = 7']]),
  eqLesson('✂️','Зачеркни справа','Задача. Команды: 1 — «зачеркни справа», 2 — «умножь на b». Программа 1122 переводит число 345 в число 75. Найдите натуральное b.',[
   ['Зачеркнуть справа проще простого: пока мы знаем число, просто убираем последнюю цифру.','34<s style="color:red">5</s> → 34'],['Зачёркиваем ещё раз, и остаётся тройка.','3<s style="color:red">4</s> → 3'],['А вот теперь появляется буква: дважды умножаем на бэ.','3 → 3·b → 3·b·b'],
   ['Приравниваем к семидесяти пяти, и уравнение готово.','3·b² = 75'],['Решаем его: бэ равно пяти.','b = 5']]));
+let sendable=false,current5,stack5=[],talk5=0;
+function fiveTransfer(ans){parent.postMessage({type:'five-copy',answer:String(ans)},location.origin)}
+function heading5(t){
+ return '<div class="given5"><strong>'+t.start+' → '+t.target+'</strong>'+t.cmds.map((c,i)=>'<span><b style="color:'+C[i+1]+'">'+(i+1)+'</b> · '+esc(c.l)+'</span>').join('')+(t.type==='b'?'<span>Программа <b>'+t.prog+'</b>, b ≥ '+(t.con?.min||1)+'</span>':'<span>Не более '+t.limit+' команд</span>')+'</div>'
+}
+function buildBoth(t){
+ const reach=[new Set([t.start])];
+ for(let i=0;i<t.limit;i++){
+ const layer=new Set();for(const x of reach[i])for(const c of t.cmds){const y=applyOp(c.op,x);if(Number.isSafeInteger(y)&&(t.allowNegative||y>0))layer.add(y)}reach.push(layer)}
+ T.help={t,top:node(t.start),bot:node(t.target),n:t.limit,reach,hit:null,ans:'',two:true};stack5=[];paint5()
+}
+function prev5(s,n,op){
+ const y=n.v;
+ if(op.t==='delL'||op.t==='delR'){
+ const possible=new Set();for(const layer of s.reach.slice(0,s.n-n.d))for(const x of layer)if(applyOp(op,x)===y)possible.add(x);
+ return [...possible].sort((a,b)=>a-b)
+ }
+ if(op.t==='sq'){const x=Math.sqrt(y);return Number.isInteger(x)?(s.t.allowNegative&&x?[x,-x]:[x]):[]}
+ const v=op.v,x=({mul:y/v,div:y*v,sub:y+v,add:y-v,app:(y-v)/10})[op.t];
+ return Number.isSafeInteger(x)&&applyOp(op,x)===y?[x]:[]
+}
+function expand5(side,index){
+ const s=T.help,r=side?s.bot:s.top,n=all(r)[index];if(!n||n.kids||n.d>=s.n||!Number.isInteger(n.v))return;
+ stack5.push(n);
+ if(!side)grow(s.t,n,false);
+ else n.kids=s.t.cmds.flatMap(({op},j)=>{const xs=prev5(s,n,op).filter(x=>s.t.allowNegative||x>0);return (xs.length?xs:['✗']).map((x,i)=>node(x,n.d+1,i,j+1,n))});
+ match5();paint5(n)
+}
+function match5(){
+ const s=T.help;s.ans='';s.hit=null;
+ for(const a of all(s.top))for(const b of all(s.bot)){
+ if(!Number.isInteger(a.v)||a.v!==b.v||a.d+b.d>s.n)continue;
+ const seq=path(a).join('')+path(b).reverse().join('');if(!seq||simulate(s.t,seq).fin!==s.t.target)continue;
+ s.hit=[a,b];s.ans=seq;return
+ }}
+function paint5(focus){
+ const s=T.help,el=$('tr_help'),roots=[s.top,s.bot],hot=new Set(),old=el.querySelector('.tw'),offset=old?.scrollLeft||0;
+ if(s.hit)s.hit.forEach(n=>{for(;n;n=n.par)hot.add(n)});
+ const depth=roots.map(r=>Math.max(0,...all(r).map(n=>n.d))),h=140+82*(depth[0]+depth[1]),span=n=>n.kids?n.kids.reduce((acc,k)=>acc+span(k),0):Math.max(1,String(n.v).length/4);
+ const w=Math.max(Math.min(680,Math.max(305,innerWidth-55)),86*Math.max(...roots.map(span)));
+ let svg='';
+ roots.forEach((r,side)=>{
+ const rows=all(r);
+ function layout(n,x,width){
+ n.x=x+width/2;n.y=side?h-32-n.d*82:32+n.d*82;
+ if(n.kids){for(const k of n.kids){const v=width*span(k)/span(n);layout(k,x,v);x+=v}}
+ }
+ layout(r,0,w);
+ for(const n of rows)if(n.par){
+ const c=hot.has(n)?'#09865f':C[n.c];
+ svg+='<line x1="'+n.par.x+'" y1="'+n.par.y+'" x2="'+n.x+'" y2="'+n.y+'" stroke="'+c+'" stroke-width="'+(hot.has(n)?6:3)+'"/><text x="'+(n.x+n.par.x)/2+'" y="'+((n.y+n.par.y)/2+6)+'" fill="'+c+'" stroke="white" stroke-width="5" paint-order="stroke">'+n.c+'</text>'
+ }
+ rows.forEach((n,i)=>{
+ const can=Number.isSafeInteger(n.v)&&!n.kids&&n.d<s.n,txt=String(n.v),rx=Math.max(24,txt.length*5.8+6);
+ svg+='<g transform="translate('+n.x+' '+n.y+')" '+(can?'class="k" role="button" tabindex="0" aria-label="'+(side?'Назад от ':'Вперёд от ')+txt+'" onclick="expand5('+side+','+i+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.dispatchEvent(new MouseEvent(\'click\'))}"':'')+'><ellipse rx="'+rx+'" ry="24" stroke="'+(can?'#ffd045':'#fff')+'" stroke-width="'+(can?5:2)+'" fill="'+(hot.has(n)?'#09865f':n.v==='✗'?'#718099':side?'#bf1a72':'#5831ca')+'"/><text y="6" fill="white">'+txt+'</text></g>'
+ })});
+ if(s.hit){const [a,b]=s.hit;svg='<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="#09865f" stroke-dasharray="6 5" stroke-width="4"/>'+svg}
+ el.innerHTML='<div class="fiveBtns"><button class="btn sm" onclick="buildBoth(current5)">Заново</button><button class="btn sm" '+(stack5.length?'':'disabled')+' onclick="stack5.pop().kids=null;match5();paint5()">Отменить ход</button></div><div class="tw"><svg width="'+w+'" height="'+h+'" style="display:block;margin:auto;max-width:none;font:800 17px system-ui;text-anchor:middle">'+svg+'</svg></div>'+(s.hit?'<p class="good5">Встреча в числе '+s.hit[0].v+'. Читаем номера команд сверху вниз. Получилось <b>'+s.ans+'</b>.</p>':'');
+ const sc=el.querySelector('.tw');sc.scrollLeft=focus?focus.x-sc.clientWidth/2:offset
+}
+function tools5(t){
+ current5=t;
+ if(t.type==='b'){helpOpen(t.id);return}
+ const cuts=t.cmds.some(c=>c.op.t.startsWith('del'));
+ openModal(heading5(t)+'<p>Нажимай на кружки с жёлтой каймой. Сверху выполняй команды, снизу восстанавливай предыдущее число. Ищи одинаковые числа. Номера на рёбрах — команды.</p><p class="small5">✗ — нет допустимого хода. '+(cuts?'Удалённую цифру нельзя узнать однозначно. Снизу показаны только числа, до которых можно дойти от старта за оставшиеся ходы.':t.cmds.some(c=>c.op.t==='sq')&&t.allowNegative?'Перед возведением в квадрат число могло быть и положительным, и отрицательным.':'')+'</p><div id="tr_help"></div><div class="ans"><input id="hans" placeholder="Номера команд" inputmode="numeric" onkeydown="if(event.key===\'Enter\')sendTree()"><button class="btn pri" onclick="sendTree()">Проверить ветвь</button></div><div id="hmsg" role="status"></div>');
+ buildBoth(t)
+}
+sendTree=function(){
+ const t=current5,v=$('hans').value.trim(),r=simulate(t,v);
+ $('hmsg').innerHTML=!/^[12]+$/.test(v)?'Запиши только номера 1 и 2.':v.length>t.limit?'Превышен предел команд.':!r.ok?'На одном из шагов команда невыполнима.':r.fin!==t.target?'Получилось '+r.fin+'. Нужно '+t.target+'.':'Верно! '+(sendable?'<button class="btn pri" onclick="fiveTransfer(\''+v+'\')">Перенести в ответ</button>':'')
+};
+helpB=function(){const t=H.t,x=Number($('hbv').value),v=simulate(t,t.prog,x);let ok=Number.isInteger(x)&&x>=t.con.min&&v.fin===t.target;
+ H.msg=ok?'Верно! При b = '+x+' получаем '+t.target+'.':!Number.isInteger(x)||x<t.con.min?'Проверь ограничение на b.':v.ok?'Получилось '+v.fin+' вместо '+t.target+'.':'Проверь деление без остатка.';helpDraw();if($('hbv'))$('hbv').value=x;if(ok&&sendable)$('hb').insertAdjacentHTML('beforeend','<button class="btn pri" onclick="fiveTransfer('+x+')">Перенести в ответ</button>')};
+const drawEquation5=helpDraw;
+helpDraw=function(){drawEquation5();const el=$('hb');if(!el)return;el.querySelector('h2')?.remove();el.querySelector('.cnd')?.remove();el.insertAdjacentHTML('afterbegin',heading5(H.t));if($('hbv'))$('hbv').onkeydown=e=>{if(e.key==='Enter')helpB()};if(H.i)el.insertAdjacentHTML('beforeend','<button class="btn" onclick="backEquation5()">Назад на шаг</button>')};
+function backEquation5(){H.i--;H.e=String(H.t.start);for(let k=0;k<H.i;k++)H.e=exprOp(H.t.cmds[+H.t.prog[k]-1].op,H.e);H.msg='';helpDraw()}
+function opText5(c,x){
+ const {t,v}=c.op;return ({add:x+' + '+v,sub:x+' − '+v,mul:x+' · '+v,div:x+' : '+v,sq:(x<0?'('+x+')':x)+'²',app:x+' · 10 + '+v,delL:'убираем первую цифру числа '+x,delR:'убираем последнюю цифру числа '+x})[t]||c.l
+}
+function review5(t){
+ const eq=t.type==='b',programs=eq?[t.prog]:(t.answer||t.ans).split('|'),speech=[];
+ let out=heading5(t);
+ function line(body,voice){speech.push(voice);return '<div class="line5" data-say="'+(speech.length-1)+'">'+body+'</div>'}
+ if(eq){
+ out+=line('Начинаем с '+t.start+'. Читаем программу <b>'+t.prog+'</b> слева направо. Вместо неизвестного числа пишем b.','В программе записаны номера команд. На каждом шаге работаем со всем предыдущим результатом. Неизвестное число обозначим буквой бэ.');
+ let expr=String(t.start);for(const [i,ch] of [...t.prog].entries()){const c=t.cmds[+ch-1];expr=exprOp(c.op,expr);out+=line('<b>'+(i+1)+'.</b> '+esc(c.l)+' &nbsp; → &nbsp; <b>'+expr+'</b>',c.op.t==='sq'?'Возводим в квадрат всё выражение. Если это сумма, заключаем её в скобки.':c.op.t==='divB'?'Делим на бэ всю накопленную сумму.':c.op.t==='mulB'?'Умножаем всю сумму на бэ.':c.op.t==='addB'?'К текущему выражению прибавляем бэ.':'Прибавляем '+c.op.v+' к предыдущему результату.')}
+ out+=line('<b>'+expr+' = '+t.target+'</b>','По условию в конце должно получиться '+t.target+'. Приравняем к этому числу последнее выражение.');
+ if(t.cmds[1].op.t==='addB'){
+ let base=t.start**2;
+ out+=line('Соберём одинаковые слагаемые. <b>('+base+' + 2b)² + b = '+t.target+'</b>. При увеличении натурального b растут оба слагаемых. Поэтому решение может быть только одно.','Если увеличить бэ, сумма под квадратом станет больше. Значит, увеличится и весь результат. Проверим натуральные значения начиная с единицы.');
+ for(let k=1;k<=+t.ans;k++){let r=simulate(t,t.prog,k).fin;out+=line('b = '+k+' &nbsp; → &nbsp; ('+base+' + 2 · '+k+')² + '+k+' = '+r+(r===t.target?' ✓':' < '+t.target),'При бэ равном '+k+' получаем '+r+(r===t.target?'. Это нужное число.':'. Пока мало.'))}
+ }else{
+ const u=t.cmds[0].op.v,x=t.start+u,y=t.target-3*u,div=t.cmds[1].op.t==='divB';
+ out+=line('После первой команды получили '+x+'. В конце три раза прибавляли '+u+'. Уберём эти прибавления.<br><b>'+x+(div?' : b':' · b')+' = '+t.target+' − '+3*u+' = '+y+'</b>','Вернёмся от результата на три шага. Для этого вычтем '+3*u+'. Получится '+y+'.');
+ out+=line('<b>b = '+(div?x+' : '+y:y+' : '+x)+' = '+t.ans+'</b>',div?'Чтобы найти делитель, делим делимое на частное.':'Чтобы найти неизвестный множитель, разделим произведение на известный множитель.')
+ }
+ out+='<h3>Проверка при b = '+t.ans+'</h3>'
+ }
+ for(const [n,p] of programs.entries()){
+ const v=simulate(t,p,eq?+t.ans:0).vals;
+ if(!eq)out+=line('<b>'+(programs.length>1?'Вариант '+(n+1):'Ветвь решения')+'</b> · '+p.length+' из '+t.limit+' команд. '+(programs.length>1?'Можно записать любой один вариант.':''),'Читаем ветвь слева направо. Над каждой стрелкой указан номер команды.');
+ out+='<div class="branch5"><b>'+v[0]+'</b>'+[...p].map((c,i)=>'<span><small>'+c+' · '+esc(t.cmds[c-1].l)+'</small>⟶</span><b>'+v[i+1]+'</b>').join('')+'</div>';
+ if(!eq){
+ const hint=t.cmds.some(c=>c.op.t.startsWith('del'))?'У зачёркивания несколько возможных обратных ходов. Удобно начать с исходного числа и проверить ветви вперёд.':v.some(x=>x<0)?'Не отбрасываем отрицательные числа. После возведения в квадрат знак минус исчезает.':t.cmds.some(c=>c.op.t==='sq')?'При движении от цели проверяем, является ли число полным квадратом. Если нет, последней была другая команда.':t.cmds.some(c=>c.op.t==='app')?'Приписывание справа возможно последним шагом, только если результат оканчивается на нужную цифру.':t.cmds.some(c=>c.op.t==='div')?'Разделить можно только без остатка. В обратном направлении заменяем деление умножением.':'При движении от цели умножение заменяем делением. Если целого результата нет, последней была другая команда.';
+ out+=line(hint,hint);const mid=Math.ceil(p.length/2);out+=line('От старта за '+mid+' шаг'+(mid===1?'':mid<5?'а':'ов')+' получаем <b>'+v[mid]+'</b>. От цели двигаемся в обратном порядке: <b>'+v.slice(mid).reverse().join(' → ')+'</b>. Ветви встретились. Проверим весь путь от начала до конца.','В точке встречи обе ветви дают одно и то же число: '+String(v[mid]).replace('-','минус ')+'. Проверим программу от старта до цели.');
+ for(let i=0;i<p.length;i++){const c=t.cmds[p[i]-1];out+=line('<b>'+p[i]+'</b> · '+esc(c.l)+' &nbsp; '+opText5(c,v[i])+' = <b>'+v[i+1]+'</b>',(v[i]<0?'Минус '+Math.abs(v[i]):v[i])+'. '+c.l+'. Получаем '+(v[i+1]<0?'минус '+Math.abs(v[i+1]):v[i+1])+'.')}
+ }}
+ out+=line('<strong>Ответ · '+(eq?'b = '+t.ans:programs.join(' или '))+'</strong>',eq?'Проверка дала нужное число. Ответ — '+t.ans+'.':'В ответ переносим номера команд, без пробелов.');
+ openModal('<div class="read5"><button class="btn pri" id="speak5">🔊 Послушать разбор</button><button class="btn" id="halt5">Стоп</button>'+speedUI()+'</div>'+out);
+ const stop=()=>{talk5++;stopTTS();document.querySelectorAll('.talk5').forEach(x=>x.classList.remove('talk5'))};
+ $('halt5').onclick=stop;$('speak5').onclick=()=>{stop();const token=talk5;function next(i){if(token!==talk5)return;document.querySelectorAll('.talk5').forEach(x=>x.classList.remove('talk5'));if(i>=speech.length)return;const row=document.querySelector('[data-say="'+i+'"]');if(!row)return;row.classList.add('talk5');row.scrollIntoView({block:'nearest'});speak(speech[i],()=>next(i+1))}next(0)}
+}
+
+
 function sendCabinet(type){if(insideCabinet)parent.postMessage({type:"oge-informatics-"+type},location.origin)}
 function finishReview(){closeModal();if(insideCabinet&&cabinetView==="solution")sendCabinet("close")}
 window.addEventListener("message",event=>{
   if(!insideCabinet||event.source!==parent||event.origin!==location.origin||event.data?.type!=="oge-informatics-context")return;
   const {mode,taskId,nativeTask}=event.data;
   cabinetView=mode||"trainer";document.documentElement.dataset.cabinetView=cabinetView;
-  if(nativeTask&&!task(taskId))TASKS.push(nativeTask);
+  sendable=!!event.data.canAnswer;if(nativeTask){const data={...nativeTask,id:taskId,limit:taskId==='fipi-20757C'?4:5};const idx=TASKS.findIndex(t=>String(t.id)===String(taskId));if(idx<0)TASKS.push(data);else TASKS[idx]=data}
   if(mode==="trainer")return;
   if(mode==="lesson"||mode==="test"){go(mode==="lesson"?"theory":"test");return;}
   if(mode==="memo"){memoOpen();return;}
   const t=task(taskId);if(!t)return sendCabinet("close");
   S.cur=String(t.id);
-  if(mode==="solution")showHint(t.id);
+  if(mode==='tools')tools5(t);if(mode==='solution')review5(t);
 });
 document.addEventListener("keydown",event=>{
-  if(event.key!=="Escape")return;
+  if(event.key!=="Escape")return;if(insideCabinet){event.preventDefault();AUTO=false;talk5++;stopSay();sendCabinet('close');return}
   if($("modal").classList.contains("show")){finishReview();if(insideCabinet&&cabinetView==="memo")sendCabinet("close");return;}
   sendCabinet("close");
 });
-window.addEventListener("pagehide",stopSay);
+window.addEventListener('pagehide',()=>{talk5++;stopSay()});
 sendCabinet("ready");
 S.step=Math.min(S.step,LEC.length-1);render();
 </script>
