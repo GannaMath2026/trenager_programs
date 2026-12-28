@@ -657,7 +657,7 @@ function helpDraw(){const t=H.t;let h='<h2>🧭 Помощник</h2>';
  else{h+=`<p>Сейчас: <b>${H.e}</b></p>`;
   if(H.i<t.prog.length){const c=+t.prog[H.i]-1,op=t.cmds[c].op,r=exprOp(op,H.e),bad=[exprOp(t.cmds[1-c].op,H.e),op.t==='mulB'?'('+H.e+') + b':op.t==='divB'?'('+H.e+') − b':op.t==='sq'?'2·('+H.e+')':'('+H.e+') − '+(op.v||'b')];
    H.opts=[...new Set([r,...bad])].sort();h+=`<p>Шаг ${H.i+1}. Команда ${t.prog[H.i]}: «${esc(t.cmds[c].l)}». Что получится?</p>`+H.opts.map((o,i)=>`<button class="btn" onclick="helpStep(${i})">${o}</button>`).join(' ')}
-  else h+=`<div class="stmt">${H.e} = ${t.target}</div><p>Упрости, реши и проверь своё b:</p><div class="ans"><input id="hbv" type="number"><button class="btn pri" onclick="helpB()">Проверить b</button></div>`}
+  else h+=`<div class="stmt">${H.e} = ${t.target}</div><p>Упрости, реши и проверь своё b:</p><div class="ans"><input id="hbv" onkeydown="if(event.key===\'Enter\')helpB()" type="number"><button class="btn pri" onclick="helpB()">Проверить b</button></div>`}
  $('hb').innerHTML=h+`<p class="pcap">${H.msg}</p><div class="row"><button class="btn" onclick="H.i=0;H.e=String(H.t.start);H.msg='';helpDraw()">↺ Сначала</button><button class="btn" onclick="closeModal()">Закрыть</button></div>`}
 function showHint(id){
   const t=task(id);
@@ -726,9 +726,10 @@ function closeModal(){stopTTS();if(PL&&PL.modal){PL.halt();if(PLL){PL=PLL;PLL=nu
 
 function memoOpen(){
   stopSay();
-  openModal(`<h2>📚 Памятки</h2>
-    <div class="stk">${MEMO.map((m,i)=>`<div class="st"><h4>${m[0]}</h4><div>${esc(m[1])}</div></div>`).join('')}</div>
-    <div class="row" style="margin-top:14px"><button class="btn" onclick="closeModal()">Закрыть</button></div>`);
+  const examples=['17 − 5 = 12  →  12 : 3 = 4','3b + 2 = 17  →  3b = 15  →  b = 5','5 → 5 · 10 + 1 = 51','2 → 4 → 5 ← 10','3² = 9  и  (−3)² = 9','256 → 56  ·  756 → 56','196 → 19  ·  190 → 19','Программа → 21212     Параметр → 5'];
+  openModal('<style>.guide5{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:14px}.guide5 article{padding:15px;border:1px solid #bbc7df;border-top:4px solid var(--tone);border-radius:14px;font-size:17px;line-height:1.5}.guide5 h3{margin:0 0 9px;font-size:20px}.guide5 b{display:block;text-align:center;padding:10px 4px;margin:0 0 10px;background:var(--wash);color:#14294a;border-radius:8px}.guide5 p{margin:5px 0}</style><div class="guide5">'+MEMO.map(([title,body],i)=>'<article style="--tone:'+['#3467be','#00805c','#a74317','#7449b9'][i%4]+';--wash:'+['#e3efff','#dff8ed','#fff0df','#f1eaff'][i%4]+'"><h3>'+esc(title)+'</h3><b>'+examples[i]+'</b>'+body.split(/(?<=\.) /).map(v=>'<p>'+esc(v)+'</p>').join('')+'</article>').join('')+'</div>');
+
+
 }
 
 function reportOpen(){
@@ -881,7 +882,7 @@ LEC.splice(0,LEC.length,
   ['Зачеркнуть справа проще простого: пока мы знаем число, просто убираем последнюю цифру.','34<s style="color:red">5</s> → 34'],['Зачёркиваем ещё раз, и остаётся тройка.','3<s style="color:red">4</s> → 3'],['А вот теперь появляется буква: дважды умножаем на бэ.','3 → 3·b → 3·b·b'],
   ['Приравниваем к семидесяти пяти, и уравнение готово.','3·b² = 75'],['Решаем его: бэ равно пяти.','b = 5']]));
 let sendable=false,current5,stack5=[],talk5=0;
-function fiveTransfer(ans){parent.postMessage({type:'five-copy',answer:String(ans)},location.origin)}
+function fiveTransfer(ans){if(!sendable)return;sendable=false;parent.postMessage({type:'five-submit',answer:String(ans)},location.origin)}
 function heading5(t){
  return '<div class="given5"><strong>'+t.start+' → '+t.target+'</strong>'+t.cmds.map((c,i)=>'<span><b style="color:'+C[i+1]+'">'+(i+1)+'</b> · '+esc(c.l)+'</span>').join('')+(t.type==='b'?'<span>Программа <b>'+t.prog+'</b>, b ≥ '+(t.con?.min||1)+'</span>':'<span>Не более '+t.limit+' команд</span>')+'</div>'
 }
@@ -949,10 +950,10 @@ function tools5(t){
 }
 sendTree=function(){
  const t=current5,v=$('hans').value.trim(),r=simulate(t,v);
- $('hmsg').innerHTML=!/^[12]+$/.test(v)?'Запиши только номера 1 и 2.':v.length>t.limit?'Превышен предел команд.':!r.ok?'На одном из шагов команда невыполнима.':r.fin!==t.target?'Получилось '+r.fin+'. Нужно '+t.target+'.':'Верно! '+(sendable?'<button class="btn pri" onclick="fiveTransfer(\''+v+'\')">Перенести в ответ</button>':'')
+ $('hmsg').innerHTML=!/^[12]+$/.test(v)?'Запиши только номера 1 и 2.':v.length>t.limit?'Превышен предел команд.':!r.ok?'На одном из шагов команда невыполнима.':r.fin!==t.target?'Получилось '+r.fin+'. Нужно '+t.target+'.':'Верно!'; if(/^[12]+$/.test(v)&&v.length<=t.limit&&r.ok&&r.fin===t.target)fiveTransfer(v)
 };
-helpB=function(){const t=H.t,x=Number($('hbv').value),v=simulate(t,t.prog,x);let ok=Number.isInteger(x)&&x>=t.con.min&&v.fin===t.target;
- H.msg=ok?'Верно! При b = '+x+' получаем '+t.target+'.':!Number.isInteger(x)||x<t.con.min?'Проверь ограничение на b.':v.ok?'Получилось '+v.fin+' вместо '+t.target+'.':'Проверь деление без остатка.';helpDraw();if($('hbv'))$('hbv').value=x;if(ok&&sendable)$('hb').insertAdjacentHTML('beforeend','<button class="btn pri" onclick="fiveTransfer('+x+')">Перенести в ответ</button>')};
+helpB=function(){const t=H.t,x=Number($('hbv').value),v=simulate(t,t.prog,x);let ok=v.ok&&Number.isInteger(x)&&x>=t.con.min&&v.fin===t.target;
+ H.msg=ok?'Верно! При b = '+x+' получаем '+t.target+'.':!Number.isInteger(x)||x<t.con.min?'Проверь ограничение на b.':v.ok?'Получилось '+v.fin+' вместо '+t.target+'.':'Проверь деление без остатка.';helpDraw();if($('hbv'))$('hbv').value=x;if(ok)fiveTransfer(x)};
 const drawEquation5=helpDraw;
 helpDraw=function(){drawEquation5();const el=$('hb');if(!el)return;el.querySelector('h2')?.remove();el.querySelector('.cnd')?.remove();el.insertAdjacentHTML('afterbegin',heading5(H.t));if($('hbv'))$('hbv').onkeydown=e=>{if(e.key==='Enter')helpB()};if(H.i)el.insertAdjacentHTML('beforeend','<button class="btn" onclick="backEquation5()">Назад на шаг</button>')};
 function backEquation5(){H.i--;H.e=String(H.t.start);for(let k=0;k<H.i;k++)H.e=exprOp(H.t.cmds[+H.t.prog[k]-1].op,H.e);H.msg='';helpDraw()}
